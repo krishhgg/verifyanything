@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { rmSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import { closedBefore, currentRunId, loadRun, noRun, readEntries, readRunFile, withFileLockAsync, withStateLock, writeRunFile, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
+import { closedBefore, currentRunId, loadRun, noRun, readEntries, readRunFile, withFileLockAsync, withStateLock, writeRunFile, type ArtifactEntry, type DeterminismEntry, type Entry, type RunInfo } from "./evidence.js";
 import { execGit, GIT_NO_HOOKS, runProgram } from "./exec.js";
 import { isGitRepo, redactUrl } from "./git.js";
 import { HEAD_BYTES, keepingOf, maskedText, nameRefusal, type Refusal } from "./keep.js";
@@ -72,9 +72,10 @@ export interface PublishPlan {
   /** Labels of artifacts recorded in the run whose file is gone. They are left out of the push and the report. */
   missing?: string[];
   /**
-   * The artifacts va cannot vouch for, so the person decides whether each can be shared: images and video,
+   * The files va cannot vouch for, so the person decides whether each can be shared: images and video,
    * whose text va cannot read, and text, whose masking covers common credential formats, not every one,
-   * including text in which it masked some values. Each says what va did to it.
+   * including text in which it masked some values. REPORT.md is first when it quotes program output. Each
+   * says what va did to it.
    */
   unmasked: { file: string; label: string; why: string }[];
   /** Artifacts attach would refuse today, such as an archive an older va kept. They are left out of the push and the report. */
@@ -361,6 +362,18 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
           ? "text in which va found no credential to mask"
           : `text in which va masked ${a.maskedValues ?? "some"} value${a.maskedValues === 1 ? "" : "s"}, with rules for common formats, not every one`,
   }));
+  // REPORT.md quotes the lines where va same's runs differ. That is program output, masked by the same
+  // rules, so the person looks at the report too.
+  const quoting = [
+    ...new Set(entries.filter((e): e is DeterminismEntry => e.type === "determinism" && e.verdict === "nondeterministic" && Boolean(e.divergence)).map((e) => maskSecrets(e.name))),
+  ];
+  if (quoting.length) {
+    unmasked.unshift({
+      file: "REPORT.md",
+      label: "REPORT.md",
+      why: `the report, which quotes lines of program output from ${quoting.join(", ")}, with credentials masked by rules for common formats, not every one`,
+    });
+  }
   const subject = reportSubject(repo, run);
   const report = renderReport(run, entries, undefined, subject);
   const branch = `verify-evidence/${run.runId}`;
@@ -377,7 +390,7 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
     files: ["REPORT.md", ...artifacts.map((a) => a.file)],
     artifacts,
     fingerprint,
-    note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets. va masks credentials in REPORT.md and in text artifacts, in common formats, not every one; unmasked lists each artifact with what va did to it, for the person to look at.",
+    note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets. va masks credentials in REPORT.md and in text artifacts, in common formats, not every one; unmasked lists each file with what va did to it, for the person to look at, REPORT.md too when it quotes program output.",
     unmasked,
     ...(refused.length ? { refused } : {}),
     ...(previous ? { previous } : {}),

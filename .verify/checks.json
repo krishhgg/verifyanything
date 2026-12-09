@@ -3411,6 +3411,24 @@
       }
     },
     {
+      "id": "publish-report-review",
+      "lane": "unit",
+      "command": "npx vitest run test/publish-report-review.test.ts",
+      "covers": [
+        "src/core/publish.ts",
+        "src/core/report.ts",
+        "test/publish-report-review.test.ts"
+      ],
+      "proves": "the publish plan lists REPORT.md for the person to look at when the report quotes program output from va same, and not otherwise",
+      "failFirst": {
+        "commit": "e4ba10512bc5aa540591b4afb9f17f351172334e",
+        "at": "2026-12-09T09:48:06.107Z",
+        "break": "publish.ts from origin/main, which lists only artifacts for review",
+        "expect": "quotes lines of program output|undefined",
+        "content": "sha256:18a26bc445100c83903b22881e0eced4dd226d49146bf52276d47ab714312eeb"
+      }
+    },
+    {
       "id": "register-during-break",
       "lane": "unit",
       "command": "npx vitest run test/canfail-run-lock.test.ts -t 'registering a check'",
