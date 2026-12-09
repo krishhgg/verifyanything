@@ -2393,7 +2393,15 @@
         "src/core/evidence.ts",
         "test/masking-credential-files.test.ts"
       ],
-      "proves": "attach refuses a curl cookie jar, and masks a cookie jar's lines in a log, the password of a .netrc written one token per line, and every value under a Kubernetes Secret's data and stringData in YAML and JSON"
+      "proves": "attach refuses a curl cookie jar, and masks a cookie jar's lines in a log, the password of a .netrc written one token per line, and every value under a Kubernetes Secret's data and stringData in YAML and JSON",
+      "failFirst": {
+        "commit": "48cde6809ffd44260d74506ddb208174d18ed9d5",
+        "at": "2026-12-09T10:54:48.525Z",
+        "break": "cookie jars, one-token-per-line .netrc files, and Kubernetes Secret data go unmasked",
+        "expect": "AssertionError|to throw",
+        "content": "sha256:176974fb6589ceab50825c8e9474eff5b7e73c4323a8397824631add3b5f509c",
+        "command": "npx vitest run test/masking-credential-files.test.ts"
+      }
     },
     {
       "id": "masking-declarations",
