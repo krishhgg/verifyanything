@@ -84,14 +84,17 @@ export function mdCode(s: string, opts: { table?: boolean } = {}): string {
 function differingSpans(rawA: string, rawB: string, column: number | undefined): { a: string; b: string; column?: number } {
   // Credentials are masked in the whole lines before the window is cut: a window that starts inside one
   // would leave out the name that marks it. The column counts in the line as printed.
-  const ca = [...maskSecrets(rawA).replace(/\s+/g, " ")];
-  const cb = [...maskSecrets(rawB).replace(/\s+/g, " ")];
+  // Space at the end shows nothing, so it is dropped before measuring: it can neither make a line too long nor differ.
+  const ca = [...maskSecrets(rawA).replace(/\s+/g, " ").trimEnd()];
+  const cb = [...maskSecrets(rawB).replace(/\s+/g, " ").trimEnd()];
   const raw = [[...rawA], [...rawB]] as const;
   let r = 0;
   while (r < raw[0].length && r < raw[1].length && raw[0][r] === raw[1][r]) r++;
   // When masking hides the difference, the column is all that says where it is.
   const hidden = ca.join("") === cb.join("");
-  if (ca.length <= 80 && cb.length <= 80) return { a: mdCode(rawA), b: mdCode(rawB), ...(column || hidden ? { column: column ?? r + 1 } : {}) };
+  // A line fits as mdCode measures it, without the one space it trims from the start.
+  const fits = (c: string[]): boolean => c.length - (c[0] === " " ? 1 : 0) <= 80;
+  if (fits(ca) && fits(cb)) return { a: mdCode(rawA), b: mdCode(rawB), ...(column || hidden ? { column: column ?? r + 1 } : {}) };
   let i = 0;
   while (i < ca.length && i < cb.length && ca[i] === cb[i]) i++;
   const start = Math.max(0, i - 30);

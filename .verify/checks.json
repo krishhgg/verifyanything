@@ -4236,6 +4236,25 @@
       }
     },
     {
+      "id": "report-line-fits",
+      "lane": "property",
+      "command": "npx vitest run test/properties/report.test.ts -t 'keeps its shape'",
+      "covers": [
+        "src/core/report.ts",
+        "test/properties/report.test.ts"
+      ],
+      "proves": "a differing line in the Repeatable section is shown whole when it fits one code span once its edge spaces are trimmed, as in the seed -754710765 case",
+      "expect": "keeps its shape and every entry's text",
+      "failFirst": {
+        "commit": "c80b2bcf8b056b82eae78eb6dd311b9a68ab9712",
+        "at": "2026-12-09T10:39:57.470Z",
+        "break": "a differing line that fits once trimmed is cut to 77 characters and dots",
+        "expect": "keeps its shape and every entry's text",
+        "content": "sha256:93fdf2548b6a1ac17080eadd8c0c7e420b69f835f80d492331171d4c290d48bf",
+        "command": "npx vitest run test/properties/report.test.ts -t 'keeps its shape'"
+      }
+    },
+    {
       "id": "report-non-utf8-current",
       "lane": "unit",
       "command": "npx vitest run test/report-unreadable.test.ts -t 'counts a result as on this code while the file is unchanged'",

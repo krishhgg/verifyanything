@@ -320,11 +320,24 @@ function checkReport(r: RunInfo, es: Entry[], linkFor?: (p: string) => string): 
   expect(items(section(tokens, "Not verified"))).toEqual(nv.length ? nv : ["Nothing recorded. Before merging, list what this run did not cover."]);
 }
 
+// Seed -754710765, path 260:0:0:0:2:0:0:1:3:6:4:24 found this: a differing line of 81 characters whose last one
+// is a space fits one code span once trimmed, and was cut to 77 and dots all the same. Kept as fixed examples.
+const fitsOnceTrimmed = (aText: string): [RunInfo, Entry[]] => [
+  { runId: "20260101-000000-abcd", repo: "/r", dir: "/r/.verify/runs/x", startedAt: "2026-01-01T00:00:00.000Z", head: undefined, branch: undefined, dirtyFiles: 0 },
+  [{ id: "e", at: "2026-01-01T00:00:00.000Z", type: "determinism", name: "", commands: [""], runs: [], verdict: "nondeterministic", reason: "", divergence: { a: "run 1", b: "run 2", line: 3, aText, bText: "" } }],
+];
+
 describe("renderReport", () => {
   it("keeps its shape and every entry's text, whatever the entries say", () => {
     fc.assert(
       fc.property(run, entries, (r, es) => checkReport(r, es)),
-      { numRuns: RUNS },
+      {
+        numRuns: RUNS,
+        examples: [
+          fitsOnceTrimmed("|user@example.coma```https://e.co/x_(y)?q=1&b=2<img src=x onerror=alert(1)>- [ ] "),
+          fitsOnceTrimmed(` ${"x".repeat(80)}`),
+        ],
+      },
     );
   });
 
