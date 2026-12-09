@@ -88,6 +88,18 @@ describe("a registered check's result after a file outside its covers changes", 
     writeFileSync(join(repo, "CLAUDE.md"), "@AGENTS.md\n");
     expect(header(buildReport(repo).markdown)[1]).toBe("Uncommitted files changed after these ran: `t2`. Rerun them on this code.");
   });
+
+  it("is from other files once a script under a skills folder changes, while a skill's Markdown stays a note", async () => {
+    for (const dir of [".agents/skills/check", ".claude/skills/check"]) {
+      const repo = makeRepo({ ...ADD, [`${dir}/SKILL.md`]: "# Check\n", [`${dir}/run.sh`]: "node test.mjs\n" });
+      upsertCheck(repo, { id: "t1", lane: "unit", command: `sh ${dir}/run.sh`, covers: ["src/**"] });
+      await runAndRecord(repo, { checkId: "t1" });
+      writeFileSync(join(repo, dir, "SKILL.md"), "# Check, reworded\n");
+      expect(header(buildReport(repo).markdown)).toHaveLength(1);
+      writeFileSync(join(repo, dir, "run.sh"), "exit 0\n");
+      expect(header(buildReport(repo).markdown)[1]).toBe("Uncommitted files changed after these ran: `t1`. Rerun them on this code.");
+    }
+  });
 });
 
 describe("a repository with no commits", () => {

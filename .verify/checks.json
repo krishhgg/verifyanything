@@ -2031,6 +2031,26 @@
       }
     },
     {
+      "id": "fresh-skill-scripts",
+      "lane": "unit",
+      "command": "npx vitest run test/report-fresh.test.ts -t 'script under a skills folder'",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/freshness.ts",
+        "test/report-fresh.test.ts"
+      ],
+      "proves": "a check's result stops counting as current once a script under .agents/skills/ or .claude/skills/ changes, while an edit to a skill's Markdown leaves it standing",
+      "expect": "expected undefined to be 'Uncommitted files changed",
+      "failFirst": {
+        "commit": "949239afaf50c81a035abf7c07843bfd5c6f3c15",
+        "at": "2026-12-09T11:17:02.616Z",
+        "break": "every file under a skills folder counts as a note",
+        "expect": "expected undefined to be 'Uncommitted files changed",
+        "content": "sha256:56df8fbc6a6e2e69fe91c5a03f693a82873e1017fc8d83e9166bc5d94f21e5e3",
+        "command": "npx vitest run test/report-fresh.test.ts -t 'script under a skills folder'"
+      }
+    },
+    {
       "id": "git-child-path",
       "lane": "unit",
       "command": "npx vitest run test/git-child-path.test.ts",
