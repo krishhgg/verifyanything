@@ -726,8 +726,9 @@ function original(repo: string, s: Snapshot): string {
 
 /**
  * What to do with a file that holds neither its original nor the break: someone or the check changed it
- * while the break was on disk. Without a choice it is left as it is and reported. "original" puts the
- * backup back over it; "keep" keeps it as it is now. Only `va restore` passes a choice, when the person asks.
+ * while the break was on disk. Without a choice it is left as it is and reported. "original" puts back
+ * what it held before the run: the backup, the link target, no file, or the mode. "keep" keeps it as it is
+ * now. Only `va restore` passes a choice, when the person asks.
  */
 export type Resolve = "original" | "keep";
 
@@ -844,6 +845,25 @@ function processesIn(repo: string): Map<string, string> | undefined {
     }
   }
   return found;
+}
+
+/** How many files or problems a message names before it counts the rest, so the step after the list stays in view. */
+const NAMED = 5;
+
+/**
+ * The files, or for more than NAMED, how many there are, the first few, and `all`, which says where the
+ * rest are listed. A break planted by a patch or by againstRef can span hundreds of files.
+ */
+function someFiles(paths: string[], all?: string): string {
+  if (paths.length <= NAMED) return paths.join(", ");
+  return `${paths.length} files: ${paths.slice(0, NAMED).join(", ")}, and ${paths.length - NAMED} more${all ? `, ${all}` : ""}`;
+}
+
+/** The problem sentences, or for more than NAMED, the first few and a count of the rest, with `more` saying where to read them. */
+function someProblems(problems: string[], more: string): string {
+  if (problems.length <= NAMED) return problems.join(" ");
+  const rest = problems.length - NAMED;
+  return `${problems.slice(0, NAMED).join(" ")} ${rest} more like ${rest === 1 ? "it is" : "these are"} not shown here. ${more}`;
 }
 
 /** Names untracked files that againstRef left as they are, and what to do if they belong to the change. */
@@ -1104,9 +1124,13 @@ function trustedSnapshots(repo: string, snapshots: unknown): Snapshot[] {
         return x.brokenExists === undefined ? false : x.brokenExists ? now === x.brokenSha256 : now === undefined && x.existed;
       })
       .map((x) => x.path);
-    const next = broken.length
-      ? `${broken.join(", ")} still ${broken.length === 1 ? "holds" : "hold"} what that lock records as its break. Put ${broken.length === 1 ? "it" : "them"} back yourself, for example with git checkout -- ${broken.map(shellWord).join(" ")}, then delete ${VERIFY_DIR}/${LOCK} and rerun.`
-      : `Delete ${VERIFY_DIR}/${LOCK} and rerun.`;
+    const one = broken.length === 1;
+    const example = broken.length <= NAMED ? `git checkout -- ${broken.map(shellWord).join(" ")}` : "git checkout -- <file> for each one";
+    const holding =
+      broken.length <= NAMED
+        ? `${broken.join(", ")} still ${one ? "holds" : "hold"} what that lock records as its break`
+        : `${broken.length} files still hold what that lock records as its break: ${broken.slice(0, NAMED).join(", ")}, and ${broken.length - NAMED} more, all listed in the lock's snapshots`;
+    const next = broken.length ? `${holding}. Put ${one ? "it" : "them"} back yourself, for example with ${example}, then delete ${VERIFY_DIR}/${LOCK} and rerun.` : `Delete ${VERIFY_DIR}/${LOCK} and rerun.`;
     throw new Error(`The can-fail lock in ${VERIFY_DIR}/${LOCK} keeps the backup of ${s.path} at ${s.backup}, outside ${VERIFY_DIR}/runs, so va did not write it and does not read it. ${next}`);
   }
   return snapshots as Snapshot[];
@@ -1299,7 +1323,7 @@ function rootClear(place: Place, purpose: "run" | "register" | "can-fail"): void
     return; // no lock: no can-fail run has touched this repo
   }
   const describe = who;
-  const files = (paths: string[]): string => paths.map(place.show).join(", ");
+  const files = (paths: string[], lock: string): string => someFiles(paths.map(place.show), `all listed in ${place.show(lock)}`);
   const advice = (rel: string, r: { pid: number; host?: string }, owner: Owner): string => `Its lock is ${place.show(rel)}. ${holderAdvice(rel, r, owner, "rerun", place.restore)}`;
   if (isFile) {
     const legacy = JSON.parse(readFileSync(dir, "utf8")) as LegacyLock;
@@ -1307,7 +1331,7 @@ function rootClear(place: Place, purpose: "run" | "register" | "can-fail"): void
     const owner = legacyOwner(repo, legacy);
     const rel = `${VERIFY_DIR}/${LOCK}`;
     if (owner !== "gone") refuse(`A can-fail run (${describe(legacy)}) has a break on disk ${place.where}, ${against}. ${advice(rel, legacy, owner)}`);
-    refuse(`A can-fail run (${describe(legacy)}) was interrupted and may have left its break in ${files(legacy.snapshots.map((s) => s.path))}. Run ${place.restore}, then rerun.`);
+    refuse(`A can-fail run (${describe(legacy)}) was interrupted and may have left its break in ${files(legacy.snapshots.map((s) => s.path), rel)}. Run ${place.restore}, then rerun.`);
   }
   const holdingBreak = (snapshots: Snapshot[]): string[] =>
     snapshots
@@ -1322,15 +1346,15 @@ function rootClear(place: Place, purpose: "run" | "register" | "can-fail"): void
     const r = readGeneration(dir, gen);
     if (!r || r.state === "done") continue;
     const owner = lockOwner(repo, r);
+    const rel = `${VERIFY_DIR}/${LOCK}/${gen}.json`;
     if (owner !== "gone") {
-      const rel = `${VERIFY_DIR}/${LOCK}/${gen}.json`;
       if (r.state === "breaking") refuse(`A can-fail run (${describe(r)}) has a break on disk ${place.where}, ${against}. ${advice(rel, r, owner)}`);
       if (r.id.startsWith("restore-")) refuse(`va restore (${describe(r)}) is putting files back ${place.where}. ${advice(rel, r, owner)}`);
       if (purpose === "register") continue;
       refuse(`A can-fail run (${describe(r)}) is about to plant a break ${place.where}, ${against.replace("would run", "could run")}. ${advice(rel, r, owner)}`);
     }
     const left = (r.state === "breaking" || r.state === "failed") && r.snapshots ? holdingBreak(trustedSnapshots(repo, r.snapshots)) : [];
-    if (left.length) refuse(`A can-fail run (${describe(r)}) was interrupted and left its break in ${files(left)}. Run ${place.restore}, then rerun.`);
+    if (left.length) refuse(`A can-fail run (${describe(r)}) was interrupted and left its break in ${files(left, rel)}. Run ${place.restore}, then rerun.`);
     // A file that is not its original: other bytes, or for a mode-only break, another mode.
     const off = (s: Snapshot): boolean => {
       const abs = join(repo, s.path);
@@ -1339,7 +1363,11 @@ function rootClear(place: Place, purpose: "run" | "register" | "can-fail"): void
     };
     const unsettled = (r.state === "breaking" || r.state === "failed") && r.snapshots ? r.snapshots.filter(off).map((s) => s.path) : [];
     if (unsettled.length) {
-      refuse(`A can-fail run (${describe(r)}) could not put back ${files(unsettled)}: it changed while the break was on disk, so it may still hold the break. Run ${place.restore} to see what it held before the run and choose what to keep, then rerun.`);
+      const one = unsettled.length === 1;
+      refuse(
+        `A can-fail run (${describe(r)}) could not put back ${files(unsettled, rel)}. ${one ? "It" : "They"} changed while the break was on disk, so ${one ? "it" : "they"} may still hold the break. ` +
+          `Run ${place.restore} to see what ${one ? "it" : "each"} held before the run and choose what to keep, then rerun.`,
+      );
     }
   }
 }
@@ -2033,7 +2061,12 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
   try {
     if (lock.recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${lock.recovery.problems.join("; ")}`);
     if (lock.recovery.unresolved.length) {
-      throw new Error(`A can-fail run could not put back ${lock.recovery.unresolved.join(", ")}: ${lock.recovery.problems.join(" ")} Run va restore to choose what to keep, then rerun can-fail.`);
+      const { unresolved, problems } = lock.recovery;
+      // Past a few files, the count and va restore stand in for a problem per file.
+      const detail = unresolved.length <= NAMED ? ` ${someProblems(problems, "va restore lists each one.")}` : "";
+      throw new Error(
+        `A can-fail run could not put back ${someFiles(unresolved, "which va restore lists with what each held before the run")}.${detail} Run va restore to choose what to keep, then rerun can-fail.`,
+      );
     }
     // Folders above and inside this repo that keep their own lock, found only now that this run holds its
     // own: a run or check run there that starts later sees this lock. One that is active there could read this
@@ -2099,7 +2132,7 @@ async function breakAndRun(
       byFile.set(rel, edit.all ? text.split(find).join(replace) : text.replace(find, () => replace));
     }
     writes = [...byFile.entries()].map(([path, text]) => ({ path, content: Buffer.from(text, "latin1") }));
-    description ??= `edited ${writes.map((w) => w.path).join(", ")}`;
+    description ??= `edited ${someFiles(writes.map((w) => w.path))}`;
   } else if (input.patch !== undefined) {
     if (!isGitRepo(repo)) throw new Error("Applying a patch needs a git repository. Use edits instead.");
     const patchFile = join(backupDir, "break.patch");
@@ -2123,7 +2156,8 @@ async function breakAndRun(
       if (!before?.isFile()) return { path, content, mode };
       return { path, content, ...((before.mode & 0o100) !== 0 !== exec ? { mode: withExec(join(repo, path), exec!) } : {}) };
     });
-    description ??= `applied a patch to ${writes.map((w) => w.path).join(", ")}`;
+    // The proof keeps every path in brokenFiles.
+    description ??= `applied a patch to ${someFiles(writes.map((w) => w.path))}`;
   } else if (input.againstRef) {
     if (!isGitRepo(repo)) throw new Error("againstRef needs a git repository.");
     const ref = input.againstRef;
@@ -2254,8 +2288,8 @@ async function breakAndRun(
     const problems = [...res.conflicts, ...res.errors];
     onStop?.(
       [
-        `va can-fail stopped on ${signal} during the broken run${res.restored.length ? ` and put back ${res.restored.join(", ")}` : ""}.`,
-        ...(problems.length ? [...problems, "Checks refuse to run until you settle it: run va restore (restore_interrupted_break) to see what it held before the run and choose what to keep."] : []),
+        `va can-fail stopped on ${signal} during the broken run${res.restored.length ? ` and put back ${someFiles(res.restored, "which the break had changed")}` : ""}.`,
+        ...(problems.length ? [someProblems(problems, "va restore lists each one."), "Checks refuse to run until you settle it: run va restore (restore_interrupted_break) to see what it held before the run and choose what to keep."] : []),
         STALE_BUILD,
       ].join(" "),
     );
@@ -2308,7 +2342,7 @@ async function breakAndRun(
     removeBreaking(id);
   }
   if (changedFirst || !brokenRuns.length) {
-    throw new Error(`${changedFirst} changed while the clean pass ran, so no break was left in place. Rerun can-fail once nothing else is editing it.${restoreProblems.length ? ` ${restoreProblems.join(" ")}` : ""}`);
+    throw new Error(`${changedFirst} changed while the clean pass ran, so no break was left in place. Rerun can-fail once nothing else is editing it.${restoreProblems.length ? ` ${someProblems(restoreProblems, "va restore lists each one.")}` : ""}`);
   }
 
   // A repro check must fail on the current code and pass with the candidate fix: judge with the sides swapped.
@@ -2486,7 +2520,7 @@ async function breakAndRun(
     explanation += ` The check failed when it ran once more on the restored files, so build output it writes may still come from the break. Run it again before you trust that output.`;
   }
   if (!restored) {
-    explanation += ` WARNING: ${restoreProblems.join(" ")} No proof is recorded, and checks refuse to run until you settle it: run va restore (restore_interrupted_break) to see what it held before the run and choose what to keep. The check did not run again on the restored files, so build output it wrote during the broken run may be out of date: run the check once the files are settled.`;
+    explanation += ` WARNING: ${someProblems(restoreProblems, "va restore lists each one.")} No proof is recorded, and checks refuse to run until you settle it: run va restore (restore_interrupted_break) to see what it held before the run and choose what to keep. The check did not run again on the restored files, so build output it wrote during the broken run may be out of date: run the check once the files are settled.`;
   }
   return { entry, explanation };
 }

@@ -3,6 +3,7 @@ import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync
 import { join } from "node:path";
 import { checkCanFail, loadCrash, recoverInterruptedBreak } from "../src/core/canFail.js";
 import { getCheck, upsertCheck } from "../src/core/checks.js";
+import { formatRecovery } from "../src/format.js";
 import { cleanupTemp, git, LEAP_REPO, makeRepo, tempDir, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -234,6 +235,10 @@ describe.skipIf(process.platform === "win32")("can-fail --against writes what a 
     expect(res.explanation).not.toMatch(/did not exist before the run|see the backup/);
     const r = recoverInterruptedBreak(repo);
     expect(r.problems.join(" ")).toMatch(/Before the run it was a symlink to v2\.mjs\./);
+    // A link has no backup file, so the next step must not send the person to one.
+    const shown = formatRecovery(r);
+    expect(shown).not.toMatch(/backup/);
+    expect(shown).toMatch(/To put back what it held before the run: va restore --original\./);
     recoverInterruptedBreak(repo, { resolve: "original" });
     expect(readlinkSync(join(repo, "cur.mjs"))).toBe("v2.mjs");
   });

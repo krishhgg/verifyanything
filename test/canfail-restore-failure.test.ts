@@ -167,4 +167,32 @@ describe.skipIf(process.platform === "win32")("a can-fail run that cannot put a 
     expect(statSync(join(repo, "tool.sh")).mode & 0o777).toBe(initial);
     expect(va(repo, "run", "--", "true").code).toBe(0);
   });
+
+  // A check that rewrites every broken file, across a 30-file break: each message names a few files and
+  // problems, counts the rest, says where to read them all, and still ends with what to do next.
+  it("keeps the next step in view when it cannot put back many files", () => {
+    const files: Record<string, string> = {};
+    for (let i = 0; i < 30; i++) files[`src/f${String(i).padStart(2, "0")}.txt`] = "original\n";
+    const repo = makeRepo(files);
+    for (const f of Object.keys(files)) writeFileSync(join(repo, f), "BROKEN\n");
+    const patch = join(repo, "..", `break-${Date.now()}.diff`);
+    writeFileSync(patch, git(repo, "diff"));
+    git(repo, "checkout", "--", ".");
+    const check = 'if grep -q BROKEN src/*.txt; then for f in src/*.txt; do echo rewritten > "$f"; done; exit 1; fi';
+    const cf = va(repo, "can-fail", "--patch", patch, "--", check);
+    expect(cf.code).toBe(1);
+    expect(cf.out).toMatch(/src\/f04\.txt changed while the break was applied[^]*25 more like these are not shown here\. va restore lists each one\. No proof is recorded/);
+    expect(cf.out).not.toMatch(/f29/);
+    const run = va(repo, "run", "--", "true");
+    expect(run.code).toBe(1);
+    expect(run.err).toMatch(/could not put back 30 files: src\/f00\.txt, src\/f01\.txt, src\/f02\.txt, src\/f03\.txt, src\/f04\.txt, and 25 more, all listed in \.verify\/can-fail\.lock\/\d+\.json\. They changed while/);
+    expect(run.err).toMatch(/Run va restore to see what each held before the run and choose what to keep, then rerun\.\n?$/);
+    expect(run.err).not.toMatch(/f29/);
+    const again = va(repo, "can-fail", "--edit", "src/f00.txt", "--find", "x", "--replace", "y", "--", "true");
+    expect(again.code).toBe(1);
+    expect(again.err).not.toMatch(/f29/);
+    expect(again.err).toMatch(/Run va restore[^.]*, then rerun[^.]*\.\n?$/);
+    expect(va(repo, "restore", "--original").code).toBe(0);
+    expect(readFileSync(join(repo, "src/f29.txt"), "utf8")).toBe("original\n");
+  });
 });

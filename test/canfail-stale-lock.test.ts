@@ -7,7 +7,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runAndRecord } from "../src/core/checks.js";
-import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -279,6 +279,28 @@ describe("a repo moved after a can-fail run was killed", () => {
     expect(r.err).toMatch(/Put it back yourself, for example with git checkout -- a\.txt, then delete \.verify\/can-fail\.lock/);
     expect(r.err).not.toMatch(/va did not write it; delete/);
     expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a BROKEN\n");
+  });
+
+  it("names a few of many files that still hold the break, and keeps the next step in view", () => {
+    const files: Record<string, string> = {};
+    for (let i = 0; i < 30; i++) files[`src/f${String(i).padStart(2, "0")}.txt`] = "original\n";
+    const repo = makeRepo(files);
+    for (const f of Object.keys(files)) writeFileSync(join(repo, f), "BROKEN\n");
+    const patch = join(tempDir("va-patch-"), "break.patch");
+    writeFileSync(patch, git(repo, "diff"));
+    git(repo, "checkout", "--", ".");
+    const killed = spawnSync(process.execPath, [CLI, "can-fail", "--patch", patch, "--", "true"], { cwd: repo, env: { ...process.env, VA_FAULT: "broken-pass" } });
+    expect(killed.signal).toBe("SIGKILL");
+    const lock = join(repo, ".verify", "can-fail.lock");
+    const gen = join(lock, readdirSync(lock).filter((f) => /^\d+\.json$/.test(f)).sort().at(-1)!);
+    const elsewhere = join(tempDir("va-elsewhere-"), "0.bak");
+    writeFileSync(elsewhere, "original\n");
+    owner(gen, { snapshots: (JSON.parse(readFileSync(gen, "utf8")) as { snapshots: object[] }).snapshots.map((s) => ({ ...s, backup: elsewhere })) });
+    const r = va(repo, ["restore"]);
+    expect(r.code).toBe(1);
+    expect(r.err).toMatch(/30 files still hold what that lock records as its break: src\/f00\.txt, src\/f01\.txt, src\/f02\.txt, src\/f03\.txt, src\/f04\.txt, and 25 more, all listed in the lock's snapshots\./);
+    expect(r.err).toMatch(/Put them back yourself, for example with git checkout -- <file> for each one, then delete \.verify\/can-fail\.lock and rerun\.\n?$/);
+    expect(r.err).not.toMatch(/f29/);
   });
 });
 

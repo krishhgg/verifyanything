@@ -850,6 +850,54 @@
       }
     },
     {
+      "id": "cf-message-large-break",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-run-lock.test.ts -t 'names a few files of a large break'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-run-lock.test.ts"
+      ],
+      "failFirst": {
+        "commit": "68cdaa6218cae2b002f4e38ac1eba5cb00739d71",
+        "at": "2026-12-09T04:43:58.033Z",
+        "break": "names every file again",
+        "expect": "left its break in 30 files",
+        "content": "sha256:21f789ee8924bc0b48d7a3d20467133d980c6b989974e1bde0cc8b461acc46fb"
+      }
+    },
+    {
+      "id": "cf-message-outside-runs-many",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-stale-lock.test.ts -t 'names a few of many files that still hold the break'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-stale-lock.test.ts"
+      ],
+      "failFirst": {
+        "commit": "68cdaa6218cae2b002f4e38ac1eba5cb00739d71",
+        "at": "2026-12-09T04:44:13.359Z",
+        "break": "names every file that holds the break again",
+        "expect": "30 files still hold",
+        "content": "sha256:90dde9811c46facb0183d82cb07c20dd916a9e0dc686450cc57a19495b816379"
+      }
+    },
+    {
+      "id": "cf-message-unrestored-many",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-restore-failure.test.ts -t 'keeps the next step in view when it cannot put back many files'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-restore-failure.test.ts"
+      ],
+      "failFirst": {
+        "commit": "68cdaa6218cae2b002f4e38ac1eba5cb00739d71",
+        "at": "2026-12-09T04:44:07.891Z",
+        "break": "lists every restore problem again",
+        "expect": "more like these are not shown here",
+        "content": "sha256:c2a7f8e3a43afd0bcd64e7102782aa002bddde0b2226acc49c66536f930745be"
+      }
+    },
+    {
       "id": "claude-empty-legacy",
       "lane": "unit",
       "command": "npx vitest run test/setup-config-paths.test.ts -t empty",
@@ -3818,9 +3866,9 @@
         "break": "the report quotes each line through mdCode alone, as before",
         "expect": "shows the differing part",
         "content": "sha256:3d93749e7fc1c6cd66b54bb0565b4593935f1955acff8fbe67542ac2b921d23a"
-        }
-      },
-      {
+      }
+    },
+    {
       "id": "report-unreadable",
       "lane": "unit",
       "command": "npx vitest run test/report-unreadable.test.ts",
@@ -3875,6 +3923,23 @@
         "break": "a passing repro check passes the gate, as on main",
         "expect": "expected \\+0 to be 1",
         "content": "sha256:f834b5c46b3a2f2b5d8b2d88fe301665033febea5f65e048f80cf7189f85d070"
+      }
+    },
+    {
+      "id": "restore-original-wording",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-against.test.ts -t 'names the old target of a symlink the restore had to leave'",
+      "covers": [
+        "src/format.ts",
+        "src/core/canFail.ts",
+        "test/canfail-against.test.ts"
+      ],
+      "failFirst": {
+        "commit": "68cdaa6218cae2b002f4e38ac1eba5cb00739d71",
+        "at": "2026-12-09T04:44:18.756Z",
+        "break": "sends a symlink to a backup file again",
+        "expect": "backup",
+        "content": "sha256:9c425f854ac07848760566d9d1a2ed4b6bce46517733b041bd2515e8d8db68e9"
       }
     },
     {

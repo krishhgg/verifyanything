@@ -125,7 +125,7 @@ Proof
   va new-run                                 start a fresh evidence run
   va restore [--original | --keep]           put files back after an interrupted can-fail
       A file that changed while the break was on disk is left as it is until you choose:
-      --original puts the backup back over it, --keep keeps it as it is now.
+      --original puts back what it held before the run, --keep keeps it as it is now.
       [--force-stale file]   a lock file or check-run record an error named, whose process you know is gone
                              (a stopped container or another machine): va checks the backups, then restores.
 
