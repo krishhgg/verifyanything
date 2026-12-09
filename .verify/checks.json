@@ -4497,6 +4497,25 @@
       }
     },
     {
+      "id": "run-fifo",
+      "lane": "unit",
+      "command": "npx vitest run test/run-fifo.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "test/run-fifo.test.ts"
+      ],
+      "proves": "a FIFO in place of a tracked file does not hang va run or va report: the fingerprint of uncommitted changes never opens a FIFO, socket, or device, and changes when a file takes its place again",
+      "expect": "expected 'SIGTERM' to be null",
+      "failFirst": {
+        "commit": "949239afaf50c81a035abf7c07843bfd5c6f3c15",
+        "at": "2026-12-09T11:11:42.225Z",
+        "break": "changesFingerprint reads a FIFO like a file",
+        "expect": "expected 'SIGTERM' to be null",
+        "content": "sha256:2b888315b7f08d95f022d009e7ca6c6263864cbf3a460d7502573d4d7b2ab48f",
+        "command": "npx vitest run test/run-fifo.test.ts"
+      }
+    },
+    {
       "id": "run-file-errors",
       "lane": "unit",
       "command": "npx vitest run test/evidence-state.test.ts -t 'a broken file in the current run'",

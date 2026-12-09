@@ -692,6 +692,39 @@ export function uncommittedFiles(repo: string): number {
   return uncommittedPaths(repo).length;
 }
 
+/**
+ * A regular file's bytes, at most maxBytes, or undefined. The file is opened without following a link and
+ * without waiting on a FIFO, and its type and size are checked on the opened file, so a file swapped for a
+ * FIFO or a device after lstat is never read. A file that grows past maxBytes while it is read gives undefined.
+ */
+function regularBytes(path: string | Buffer, maxBytes: number): Buffer | undefined {
+  let fd: number;
+  try {
+    fd = openSync(path, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0) | (constants.O_NONBLOCK ?? 0));
+  } catch {
+    return undefined;
+  }
+  try {
+    const st = fstatSync(fd);
+    if (!st.isFile() || st.size > maxBytes) return undefined;
+    const chunks: Buffer[] = [];
+    let total = 0;
+    const chunk = Buffer.allocUnsafe(Math.min(64 * 1024, maxBytes + 1));
+    for (;;) {
+      const n = readSync(fd, chunk, 0, chunk.length, null);
+      if (n === 0) break;
+      total += n;
+      if (total > maxBytes) return undefined;
+      chunks.push(Buffer.from(chunk.subarray(0, n)));
+    }
+    return Buffer.concat(chunks, total);
+  } catch {
+    return undefined;
+  } finally {
+    closeSync(fd);
+  }
+}
+
 /** Bytes of uncommitted files hashed by content. Past this, a file counts by size and modification time. */
 const CHANGES_BYTES = 64 * 1024 * 1024;
 
@@ -714,10 +747,16 @@ function changesFingerprint(repo: string, paths: string[]): string | undefined {
         // A submodule: its checked-out commit and its own uncommitted changes.
         const sub = typeof abs === "string" && existsSync(join(abs, ".git")) ? checkedOut(abs) : undefined;
         state = sub ? `submodule ${sub.head ?? "none"} ${sub.changes ?? "clean"}` : "folder";
-      } else if (st.size <= budget) {
-        budget -= st.size;
-        state = `${st.mode & 0o111 ? "x" : "-"} ${createHash("sha256").update(readFileSync(abs)).digest("hex")}`;
-      } else state = `${st.mode & 0o111 ? "x" : "-"} ${st.size} bytes, modified ${st.mtimeMs}`;
+      } else if (!st.isFile()) {
+        // A FIFO, socket, or device. Opening a FIFO waits for a writer, and a device may never end, so it is
+        // never read, as worktreeBlobs leaves it unread too.
+        state = "unreadable";
+      } else {
+        const x = st.mode & 0o111 ? "x" : "-";
+        const bytes = st.size <= budget ? regularBytes(abs, budget) : undefined;
+        if (bytes) budget -= bytes.length;
+        state = bytes ? `${x} ${createHash("sha256").update(bytes).digest("hex")}` : `${x} ${st.size} bytes, modified ${st.mtimeMs}`;
+      }
     } catch {
       state = "deleted";
     }
