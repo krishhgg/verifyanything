@@ -24,4 +24,13 @@ describe.skipIf(process.platform !== "linux")("an uncommitted file whose name is
     expect(md).toContain("Uncommitted files changed after these ran: `cafe`.");
     expect(md).not.toContain("Recorded with uncommitted changes on top of this commit");
   });
+
+  it("does not count a valid UTF-8 name that holds U+FFFD itself", async () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    writeFileSync(join(repo, "caf\uFFFD.txt"), "ok\n");
+    await runAndRecord(repo, { command: "sh -c 'grep -qx ok caf*.txt'", name: "cafe" });
+    const md = buildReport(repo).markdown;
+    expect(md).not.toContain("not UTF-8");
+    expect(md.split("\n\n")[1]!.split("\n")).toEqual([expect.stringMatching(/^Commit `[0-9a-f]{10}` on `main`, 1 uncommitted file\. Run /), "Recorded with uncommitted changes on top of this commit: `cafe`."]);
+  });
 });
