@@ -812,6 +812,24 @@
       }
     },
     {
+      "id": "canfail-check-writes",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-check-writes.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-check-writes.test.ts"
+      ],
+      "syncCommit": "723252f59703109d4efa0fd91cb9dbf45fb572a1",
+      "syncContent": "sha256:37d16a8016054b845bb26112821bd0fc27a27cd9672e2c0411ed9a74c63a17a2",
+      "failFirst": {
+        "commit": "723252f59703109d4efa0fd91cb9dbf45fb572a1",
+        "at": "2026-12-09T04:07:49.869Z",
+        "break": "edited src/core/canFail.ts",
+        "expect": "does not track",
+        "content": "sha256:37d16a8016054b845bb26112821bd0fc27a27cd9672e2c0411ed9a74c63a17a2"
+      }
+    },
+    {
       "id": "claude-empty-legacy",
       "lane": "unit",
       "command": "npx vitest run test/setup-config-paths.test.ts -t empty",
