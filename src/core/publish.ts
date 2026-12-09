@@ -6,6 +6,7 @@ import { execGit, GIT_NO_HOOKS, runProgram } from "./exec.js";
 import { isGitRepo, redactUrl } from "./git.js";
 import { HEAD_BYTES, keepingOf, maskedText, nameRefusal, type Refusal } from "./keep.js";
 import { presentEntries, renderReport, reportSubject, type ReportSubject } from "./report.js";
+import { maskSecrets } from "./secrets.js";
 
 // Hosts that serve github.com repositories. ssh.github.com is GitHub's SSH over port 443.
 const GITHUB_HOSTS = new Set(["github.com", "www.github.com", "ssh.github.com"]);
@@ -195,25 +196,56 @@ export function gitPushEnv(repo: string, base: NodeJS.ProcessEnv = process.env):
 /** How long a push may take before publish gives up on it. */
 const PUSH_TIMEOUT_MS = 10 * 60 * 1000;
 
-/** A failed push as a message that says what to do. Credentials in URLs in git's output are masked. */
+/** A line of git's output as publish shows it: URL credentials and other credentials masked, colors dropped. */
+function shownLine(l: string): string {
+  return maskSecrets(l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").replace(/[a-z][a-z0-9+.-]*:\/\/[^\s'"]+/gi, (u) => redactUrl(u))).trim();
+}
+
+/** Progress a remote prints while it works, which says nothing about why a push failed. */
+const REMOTE_PROGRESS = /^(?:Resolving deltas|Counting objects|Compressing objects|Enumerating objects|Total \d|Create a pull request|To create a merge request|https:\/\/github\.com\/[^\s]+\/pull\/new\/)/i;
+
+/**
+ * What the remote said, from git's "remote:" lines: GitHub's push protection names the secret it found and
+ * the file, and a ruleset says why the branch is blocked. Lines of only rules and blank lines are dropped.
+ */
+function remoteSaid(stderr: string): string {
+  const lines = stderr
+    .split(/\r?\n|\r/)
+    .filter((l) => /^remote:/i.test(l))
+    .map((l) => shownLine(l.replace(/^remote:/i, "")))
+    .filter((l) => /[A-Za-z0-9]/.test(l) && !REMOTE_PROGRESS.test(l))
+    .map((l) => l.replace(/[—─━=_-]{3,}/g, "").trim())
+    .filter(Boolean);
+  const joined = lines.slice(0, 20).join(" ");
+  return joined.length > 1500 ? `${joined.slice(0, 1500)}...` : joined;
+}
+
+/** A failed push as a message that says what to do. Credentials in git's output and the remote's are masked. */
 export function pushFailure(stderr: string, remote: string, branch: string): Error {
   if (/\[rejected\]|non-fast-forward|fetch first/.test(stderr)) {
     return new Error(
       `${branch} on ${remote} has commits this repo did not push, so publish stopped instead of replacing them. To replace that branch, run git push ${remote} --delete ${branch}, then publish again.`,
     );
   }
+  const reason = remoteSaid(stderr);
+  if (/\[remote rejected\]/.test(stderr)) {
+    const why = reason || /\[remote rejected\][^\n(]*\(([^)\n]*)\)/.exec(stderr)?.[1] || "no reason given";
+    return new Error(
+      `${remote} refused the push: ${why}. Nothing was published. If it names a secret in a file, remove that artifact or the secret, then publish again; otherwise fix what it names, then publish again.`,
+    );
+  }
   const said = stderr
     .split("\n")
-    .map((l) => l.replace(/[a-z][a-z0-9+.-]*:\/\/[^\s'"]+/gi, (u) => redactUrl(u)).trim())
+    .map(shownLine)
     .filter((l) => l && !/^(hint|remote):/i.test(l))
     .slice(-3)
     .join(" ");
   if (/terminal prompts disabled|could not read (Username|Password)|Permission denied|Host key verification failed|Authentication failed|publickey|passphrase/i.test(stderr)) {
     return new Error(
-      `git could not sign in to ${remote}, and publish never waits for a prompt. Run git push ${remote} once in a terminal to sign in, or set up a credential helper or ssh-agent, then publish again. git said: ${said}`,
+      `git could not sign in to ${remote}, and publish never waits for a prompt. Run git push ${remote} once in a terminal to sign in, or set up a credential helper or ssh-agent, then publish again. git said: ${said}${reason ? ` ${remote} said: ${reason}` : ""}`,
     );
   }
-  return new Error(`git push to ${remote} failed: ${said || "no output"}`);
+  return new Error(`git push to ${remote} failed: ${said || "no output"}${reason ? ` ${remote} said: ${reason}` : ""}`);
 }
 
 /** A plan and the evidence it was made from, so a publish pushes exactly what the plan showed. */

@@ -3394,6 +3394,23 @@
       }
     },
     {
+      "id": "publish-push-refused",
+      "lane": "unit",
+      "command": "npx vitest run test/publish-push-refused.test.ts",
+      "covers": [
+        "src/core/publish.ts",
+        "test/publish-push-refused.test.ts"
+      ],
+      "proves": "a push the remote refuses keeps the remote's reason (GitHub push protection's rule, the kind of secret, and the file), with credentials masked",
+      "failFirst": {
+        "commit": "c3cce6564e0600b90fbed37b3f4e083c03df92a4",
+        "at": "2026-12-09T08:19:07.482Z",
+        "break": "publish from origin/main, which drops every remote: line",
+        "expect": "GH013|origin refused the push",
+        "content": "sha256:5daae472a615308e49932beea03934173d7efdb17df49a8a3af2a946fa294002"
+      }
+    },
+    {
       "id": "register-during-break",
       "lane": "unit",
       "command": "npx vitest run test/canfail-run-lock.test.ts -t 'registering a check'",
