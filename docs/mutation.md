@@ -294,15 +294,17 @@ Final: 699 killed, 3 timed out, 8 survived, 5 not covered (98.18%). The 13 left 
 
 Each gap has a test in [test/mutation/report.test.ts](../test/mutation/report.test.ts), check `mutation-report`. Most build entries and a subject by hand and call `renderReport`, so they run in milliseconds.
 
+The run was on report.ts before #260. That PR moved the rule for which code a result counts as recorded on into [src/core/freshness.ts](../src/core/freshness.ts), and changed it: a result is compared by every file git does not ignore, not only the files the check covers. Mutants 143 to 215 below were in `placeOf` and `codeKey`, the code it replaced, so their numbers name the baseline's report.ts, not today's. The gap rows state the rule as it is now, and the same tests hold it through `renderReport`. freshness.ts has had no mutation run of its own.
+
 ### Gaps
 
 | Mutants | What the mutant does | The rule the test holds |
 | --- | --- | --- |
 | 109, 111, 114 to 118 | Three or four names in a header line read "a and b and c", run together, or repeat a name | "a, b, and c", and "a, b, c, and d", as `listOf`'s comment says. |
 | 131, 134, 135 | An older run's report names no commit, or crashes, when the run was closed before closes kept the code | It names the commit, branch, and changes the run started on. |
-| 143, 144, 146 | A result is compared by covered files when either side has no fingerprint | Only when both have one; otherwise by commit and uncommitted changes. |
-| 152 to 159 | A result whose covered files match is called uncommitted, or "here", on the wrong side | With matching covered files the result is on this code on any commit, and is noted as recorded with uncommitted changes only on this commit with both sides dirty. |
-| 161 | A covered change on another commit reads as changed here | It reads as another commit. |
+| 143, 144, 146 | A result is compared by its files when either side has no fingerprint of them | Only when both have one; otherwise by commit and uncommitted changes. |
+| 152 to 159 | A result on the same files is called uncommitted, or "here", on the wrong side | With the same files a result is on this code on any commit. It is noted as recorded with uncommitted changes only when the files now differ from what the commit holds. |
+| 161 | A change on another commit reads as changed here | It reads as another commit. |
 | 171 | A result from before the first commit needs a fingerprint to count as such | Any uncommitted files before the first commit put it there. |
 | 190, 191, 192, 194 | A missing fingerprint of uncommitted changes never matches | A result or subject saved before fingerprints existed counts as the same changes. |
 | 201 | Before the first commit, nothing is this code | The same uncommitted files are this code. |
