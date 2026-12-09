@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { checkedOut } from "../src/core/evidence.js";
-import { changedFilesSince, dirtyFiles, listGitFiles, untrackedFiles } from "../src/core/git.js";
+import { changedFilesSince, decodeName, dirtyFiles, hasRawBytes, listGitFiles, nameBytes, untrackedFiles, worktreeBlobs } from "../src/core/git.js";
 import { cleanupTemp, makeRepo } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -31,4 +31,38 @@ describe.runIf(process.platform === "linux")("path lists over 64 MB", () => {
     expect(changedFilesSince(repo, "HEAD")).toHaveLength(count);
     expect(checkedOut(repo).dirtyFiles).toBe(count);
   }, 120_000);
+});
+
+// A name git prints is bytes. Read as plain UTF-8, every byte that does not decode became U+FFFD, so the name
+// matched no file on disk and two names could read as one.
+describe("names that are not UTF-8", () => {
+  it("decode to strings that give back the exact bytes, and stay apart", () => {
+    const seen = new Map<string, string>();
+    const samples: Buffer[] = [Buffer.from("café.txt"), Buffer.from("caf�.txt"), Buffer.from("\u{10080}"), Buffer.from([0x63, 0xe9]), Buffer.from([0x63, 0xe8]), Buffer.from([0xed, 0xa0, 0x80]), Buffer.from([0xc0, 0xaf]), Buffer.from([0xf4, 0x90, 0x80, 0x80]), Buffer.from([0xe2, 0x82])];
+    for (let i = 0; i < 2000; i++) samples.push(Buffer.from(Array.from({ length: 1 + (i % 12) }, () => 1 + Math.floor(Math.random() * 255))));
+    for (const bytes of samples) {
+      const name = decodeName(bytes);
+      expect(nameBytes(name).equals(bytes), bytes.toString("hex")).toBe(true);
+      if (!hasRawBytes(name)) expect(name).toBe(bytes.toString("utf8"));
+      const before = seen.get(name);
+      if (before !== undefined) expect(before).toBe(bytes.toString("hex"));
+      seen.set(name, bytes.toString("hex"));
+    }
+  });
+
+  // TextDecoder drops a leading U+FEFF as a byte order mark unless told not to, and the file has it.
+  it("keep a name that starts with U+FEFF", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    writeFileSync(join(repo, "\uFEFFb.txt"), "x\n");
+    expect(untrackedFiles(repo)).toEqual(["\uFEFFb.txt"]);
+    expect(worktreeBlobs(repo)!.map((b) => b.path)).toContain("\uFEFFb.txt");
+  });
+
+  it.runIf(process.platform === "linux")("are listed so that va finds the file on disk", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    writeFileSync(Buffer.concat([Buffer.from(join(repo, "caf")), Buffer.from([0xe9]), Buffer.from(".txt")]), "x\n");
+    const [name] = untrackedFiles(repo);
+    expect(nameBytes(name!).equals(Buffer.from([0x63, 0x61, 0x66, 0xe9, 0x2e, 0x74, 0x78, 0x74]))).toBe(true);
+    expect(dirtyFiles(repo)).toEqual([name]);
+  });
 });

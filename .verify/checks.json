@@ -1934,6 +1934,38 @@
       }
     },
     {
+      "id": "git-name-bom",
+      "lane": "unit",
+      "command": "npx vitest run test/git-lists.test.ts -t 'keep a name that starts with U.FEFF'",
+      "covers": [
+        "src/core/git.ts",
+        "test/git-lists.test.ts"
+      ],
+      "failFirst": {
+        "commit": "d3dc441d5860784851cdec43ac93e05ba4990d06",
+        "at": "2026-12-09T06:33:37.742Z",
+        "break": "drops a leading U+FEFF from names again",
+        "expect": "to deeply equal",
+        "content": "sha256:4ae4c2584b7a557b24aa5d49faed411760cdde49a4dd29b9a02e35b63113de36"
+      }
+    },
+    {
+      "id": "git-name-round-trip",
+      "lane": "unit",
+      "command": "npx vitest run test/git-lists.test.ts -t 'names that are not UTF-8'",
+      "covers": [
+        "src/core/git.ts",
+        "test/git-lists.test.ts"
+      ],
+      "failFirst": {
+        "commit": "d3dc441d5860784851cdec43ac93e05ba4990d06",
+        "at": "2026-12-09T06:34:04.311Z",
+        "break": "accepts overlong two-byte leads",
+        "expect": "expected|Expected|AssertionError|Counterexample",
+        "content": "sha256:4ae4c2584b7a557b24aa5d49faed411760cdde49a4dd29b9a02e35b63113de36"
+      }
+    },
+    {
       "id": "git-no-fsmonitor",
       "lane": "unit",
       "command": "npx vitest run test/git-hooks.test.ts -t 'fsmonitor hook'",
@@ -2059,6 +2091,22 @@
         "break": "reads of the working tree leave the repo's filters on, as main did",
         "expect": "AssertionError",
         "content": "sha256:3ba11ea6f46debb55feabef870e81da145cc52ce2e6b91462cf53edcc800d470"
+      }
+    },
+    {
+      "id": "git-repo-missing-folder",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-git-errors.test.ts -t 'is no repository at a folder that does not exist'",
+      "covers": [
+        "src/core/git.ts",
+        "test/drift-git-errors.test.ts"
+      ],
+      "failFirst": {
+        "commit": "d3dc441d5860784851cdec43ac93e05ba4990d06",
+        "at": "2026-12-09T06:31:50.647Z",
+        "break": "reads a missing folder as git not installed again",
+        "expect": "git is not installed",
+        "content": "sha256:fe93e1f8311a8cb7a8aa4c3d1637d5a0f9920ad8e615a53d2794c361c76a3753"
       }
     },
     {
@@ -3899,6 +3947,78 @@
         "break": "a result counts for the check whatever command it ran",
         "expect": "redefined",
         "content": "sha256:5d23a28217ce60fe2cedfdce31486504cfae406d8211bb5123fded97a9e84f23"
+      }
+    },
+    {
+      "id": "report-non-utf8-current",
+      "lane": "unit",
+      "command": "npx vitest run test/report-unreadable.test.ts -t 'counts a result as on this code while the file is unchanged'",
+      "covers": [
+        "src/core/git.ts",
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "test/report-unreadable.test.ts"
+      ],
+      "failFirst": {
+        "commit": "d3dc441d5860784851cdec43ac93e05ba4990d06",
+        "at": "2026-12-09T06:33:53.208Z",
+        "break": "decodes names lossily again",
+        "expect": "to contain 'Recorded with uncommitted changes",
+        "content": "sha256:b50ec891054256886d9380a6cb0f55e6a2e92b1f4dd2dfbdf298bc26a88059de"
+      }
+    },
+    {
+      "id": "report-non-utf8-quoted-names",
+      "lane": "unit",
+      "command": "npx vitest run test/report-unreadable.test.ts -t 'follows a name that is not UTF-8 and'",
+      "covers": [
+        "src/core/git.ts",
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "test/report-unreadable.test.ts"
+      ],
+      "failFirst": {
+        "commit": "d3dc441d5860784851cdec43ac93e05ba4990d06",
+        "at": "2026-12-09T06:31:31.333Z",
+        "break": "passes raw names on stdin unquoted again",
+        "expect": "Uncommitted files changed after these ran",
+        "content": "sha256:b50ec891054256886d9380a6cb0f55e6a2e92b1f4dd2dfbdf298bc26a88059de"
+      }
+    },
+    {
+      "id": "report-non-utf8-rename",
+      "lane": "unit",
+      "command": "npx vitest run test/report-unreadable.test.ts -t 'sees a rename between two names'",
+      "covers": [
+        "src/core/git.ts",
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "test/report-unreadable.test.ts"
+      ],
+      "failFirst": {
+        "commit": "d3dc441d5860784851cdec43ac93e05ba4990d06",
+        "at": "2026-12-09T06:33:59.039Z",
+        "break": "hashes the escaped name as UTF-8",
+        "expect": "Uncommitted files changed after these ran",
+        "content": "sha256:b50ec891054256886d9380a6cb0f55e6a2e92b1f4dd2dfbdf298bc26a88059de"
+      }
+    },
+    {
+      "id": "report-non-utf8-submodule",
+      "lane": "unit",
+      "command": "npx vitest run test/report-unreadable.test.ts -t \"submodule's name is not UTF-8\"",
+      "covers": [
+        "src/core/git.ts",
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "test/report-unreadable.test.ts"
+      ],
+      "failFirst": {
+        "commit": "d3dc441d5860784851cdec43ac93e05ba4990d06",
+        "at": "2026-12-09T06:31:38.024Z",
+        "break": "stops counting submodules va cannot run git in",
+        "expect": "1 uncommitted submodule has a name",
+        "content": "sha256:b50ec891054256886d9380a6cb0f55e6a2e92b1f4dd2dfbdf298bc26a88059de"
       }
     },
     {

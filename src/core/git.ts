@@ -61,6 +61,70 @@ function git(cwd: string, args: string[], opts: { maxBuffer?: number; env?: Node
   }
 }
 
+// ignoreBOM: a name can start with U+FEFF, which is part of the name, not a byte order mark.
+const strictUtf8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
+
+/** How many bytes the UTF-8 sequence at `i` takes, or 0 when the bytes there are not valid UTF-8. */
+function utf8Length(b: Buffer, i: number): number {
+  const c = b[i]!;
+  if (c < 0x80) return 1;
+  const n = c >= 0xc2 && c <= 0xdf ? 2 : c >= 0xe0 && c <= 0xef ? 3 : c >= 0xf0 && c <= 0xf4 ? 4 : 0;
+  if (!n || i + n > b.length) return 0;
+  for (let k = 1; k < n; k++) if ((b[i + k]! & 0xc0) !== 0x80) return 0;
+  const c1 = b[i + 1]!;
+  // Overlong forms, UTF-16 surrogates, and code points past U+10FFFF are not valid UTF-8.
+  if ((c === 0xe0 && c1 < 0xa0) || (c === 0xed && c1 > 0x9f) || (c === 0xf0 && c1 < 0x90) || (c === 0xf4 && c1 > 0x8f)) return 0;
+  return n;
+}
+
+/**
+ * A file name git printed, as a string that keeps it exactly. Linux allows a name that is not UTF-8; each
+ * byte of it that does not decode becomes a lone surrogate, U+DC80 to U+DCFF, as Python's surrogateescape
+ * does. No valid UTF-8 decodes to a lone surrogate, so the name never equals another file's, and nameBytes
+ * gives back its bytes. Read as plain UTF-8, every such byte would become U+FFFD, the name would match no
+ * file on disk, and two names would read as one.
+ */
+export function decodeName(bytes: Buffer): string {
+  try {
+    return strictUtf8.decode(bytes);
+  } catch {
+    let out = "";
+    for (let i = 0; i < bytes.length; ) {
+      const n = utf8Length(bytes, i);
+      out += n ? bytes.toString("utf8", i, i + n) : String.fromCharCode(0xdc00 + bytes[i]!);
+      i += n || 1;
+    }
+    return out;
+  }
+}
+
+/** A lone surrogate that decodeName made from a byte: a low surrogate with no high one before it. */
+const ESCAPED_BYTE = /(?<![\uD800-\uDBFF])[\uDC80-\uDCFF]/;
+
+/** Whether decodeName kept bytes of the name that are not UTF-8. */
+export function hasRawBytes(name: string): boolean {
+  return ESCAPED_BYTE.test(name);
+}
+
+/** The bytes of a name decodeName made. */
+export function nameBytes(name: string): Buffer {
+  if (!hasRawBytes(name)) return Buffer.from(name, "utf8");
+  const parts: Buffer[] = [];
+  for (const ch of name) {
+    const c = ch.charCodeAt(0);
+    parts.push(ch.length === 1 && c >= 0xdc80 && c <= 0xdcff ? Buffer.from([c - 0xdc00]) : Buffer.from(ch, "utf8"));
+  }
+  return Buffer.concat(parts);
+}
+
+/**
+ * The path of a file git named under `cwd`, for node:fs. Node writes a string path as UTF-8, so a name
+ * with bytes that are not UTF-8 goes as a Buffer of its exact bytes.
+ */
+export function namePath(cwd: string, name: string): string | Buffer {
+  return hasRawBytes(name) ? Buffer.concat([Buffer.from(`${resolve(cwd)}/`), nameBytes(name)]) : join(cwd, name);
+}
+
 /**
  * git's NUL-separated output, one string per entry. Read as bytes with no size cap and split before
  * decoding: git status in a repo with hundreds of thousands of files can print more than any fixed buffer,
@@ -78,7 +142,7 @@ function gitList(cwd: string, args: string[], env?: NodeJS.ProcessEnv, strict = 
   for (let start = 0; start < out.length; ) {
     const nul = out.indexOf(0, start);
     const end = nul === -1 ? out.length : nul;
-    if (end > start) entries.push(out.toString("utf8", start, end));
+    if (end > start) entries.push(decodeName(out.subarray(start, end)));
     start = end + 1;
   }
   return entries;
@@ -106,7 +170,8 @@ export function isGitRepo(cwd: string): boolean {
   try {
     return execGit(args, { cwd, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim() === "true";
   } catch (e) {
-    if (/not a git repository/i.test((e as { stderr?: Buffer | string }).stderr?.toString() ?? "") || !gitFolderAbove(cwd)) return false;
+    // spawn gives ENOENT for a working folder that does not exist, as for a git that is not installed.
+    if (/not a git repository/i.test((e as { stderr?: Buffer | string }).stderr?.toString() ?? "") || !existsSync(cwd) || !gitFolderAbove(cwd)) return false;
     throw readError(cwd, args, e);
   }
 }
@@ -406,19 +471,40 @@ export function treeBlobs(cwd: string, ref: string, opts: { strict?: boolean } =
  */
 export const UNREADABLE = "unreadable";
 
-/** Blob ids for files on disk, in order. A file git cannot open gets UNREADABLE instead of failing the rest. */
+/**
+ * A name in git's C-quoted form, which git unquotes when it reads a path from stdin: a quote and a
+ * backslash escaped, and every other byte outside printable ASCII, a newline too, as an octal escape.
+ */
+function cQuoted(name: string): Buffer {
+  const out: number[] = [0x22];
+  for (const b of nameBytes(name)) {
+    if (b === 0x22 || b === 0x5c) out.push(0x5c, b);
+    else if (b < 0x20 || b >= 0x7f) out.push(0x5c, ...Buffer.from(b.toString(8).padStart(3, "0")));
+    else out.push(b);
+  }
+  out.push(0x22);
+  return Buffer.from(out);
+}
+
+/**
+ * Blob ids for files on disk, in order. A file git cannot open gets UNREADABLE instead of failing the rest.
+ * Paths go as arguments, so a name with a newline in it stays one path. Node passes arguments as UTF-8, so
+ * a name that is not UTF-8 goes on stdin, C-quoted, which keeps every byte.
+ */
 function hashObjects(cwd: string, paths: string[], env?: NodeJS.ProcessEnv): string[] {
-  // Paths go as arguments, not one per line on stdin, so a name with a newline in it stays one path.
+  const run = (args: string[], input?: Buffer): string[] => gitOrThrow(cwd, ["hash-object", ...args], input, env).trim().split("\n");
+  const one = (path: string): string => {
+    try {
+      return hasRawBytes(path) ? run(["--stdin-paths"], Buffer.concat([cQuoted(path), Buffer.from("\n")]))[0]! : run(["--", path])[0]!;
+    } catch {
+      return UNREADABLE;
+    }
+  };
+  if (paths.some(hasRawBytes)) return paths.map(one);
   try {
-    return gitOrThrow(cwd, ["hash-object", "--", ...paths], undefined, env).trim().split("\n");
+    return run(["--", ...paths]);
   } catch {
-    return paths.map((path) => {
-      try {
-        return gitOrThrow(cwd, ["hash-object", "--", path], undefined, env).trim();
-      } catch {
-        return UNREADABLE;
-      }
-    });
+    return paths.map(one);
   }
 }
 
@@ -449,7 +535,7 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
   for (const path of changed) {
     let stat;
     try {
-      stat = lstatSync(join(cwd, path));
+      stat = lstatSync(namePath(cwd, path));
     } catch {
       byPath.delete(path);
       continue;
@@ -458,6 +544,11 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
       // A submodule's entry is the commit it has checked out. One git lists as changed but cannot read
       // would otherwise keep the commit the index records.
       if (byPath.get(path)?.mode === "160000") {
+        // va cannot run git in a folder whose name it cannot pass as text: its commit is unknown.
+        if (hasRawBytes(path)) {
+          byPath.set(path, { path, mode: "160000", id: UNREADABLE });
+          continue;
+        }
         const sub = join(cwd, path);
         const args = ["rev-parse", "--verify", "HEAD^{commit}"];
         let head: string;
@@ -472,7 +563,7 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
     }
     if (stat.isSymbolicLink()) {
       // Git stores a link's target text as its blob.
-      const id = gitOrThrow(cwd, ["hash-object", "--stdin"], readlinkSync(join(cwd, path))).trim();
+      const id = gitOrThrow(cwd, ["hash-object", "--stdin"], readlinkSync(namePath(cwd, path), { encoding: "buffer" })).trim();
       byPath.set(path, { path, mode: "120000", id });
       continue;
     }

@@ -3,7 +3,7 @@ import { constants as bufferConstants } from "node:buffer";
 import { hostname } from "node:os";
 import { join, resolve, relative, extname, basename, dirname, isAbsolute, posix, sep } from "node:path";
 import { createHash, createHmac, randomBytes } from "node:crypto";
-import { currentBranch, dirtyFiles, headCommit, isGitRepo, treeBlobs, worktreeBlobs } from "./git.js";
+import { currentBranch, dirtyFiles, hasRawBytes, headCommit, isGitRepo, nameBytes, namePath, treeBlobs, worktreeBlobs } from "./git.js";
 import { execGit, pidAlive, tail, type CommandResult, passed } from "./exec.js";
 import { artifactKind, HEAD_BYTES, keepingOf, MASK_LIMIT, maskedText, nameRefusal, TOO_LARGE, type Refusal } from "./keep.js";
 import { readFile, readFileText } from "./files.js";
@@ -19,8 +19,8 @@ export interface Checkout {
   /** A fingerprint of those changes, so two moments with the same count can still be told apart. Absent when there were none. */
   changes?: string;
   /**
-   * How many uncommitted files have a name that is not UTF-8. git lists names as bytes and va reads them as
-   * text, so it cannot open those files to see whether they changed. Absent when there are none.
+   * How many uncommitted submodules have a name that is not UTF-8. va cannot run git in a folder it cannot
+   * name as text, so it cannot see whether one changed. Absent when there are none.
    */
   unreadable?: number;
   /** A fingerprint of the files on disk that a check's result can depend on (see filesOf). Absent outside git. */
@@ -701,14 +701,15 @@ function changesFingerprint(repo: string, paths: string[]): string | undefined {
   const hash = createHash("sha256");
   let budget = CHANGES_BYTES;
   for (const path of [...paths].sort()) {
-    const abs = join(repo, path);
+    // The exact bytes of a name that is not UTF-8, so its file is found and two such names stay apart.
+    const abs = namePath(repo, path);
     let state: string;
     try {
       const st = lstatSync(abs);
       if (st.isSymbolicLink()) state = `link ${readlinkSync(abs)}`;
       else if (st.isDirectory()) {
         // A submodule: its checked-out commit and its own uncommitted changes.
-        const sub = existsSync(join(abs, ".git")) ? checkedOut(abs) : undefined;
+        const sub = typeof abs === "string" && existsSync(join(abs, ".git")) ? checkedOut(abs) : undefined;
         state = sub ? `submodule ${sub.head ?? "none"} ${sub.changes ?? "clean"}` : "folder";
       } else if (st.size <= budget) {
         budget -= st.size;
@@ -717,7 +718,8 @@ function changesFingerprint(repo: string, paths: string[]): string | undefined {
     } catch {
       state = "deleted";
     }
-    hash.update(`${path}\0${state}\n`);
+    hash.update(nameBytes(path));
+    hash.update(`\0${state}\n`);
   }
   return `sha256:${hash.digest("hex")}`;
 }
@@ -744,7 +746,10 @@ function filesOf(blobs: Blob[], inside: (b: Blob) => string): { code: string; no
   for (const b of [...blobs].sort((x, y) => (x.path < y.path ? -1 : x.path > y.path ? 1 : 0))) {
     if (isVerifyState(b.path)) continue;
     if (isAgentNote(b.path)) notes[b.path] = `${b.mode} ${b.id}`;
-    else hash.update(`${b.path}\0${b.mode} ${b.id}${inside(b)}\n`);
+    else {
+      hash.update(nameBytes(b.path));
+      hash.update(`\0${b.mode} ${b.id}${inside(b)}\n`);
+    }
   }
   return { code: `sha256:${hash.digest("hex")}`, notes };
 }
@@ -752,6 +757,8 @@ function filesOf(blobs: Blob[], inside: (b: Blob) => string): { code: string; no
 /** A submodule's own uncommitted changes, which the commit it has checked out leaves out. */
 function submoduleChanges(repo: string, b: Blob): string {
   if (b.mode !== "160000") return "";
+  // va cannot run git in a folder whose name is not UTF-8; checkedOut counts it as unknown (unhashable).
+  if (hasRawBytes(b.path)) return " unknown";
   const sub = join(repo, b.path);
   return ` ${(isGitRepo(sub) && changesFingerprint(sub, uncommittedPaths(sub))) || "clean"}`;
 }
@@ -790,34 +797,19 @@ export function checkIds(entries: Entry[]): string[] {
  * is a branch but no commit; outside git there is neither.
  */
 /**
- * How many uncommitted files, outside .verify/, have a name that is not valid UTF-8, judged from the bytes
- * git prints. A valid name can hold U+FFFD itself, so a decoded name that contains it is only a reason to
- * look: git is asked again only then.
+ * How many uncommitted paths, outside .verify/, va cannot fingerprint: a folder whose name is not UTF-8,
+ * which git lists for a submodule. va reads such a file by its exact bytes (decodeName), but it can run
+ * git only in a folder it can name as text, so a change inside that submodule would not show.
  */
-function invalidNames(repo: string, paths: string[]): number {
-  if (!paths.some((p) => p.includes("\uFFFD"))) return 0;
-  let out: Buffer;
-  try {
-    out = execGit(["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames"], { cwd: repo, stdio: ["ignore", "pipe", "ignore"], maxBuffer: Infinity });
-  } catch {
-    return 0;
-  }
-  const strict = new TextDecoder("utf-8", { fatal: true });
-  let n = 0;
-  for (let start = 0; start < out.length; ) {
-    const nul = out.indexOf(0, start);
-    const end = nul === -1 ? out.length : nul;
-    // Each entry is "XY path".
-    const name = out.subarray(start + 3, end);
-    start = end + 1;
-    if (name.subarray(0, VERIFY_DIR.length + 1).toString("latin1") === `${VERIFY_DIR}/`) continue;
+function unhashable(repo: string, paths: string[]): number {
+  return paths.filter((p) => {
+    if (!hasRawBytes(p)) return false;
     try {
-      strict.decode(name);
+      return lstatSync(namePath(repo, p)).isDirectory();
     } catch {
-      n++;
+      return false;
     }
-  }
-  return n;
+  }).length;
 }
 
 export function checkedOut(repo: string): Checkout {
@@ -825,10 +817,9 @@ export function checkedOut(repo: string): Checkout {
   const paths = uncommittedPaths(repo);
   const changes = changesFingerprint(repo, paths);
   const head = headCommit(repo);
-  // A name that is not UTF-8 reads back as another name, with U+FFFD where its bytes were, and no file is
-  // there. Such a file's changes cannot be seen, so the code now matches no earlier fingerprint, and no
-  // result counts as recorded on it (freshness.ts).
-  const unreadable = invalidNames(repo, paths);
+  // A file va cannot fingerprint by content: its changes cannot be seen, so the code now matches no
+  // earlier fingerprint, and no result counts as recorded on it (freshness.ts).
+  const unreadable = unhashable(repo, paths);
   const unseen = unreadable ? ` unreadable ${randomBytes(8).toString("hex")}` : "";
   const out: Checkout = {
     head,

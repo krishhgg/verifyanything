@@ -118,6 +118,13 @@ describe("a repository git refuses to read", () => {
     expect(isGitRepo(tempDir())).toBe(false);
   });
 
+  // spawn reports a missing working folder as ENOENT, the code it gives when git is not installed.
+  it("is no repository at a folder that does not exist, inside a repository or not", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    expect(isGitRepo(join(repo, "gone"))).toBe(false);
+    expect(isGitRepo(join(tempDir(), "gone"))).toBe(false);
+  });
+
   it("va run refuses to record a run as outside git", () => {
     const repo = refused();
     const r = va(repo, "run", "--", "true");
