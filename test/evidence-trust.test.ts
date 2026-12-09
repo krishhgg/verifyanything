@@ -57,7 +57,7 @@ describe("a run folder that came with the repo", () => {
     expect(md).not.toContain(RID);
     expect(md).not.toContain("npm test");
     expect(readFileSync(join(outside, "victim-file.txt"), "utf8")).toBe("precious content\n");
-    expect(() => buildReport(repo, { runId: RID })).toThrow(`Run ${RID} has no seal from va in this repository, so va will not use it as evidence`);
+    expect(() => buildReport(repo, { runId: RID })).toThrow(`Run ${RID} has no seal from va in this repository on this machine, so va will not use it as evidence`);
     await runAndRecord(repo, { command: "echo real", name: "real" });
     expect(buildReport(repo).markdown).toContain("| real: `echo real` | pass |");
   });

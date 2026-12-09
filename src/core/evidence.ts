@@ -1,6 +1,6 @@
 import { closeSync, constants, type Stats, copyFileSync, existsSync, fstatSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { constants as bufferConstants } from "node:buffer";
-import { hostname } from "node:os";
+import { homedir, hostname } from "node:os";
 import { join, resolve, relative, extname, basename, dirname, isAbsolute, posix, sep } from "node:path";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { assertNoBreakOnDisk } from "./canFail.js";
@@ -485,33 +485,45 @@ export function writeFileAtomic(repoInput: string, path: string, text: string): 
   }
 }
 
-/** The seal key for each repo, read once per process. */
-const sealKeys = new Map<string, Buffer | null>();
+// What a run's seal proves, and what it does not.
+//
+// va seals each run it starts with an HMAC of the run's id and start time, under a key that belongs to this
+// person on this machine (in their own state folder, outside every repository), mixed with a random key in
+// this clone's git folder and the real path of that folder. A run folder counts as evidence only when its
+// seal matches, so a run that came from anywhere else does not count: one committed or shipped in a source
+// archive, one in a copy of the repo made with its .git (a tarball, a zip, rsync, cp -r) on another machine
+// or by another person, and one copied into another clone or a copy of this one at another path.
+//
+// The seal does not prove the results in a run are true. It covers the run, not each entry, and anyone who
+// can act as this person on this machine can read the key and edit an entry or seal a run of their own.
+// It is a mark of where va recorded the run, not a signature someone else could check.
+
+/** The keys that seal runs, by file, read once per process. */
+const keyFiles = new Map<string, Buffer>();
+
+/** Where this person's own va state lives: under VA_HOME's state folder, XDG_STATE_HOME, LOCALAPPDATA on Windows, or ~/.local/state. */
+export function userStateDir(): string {
+  if (process.env.VA_HOME) return join(resolve(process.env.VA_HOME), ".local", "state", "verifyanything");
+  const xdg = process.env.XDG_STATE_HOME;
+  if (xdg && isAbsolute(xdg)) return join(xdg, "verifyanything");
+  if (process.platform === "win32" && process.env.LOCALAPPDATA) return join(process.env.LOCALAPPDATA, "verifyanything");
+  return join(homedir(), ".local", "state", "verifyanything");
+}
 
 /**
- * The key that seals the runs va makes in this repository: random bytes kept in git's own folder, which a
- * clone, a submodule, or a source archive never brings, and which every worktree of the repo shares. A run
- * folder that came with the repo has no seal this key makes, so va does not take it as evidence it
- * recorded. Undefined outside git, where va cannot tell the two apart.
+ * The 32 random bytes in `file`, made on first use. The key appears whole or not at all: written to a temp
+ * file, then linked into place. A key va cannot load fails closed: without it va could not tell its runs
+ * from shipped ones.
  */
-function sealKey(repo: string): Buffer | undefined {
-  const known = sealKeys.get(repo);
-  if (known !== undefined) return known ?? undefined;
-  let gitDir: string;
-  try {
-    gitDir = resolve(repo, execGit(["rev-parse", "--git-common-dir"], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim());
-  } catch {
-    sealKeys.set(repo, null); // Not a git repository.
-    return undefined;
-  }
-  // In git, a key va cannot load fails closed: without it va could not tell its runs from shipped ones.
-  // The key appears whole or not at all: written to a temp file, then linked into place.
-  const file = join(gitDir, "verifyanything-run-key");
+function keyIn(file: string, what: string, fix: string): Buffer {
+  const known = keyFiles.get(file);
+  if (known) return known;
   let text: string;
   try {
     if (!existsSync(file)) {
+      mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
       const tmp = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
-      writeFileSync(tmp, randomBytes(32).toString("hex"), { flag: "wx" });
+      writeFileSync(tmp, randomBytes(32).toString("hex"), { flag: "wx", mode: 0o600 });
       try {
         linkSync(tmp, file);
       } catch (e) {
@@ -522,18 +534,53 @@ function sealKey(repo: string): Buffer | undefined {
     }
     text = readFileSync(file, "utf8").trim();
   } catch (e) {
-    throw new Error(`va could not create or read ${file}, the key that marks the runs it makes in this repository (${(e as Error).message}). Make git's folder writable, then rerun.`);
+    throw new Error(`va could not create or read ${file}, ${what} (${(e as Error).message}). ${fix}`);
   }
   if (!/^[0-9a-f]{64}$/.test(text)) {
     throw new Error(`${file} is not a key va wrote. Delete it and rerun; the runs va made before then will no longer count as evidence.`);
   }
   const key = Buffer.from(text, "hex");
-  sealKeys.set(repo, key);
+  keyFiles.set(file, key);
   return key;
 }
 
-function sealOf(key: Buffer, runId: string, startedAt: string): string {
-  return createHmac("sha256", key).update(`${runId}\0${startedAt}`).digest("hex");
+/** This clone's part of the seal for each repo: git's folder, by its real path, read once per process. */
+const clones = new Map<string, { gitDir: string } | null>();
+
+/** The key that seals the runs va makes in this repository, or undefined outside git, where va cannot tell its runs from shipped ones. */
+interface SealKey {
+  /** This person's key on this machine. */
+  user: Buffer;
+  /** The random key in this clone's git folder, which every worktree of the clone shares. */
+  clone: Buffer;
+  /** The real path of this clone's git folder. */
+  gitDir: string;
+}
+
+function sealKey(repo: string): SealKey | undefined {
+  let known = clones.get(repo);
+  if (known === undefined) {
+    try {
+      const gitDir = resolve(repo, execGit(["rev-parse", "--git-common-dir"], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim());
+      known = { gitDir: realpathSync.native(gitDir) };
+    } catch {
+      known = null; // Not a git repository.
+    }
+    clones.set(repo, known);
+  }
+  if (!known) return undefined;
+  const clone = keyIn(join(known.gitDir, "verifyanything-run-key"), "the key that marks the runs it makes in this repository", "Make git's folder writable, then rerun.");
+  const state = userStateDir();
+  const user = keyIn(
+    join(state, "run-seal-key"),
+    "your key that marks the runs va makes on this machine",
+    `Make ${state} writable, or set XDG_STATE_HOME to a folder you can write, then rerun.`,
+  );
+  return { user, clone, gitDir: known.gitDir };
+}
+
+function sealOf(key: SealKey, runId: string, startedAt: string): string {
+  return createHmac("sha256", key.user).update(`va-run-seal-2\0${key.clone.toString("hex")}\0${key.gitDir}\0${runId}\0${startedAt}`).digest("hex");
 }
 
 /**
@@ -551,7 +598,7 @@ function runRefusal(repo: string, runId: string, info: RunInfo | undefined): str
     }
   }
   const key = sealKey(repo);
-  if (key && info && (typeof info.seal !== "string" || info.seal !== sealOf(key, runId, String(info.startedAt)))) return `Run ${runId} has no seal from va in this repository`;
+  if (key && info && (typeof info.seal !== "string" || info.seal !== sealOf(key, runId, String(info.startedAt)))) return `Run ${runId} has no seal from va in this repository on this machine`;
   return undefined;
 }
 
@@ -978,7 +1025,7 @@ export function noRun(repoInput: string, runId: string): string {
     }
   }
   return why
-    ? `${why}, so va will not use it as evidence: it may have come with the repo, as a submodule or in an archive. Record new evidence with va run, va attach, or va note.`
+    ? `${why}, so va will not use it as evidence: it may have come with the repo (as a submodule, in an archive, or in a copy made on another machine or at another path), or the repo moved since. Record new evidence with va run, va attach, or va note.`
     : `No run "${runId}".`;
 }
 

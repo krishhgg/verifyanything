@@ -1864,6 +1864,25 @@
       }
     },
     {
+      "id": "evidence-seal",
+      "lane": "unit",
+      "command": "npx vitest run test/evidence-seal.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "test/evidence-seal.test.ts",
+        "test/global-setup.ts"
+      ],
+      "proves": "a run counts as evidence only for the person, machine, and clone path that recorded it: a run shipped with the repo's .git to another machine, even unpacked at the same path, or copied to another path on this machine, is refused, and new results start their own run",
+      "failFirst": {
+        "commit": "a3b2f2064deb7fe8ae00187984c32038602e5549",
+        "at": "2026-12-09T09:46:11.021Z",
+        "break": "evidence.ts from origin/main, whose seal key lives in .git and travels with a copy",
+        "expect": "to be undefined",
+        "content": "sha256:c91a48f7bb550302b0178851b0089d20e6d6ed77daed7528716daade4c702d01",
+        "command": "npx vitest run test/evidence-seal.test.ts"
+      }
+    },
+    {
       "id": "evidence-trust",
       "lane": "unit",
       "command": "npx vitest run test/evidence-trust.test.ts",
