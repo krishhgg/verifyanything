@@ -4672,6 +4672,25 @@
       }
     },
     {
+      "id": "seal-agent-env",
+      "lane": "unit",
+      "command": "npx vitest run test/evidence-seal.test.ts -t 'only PATH and HOME'",
+      "covers": [
+        "src/core/evidence.ts",
+        "test/evidence-seal.test.ts"
+      ],
+      "proves": "a run the CLI recorded counts for an MCP server started with only PATH and HOME, even when the person's shell sets XDG_STATE_HOME and VA_HOME",
+      "expect": "to contain 'seen in the browser'",
+      "failFirst": {
+        "commit": "b778b1b64eb417ab44478095f848cc773f0b4be3",
+        "at": "2026-12-09T13:26:16.002Z",
+        "break": "the seal key follows XDG_STATE_HOME and VA_HOME",
+        "expect": "to contain 'seen in the browser'",
+        "content": "sha256:7c62bc8b00776b44b8971257768c4f9dcbd84d8a94c3459680285ddbdb2bd014",
+        "command": "npx vitest run test/evidence-seal.test.ts -t 'only PATH and HOME'"
+      }
+    },
+    {
       "id": "secrets",
       "lane": "unit",
       "command": "npx vitest run test/secrets.test.ts",
