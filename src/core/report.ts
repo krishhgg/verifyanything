@@ -2,7 +2,7 @@ import { loadRegistry } from "./checks.js";
 import { resolve } from "node:path";
 import { maskSecrets } from "./secrets.js";
 import { bare, clause, trimEndWhile } from "./text.js";
-import { addEntry, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, loadRun, newEntryId, noRun, readEntries, runFile, showsBug, startRun, withStateLock, writeRunFile, type Checkout, type Entry, type RunInfo } from "./evidence.js";
+import { addEntry, assertNoteText, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, loadRun, newEntryId, noRun, readEntries, runFile, showsBug, startRun, withStateLock, writeRunFile, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 import { filesKey, isCurrent, standing, type Recorded, type Standing } from "./freshness.js";
 
 export { checkedOut };
@@ -402,6 +402,9 @@ export function closeLine(r: BuiltReport, close: boolean | undefined): string {
 
 export function buildReport(repoInput: string, opts: ReportOptions = {}): BuiltReport {
   const repo = resolve(repoInput);
+  // Before anything is written, so a blank gap changes nothing.
+  for (const text of opts.notVerified ?? []) assertNoteText(text, "A not-verified entry");
+  for (const text of opts.findings ?? []) assertNoteText(text, "A finding");
   // The notes, the report, and the close happen under the state lock, so an entry recorded meanwhile goes
   // either into this report or into the next run, never into this run after its report.
   return withStateLock(repo, () => writeReport(repo, opts));

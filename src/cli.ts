@@ -797,7 +797,7 @@ async function main(argv: string[]): Promise<void> {
       const { values, positionals } = parse(rest, { kind: { type: "string" } }, { positionals: Infinity });
       const kind = (values.kind ?? "not-verified") as "not-verified" | "finding" | "note";
       if (!["not-verified", "finding", "note"].includes(kind)) die("--kind must be not-verified, finding, or note");
-      if (!positionals.length) die("Usage: va note <text> [--kind not-verified|finding|note]");
+      if (!positionals.join(" ").trim()) die("Usage: va note <text> [--kind not-verified|finding|note]. The text must not be empty.");
       const e = recordNote(repoFrom(values), kind, positionals.join(" "));
       // A note is a gap unless it says otherwise, so a skipped check is never left out of the report.
       const section = { "not-verified": "Not verified", finding: "Findings", note: "Notes" }[kind];
@@ -811,6 +811,7 @@ async function main(argv: string[]): Promise<void> {
         close: { type: "boolean" },
         run: { type: "string" },
       });
+      if ([...(values["not-verified"] ?? []), ...(values.finding ?? [])].some((t) => !t.trim())) die("--not-verified and --finding need text. Write what was not verified, or the finding.");
       const r = buildReport(repoFrom(values), { runId: values.run, notVerified: values["not-verified"], findings: values.finding, close: values.close });
       const closed = closeLine(r, values.close);
       out({ path: r.path, markdown: r.markdown, entries: r.entries, ...(r.next ? { next: r.next } : {}) }, Boolean(values.json), () => `${showLines(r.markdown)}\n${dim(`Written to ${show(r.path)}`)}${closed ? `\n${show(closed)}` : ""}`);

@@ -6,6 +6,7 @@ import { currentBranch, dirtyFiles, headCommit, isGitRepo, treeBlobs, worktreeBl
 import { execGit, tail, type CommandResult, passed } from "./exec.js";
 import { artifactKind, HEAD_BYTES, keepingOf, MASK_LIMIT, maskedText, nameRefusal, TOO_LARGE, type Refusal } from "./keep.js";
 import { readFileText } from "./files.js";
+import { maskSecrets } from "./secrets.js";
 import { isVerifyState, VERIFY_DIR } from "./verifyDir.js";
 
 /** The code checked out at one moment: a commit and branch, and the uncommitted changes on top of them. */
@@ -1043,7 +1044,11 @@ export function recordArtifact(
   // What attach keeps follows src/core/keep.ts: credential files and data va cannot read are refused,
   // images and video are kept as they are, and text is kept with credentials masked, as the report shows them.
   const refused = (r: Refusal): Error => new Error(`Refused to keep ${shown}. ${r.why} ${r.instead}`);
-  const byName = nameRefusal(real);
+  // Folders above the repo say nothing about a file in it: a repo can sit under ~/.codex/worktrees. A file
+  // outside the repo is judged by its whole path.
+  const rel = relative(realpathSync(repo), real);
+  const outside = isAbsolute(rel) || rel === ".." || rel.startsWith(`..${sep}`);
+  const byName = nameRefusal(outside ? real : rel);
   if (byName) throw refused(byName);
   const keeping = keepingOf(readHead(real, HEAD_BYTES), real);
   if ("refuse" in keeping) throw refused(keeping.refuse);
@@ -1060,14 +1065,14 @@ export function recordArtifact(
   if (copy) writeFileSync(staged, copy.data);
   else copyFileSync(real, staged);
   try {
-    const rel = relative(realpathSync(repo), real);
-    const outside = isAbsolute(rel) || rel === ".." || rel.startsWith(`..${sep}`);
     return addEntryToCurrentRun(repo, (run): ArtifactEntry => {
       // Number the copy after the files already there. Every writer holds the lock, so the name is free.
       let name: string;
       let dest: string;
       for (let n = readdirSync(join(run.dir, "artifacts")).length + 1; ; n++) {
-        name = `${String(n).padStart(2, "0")}-${slugify(opts.label)}${storedExtension(real)}`;
+        // The name reaches the report's links, the PR, and the pushed branch, so a credential in the label
+        // is masked before the slug is made, as the label is everywhere it is shown.
+        name = `${String(n).padStart(2, "0")}-${slugify(maskSecrets(opts.label))}${storedExtension(real)}`;
         dest = join(run.dir, "artifacts", name);
         if (!existsSync(dest)) break;
       }
@@ -1092,7 +1097,13 @@ export function recordArtifact(
   }
 }
 
+/** Refuses a note with no text: the report would list a gap or a finding that says nothing. */
+export function assertNoteText(text: string, what = "A note"): void {
+  if (!text.trim()) throw new Error(`${what} is empty. Write what was not verified, the finding, or the note.`);
+}
+
 export function recordNote(repoInput: string, kind: NoteEntry["kind"], text: string): NoteEntry {
+  assertNoteText(text);
   // Under the state lock, like every other entry, so a note never lands in a run after its report.
   return addEntryToCurrentRun(repoInput, (): NoteEntry => ({ type: "note", id: newEntryId(), at: new Date().toISOString(), kind, text })).entry;
 }

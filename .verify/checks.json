@@ -58,6 +58,26 @@
       }
     },
     {
+      "id": "attach-names",
+      "lane": "unit",
+      "command": "npx vitest run test/attach-names.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/keep.ts",
+        "src/core/report.ts",
+        "src/cli.ts",
+        "test/attach-names.test.ts"
+      ],
+      "proves": "a credential in an attach label never reaches the stored file name, the report's links, or the pushed branch; a repo under a folder such as .codex or .auth can attach files, while the repo's own .auth folder is still refused; blank notes are refused by record_note, the report, and the CLI with exit 2",
+      "failFirst": {
+        "commit": "d7b4792db02532aac2623cd961de07a00431d6c7",
+        "at": "2026-12-06T12:55:25.684Z",
+        "break": "the stored name slugs the raw label, as before",
+        "expect": "holds no credential the label carried",
+        "content": "sha256:d1b30ae424f82d05fc068a933a654817a7f9e4bc9d313125208747c88926fe3c"
+      }
+    },
+    {
       "id": "attach-policy",
       "lane": "unit",
       "command": "npx vitest run test/attach-policy.test.ts",
