@@ -51,6 +51,10 @@ describe("a plural secret name", () => {
     expect(maskSecrets("secrets: [db_password, [db_token]]")).toBe("secrets: [db_password, [***]]");
     expect(maskSecrets("secrets: [a: db_password]")).toBe("secrets: [a: ***]");
     expect(maskSecrets('secrets: ["a": db_password]')).toBe('secrets: ["a": ***]');
+    // In a YAML block too: only the list's own items, not items under a key or a deeper list.
+    expect(maskSecrets("secrets:\n  password:\n    - my_password_123\n")).toBe("secrets:\n  password:\n    - ***\n");
+    expect(maskSecrets("secrets:\n  - db_password\n  - nested:\n      - db_token\n")).toBe("secrets:\n  - db_password\n  - nested:\n      - ***\n");
+    expect(maskSecrets("secrets:\n  - - db_password\n")).toBe("secrets:\n  - - ***\n");
     // A count is exempt only as the whole value, like any literal: words after it may be the credential.
     expect(maskSecrets("passwords: 2 rotated")).toBe("passwords: ***");
     const usage = '{"usage":{"prompt_tokens":12,"total_tokens":62}}';

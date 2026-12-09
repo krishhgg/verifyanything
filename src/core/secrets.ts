@@ -569,11 +569,23 @@ function nameSpans(text: string, spans: Span[]): void {
  */
 function nestedValues(text: string, from: number, to: number, spans: Span[], names = false): void {
   let p = from;
+  // The indent of the block's first line, and whether that line is a list item: only a list's own items,
+  // at that indent, may name a secret. A value under a key or in a deeper list is masked.
+  let top = -1;
+  let list = false;
   while (p < to) {
     const e = Math.min(lineEnd(text, p), to);
     let s = p;
     while (isSpace(text[s])) s++;
+    const indent = s - p;
+    const item = text[s] === "-" && isSpace(text[s + 1]);
+    if (top === -1 && s < e && text[s] !== "#") {
+      top = indent;
+      list = item;
+    }
+    let dashes = 0;
     while (text[s] === "-" && isSpace(text[s + 1])) {
+      dashes++;
       s++;
       while (isSpace(text[s])) s++;
     }
@@ -589,7 +601,8 @@ function nestedValues(text: string, from: number, to: number, spans: Span[], nam
         const hash = text.slice(s, e).search(/[ \t]#/);
         let end = hash === -1 ? e : s + hash;
         while (end > s && isSpace(text[end - 1])) end--;
-        if (!(names && !key && namesASecret(text.slice(s, end)))) addValue(spans, text, s, end);
+        const direct = list && indent === top && dashes === 1 && !key;
+        if (!(names && direct && namesASecret(text.slice(s, end)))) addValue(spans, text, s, end);
       }
     }
     p = e + (text[e] === "\r" ? 2 : 1);
