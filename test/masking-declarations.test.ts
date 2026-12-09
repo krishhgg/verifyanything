@@ -53,6 +53,12 @@ describe("a typed declaration of a credential", () => {
     expect(kept.maskedValues).toBe(masked.count);
   });
 
+  it("reads the word after a scheme as the value in prose", () => {
+    expect(maskSecrets("Received token: Bot abc123secret")).toBe("Received token: Bot ***");
+    expect(maskSecrets("Logged in with API key: Token abc123secret")).toBe("Logged in with API key: Token ***");
+    expect(maskSecrets("token: Bearer $TOKEN")).toBe("token: Bearer $TOKEN");
+  });
+
   it("still keeps prose and a value a quote closes", () => {
     for (const text of ["Error: invalid token: expired", "failed to refresh token: context deadline exceeded", "Password reset emails are sent. Token: none"]) expect(maskSecrets(text)).toBe(text);
     expect(maskSecrets('{"password":"hunter2","user":"ada"}')).toBe('{"password":"***","user":"ada"}');

@@ -469,22 +469,24 @@ function nameSpans(text: string, spans: Span[]): void {
     const word = text.slice(p, first);
     const nameWords = words(name).lower;
     if (name === "PWD" || (nameWords.at(-1) === "pwd" && /^(?:[/~]|[A-Za-z]:[\\/])/.test(word))) continue;
-    // name: Type = value, as TypeScript, Python, Kotlin, Swift, and Rust declare one: an = later on the line.
-    const declared = sep === ":" && /^[^=\n]*[^=!<>:\n]=(?![=>~])/.test(text.slice(p, Math.min(lineEnd(text, p), p + 200)));
-    // "invalid token: expired" is a sentence. A lone word after name: counts only where it looks like a credential.
-    if (sep === ":" && !quoted && !structural && (nameWords.length === 1 || phrase) && !declared && !looksLikeCredential(word)) continue;
-    // A reference or a literal that is the value ($TOKEN, true, none) names no credential; the rest of the
-    // line is left to the other rules.
-    if (!declared && word && (REFERENCE.test(word) || LITERAL.test(word))) {
-      re.lastIndex = Math.max(first, p + 1);
-      continue;
-    }
-    // A scheme word stays: X-Api-Key: Token abc.
+    // A scheme word stays, and the word after it is the value: X-Api-Key: Token abc, token: Bot abc.
     let start = p;
     if (SCHEMES.has(word.toLowerCase()) && isSpace(text[first])) {
       let q = first;
       while (isSpace(text[q])) q++;
       if (!isEol(text[q])) start = q;
+    }
+    const value = start === p ? word : text.slice(start, bareEnd(text, start, list));
+    // name: Type = value, as TypeScript, Python, Kotlin, Swift, and Rust declare one: an = later on the line.
+    // Only a short window is read, so a long line of names with no value stays linear.
+    const declared = sep === ":" && /^[^=\r\n]*[^=!<>:\r\n]=(?![=>~])/.test(text.slice(p, p + 200));
+    // "invalid token: expired" is a sentence. A lone word after name: counts only where it looks like a credential.
+    if (sep === ":" && !quoted && !structural && (nameWords.length === 1 || phrase) && !declared && !looksLikeCredential(value)) continue;
+    // A reference or a literal that is the value ($TOKEN, true, none) names no credential; the rest of the
+    // line is left to the other rules.
+    if (!declared && value && (REFERENCE.test(value) || LITERAL.test(value))) {
+      re.lastIndex = Math.max(start + value.length, p + 1);
+      continue;
     }
     let end: number;
     if (list) end = bareEnd(text, start, true);
