@@ -410,11 +410,11 @@
       ],
       "expect": "AssertionError: expected",
       "failFirst": {
-        "commit": "5dedfbdb93c3711cb80404c83a0c40b9412c685a",
-        "at": "2026-12-09T07:46:13.478Z",
-        "break": "edited src/core/canFail.ts",
+        "commit": "dfa12097c25841da413f4b583fe48ad0086168f2",
+        "at": "2026-12-09T08:19:44.110Z",
+        "break": "a symlink that leads nowhere stops the restore",
         "expect": "AssertionError: expected",
-        "content": "sha256:714a99aa5d18818b5478cb08bb508fae9d54d9d35514b3d82ad18db4494f92d8"
+        "content": "sha256:2bbd4d500028709d0399aaacd25f778ea0af0f4c1dc85aa6aca82021d45069e5"
       }
     },
     {

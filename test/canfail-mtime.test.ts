@@ -3,11 +3,11 @@
 // mtime at least one whole second past the content it replaces, and never one in the past.
 import { afterAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
-import { readFileSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { lstatSync, readFileSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { loadRegistry, upsertCheck } from "../src/core/checks.js";
-import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -39,8 +39,10 @@ describe("can-fail and file mtimes", () => {
     const broken = seen.find((s) => s.broken)!.mtimeMs;
     const restored = statSync(join(repo, "lib.txt")).mtimeMs;
     expect(readFileSync(join(repo, "lib.txt"), "utf8")).toBe("x = 1\n");
-    expect(broken).toBeGreaterThanOrEqual(original + 1000);
-    expect(restored).toBeGreaterThanOrEqual(broken + 1000);
+    // A timestamp goes through seconds as a float on its way to the filesystem, so it can read back a few
+    // nanoseconds short of the millisecond it was set to.
+    expect(broken).toBeGreaterThan(original + 999);
+    expect(restored).toBeGreaterThan(broken + 999);
     // Whole seconds, as a .pyc header stores them.
     expect(Math.floor(broken / 1000)).toBeGreaterThan(Math.floor(original / 1000));
     expect(Math.floor(restored / 1000)).toBeGreaterThan(Math.floor(broken / 1000));
@@ -59,6 +61,24 @@ describe("can-fail and file mtimes", () => {
     // A filesystem can round a timestamp down to its own granularity.
     expect(broken.mtimeMs).toBeGreaterThanOrEqual(start - 1000);
     expect(statSync(join(repo, "lib.txt")).mtimeMs).toBeGreaterThanOrEqual(broken.mtimeMs);
+  });
+});
+
+describe.skipIf(process.platform === "win32")("can-fail over a symlink that leads nowhere", () => {
+  it("puts the file back over a symlink to itself that the break wrote", async () => {
+    const repo = makeRepo({ "keep.txt": "keep\n" });
+    symlinkSync("loop", join(repo, "loop"));
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "a symlink to itself");
+    git(repo, "switch", "-q", "-c", "fix");
+    git(repo, "rm", "-q", "loop");
+    writeFileSync(join(repo, "loop"), "a file now\n");
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "a file");
+    const res = await checkCanFail(repo, { command: "node -e \"require('fs').readFileSync('loop')\"", againstRef: "main" });
+    expect(res.entry.restored).toBe(true);
+    expect(lstatSync(join(repo, "loop")).isFile()).toBe(true);
+    expect(readFileSync(join(repo, "loop"), "utf8")).toBe("a file now\n");
   });
 });
 

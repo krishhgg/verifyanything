@@ -598,11 +598,21 @@ function tempFor(abs: string, id: string): string {
  * seconds and the same size, and make rebuilds only what is older than its sources. A break that keeps the
  * size and lands in the same second as the content it replaces would leave a cache of the old content in
  * use: the broken run would run the original, or the restored code the break. Never earlier than now, so
- * make never skips a rebuild. Undefined when nothing is at `abs`.
+ * make never skips a rebuild. Undefined when nothing is at `abs`. Whole milliseconds rounded up, so the
+ * second the timestamp falls in stays later however the filesystem rounds it.
  */
 function laterMtime(abs: string): number | undefined {
-  const times = [lstatSync(abs, { throwIfNoEntry: false }), statSync(abs, { throwIfNoEntry: false })].filter((s) => s !== undefined).map((s) => s.mtimeMs);
-  return times.length ? Math.max(Date.now(), ...times.map((t) => t + 1000)) : undefined;
+  const times: number[] = [];
+  // A symlink's own mtime, and its target's. A symlink that leads nowhere, or to itself, has only its own.
+  for (const read of [lstatSync, statSync]) {
+    try {
+      const st = read(abs, { throwIfNoEntry: false });
+      if (st) times.push(st.mtimeMs);
+    } catch {
+      // ELOOP, or a target va cannot read.
+    }
+  }
+  return times.length ? Math.max(Date.now(), ...times.map((t) => Math.ceil(t) + 1000)) : undefined;
 }
 
 /**
