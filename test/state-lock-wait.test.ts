@@ -132,7 +132,9 @@ describe.skipIf(process.platform === "win32")("a state lock va did not write as 
     const repo = makeRepo({ "a.txt": "a\n" });
     mkdirSync(join(repo, ".verify", "runs"), { recursive: true });
     const lock = join(repo, ".verify", "runs", "state.lock");
-    const parent = spawn("sh", ["-c", "true & echo $!; exec sleep 60"], { stdio: ["ignore", "pipe", "ignore"] });
+    // The child must outlive the shell's exec: a `true` that exits first is reaped by the shell and never becomes
+    // a zombie. A short sleep exits after the exec, under `sleep 60`, which never reaps it.
+    const parent = spawn("sh", ["-c", "sleep 0.2 & echo $!; exec sleep 60"], { stdio: ["ignore", "pipe", "ignore"] });
     try {
       const pid = Number(await firstLine(parent));
       const until = Date.now() + 10_000;
