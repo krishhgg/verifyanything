@@ -229,7 +229,7 @@ describe("planPublish errors and plan", () => {
       files: ["REPORT.md"],
       artifacts: [],
       fingerprint: expect.stringMatching(/^[0-9a-f]{12}$/),
-      note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets. va masks credentials in REPORT.md and in text artifacts, in common formats, not every one; unmasked lists each artifact with what va did to it, for the person to look at.",
+      note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets. va masks credentials in REPORT.md and in text artifacts, in common formats, not every one; unmasked lists each file with what va did to it, for the person to look at, REPORT.md too when it quotes program output.",
       unmasked: [],
     });
   });

@@ -47,6 +47,20 @@ describe("a push the remote refuses", () => {
     expect(message).toContain("Invalid token");
   });
 
+  it("masks a key the remote prints over several lines, and the reason in brackets when no remote line gives one", () => {
+    const body = "MIIEowIBAAKCAQEAq7Zl9vR4tW8xY2pL7sK3dJ0mN5bV1cX6zQ4hG8fT2yU9iO3pA7sD";
+    const pem = ["remote: -----BEGIN RSA PRIVATE KEY-----", `remote: ${body}`, `remote: ${body.split("").reverse().join("")}`, "remote: -----END RSA PRIVATE KEY-----", " ! [remote rejected] b -> b (pre-receive hook declined)", ""].join("\n");
+    const message = pushFailure(pem, "origin", "b").message;
+    expect(message).toMatch(/^origin refused the push/);
+    expect(message).not.toContain(body);
+    expect(message).not.toContain(body.split("").reverse().join(""));
+    const bare = pushFailure(" ! [remote rejected] b -> b (invalid credential https://alice:my-password@example.com)\n", "origin", "b").message;
+    expect(bare).toMatch(/^origin refused the push: invalid credential/);
+    expect(bare).not.toContain("my-password");
+    const token = pushFailure(" ! [remote rejected] b -> b (token ghp_abcdefghijklmnopqrstuvwxyz0123456789 revoked)\n", "origin", "b").message;
+    expect(token).not.toContain("ghp_abcdefghijklmnopqrstuvwxyz0123456789");
+  });
+
   it("reaches the person through va publish", async () => {
     const repo = makeRepo({ "a.txt": "a\n" });
     const bare = fakeGitHub(repo);

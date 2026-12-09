@@ -197,9 +197,12 @@ export function gitPushEnv(repo: string, base: NodeJS.ProcessEnv = process.env):
 /** How long a push may take before publish gives up on it. */
 const PUSH_TIMEOUT_MS = 10 * 60 * 1000;
 
-/** A line of git's output as publish shows it: URL credentials and other credentials masked, colors dropped. */
-function shownLine(l: string): string {
-  return maskSecrets(l.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").replace(/[a-z][a-z0-9+.-]*:\/\/[^\s'"]+/gi, (u) => redactUrl(u))).trim();
+/**
+ * Text from git or a remote as shown: color codes removed, credentials in URLs redacted, and credentials
+ * masked across the whole block, so a key printed over several lines is masked whole, not line by line.
+ */
+function shownText(text: string): string {
+  return maskSecrets(text.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").replace(/[a-z][a-z0-9+.-]*:\/\/[^\s'"]+/gi, (u) => redactUrl(u)));
 }
 
 /** Progress a remote prints while it works, which says nothing about why a push failed. */
@@ -210,10 +213,13 @@ const REMOTE_PROGRESS = /^(?:Resolving deltas|Counting objects|Compressing objec
  * the file, and a ruleset says why the branch is blocked. Lines of only rules and blank lines are dropped.
  */
 function remoteSaid(stderr: string): string {
-  const lines = stderr
+  const remote = stderr
     .split(/\r?\n|\r/)
     .filter((l) => /^remote:/i.test(l))
-    .map((l) => shownLine(l.replace(/^remote:/i, "")))
+    .map((l) => l.replace(/^remote: ?/i, ""));
+  const lines = shownText(remote.join("\n"))
+    .split("\n")
+    .map((l) => l.trim())
     .filter((l) => /[A-Za-z0-9]/.test(l) && !REMOTE_PROGRESS.test(l))
     .map((l) => l.replace(/[—─━=_-]{3,}/g, "").trim())
     .filter(Boolean);
@@ -230,14 +236,15 @@ export function pushFailure(stderr: string, remote: string, branch: string): Err
   }
   const reason = remoteSaid(stderr);
   if (/\[remote rejected\]/.test(stderr)) {
-    const why = reason || /\[remote rejected\][^\n(]*\(([^)\n]*)\)/.exec(stderr)?.[1] || "no reason given";
+    const bracketed = /\[remote rejected\][^\n(]*\(([^)\n]*)\)/.exec(stderr)?.[1];
+    const why = reason || (bracketed && shownText(bracketed).trim()) || "no reason given";
     return new Error(
       `${remote} refused the push: ${why}. Nothing was published. If it names a secret in a file, remove that artifact or the secret, then publish again; otherwise fix what it names, then publish again.`,
     );
   }
-  const said = stderr
+  const said = shownText(stderr)
     .split("\n")
-    .map(shownLine)
+    .map((l) => l.trim())
     .filter((l) => l && !/^(hint|remote):/i.test(l))
     .slice(-3)
     .join(" ");
