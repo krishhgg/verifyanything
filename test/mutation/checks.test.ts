@@ -46,7 +46,7 @@ describe("loading a hand-edited checks.json", () => {
   };
 
   it("names a file with no checks list and says how to get the committed copy back", () => {
-    expect(load('{"version": 1}\n')).toThrow(`has no "checks" list. Fix it, or put back the committed copy with: git checkout -- .verify/checks.json`);
+    expect(load('{"version": 1}\n')).toThrow(`has no "checks" list. Fix it, or put back the committed copy with: git checkout HEAD -- .verify/checks.json`);
     expect(load("null\n")).toThrow(`has no "checks" list.`);
   });
 

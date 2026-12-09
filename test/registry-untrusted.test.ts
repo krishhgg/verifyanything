@@ -61,10 +61,10 @@ describe("a checks.json from someone else", () => {
   it("shows control characters as escapes in the error for a checks.json that is not valid JSON", () => {
     // JSON.parse quotes the text around the bad token, and \x1b[8m would hide the rest of the line, the restore step included.
     const repo = makeRepo({ ".verify/checks.json": '{"checks": [ \u001b[8mHIDDEN\u001b[0m ]}', "src/a.ts": "a\n" });
-    expect(() => loadRegistry(repo)).toThrow(/is not valid JSON \(.*\\u001b\[8mHIDDEN.*git checkout -- \.verify\/checks\.json$/);
+    expect(() => loadRegistry(repo)).toThrow(/is not valid JSON \(.*\\u001b\[8mHIDDEN.*git checkout HEAD -- \.verify\/checks\.json$/);
     const r = va(repo, "checks");
     expect(r.code).toBe(1);
-    expect(r.err).toContain("git checkout -- .verify/checks.json");
+    expect(r.err).toContain("git checkout HEAD -- .verify/checks.json");
     expect(r.err).not.toMatch(/[\u0000-\u0008\u000b-\u001f\u007f]/);
   });
 
