@@ -1411,6 +1411,23 @@
       }
     },
     {
+      "id": "drift-fifo",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-unreadable.test.ts -t FIFO",
+      "covers": [
+        "src/core/git.ts",
+        "test/drift-unreadable.test.ts"
+      ],
+      "failFirst": {
+        "commit": "c9914fd169c778212ed211cc7e000fb0183e26c7",
+        "at": "2026-12-09T10:20:35.348Z",
+        "break": "edited src/core/git.ts",
+        "expect": "va drift did not finish",
+        "content": "sha256:d2929aae521bfc40e961138c6fba25ee728d73241ccd8750c4394a829f566fbc",
+        "command": "npx vitest run test/drift-unreadable.test.ts -t FIFO"
+      }
+    },
+    {
       "id": "drift-git-read-errors",
       "lane": "unit",
       "command": "npx vitest run test/drift-git-errors.test.ts",
