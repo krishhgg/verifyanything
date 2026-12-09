@@ -79,6 +79,40 @@ describe("publishing a run again", () => {
     expect(git(bare, "rev-parse", `${second.commit}^`)).toBe(first.commit);
   });
 
+  it("names the earlier push in the plan when the remote's URL is written another way for the same repository", async () => {
+    const repo = makeRepo({ "a.txt": "a\n", ".gitignore": ".verify/\n" });
+    const bare = fakeGitHub(repo);
+    recordNote(repo, "note", "one");
+    const first = await publishEvidence(repo, { fingerprint: planPublish(repo).fingerprint });
+    git(repo, "remote", "set-url", "origin", "git@github.com:acme/leap");
+    recordNote(repo, "note", "two");
+    const plan = planPublish(repo);
+    expect(plan.previous).toBe(first.commit);
+    const second = await publishEvidence(repo, { fingerprint: plan.fingerprint });
+    expect(second.status).toBe("updated");
+    expect(git(bare, "rev-parse", `${second.commit}^`)).toBe(first.commit);
+  });
+
+  it("pushes nothing when the remote holds a push of this run the approved plan did not show, and names it in the next plan", async () => {
+    const repo = makeRepo({ "a.txt": "a\n", ".gitignore": ".verify/\n" });
+    const bare = fakeGitHub(repo);
+    recordNote(repo, "note", "first");
+    const first = await publishEvidence(repo);
+    // A publish stopped after git push landed never wrote published.json.
+    unlinkSync(join(currentRun(repo).dir, "published.json"));
+    recordNote(repo, "note", "second");
+    const stale = planPublish(repo);
+    expect(stale.previous).toBeUndefined();
+    await expect((async () => publishEvidence(repo, { fingerprint: stale.fingerprint }))()).rejects.toThrow(
+      `${stale.branch} on origin is at ${first.commit.slice(0, 10)}, an earlier push of this run that the plan ${stale.fingerprint} did not show, so nothing was pushed.`,
+    );
+    expect(git(bare, "rev-parse", `refs/heads/${stale.branch}`)).toBe(first.commit);
+    const plan = planPublish(repo);
+    expect(plan.previous).toBe(first.commit);
+    const second = await publishEvidence(repo, { fingerprint: plan.fingerprint });
+    expect(git(bare, "rev-parse", `${second.commit}^`)).toBe(first.commit);
+  });
+
   it("needs a new approval when the commit it builds on changed since the plan", async () => {
     const repo = makeRepo({ "a.txt": "a\n", ".gitignore": ".verify/\n" });
     const bare = fakeGitHub(repo);
