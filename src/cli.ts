@@ -177,6 +177,15 @@ function out(value: unknown, asJson: boolean, human: () => string): void {
   write((asJson ? JSON.stringify(value, null, 2) : human()) + "\n");
 }
 
+/**
+ * Whether a run fails the gate. A repro check passes the gate only while it shows the bug. Once it passes,
+ * the bug looks fixed, and it fails the gate until someone clears `reproduces` and proves it again: left
+ * in the gate, it would keep passing when the bug came back. The skill's repro wrapper does the same.
+ */
+function failsGate(e: CheckEntry): boolean {
+  return e.reproduces ? !showsBug(e) : !e.result.passed;
+}
+
 function shellJoin(args: string[]): string {
   if (args.length === 1) return args[0]!;
   return args.map((a) => (/^[A-Za-z0-9_./:=@%+,-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`)).join(" ");
@@ -644,8 +653,7 @@ async function main(argv: string[]): Promise<void> {
         timeoutSeconds: timeoutFlag(values.timeout),
       });
       out(e, Boolean(values.json), () => formatCheckEntry(e, currentRunId(repo)));
-      // A failing repro check is the bug showing, as expected, not a regression.
-      if (!e.result.passed && !showsBug(e)) process.exitCode = 1;
+      if (failsGate(e)) process.exitCode = 1;
       return;
     }
     case "affected": {
@@ -666,7 +674,7 @@ async function main(argv: string[]): Promise<void> {
         }
       });
       if (values.json) out({ ...res, results: entries }, true, () => "");
-      if (entries.some((e) => !e.result.passed && !showsBug(e))) process.exitCode = 1;
+      if (entries.some(failsGate)) process.exitCode = 1;
       return;
     }
     case "can-fail": {

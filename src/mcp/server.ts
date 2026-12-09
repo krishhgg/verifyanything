@@ -378,7 +378,9 @@ export function createServer(): McpServer {
     },
     async ({ repo, checkId, command, name, timeoutSeconds }, extra) => {
       try {
-        return json(await cancellable(extra, () => runAndRecord(repoOf(repo), { checkId: given(checkId), command: given(command), name: given(name), timeoutSeconds })));
+        const entry = await cancellable(extra, () => runAndRecord(repoOf(repo), { checkId: given(checkId), command: given(command), name: given(name), timeoutSeconds }));
+        // A repro check that passes fails the gate until it is converted, as va run and the skill's repro wrapper say.
+        return json(entry.reproduces && entry.result.passed ? { ...entry, next: "The bug looks fixed, so this check now fails the gate. Clear reproduces with register_check (reproduces: \"\"), then prove it again with check_can_fail." } : entry);
       } catch (e) {
         return fail(e);
       }
@@ -416,7 +418,7 @@ export function createServer(): McpServer {
               ...(entry.reproduces
                 ? {
                     reproduces: entry.reproduces,
-                    note: entry.result.passed ? "now passes; the bug looks fixed. Clear reproduces and re-prove it." : showsBug(entry) ? "fails as expected: the bug still reproduces" : `fails, but not the bug: ${entry.notReproduced}`,
+                    note: entry.result.passed ? "now passes; the bug looks fixed, so it fails the gate. Clear reproduces and re-prove it." : showsBug(entry) ? "fails as expected: the bug still reproduces" : `fails, but not the bug: ${entry.notReproduced}`,
                   }
                 : {}),
               exitCode: entry.result.exitCode,

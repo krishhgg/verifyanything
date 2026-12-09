@@ -77,9 +77,16 @@ describe("repro checks", () => {
     const entry = await runAndRecord(repo, { checkId: "half-rounding" });
     expect(entry.result.passed).toBe(true);
     expect(entry.reproduces).toBe(FINDING);
+    // A repro check left in the gate after its fix would hide the bug coming back, so a pass fails the
+    // run until the check is converted, as the skill's repro wrapper does in verify.sh.
     const run = va(repo, "run", "--check", "half-rounding");
-    expect(run.code).toBe(0);
-    expect(run.out).toMatch(/half-rounding now passes; the bug looks fixed\. Clear `reproduces` and re-prove it\./);
+    expect(run.code).toBe(1);
+    expect(run.out).toMatch(/half-rounding now passes; the bug looks fixed\. Clear `reproduces` and re-prove it\. Until then va run fails\./);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "fixed");
+    git(repo, "checkout", "-q", "-b", "work");
+    spawnSync("sh", ["-c", "echo '// note' >> f.js"], { cwd: repo });
+    expect(va(repo, "affected", "--base", "main", "--run").code).toBe(1);
   });
 
   // verify-change.md asks for the base-branch proof once a fix lands. With --against the other side is the base

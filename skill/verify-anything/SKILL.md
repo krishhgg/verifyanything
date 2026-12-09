@@ -158,7 +158,7 @@ When a check you wrote fails on the current code because the product is wrong, k
    repro leap-1900 '1900 is not a leap year' node --test test/repro/leap-1900.test.js
    ```
 
-   `va run --check <id>` also runs a repro check and keeps its output as evidence, but it needs `va`, and it only warns when the bug looks fixed. Use it yourself in this session, through `run_check` or the CLI as **Tools** says, including the installed copy's full path. Never write that path into `verify.sh`: it exists only on this machine.
+   `va run --check <id>` also runs a repro check and keeps its output as evidence, but it needs `va`. Like the wrapper, it fails once the bug looks fixed. Use it yourself in this session, through `run_check` or the CLI as **Tools** says, including the installed copy's full path. Never write that path into `verify.sh`: it exists only on this machine.
 5. Report the finding in the hand-off, with the input and the output in the code's own words. Do not fix product code during setup unless the person asks.
 
 Never leave a failing check in the gate, and never weaken one until it passes.

@@ -140,6 +140,26 @@
       }
     },
     {
+      "id": "build-signal",
+      "lane": "unit",
+      "command": "npx vitest run test/build-failure.test.ts",
+      "covers": [
+        "test/build.ts",
+        "test/global-setup.ts",
+        "test/e2e/global-setup.ts",
+        "test/build-failure.test.ts"
+      ],
+      "proves": "a test-suite build the system kills says which signal stopped it and that no test ran, instead of reading as a failing test",
+      "expect": "was stopped by SIGKILL",
+      "failFirst": {
+        "commit": "0b28731ed0e5f2feea18d6be1d5d1b081a9b1f13",
+        "at": "2026-12-06T12:08:08.109Z",
+        "break": "npm's exit 137 is read as a plain failed build",
+        "expect": "was stopped by SIGKILL",
+        "content": "sha256:55a859ed8ba059cd27e20bb599378e3a8d368dde9986b73b45d76ca46cd1367f"
+      }
+    },
+    {
       "id": "can-fail-against",
       "lane": "unit",
       "command": "npx vitest run test/canfail-against.test.ts",
@@ -3725,6 +3745,25 @@
         "break": "a result with no commit counts as recorded on the reported commit, as before",
         "expect": "does not vouch for the first commit",
         "content": "sha256:c1f0f585b341db1557eb5b3920cccf3152bb90f9ecf7672e35e4e70e943668f7"
+      }
+    },
+    {
+      "id": "repro-gate",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-repro.test.ts -t 'starts passing'",
+      "covers": [
+        "src/cli.ts",
+        "src/format.ts",
+        "test/canfail-repro.test.ts"
+      ],
+      "proves": "va run and va affected --run exit 1 when a repro check passes, as the skill's repro wrapper fails verify.sh, so a repro check left in the gate after its fix cannot hide the bug coming back",
+      "expect": "expected \\+0 to be 1",
+      "failFirst": {
+        "commit": "0b28731ed0e5f2feea18d6be1d5d1b081a9b1f13",
+        "at": "2026-12-06T12:07:52.686Z",
+        "break": "a passing repro check passes the gate, as on main",
+        "expect": "expected \\+0 to be 1",
+        "content": "sha256:f834b5c46b3a2f2b5d8b2d88fe301665033febea5f65e048f80cf7189f85d070"
       }
     },
     {
