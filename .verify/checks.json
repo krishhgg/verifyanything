@@ -381,6 +381,42 @@
       }
     },
     {
+      "id": "can-fail-nested-repos",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-nested-repos.test.ts -t 'repository inside another'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-nested-repos.test.ts"
+      ],
+      "proves": "a check run or can-fail run in a superproject, a submodule, or a plain folder and its subfolder refuses while the other has a can-fail run or a break on disk, and can-fail waits for the other's check runs",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "6013ac09b7dcf17363275ba54c46e41eab5ee95a",
+        "at": "2026-12-09T03:51:36.471Z",
+        "break": "product code put back to origin/main (16 files), tests kept as they are now",
+        "expect": "AssertionError",
+        "content": "sha256:484380a2a6c28cf9465f3d3bd7655d7aa9f8d21e42f5e90bb24de0038fa3938d"
+      }
+    },
+    {
+      "id": "can-fail-own-files",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-nested-repos.test.ts -t 'files of another repository'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-nested-repos.test.ts"
+      ],
+      "proves": "can-fail refuses to break a file of another repository: a submodule, a clone or worktree inside the repo, a .git folder, or outside git a subfolder with its own .verify",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "6013ac09b7dcf17363275ba54c46e41eab5ee95a",
+        "at": "2026-12-09T03:49:33.220Z",
+        "break": "product code put back to origin/main (16 files), tests kept as they are now",
+        "expect": "expected 'finished' to match",
+        "content": "sha256:484380a2a6c28cf9465f3d3bd7655d7aa9f8d21e42f5e90bb24de0038fa3938d"
+      }
+    },
+    {
       "id": "can-fail-patch",
       "lane": "unit",
       "command": "npx vitest run test/canfail-patch.test.ts",

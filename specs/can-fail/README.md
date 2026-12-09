@@ -85,6 +85,50 @@ Every config has 2 files (one absent at the start) and at most 1 interrupt. Edit
 | `CanFail.restore-all-snapshots.cfg` | 1 run | 1 such edit | `NoLostContent` | Seeded bug, and the code on main: the restore went over every snapshot, so a `git switch` during the clean pass was undone. |
 | `CanFail.kill-while-breaking.cfg` | 1 run, 1 restore | 1 kill, 1 such edit | `NoLostContent` | Known gap. The lock records every snapshot before the first file is written. A run killed partway through writing the break leaves files it never reached in the lock, and if someone writes the break's bytes to one of them before recovery, recovery puts the old bytes back. The window is the loop that writes the break, a few renames wide. |
 
+## Repositories inside other repositories (`CanFailRepos.tla`)
+
+A folder can hold another repository: a submodule, a clone or worktree inside the repo, or outside git a subfolder where va ran on its own. Each keeps its own lock in its own `.verify`, and a check in either can read the files of both: a superproject's tests import the submodule's code, and a test in the subfolder can read the files above it. `CanFailRepos.tla` models two such folders, Outer and Inner. It takes each lock as one step, as `CanFailCore.tla` does, and checks how the two find and see each other.
+
+1. A run breaks only files of its own repository (`assertOwnFiles`). It refuses a file under a submodule (a gitlink in the index, checked out or not), under a folder that holds `.git`, inside a `.git` folder, or outside git under a subfolder with its own `.verify`.
+2. An agent writes its own file first, its lock generation or its check-run record, and only then looks for the other folder (`relatedRoots`).
+3. Looking up is a few `lstat` calls. An agent finds each folder above it whose lock folder exists, and leaves a pointer to its own folder in that lock folder: the empty folder `nested/to/<path>/.va-root`.
+4. Looking down reads the mark, the empty folder `nested/walked`, then those pointers. An agent that did not see the mark also walks the folders below for lock folders made before its own, leaves a pointer for each, and then writes the mark. Every agent after that reads the pointers only. The order matters: a walker writes its pointers before its mark, so pointers read after the mark include them.
+5. A check run refuses while its own folder or one it found has a live can-fail run or a break on disk (`assertNoBreakOnDisk`). A can-fail run refuses on the same (`assertRootClear`), then waits for the check runs of its own folder and the ones it found (`waitForCheckRuns`).
+
+Each side writes before it reads, as in one folder. If an agent in Inner looks up before Outer has a lock folder, the agent in Outer that makes it walks after that, and finds Inner's lock folder.
+
+| Property | Meaning |
+| --- | --- |
+| `ChecksIsolated` | A check's command never runs while a break is on disk in either folder. |
+| `PassesIsolated` | A can-fail run's clean or broken pass never runs while another run's break is on disk in either folder. |
+| `NoLostContent` | Once no agent is running and none was killed, every file holds its original bytes. |
+
+| Config | Agents | Expect | What it shows |
+| --- | --- | --- | --- |
+| `CanFailRepos.cfg` | a run and a check run in each folder, 1 kill | pass | Every order of the steps keeps checks and passes apart. |
+| `CanFailRepos.two-checks.cfg` | a run and two check runs in Outer, a check run in Inner | pass | The agent that walks and the agents that read its pointers. |
+| `CanFailRepos.killed-inner.cfg` | a run in Inner, two check runs in Outer, 1 kill | pass | A killed run's break in Inner, found by whichever check run walks or reads the pointer. |
+| `CanFailRepos.on-main.cfg` | a run in Outer, a check run in Inner | `ChecksIsolated` | Seeded bug, and the code on main: the run in the superproject breaks a submodule file, and nobody looks at the other folder. |
+| `CanFailRepos.on-main-runs.cfg` | a run in each folder | `NoLostContent` | Seeded bug, and the code on main: the second run snapshots the first run's break as the original and puts it back. |
+| `CanFailRepos.own-root-only.cfg` | a run and a check run in each folder | `ChecksIsolated` | Seeded bug: runs keep to their own files, but nobody looks at the other folder. |
+| `CanFailRepos.find-first.cfg` | same | `ChecksIsolated` | Seeded bug: an agent looks for the other folder before it writes its own file. |
+| `CanFailRepos.no-walk.cfg` | a run in Outer, a check run in Inner | `ChecksIsolated` | Seeded bug: Outer reads pointers and never walks, so it misses a check that started before Outer had a lock folder. |
+| `CanFailRepos.mark-before-walk.cfg` | a run and a check run in Outer, a check run in Inner | `ChecksIsolated` | Seeded bug: the mark goes in before the walk's pointers. |
+| `CanFailRepos.pointers-before-mark.cfg` | a run in Inner, two check runs in Outer, 1 kill | `ChecksIsolated` | Seeded bug, and the first draft of this change: an agent reads the pointers before the mark. It reads none, another agent walks and writes the mark, and the first skips its walk. A review found it; the first draft of this model read both in one step and could not show it. |
+| `CanFailRepos.drain-own-only.cfg` | a run and a check run in each folder | `ChecksIsolated` | Seeded bug: a can-fail run waits only for the check runs of its own folder. |
+| `CanFailRepos.ignore-other-lock.cfg` | a run in each folder | `PassesIsolated` | Seeded bug: a can-fail run never reads the other folder's lock, so both break at once. |
+
+`test/canfail-nested-repos.test.ts` ties the model to the code with a superproject and a submodule. The checks `can-fail-own-files` and `can-fail-nested-repos` run its two halves. It refuses breaks of a submodule file, a nested clone's file, a file in a `.git` folder, and outside git a file in a subfolder with its own `.verify`. It shows a check in either folder refusing while the other has a break on disk, also after a killed run until `va restore --repo lib`. It shows a can-fail run in either folder waiting for a check already running in the other, before and after the superproject's walk. It pauses one check run between reading the mark and the pointers while another walks (`VA_PAUSE=nested-pointers@<file>`), and it skips a pointer whose folder became a file. On main all but the three control tests fail.
+
+What it does not establish:
+
+- The walk reads at most 20,000 folders and skips the folders tools write, such as `node_modules` and `.venv`, but not `vendor` or `third_party`. A lock folder past that limit, made before the folder above had a lock folder, is missed until a run there leaves its pointer.
+- A folder above that va cannot write to gets no pointer. A run there then finds this repo only by its own first walk.
+- A va from before this change leaves no pointers.
+- Pointers are never removed: a pointer whose folder is gone, became a file, or no longer holds a lock, is skipped. Removing one could race with the run that writes it again. Pointers and the mark are empty folders, so git commits none of them, even where the repo's own ignore rules would let it.
+- A folder inside a git repository that is not its own top folder is no root: va there uses the repository's top folder, so a lock folder in it is ignored.
+- A lock folder that git tracks, or that is a link, is ignored there as it is everywhere.
+
 ## Tests that tie the model to the code
 
 - `test/canfail-edits.test.ts` (check `can-fail-edits`) edits a file during the clean pass and during the broken pass of a real run. Both times the edit survives. On main both tests fail: the restore writes the original over the edit. It also runs `git switch` to the `--against` ref during the clean pass, and writes the break's own bytes to a file the break has not reached (check `can-fail-written-only`). The run stops and leaves both as they are. Before the restore went over only the files the break wrote, both tests failed: the restore put the branch's version back.

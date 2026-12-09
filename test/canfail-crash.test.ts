@@ -111,7 +111,7 @@ function expectRestored(repo: string): void {
   expect(existsSync(join(repo, "new.txt"))).toBe(false);
   expect(tempFiles(repo)).toEqual([]);
   const lockDir = join(repo, ".verify", "can-fail.lock");
-  for (const g of readdirSync(lockDir)) expect(JSON.parse(readFileSync(join(lockDir, g), "utf8")).state, g).toBe("done");
+  for (const g of readdirSync(lockDir).filter((f) => /^\d+\.json$/.test(f))) expect(JSON.parse(readFileSync(join(lockDir, g), "utf8")).state, g).toBe("done");
 }
 
 /** Runs the tasks a few at a time. */
