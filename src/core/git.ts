@@ -258,7 +258,9 @@ export function dirtyFiles(cwd: string): string[] {
  * when git cannot read the uncommitted changes.
  */
 export function changedFilesSince(cwd: string, from: string): string[] | undefined {
-  const committed = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, `${from}...HEAD`]);
+  // `--` ends the revisions: without it, a file on disk named like one, such as HEAD, makes git stop with
+  // "ambiguous argument".
+  const committed = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, `${from}...HEAD`, "--"]);
   if (committed === undefined) return undefined;
   const files = new Set(committed);
   for (const f of dirtyFiles(cwd)) files.add(f);
@@ -267,7 +269,7 @@ export function changedFilesSince(cwd: string, from: string): string[] | undefin
 
 /** Files that differ between two commits. A rename counts as both paths. */
 export function changedFilesBetween(cwd: string, from: string, to: string): string[] | undefined {
-  return gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, from, to])?.sort();
+  return gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, from, to, "--"])?.sort();
 }
 
 /** Files that differ between a ref and the working tree, including untracked ones. A rename counts as both paths. */
@@ -279,7 +281,7 @@ export function filesDifferentFromRef(cwd: string, ref: string): string[] | unde
 
 /** Tracked files (committed or staged) that differ between a ref and the working tree. A rename counts as both paths. */
 export function trackedFilesDifferentFromRef(cwd: string, ref: string): string[] | undefined {
-  const out = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", ref], workingTreeEnv(cwd));
+  const out = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", ref, "--"], workingTreeEnv(cwd));
   return out && [...new Set(out)].sort();
 }
 

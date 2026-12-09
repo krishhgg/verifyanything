@@ -1589,6 +1589,27 @@
       }
     },
     {
+      "id": "git-ref-like-path",
+      "lane": "unit",
+      "command": "npx vitest run test/git-ref-like-path.test.ts",
+      "covers": [
+        "src/core/git.ts",
+        "src/core/checks.ts",
+        "test/git-ref-like-path.test.ts"
+      ],
+      "proves": "A file on disk named like a revision, such as HEAD or main, does not stop drift from listing a committed change, a diff between two commits, or a diff of the working tree against a branch: git gets -- after the revisions.",
+      "expect": "AssertionError",
+      "syncCommit": "b408bd69fb90f8c2ce4730a08ad87a3882ab13d2",
+      "syncContent": "sha256:40258ecfbebe18d9e14d20611d52f42b1c85c96dacf2bbe5514422a744f2ac9d",
+      "failFirst": {
+        "commit": "b408bd69fb90f8c2ce4730a08ad87a3882ab13d2",
+        "at": "2026-12-06T12:29:07.965Z",
+        "break": "changedFilesBetween drops the -- after its revisions",
+        "expect": "AssertionError",
+        "content": "sha256:40258ecfbebe18d9e14d20611d52f42b1c85c96dacf2bbe5514422a744f2ac9d"
+      }
+    },
+    {
       "id": "git-repo-filters-off",
       "lane": "unit",
       "command": "npx vitest run test/git-hooks.test.ts -t 'clean filter'",
