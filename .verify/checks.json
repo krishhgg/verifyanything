@@ -1466,6 +1466,24 @@
       "syncCommit": "86b0d19b420dfc58683a93f5a2d8772095b7f42a"
     },
     {
+      "id": "e2e-uninstall-preselect",
+      "lane": "e2e",
+      "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/setup-pty.e2e.ts -t 'config it cannot edit|--no-skill left'",
+      "covers": [
+        "src/cli.ts",
+        "test/e2e/setup-pty.e2e.ts"
+      ],
+      "proves": "interactive uninstall starts with every agent selected that still has setup's skill or a config it cannot edit, so Enter removes the skill or fails with the blocked line instead of saying Nothing to change",
+      "expect": "FAIL .*(config it cannot edit|--no-skill left)",
+      "failFirst": {
+        "commit": "1131cf417d1202c85f953e5175332688ec68398c",
+        "at": "2026-12-06T12:04:24.185Z",
+        "break": "interactive uninstall preselects only agents with setup's entry, as main did",
+        "expect": "FAIL .*(config it cannot edit|--no-skill left)",
+        "content": "sha256:fd9429a7e818014e2861afd732d61a156a760b235f1e875ed0b7cd4ecf5ff590"
+      }
+    },
+    {
       "id": "evidence-from-this-machine",
       "lane": "unit",
       "command": "npx vitest run test/evidence-committed.test.ts",
@@ -3960,6 +3978,25 @@
         "break": "entries register when replacing a damaged copy failed",
         "expect": "damaged copy fails",
         "content": "sha256:c972d7b10ba1ad81594d7a78fb0855d2a849b2fb7768fe6d36b8eb791ddd7424"
+      }
+    },
+    {
+      "id": "setup-copy-users",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-copy-users.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/setup/copy.ts",
+        "test/setup-copy-users.test.ts"
+      ],
+      "proves": "uninstall and upgrades keep a server copy that a config under another CLAUDE_CONFIG_DIR or CODEX_HOME, or at the default path while a variable points elsewhere, still starts, because the copy's marker records each config setup registered it in",
+      "expect": "to not include 'remove-copy'|expected false to be true",
+      "failFirst": {
+        "commit": "c240af8bc52f5021483e68efbd052e645949be79",
+        "at": "2026-12-06T11:59:20.718Z",
+        "break": "setup reads only the configs the current agent variables point at, as main did",
+        "expect": "to not include 'remove-copy'|expected false to be true",
+        "content": "sha256:9eec4a1c69a7d0c7a50fac3033f4d34ca29ba71e330a9a643044fb412e1467e8"
       }
     },
     {

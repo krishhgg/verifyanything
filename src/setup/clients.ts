@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import { execProgram, findWindowsProgram, fullWindowsPath, repoFolder, which, windowsShell } from "../core/exec.js";
 import { findServer, hasServers, nodeValue, readJsonConfig, removeServer, setServer, updateServer } from "./jsonEdit.js";
-import { copiesIn, copyBase, copyFolders, copyState, installCopy, isCopy, isStaleWork, movedAside, namedIn, othersCanChange, othersMessage, planCopy, removeCopy, restoreMovedAside, staleCopyWork, type CopyPlan } from "./copy.js";
+import { copiesIn, copyBase, copyConfigs, copyFolders, copyState, installCopy, isCopy, isStaleWork, movedAside, namedIn, othersCanChange, othersMessage, planCopy, recordConfig, removeCopy, restoreMovedAside, staleCopyWork, type CopyPlan } from "./copy.js";
 
 export type ClientId = "claude-code" | "codex" | "cursor";
 export const CLIENT_IDS: ClientId[] = ["claude-code", "codex", "cursor"];
@@ -1213,10 +1213,18 @@ function copyAction(ctx: SetupContext): SetupAction | undefined {
   return action;
 }
 
-/** Every file in this home that the agents setup knows may read MCP servers from, Claude Code's two included. */
+/**
+ * Every file in this home that the agents setup knows may read MCP servers from, Claude Code's two
+ * included: where CLAUDE_CONFIG_DIR and CODEX_HOME point now, the default places, which still start a
+ * copy while a variable points elsewhere, and every config setup registered one of its copies in, which
+ * may sit under another CLAUDE_CONFIG_DIR or CODEX_HOME.
+ */
 function configFiles(ctx: SetupContext): string[] {
   const claude = [join(claudeDir(ctx), ".config.json"), join(envDir(ctx, "CLAUDE_CONFIG_DIR") ?? ctx.home, ".claude.json")];
-  return [...new Set([...claude, ...CLIENT_IDS.map((id) => CLIENTS[id].configPath(ctx))])];
+  const defaults = [join(ctx.home, ".claude", ".config.json"), join(ctx.home, ".claude.json"), join(ctx.home, ".codex", "config.toml")];
+  const base = copyBase(ctx.home, ctx.realHome);
+  const recorded = [...copiesIn(base), ...movedAside(base).map((m) => m.from)].flatMap(copyConfigs);
+  return [...new Set([...claude, ...CLIENT_IDS.map((id) => CLIENTS[id].configPath(ctx)), ...defaults, ...recorded])];
 }
 
 /**
@@ -1962,7 +1970,16 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
             else rmSync(linkTarget(action.path), { force: true });
             throw new Error(`after writing, ${action.path} did not show the server, so setup put ${action.path} back as it was.${where} Check the file, then rerun setup.`);
           }
-          const notes = [action.backup && existsSync(action.backup) ? `first backup kept at ${action.backup}` : "", replaced ? `the entry it replaced is saved in ${replaced}` : ""].filter(Boolean);
+          // The copy's marker lists this config, so a later run that sees other agent variables still knows it starts the copy.
+          let unrecorded = "";
+          if (ctx.launcher.kind === "copy" && ctx.launcher.copy) {
+            try {
+              recordConfig(ctx.launcher.copy.dir, action.path);
+            } catch (e) {
+              unrecorded = `could not record ${action.path} in the copy's marker (${(e as Error).message}), so a run with other agent variables set may not see that it starts the copy`;
+            }
+          }
+          const notes = [action.backup && existsSync(action.backup) ? `first backup kept at ${action.backup}` : "", replaced ? `the entry it replaced is saved in ${replaced}` : "", unrecorded].filter(Boolean);
           results.push({ action, ok: true, message: notes.length ? `done (${notes.join("; ")})` : "done" });
           break;
         }

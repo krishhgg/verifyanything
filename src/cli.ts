@@ -283,18 +283,33 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     if (homeNote) p.log.info(homeNote);
     // Uninstall also offers the skill setup put in ~/.agents/skills for other agents, when it is there.
     const shared = uninstall && withSkill && sharedSkillInstalled(ctx);
+    // What uninstall has to do for an agent: setup's entry, a config that may hold it but cannot be
+    // edited (the plan says why, and the run fails as with --yes), or setup's skill.
+    const blockedConfig = (s: ClientStatus): boolean => s.registration === "unreadable" || s.registration === "uneditable";
+    const skillLeft = (s: ClientStatus): boolean => uninstall && withSkill && s.skill === "ours";
     const selected = await p.multiselect<ClientId | "agents">({
       message: uninstall ? "Remove Verify Anything from which agents?" : "Which agents should get Verify Anything?",
       options: [
         ...statuses.map((s) => ({
           value: s.id as ClientId | "agents",
           label: s.label,
-          hint: [s.detected ? "detected" : "not detected", s.registration === "ours" ? "already registered" : ""].filter(Boolean).join(", "),
+          hint: [
+            s.detected ? "detected" : "not detected",
+            s.registration === "ours" ? "already registered" : "",
+            uninstall && blockedConfig(s) ? "config needs a fix" : "",
+            skillLeft(s) ? "skill installed" : "",
+          ]
+            .filter(Boolean)
+            .join(", "),
         })),
         ...(shared ? [{ value: "agents" as const, label: "Other agents (~/.agents/skills)", hint: "skill installed" }] : []),
       ],
-      // Setup starts with every agent found on this machine selected, so Enter connects them.
-      initialValues: [...statuses.filter((s) => s.registration === "ours" || (!uninstall && s.detected)).map((s) => s.id), ...(shared ? ["agents" as const] : [])],
+      // Setup starts with every agent found on this machine selected, so Enter connects them. Uninstall
+      // starts with every agent that still has something of setup's, so Enter removes all of it.
+      initialValues: [
+        ...statuses.filter((s) => s.registration === "ours" || (uninstall ? blockedConfig(s) || skillLeft(s) : s.detected)).map((s) => s.id),
+        ...(shared ? ["agents" as const] : []),
+      ],
       required: false,
     });
     if (p.isCancel(selected)) {
