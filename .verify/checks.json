@@ -1352,6 +1352,25 @@
       }
     },
     {
+      "id": "drift-redefined-proof",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-redefined-proof.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "src/core/freshness.ts",
+        "src/format.ts",
+        "test/drift-redefined-proof.test.ts"
+      ],
+      "failFirst": {
+        "commit": "5dedfbdb93c3711cb80404c83a0c40b9412c685a",
+        "at": "2026-12-09T07:48:30.953Z",
+        "break": "edited src/core/freshness.ts",
+        "expect": "expected 'seen' to be 'redefined'",
+        "content": "sha256:2cb1a85391755fc441d8ec551a09ce3671de915f4daf9ecf12c93622b0ea2f67",
+        "command": "npx vitest run test/drift-redefined-proof.test.ts"
+      }
+    },
+    {
       "id": "drift-squash",
       "lane": "unit",
       "command": "npx vitest run test/drift-squash.test.ts",

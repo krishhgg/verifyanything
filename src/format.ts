@@ -1,6 +1,6 @@
 import type { Survey } from "./core/types.js";
 import type { VerificationPlan } from "./core/plan.js";
-import type { DriftReport, Registry, AffectedResult } from "./core/checks.js";
+import { proofOf, type DriftReport, type Registry, type AffectedResult } from "./core/checks.js";
 import type { DoctorReport } from "./core/doctor.js";
 import { showsBug, type CheckEntry, type DeterminismEntry, type OutputSummary } from "./core/evidence.js";
 import type { CanFailResult, RecoveryResult } from "./core/canFail.js";
@@ -132,12 +132,16 @@ export function formatPlan(plan: VerificationPlan, writtenTo?: string): string {
   return out.join("\n");
 }
 
+/** For a proof that ran as another check than checks.json now defines (proofOf). */
+const REDEFINED = "proof is for another command, expect, or reproduces; prove it again with va can-fail";
+
 export function formatChecks(reg: Registry, drift?: DriftReport): string {
   if (!reg.checks.length) return "No checks registered. Add one with: va checks add <id> --lane <lane> --covers 'src/**' -- <command>";
   const out: string[] = [];
   for (const c of reg.checks) {
     const d = drift?.checks.find((x) => x.id === c.id);
-    const ff = !c.failFirst ? yellow("never seen failing") : d?.failFirstOn === "older-code" ? yellow("seen failing on older code") : green("seen failing");
+    const proof = d?.failFirst ?? proofOf(c);
+    const ff = proof === "never" ? yellow("never seen failing") : proof === "redefined" ? yellow(REDEFINED) : d?.failFirstOn === "older-code" ? yellow("seen failing on older code") : green("seen failing");
     const sync = d ? (d.status === "in-sync" ? green("in sync") : d.status === "needs-review" ? yellow("needs review") : d.status === "uncommitted" ? yellow("uncommitted changes") : dim("sync unknown")) : "";
     out.push(`${bold(show(c.id))} ${dim(`[${show(c.lane)}]`)} ${ff}${sync ? `, ${sync}` : ""}`);
     out.push(`  ${show(c.command)}`);
@@ -225,7 +229,7 @@ export function formatDrift(d: DriftReport): string {
     // Padded before coloring: color codes count as characters, so padding after left the column ragged.
     const [label, color] = c.status === "in-sync" ? ["in sync", green] : c.status === "needs-review" ? ["needs review", yellow] : c.status === "uncommitted" ? ["uncommitted", yellow] : ["unknown", dim];
     const s = color(label.padEnd(12));
-    const proof = c.failFirst === "never" ? yellow("  never seen failing") : c.failFirstOn === "older-code" ? yellow("  seen failing on older code") : "";
+    const proof = c.failFirst === "never" ? yellow("  never seen failing") : c.failFirst === "redefined" ? yellow(`  ${REDEFINED}`) : c.failFirstOn === "older-code" ? yellow("  seen failing on older code") : "";
     out.push(`${s} ${bold(show(c.id))} ${dim(`[${show(c.lane)}]`)}${proof}`);
     out.push(dim(`  ${show(c.reason)}`));
     for (const f of c.changedFiles.slice(0, 6)) out.push(dim(`    ${show(f)}`));

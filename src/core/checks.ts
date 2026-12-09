@@ -9,6 +9,7 @@ import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, Git
 import { readFile } from "./files.js";
 import { bracesClosed, expandBraces, forwardSlashes, globProblem, matchesAny, shortGlob } from "./glob.js";
 import { assertNoBreakOnDisk, guardCheckRun } from "./canFail.js";
+import { sameCheck } from "./freshness.js";
 import { escaped } from "./text.js";
 import { LANES, type Lane } from "./types.js";
 import { isVerifyState, VERIFY_DIR } from "./verifyDir.js";
@@ -30,6 +31,13 @@ export interface FailFirstRecord {
    * merge drops `commit`, drift compares it with the covered files now.
    */
   content?: string;
+  /**
+   * The check's command and reproduces when the proof ran. A hand edit or a merge can change the check in
+   * checks.json and leave the proof, which then is not about the check (provenFor). A proof from a va that
+   * did not record them has no command here.
+   */
+  command?: string;
+  reproduces?: string;
 }
 
 export interface CheckDef {
@@ -193,7 +201,7 @@ function checkedProof(at: string, id: string, proof: unknown): void {
   const again = `Remove "failFirst" and prove the check again with: va can-fail --check ${id}`;
   if (!proof || typeof proof !== "object" || Array.isArray(proof)) throw new Error(`${at} has "failFirst": ${shown(proof)}, which is not a proof record. ${again}`);
   const record = proof as Record<string, unknown>;
-  for (const key of ["at", "break", "expect", "crash", "fix", "content"]) {
+  for (const key of ["at", "break", "expect", "crash", "fix", "content", "command", "reproduces"]) {
     const value = record[key];
     if (value !== undefined && typeof value !== "string") throw new Error(`${at} has "failFirst" with "${key}": ${shown(value)}, which is not text. ${again}`);
   }
@@ -514,7 +522,8 @@ export function recordFailFirst(repoInput: string, id: string, record: FailFirst
     // As upsertCheck keeps a proof: a new expect clears it unless the proof matched that expect.
     if (opts.expect !== undefined && check.expect !== undefined && check.expect !== opts.expect && check.expect !== record.expect) return false;
     const content = opts.content ?? (isGitRepo(repoInput) ? workingContent(repoInput, check.covers) : undefined);
-    check.failFirst = content ? { ...record, content } : record;
+    const { command, reproduces } = check;
+    check.failFirst = { ...record, ...(content ? { content } : {}), command, ...(reproduces !== undefined ? { reproduces } : {}) };
     saveRegistry(repoInput, reg);
     return true;
   });
@@ -695,7 +704,11 @@ export interface DriftItem {
   syncCommit?: string;
   changedFiles: string[];
   commits: { sha: string; subject: string }[];
-  failFirst: "seen" | "never";
+  /**
+   * "seen" when the check has a fail-first proof that ran as the check is now, "redefined" when its proof
+   * ran with another command, expect, or reproduces (see proofOf), and "never" with no proof.
+   */
+  failFirst: FailFirst;
   /** For a proof that recorded the covered content: whether the covered files on disk are still that content. */
   failFirstOn?: "current-code" | "older-code";
   /** Covers that match no file in the repo. When all of them match nothing, the status is unknown. */
@@ -718,6 +731,20 @@ export interface DriftReport {
  * and no verify skill problems. A check synced after its code changed but never proven again is in sync,
  * yet its only proof ran on older code.
  */
+export type FailFirst = "seen" | "never" | "redefined";
+
+/**
+ * Whether the check's fail-first proof counts for the check as checks.json defines it now, by the rule the
+ * report judges proofs by (sameCheck in freshness.ts): a hand edit or a merge can swap the command and leave
+ * the proof. A proof from a va that did not record its command is judged as before, by its presence.
+ */
+export function proofOf(check: CheckDef): FailFirst {
+  const proof = check.failFirst;
+  if (!proof) return "never";
+  if (proof.command === undefined) return "seen";
+  return sameCheck({ type: "can-fail", ...proof }, check) ? "seen" : "redefined";
+}
+
 export function allCurrent(d: DriftReport): boolean {
   return d.featureMaps.length === 0 && d.checks.every((c) => c.status === "in-sync" && c.failFirst === "seen" && c.failFirstOn !== "older-code");
 }
@@ -734,7 +761,7 @@ export function verificationDrift(repoInput: string): DriftReport {
   // or *.json that counted it would never reach in sync.
   const dirtyNow = once(() => (git ? dirtyFiles(repo).filter((f) => !isVerifyState(f)) : []));
   const unmatched = unmatchedCoversIn(repo);
-  const proved = reg.checks.filter((c) => c.failFirst?.content && c.covers.length);
+  const proved = reg.checks.filter((c) => c.failFirst?.content && c.covers.length && proofOf(c) === "seen");
   // Only the files some proof covers are hashed.
   const worktreeNow = once(() => worktreeBlobs(repo, (p) => !isVerifyState(p) && proved.some((c) => matchesAny(p, c.covers))) ?? []);
   // For the checks whose sync commit a squash merge left behind.
@@ -751,7 +778,7 @@ export function verificationDrift(repoInput: string): DriftReport {
         id: check.id,
         lane: check.lane,
         syncCommit: check.syncCommit,
-        failFirst: check.failFirst ? "seen" : "never",
+        failFirst: proofOf(check),
         status: "unknown",
         reason: `git ${e.command} failed (${e.reason}), so drift cannot tell whether the covered files changed. Run git ${e.command} to see why, fix it, then rerun drift.`,
         changedFiles: [],
@@ -761,9 +788,9 @@ export function verificationDrift(repoInput: string): DriftReport {
   });
 
   function driftOf(check: CheckDef, index: number): DriftItem {
-    const failFirst = check.failFirst ? "seen" : "never";
+    const failFirst = proofOf(check);
     let failFirstOn: DriftItem["failFirstOn"];
-    if (git && check.failFirst?.content && check.covers.length) {
+    if (git && failFirst === "seen" && check.failFirst?.content && check.covers.length) {
       const worktree = worktreeNow();
       failFirstOn = workingContent(repo, check.covers, worktree) === check.failFirst.content ? "current-code" : "older-code";
       unreadable[index] = worktree.filter((b) => b.id === UNREADABLE && matchesAny(b.path, check.covers)).map((b) => b.path);
