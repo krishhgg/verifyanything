@@ -1384,12 +1384,33 @@ function isLockFolder(path: string): boolean {
   }
 }
 
-/** Whether va uses the folder as a repo root and keeps a can-fail lock there that it acts on. */
+/** Whether the folder has a .git entry: a repository's top folder, a submodule, or a worktree. */
+function hasGitEntry(dir: string): boolean {
+  try {
+    return lstatSync(join(dir, ".git"), { throwIfNoEntry: false }) !== undefined;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether va uses the folder as a repo root and keeps a can-fail lock there that it acts on. git started in
+ * a folder that holds HEAD, objects, and refs takes it for a bare repository of its own, and a repo can
+ * commit such a folder with a lock in it. git never commits a .git entry, so only a folder with one is a
+ * repository here, and a folder without one is a root only outside every repository.
+ */
 function isLockRoot(dir: string): boolean {
   if (!isLockFolder(join(dir, VERIFY_DIR, LOCK))) return false;
-  // A folder inside a git repository is no root of its own: va there uses the repository's top folder.
-  const top = gitTopLevel(dir);
-  if (top !== undefined && canonical(top) !== dir) return false;
+  if (hasGitEntry(dir)) {
+    // A folder inside a git repository is no root of its own: va there uses the repository's top folder.
+    const top = gitTopLevel(dir);
+    if (top !== undefined && canonical(top) !== dir) return false;
+  } else {
+    for (let d = dirname(dir); ; d = dirname(d)) {
+      if (hasGitEntry(d)) return false;
+      if (dirname(d) === d) break;
+    }
+  }
   try {
     ownLockDir(dir);
     return true;

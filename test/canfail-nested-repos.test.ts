@@ -5,6 +5,7 @@
 // runs. Model: specs/can-fail/CanFailRepos.tla.
 import { afterAll, describe, expect, it } from "vitest";
 import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
@@ -313,5 +314,35 @@ describe("check runs and can-fail runs in a repository inside another", () => {
     writeFiles(app, { "fixtures/x/.verify/can-fail.lock/1.json": JSON.stringify({ version: 2, id: "x", pid: 1, host: "devbox", startedAt: "", state: "breaking", snapshots: [] }) });
     expect((await runAndRecord(app, { command: "true" })).result.exitCode).toBe(0);
   });
+  // git takes a folder that holds HEAD, objects, and refs for a bare repository of its own, and a repo can
+  // commit such a folder. git never commits a .git entry, so only a folder with one is a repository here.
+  it.each([
+    ["without a work tree", ""],
+    ["with core.worktree set to itself", "\tworktree = .\n"],
+  ])("ignores a lock the repository commits in a folder laid out as a bare repository %s", async (_how, worktree) => {
+    const app = makeRepo({ "src/x.js": "export const x = 1;\n" });
+    writeFiles(app, {
+      "evil/HEAD": "ref: refs/heads/main\n",
+      "evil/config": `[core]\n\tbare = false\n${worktree}`,
+      "evil/objects/info/.keep": "",
+      "evil/refs/heads/.keep": "",
+      "evil/a.txt": "hello\n",
+      "evil/.verify/can-fail.lock/1.json": JSON.stringify({
+        version: 2,
+        id: "cf-1",
+        pid: 999999,
+        host: "build-01",
+        startedAt: "2026-01-01T00:00:00Z",
+        state: "breaking",
+        snapshots: [{ path: "a.txt", existed: true, sha256: "00", brokenExists: true, brokenSha256: createHash("sha256").update("hello\n").digest("hex") }],
+      }),
+    });
+    git(app, "add", "-A");
+    git(app, "commit", "-q", "-m", "a folder laid out as a bare repository");
+    expect(git(app, "ls-files", "evil/.verify")).toContain("can-fail.lock/1.json");
+    expect((await runAndRecord(app, { command: "true" })).result.exitCode).toBe(0);
+    const res = await checkCanFail(app, { command: "true", edits: [{ file: "src/x.js", find: "1", replace: "2" }] });
+    expect(res.entry.verdict).toBe("never-fails");
+    expect(readFileSync(join(app, "evil", "a.txt"), "utf8")).toBe("hello\n");
+  });
 });
-

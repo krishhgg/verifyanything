@@ -238,6 +238,23 @@
       }
     },
     {
+      "id": "can-fail-bare-lock",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-nested-repos.test.ts -t 'bare repository'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-nested-repos.test.ts"
+      ],
+      "expect": "has a break on disk in evil",
+      "failFirst": {
+        "commit": "5dedfbdb93c3711cb80404c83a0c40b9412c685a",
+        "at": "2026-12-09T08:03:25.894Z",
+        "break": "edited src/core/canFail.ts",
+        "expect": "has a break on disk in evil",
+        "content": "sha256:fb62093c9e92b83c769086b6d392f327f31adb85d3bbb6489020a67d90d990c3"
+      }
+    },
+    {
       "id": "can-fail-check-overlap",
       "lane": "unit",
       "command": "npx vitest run test/canfail-check-overlap.test.ts",
