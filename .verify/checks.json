@@ -4142,6 +4142,27 @@
       }
     },
     {
+      "id": "report-dirty-count",
+      "lane": "unit",
+      "command": "npx vitest run test/report-dirty-count.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/git.ts",
+        "src/core/report.ts",
+        "src/core/freshness.ts",
+        "test/report-dirty-count.test.ts"
+      ],
+      "proves": "the report header's uncommitted count and its rows' standing agree: an edited file under .verify/ that is not va's own state counts in both, and an untracked file inside a submodule counts in neither",
+      "failFirst": {
+        "commit": "53f872ca18e61fc7360791e8ab619b68f756bbb5",
+        "at": "2026-12-09T09:47:17.829Z",
+        "break": "evidence.ts and git.ts from origin/main, which count uncommitted files from two different sets",
+        "expect": "uncommitted file|to be false",
+        "content": "sha256:dcd64d983c2495b571dd4d8ef6b892a9b39a5112b3d029ea689e2cbbc775a797",
+        "command": "npx vitest run test/report-dirty-count.test.ts"
+      }
+    },
+    {
       "id": "report-fresh",
       "lane": "unit",
       "command": "npx vitest run test/report-fresh.test.ts",
