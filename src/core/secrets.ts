@@ -347,15 +347,21 @@ function restEnd(text: string, p: number): number {
  * holding DB_PASSWORD=x npm test: the quote that closes the string, or the end of the line.
  */
 function stringCloseAt(text: string, p: number, q: string, escaped: boolean): number {
-  const e = lineEnd(text, p);
-  for (let i = p; i < e; i++) {
+  // The scan stops at the quote or the line end, whichever comes first, so many short strings on one line stay linear.
+  let i = p;
+  for (; i < text.length && !isEol(text[i]); i++) {
     if (escaped) {
       if (text[i] === "\\" && text[i + 1] === q) return i;
-    } else if (text[i] === "\\") i++;
-    else if (text[i] === q) return i;
+    } else if (text[i] === "\\") {
+      if (isEol(text[i + 1])) break;
+      i++;
+    } else if (text[i] === q) return i;
   }
-  return e;
+  return i;
 }
+
+/** A quote, a backtick, or a bracket that opens a call or a literal: what a value in code has and a sentence does not. An apostrophe inside a word (don't) is prose. */
+const CODE_AFTER = /["`([{]|(?<![A-Za-z])'|'(?![A-Za-z])/;
 
 /** A reference that names no credential, read before the rest of the line: ${{ secrets.X }}, ${X:-}, (sensitive value), <your token>. */
 const LEADING_REFERENCE = /^(?:\$?\{\{[^{}\n]*\}\}|\$\{[^{}\n]*\}|\([^()\n]*\)|<[^<>\n]*>)/;
@@ -480,8 +486,9 @@ function nameSpans(text: string, spans: Span[]): void {
     // name: Type = value, as TypeScript, Python, Kotlin, Swift, and Rust declare one: an = later on the line.
     // Only a short window is read, so a long line of names with no value stays linear.
     const declared = sep === ":" && /^[^=\r\n]*[^=!<>:\r\n]=(?![=>~])/.test(text.slice(p, p + 200));
-    // "invalid token: expired" is a sentence. A lone word after name: counts only where it looks like a credential.
-    if (sep === ":" && !quoted && !structural && (nameWords.length === 1 || phrase) && !declared && !looksLikeCredential(value)) continue;
+    // "invalid token: expired" is a sentence. A lone word after name: counts only where it looks like a credential,
+    // and only where nothing on the rest of the line looks like code: b'x', new String("x"), Some(x) hold a value.
+    if (sep === ":" && !quoted && !structural && (nameWords.length === 1 || phrase) && !declared && !looksLikeCredential(value) && !CODE_AFTER.test(text.slice(p, p + 200).split(/[\r\n]/, 1)[0]!)) continue;
     // A reference or a literal that is the value ($TOKEN, true, none) names no credential; the rest of the
     // line is left to the other rules.
     if (!declared && value && (REFERENCE.test(value) || LITERAL.test(value))) {

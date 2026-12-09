@@ -96,6 +96,8 @@ describe("maskSecrets", () => {
       ["API key: ", (k) => "API key: ".repeat(k), 625],
       // Prose that names a credential with no value after it reads only a short window past each name.
       ["invalid token: expired ", (k) => "invalid token: expired ".repeat(k), 625],
+      // A quoted string that holds a name and a value is closed by its own quote, found without reading the whole line.
+      ['"DB_PASSWORD=abc123" ', (k) => '"DB_PASSWORD=abc123" '.repeat(k), 625],
       ["<password>", (k) => "<password>".repeat(k), 1250],
       ["<a key='password' ", (k) => "<a key='password' ".repeat(k), 1250],
       ['("password", ', (k) => '("password", '.repeat(k), 1250],
