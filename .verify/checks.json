@@ -1864,6 +1864,25 @@
       }
     },
     {
+      "id": "evidence-seal",
+      "lane": "unit",
+      "command": "npx vitest run test/evidence-seal.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "test/evidence-seal.test.ts",
+        "test/global-setup.ts"
+      ],
+      "proves": "a run counts as evidence only for the person, machine, and clone path that recorded it: a run shipped with the repo's .git to another machine, even unpacked at the same path, or copied to another path on this machine, is refused, and new results start their own run",
+      "failFirst": {
+        "commit": "a3b2f2064deb7fe8ae00187984c32038602e5549",
+        "at": "2026-12-09T09:46:11.021Z",
+        "break": "evidence.ts from origin/main, whose seal key lives in .git and travels with a copy",
+        "expect": "to be undefined",
+        "content": "sha256:c91a48f7bb550302b0178851b0089d20e6d6ed77daed7528716daade4c702d01",
+        "command": "npx vitest run test/evidence-seal.test.ts"
+      }
+    },
+    {
       "id": "evidence-trust",
       "lane": "unit",
       "command": "npx vitest run test/evidence-trust.test.ts",
@@ -4650,6 +4669,25 @@
         "at": "2026-12-01T21:13:46.033Z",
         "break": "a command that crashed before printing is blamed for printing nothing",
         "expect": "Every run exited with code 1 before printing anything"
+      }
+    },
+    {
+      "id": "seal-agent-env",
+      "lane": "unit",
+      "command": "npx vitest run test/evidence-seal.test.ts -t 'environment an agent passes on'",
+      "covers": [
+        "src/core/evidence.ts",
+        "test/evidence-seal.test.ts"
+      ],
+      "proves": "a run the CLI recorded counts for an MCP server started with the MCP SDK's default environment, even when the person's shell sets XDG_STATE_HOME and VA_HOME",
+      "expect": "to contain 'seen in the browser'",
+      "failFirst": {
+        "commit": "11cabfd134870561578249380099523c83f23912",
+        "at": "2026-12-09T13:48:12.776Z",
+        "break": "the seal key follows XDG_STATE_HOME and VA_HOME",
+        "expect": "to contain 'seen in the browser'",
+        "content": "sha256:1c33ac6c5aaad460b1ced6ac1549e8f39765f09e8311b260af7b805e49290efd",
+        "command": "npx vitest run test/evidence-seal.test.ts -t 'environment an agent passes on'"
       }
     },
     {
