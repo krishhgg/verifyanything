@@ -11,7 +11,7 @@ import { recordArtifact, recordNote, showsBug, startRun, type OutputSummary } fr
 import { buildReport, closeLine } from "../core/report.js";
 import { planPublish, publishEvidence } from "../core/publish.js";
 import { runDoctor } from "../core/doctor.js";
-import { gitTopLevel, repoRoot } from "../core/git.js";
+import { GitReadError, gitTopLevel, repoRoot } from "../core/git.js";
 import { withCancel } from "../core/exec.js";
 import { packageRoot, packageVersion } from "../setup/clients.js";
 import { LANES, type Lane, type Survey } from "../core/types.js";
@@ -80,6 +80,7 @@ function repoOf(repoArg?: string, opts: { anyFolder?: boolean } = {}): string {
   try {
     if (repo !== undefined || opts.anyFolder) return repoRoot(repo ?? process.cwd());
   } catch (e) {
+    if (e instanceof GitReadError) throw e;
     throw new Error(`${(e as Error).message} ${PASS_REPO}`);
   }
   const cwd = process.cwd();

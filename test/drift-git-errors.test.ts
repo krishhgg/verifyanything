@@ -4,11 +4,13 @@
 // held a change that broke the check, and affected ruled the check out. A failed git read is unknown, never
 // clean.
 import { spawnSync } from "node:child_process";
-import { rmSync, writeFileSync } from "node:fs";
+import { existsSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { afterAll, describe, expect, it } from "vitest";
 import { affectedChecks, allCurrent, recordFailFirst, runAndRecord, upsertCheck, verificationDrift, workingContent } from "../src/core/checks.js";
-import { changedFilesSince, dirtyFiles, isGitRepo, untrackedFiles, worktreeBlobs } from "../src/core/git.js";
+import { changedFilesSince, dirtyFiles, isGitRepo, repoRoot, untrackedFiles, worktreeBlobs } from "../src/core/git.js";
 import { surveyRepo } from "../src/core/survey.js";
 import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
 
@@ -136,6 +138,41 @@ describe("a repository git refuses to read", () => {
     const res = affectedChecks(refused(), "HEAD");
     expect(res.affected.map((a) => a.check.id)).toEqual(["t"]);
     expect(res.affected[0]!.because).toEqual([expect.stringMatching(/^git rev-parse failed \(fatal: unknown repository extension found.*\), so every check runs$/)]);
+  });
+
+  // repoRoot read the refusal as "not in a repository" and took the subfolder it was given for the repo.
+  // There it found no checks, so affected --run passed with nothing run, and va wrote .verify/ into it.
+  it("is an error from a subfolder too, never a repo root at that subfolder", () => {
+    const repo = refused();
+    expect(() => repoRoot(join(repo, "src"))).toThrow(/git rev-parse failed: fatal: unknown repository extension found/);
+    const r = va(join(repo, "src"), "affected", "--run");
+    expect(r.code).toBe(1);
+    expect(r.err).toMatch(/git rev-parse failed: fatal: unknown repository extension found/);
+    expect(va(join(repo, "src"), "checks", "add", "u", "--lane", "unit", "--", "true").code).toBe(1);
+    expect(existsSync(join(repo, "src", ".verify"))).toBe(false);
+  });
+
+  it("is an error from a subfolder through MCP too", async () => {
+    const repo = refused();
+    const client = new Client({ name: "test", version: "0" });
+    await client.connect(new StdioClientTransport({ command: process.execPath, args: [CLI, "mcp"], cwd: repo, stderr: "ignore" }));
+    try {
+      const r = await client.callTool({ name: "run_affected_checks", arguments: { repo: join(repo, "src") } });
+      expect(r.isError).toBe(true);
+      expect((r.content as { text: string }[])[0]!.text).toMatch(/git rev-parse failed: fatal: unknown repository extension found/);
+    } finally {
+      await client.close();
+    }
+    expect(existsSync(join(repo, "src", ".verify"))).toBe(false);
+  });
+
+  it("is an error for a repository another user owns", () => {
+    const repo = makeRepo({ "src/a.txt": "good\n" });
+    const env = { ...process.env, GIT_TEST_ASSUME_DIFFERENT_OWNER: "1", NO_COLOR: "1" };
+    const r = spawnSync(process.execPath, [CLI, "affected", "--run"], { cwd: join(repo, "src"), encoding: "utf8", env });
+    expect(r.status).toBe(1);
+    expect(r.stderr).toMatch(/dubious ownership/);
+    expect(existsSync(join(repo, "src", ".verify"))).toBe(false);
   });
 });
 

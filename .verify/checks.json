@@ -2171,6 +2171,25 @@
       }
     },
     {
+      "id": "git-refused-subfolder",
+      "lane": "unit",
+      "command": "npx vitest run test/drift-git-errors.test.ts -t 'from a subfolder|another user owns'",
+      "covers": [
+        "src/core/git.ts",
+        "src/cli.ts",
+        "src/mcp/server.ts",
+        "test/drift-git-errors.test.ts"
+      ],
+      "failFirst": {
+        "commit": "2b1a1945c23e69b070025b1ee1519e21e1f03e52",
+        "at": "2026-12-09T08:20:15.139Z",
+        "break": "edited src/core/git.ts",
+        "expect": "expected \\[Function\\] to throw",
+        "content": "sha256:ac3f2053953486690272f503a1bfa16bff0ece34f7b3e9f368bf7eb8d5f7dcfe",
+        "command": "npx vitest run test/drift-git-errors.test.ts -t 'from a subfolder|another user owns'"
+      }
+    },
+    {
       "id": "git-repo-filters-off",
       "lane": "unit",
       "command": "npx vitest run test/git-hooks.test.ts -t 'clean filter'",

@@ -223,7 +223,9 @@ export function gitTopLevel(cwd: string): string | undefined {
 /**
  * The repo root for a path someone gave: the git top level when the path is inside a repository, or the
  * folder itself. Throws when the path does not exist or is a file, so a typo is never read as an empty
- * repo, and nothing gets written under it.
+ * repo, and nothing gets written under it. Throws a GitReadError when git refuses the repository, as for
+ * one another user owns or one a newer git wrote: gitTopLevel reads that as no repository, and va would
+ * take a subfolder for the repo, find no checks there, pass with nothing run, and write .verify/ into it.
  */
 export function repoRoot(path: string): string {
   const base = resolve(path);
@@ -234,7 +236,11 @@ export function repoRoot(path: string): string {
     throw new Error(`No folder at ${base}.`);
   }
   if (!folder) throw new Error(`${base} is a file, not a folder.`);
-  return gitTopLevel(base) ?? base;
+  const top = gitTopLevel(base);
+  if (top !== undefined) return top;
+  // isGitRepo throws git's refusal and is false outside a repository.
+  if (isGitRepo(base)) throw new GitReadError("rev-parse", "it named no top folder for the work tree", base);
+  return base;
 }
 
 export function headCommit(cwd: string): string | undefined {
