@@ -3456,14 +3456,14 @@
         "src/cli.ts",
         "test/repo-worktree.test.ts"
       ],
-      "syncCommit": "d6e456aa5485822cf5c3beb935919d6b237c43b2",
-      "syncContent": "sha256:d6ecdd7dda77db7e9536eb9d0939825daeec674be8e27df3236b92a091740953",
+      "syncCommit": "2959f09398958f8ab79611b8ce5ecce4478175fb",
+      "syncContent": "sha256:5ae97f01e3711f4d5b95ff29a551d7522b7446f5ef2db3d56710093ef09c02bf",
       "failFirst": {
-        "commit": "d6e456aa5485822cf5c3beb935919d6b237c43b2",
-        "at": "2026-12-09T03:05:13.210Z",
+        "commit": "2959f09398958f8ab79611b8ce5ecce4478175fb",
+        "at": "2026-12-09T03:24:05.988Z",
         "break": "edited src/core/git.ts",
         "expect": "core\\.worktree",
-        "content": "sha256:d6ecdd7dda77db7e9536eb9d0939825daeec674be8e27df3236b92a091740953"
+        "content": "sha256:5ae97f01e3711f4d5b95ff29a551d7522b7446f5ef2db3d56710093ef09c02bf"
       }
     },
     {

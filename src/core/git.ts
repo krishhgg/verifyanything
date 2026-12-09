@@ -93,6 +93,11 @@ export function isGitRepo(cwd: string): boolean {
   return git(cwd, ["rev-parse", "--is-inside-work-tree"])?.trim() === "true";
 }
 
+/** The one path git printed, without its line end. A folder name can hold a newline, so only the last one goes. */
+function onePath(out: string | undefined): string | undefined {
+  return out?.replace(/\r?\n$/, "") || undefined;
+}
+
 /** A path with its links resolved, or the path itself when it cannot be resolved. */
 function real(path: string): string {
   try {
@@ -110,10 +115,11 @@ function real(path: string): string {
  * holds for a plain repo, a linked worktree, and a submodule.
  */
 export function gitTopLevel(cwd: string): string | undefined {
-  const [top, gitDir] = (git(cwd, ["rev-parse", "--show-toplevel", "--absolute-git-dir"]) ?? "").split("\n").map((l) => l.trim());
+  const top = onePath(git(cwd, ["rev-parse", "--show-toplevel"]));
   if (!top) return undefined;
+  const gitDir = onePath(git(cwd, ["rev-parse", "--absolute-git-dir"]));
   if (!gitDir || real(dirname(gitDir)) === real(top)) return top;
-  const fromTop = git(top, ["rev-parse", "--absolute-git-dir"])?.trim();
+  const fromTop = onePath(git(top, ["rev-parse", "--absolute-git-dir"]));
   if (fromTop && real(fromTop) === real(gitDir)) return top;
   const repo = real(dirname(gitDir));
   throw new Error(

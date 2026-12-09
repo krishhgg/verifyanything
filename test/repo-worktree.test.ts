@@ -66,4 +66,13 @@ describe("repositories git finds the usual way", () => {
     git(repo, "-c", "protocol.file.allow=always", "submodule", "-q", "add", lib, "vendor/lib");
     expect(repoRoot(join(repo, "vendor", "lib"))).toBe(join(repo, "vendor", "lib"));
   });
+
+  it("keeps a folder whose name holds a newline whole", () => {
+    const parent = tempDir();
+    const repo = join(parent, "project\nname");
+    mkdirSync(repo);
+    git(repo, "init", "-q", "-b", "main");
+    expect(gitTopLevel(repo)).toBe(repo);
+    expect(repoRoot(repo)).toBe(repo);
+  });
 });
