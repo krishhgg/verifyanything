@@ -289,10 +289,12 @@
       "proves": "a check or can-fail result that finishes after va report --close goes to the new run, marked with the run it started in, never into the closed run after its report",
       "expect": "AssertionError|expected",
       "failFirst": {
-        "commit": "a313c9428eab477580251864495d0464838168b7",
-        "at": "2026-12-01T13:13:43.640Z",
-        "break": "can-fail saves its outputs to the run it started in and does not mark the move",
-        "expect": "AssertionError|expected"
+        "commit": "3a1c9cfa105d226fe49b61bac37a23368a398189",
+        "at": "2026-12-09T08:22:35.700Z",
+        "break": "the report reads the tree while a break is on disk",
+        "expect": "AssertionError|expected",
+        "content": "sha256:808a6bfbe8d30aac91703f432998f08861c420ad4cff3622f61ec05a46aa9f9d",
+        "command": "npx vitest run test/canfail-closed-run.test.ts"
       },
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
