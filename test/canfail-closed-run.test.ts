@@ -4,7 +4,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { runAndRecord } from "../src/core/checks.js";
-import { currentRun, currentRunId, loadRun, readEntries } from "../src/core/evidence.js";
+import { currentRun, currentRunId, loadRun, readEntries, startRun } from "../src/core/evidence.js";
 import { buildReport } from "../src/core/report.js";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
@@ -55,14 +55,15 @@ describe("a run closed while a check runs", () => {
     expect(existsSync(join(repo, ".verify", "runs", second, entry.result.stdout))).toBe(true);
   });
 
+  // During the clean pass: while the break is on disk a report refuses (below).
   it("sends a can-fail entry and its outputs to the new run too", async () => {
     const { repo, dir, command } = setup();
     const first = currentRun(repo).runId;
-    writeFileSync(join(dir, "broken-hold"), "");
+    writeFileSync(join(dir, "clean-hold"), "");
     const pending = checkCanFail(repo, { command, edits: [{ file: "a.txt", find: "original", replace: "BROKEN" }] });
-    await reached(join(dir, "broken"));
+    await reached(join(dir, "clean"));
     buildReport(repo, { close: true });
-    rmSync(join(dir, "broken-hold"));
+    rmSync(join(dir, "clean-hold"));
     const { entry, explanation } = await pending;
     const second = currentRunId(repo)!;
     expect(entry.verdict).toBe("can-fail");
@@ -72,6 +73,26 @@ describe("a run closed while a check runs", () => {
     expect(existsSync(join(repo, ".verify", "runs", second, entry.clean.stdout))).toBe(true);
     expect(existsSync(join(repo, ".verify", "runs", second, entry.broken!.stdout))).toBe(true);
     expect(explanation).toMatch(new RegExp(`Run ${first} was closed while this ran, so this result is in run ${second}\\.`));
+  });
+
+  it("refuses a report, a close, and a new run while a can-fail break is on disk, and changes nothing", async () => {
+    const { repo, dir, command } = setup();
+    const first = currentRun(repo);
+    writeFileSync(join(dir, "broken-hold"), "");
+    const pending = checkCanFail(repo, { command, edits: [{ file: "a.txt", find: "original", replace: "BROKEN" }] });
+    await reached(join(dir, "broken"));
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a BROKEN\n");
+    const refusal = /A can-fail run \(pid \d+[^)]*\) has a break on disk in this repo, so a report now would describe the broken files as the code it checked\./;
+    expect(() => buildReport(repo)).toThrow(refusal);
+    expect(() => buildReport(repo, { close: true, findings: ["a finding"] })).toThrow(refusal);
+    expect(() => startRun(repo)).toThrow(refusal);
+    expect(currentRunId(repo)).toBe(first.runId);
+    expect(loadRun(repo, first.runId)!.closed).toBeUndefined();
+    expect(existsSync(join(first.dir, "REPORT.md"))).toBe(false);
+    expect(readEntries(first)).toEqual([]);
+    rmSync(join(dir, "broken-hold"));
+    expect((await pending).entry.verdict).toBe("can-fail");
+    expect(buildReport(repo, { close: true }).markdown).toContain("a.txt");
   });
 
   it("va run of a slow command, then va report --close: the closed run's report stays complete", async () => {

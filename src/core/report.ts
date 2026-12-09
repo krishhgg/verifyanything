@@ -1,3 +1,4 @@
+import { assertNoBreakOnDisk } from "./canFail.js";
 import { loadRegistry } from "./checks.js";
 import { resolve } from "node:path";
 import { maskSecrets } from "./secrets.js";
@@ -452,6 +453,8 @@ function writeReport(repo: string, opts: ReportOptions): BuiltReport {
   const before = closedBefore(repo, current);
   const run = opts.runId ? loadRun(repo, opts.runId) : (before ?? current);
   if (!run) throw new Error(noRun(repo, opts.runId ?? ""));
+  // An open run's report, and a close, name the files on disk as the code checked: never a can-fail break.
+  if (!run.closed || opts.close) assertNoBreakOnDisk(repo, "report");
   // Asking for the same report again must not list a gap or a finding twice.
   const noted = new Set(readEntries(run).flatMap((e) => (e.type === "note" ? [`${e.kind} ${sameText(e.text)}`] : [])));
   const note = (kind: "not-verified" | "finding", text: string): void => {

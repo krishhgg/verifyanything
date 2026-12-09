@@ -1267,9 +1267,10 @@ function releaseLock(lock: HeldLock, state: "done" | "failed", snapshots?: Snaps
  * killed or failed to restore left its break on disk, in this repo or in a folder above or inside it that
  * keeps its own lock (relatedRoots). guardCheckRun calls it once the check run is registered.
  * With `register`, for a check about to be registered, a live run throws only while its break is on disk or
- * va restore is putting files back: registering reads the covered files, and runs no check.
+ * va restore is putting files back: registering reads the covered files, and runs no check. `report` is the
+ * same for a report or a new run, which record the files on disk as the code the run's results are about.
  */
-export function assertNoBreakOnDisk(repoInput: string, purpose: "run" | "register" = "run"): void {
+export function assertNoBreakOnDisk(repoInput: string, purpose: "run" | "register" | "report" = "run"): void {
   const repo = resolve(repoInput);
   assertRootClear(repo, repo, purpose);
   // A check run has registered by now and leaves its pointers; registering a check reads only.
@@ -1306,7 +1307,7 @@ function placeOf(repo: string, root: string): Place {
  * assertNoBreakOnDisk for one folder's lock. `can-fail` is a can-fail run here reading the lock of a folder
  * above or inside it, which refuses on what a check run refuses on.
  */
-function assertRootClear(repo: string, root: string, purpose: "run" | "register" | "can-fail"): void {
+function assertRootClear(repo: string, root: string, purpose: "run" | "register" | "report" | "can-fail"): void {
   const place = placeOf(repo, root);
   try {
     rootClear(place, purpose);
@@ -1317,11 +1318,17 @@ function assertRootClear(repo: string, root: string, purpose: "run" | "register"
   }
 }
 
-function rootClear(place: Place, purpose: "run" | "register" | "can-fail"): void {
+function rootClear(place: Place, purpose: "run" | "register" | "report" | "can-fail"): void {
   const repo = place.root;
   const dir = lockDir(repo);
   const against =
-    purpose === "register" ? "so registering a check now would read the broken files" : purpose === "can-fail" ? "so this run's checks would run against it" : "so this check would run against it";
+    purpose === "register"
+      ? "so registering a check now would read the broken files"
+      : purpose === "report"
+        ? "so a report now would describe the broken files as the code it checked"
+        : purpose === "can-fail"
+          ? "so this run's checks would run against it"
+          : "so this check would run against it";
   const refuse = (message: string): never => {
     throw Object.assign(new Error(message), { refusal: true });
   };
@@ -1360,7 +1367,7 @@ function rootClear(place: Place, purpose: "run" | "register" | "can-fail"): void
     if (owner !== "gone") {
       if (r.state === "breaking") refuse(`A can-fail run (${describe(r)}) has a break on disk ${place.where}, ${against}. ${advice(rel, r, owner)}`);
       if (r.id.startsWith("restore-")) refuse(`va restore (${describe(r)}) is putting files back ${place.where}. ${advice(rel, r, owner)}`);
-      if (purpose === "register") continue;
+      if (purpose === "register" || purpose === "report") continue;
       refuse(`A can-fail run (${describe(r)}) is about to plant a break ${place.where}, ${against.replace("would run", "could run")}. ${advice(rel, r, owner)}`);
     }
     const left = (r.state === "breaking" || r.state === "failed") && r.snapshots ? holdingBreak(trustedSnapshots(repo, r.snapshots)) : [];

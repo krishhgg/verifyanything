@@ -3,6 +3,7 @@ import { constants as bufferConstants } from "node:buffer";
 import { hostname } from "node:os";
 import { join, resolve, relative, extname, basename, dirname, isAbsolute, posix, sep } from "node:path";
 import { createHash, createHmac, randomBytes } from "node:crypto";
+import { assertNoBreakOnDisk } from "./canFail.js";
 import { currentBranch, dirtyFiles, hasRawBytes, headCommit, isGitRepo, nameBytes, namePath, treeBlobs, worktreeBlobs } from "./git.js";
 import { execGit, pidAlive, tail, type CommandResult, passed } from "./exec.js";
 import { artifactKind, HEAD_BYTES, keepingOf, MASK_LIMIT, maskedText, nameRefusal, TOO_LARGE, type Refusal } from "./keep.js";
@@ -630,6 +631,8 @@ export function newEntryId(): string {
  */
 export function startRun(repoInput: string, opts: { closedAs?: Checkout; reported?: boolean } = {}): RunInfo {
   const repo = resolve(repoInput);
+  // The closed run keeps the files on disk as the code it is about, and the new one starts from them.
+  assertNoBreakOnDisk(repo, "report");
   return withStateLock(repo, () => {
     // Refuse before the open run is closed, so a refusal changes nothing.
     assertRunsIgnored(repo);
