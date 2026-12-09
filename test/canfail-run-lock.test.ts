@@ -4,7 +4,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { loadRegistry, runAndRecord, upsertCheck } from "../src/core/checks.js";
-import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -92,6 +92,27 @@ describe("running a check while can-fail has a break on disk", () => {
     expect(run.err).toMatch(/was interrupted and left its break in a\.txt\. Run va restore, then rerun\./);
     expect(va(repo, "restore").code).toBe(0);
     expect(va(repo, "run", "--", "true").code).toBe(0);
+  });
+
+  // A break across many files, as --patch or --against can plant, must not bury the next step under the list.
+  it("names a few files of a large break, counts the rest, says where they are all listed, and ends with the next step", () => {
+    const files: Record<string, string> = {};
+    for (let i = 0; i < 30; i++) files[`src/f${String(i).padStart(2, "0")}.txt`] = "original\n";
+    const repo = makeRepo(files);
+    for (const f of Object.keys(files)) writeFileSync(join(repo, f), "BROKEN\n");
+    const patch = join(tempDir("va-patch-"), "break.patch");
+    writeFileSync(patch, git(repo, "diff"));
+    git(repo, "checkout", "--", ".");
+    const killed = spawnSync(process.execPath, [CLI, "can-fail", "--patch", patch, "--", "true"], { cwd: repo, env: { ...process.env, VA_FAULT: "break-file#30" } });
+    expect(killed.signal).toBe("SIGKILL");
+    const run = va(repo, "run", "--", "true");
+    expect(run.code).toBe(1);
+    expect(run.err).toMatch(
+      /was interrupted and left its break in 30 files: src\/f00\.txt, src\/f01\.txt, src\/f02\.txt, src\/f03\.txt, src\/f04\.txt, and 25 more, all listed in \.verify\/can-fail\.lock\/\d+\.json\. Run va restore, then rerun\.\n?$/,
+    );
+    expect(run.err).not.toMatch(/f29/);
+    expect(va(repo, "restore").code).toBe(0);
+    expect(readFileSync(join(repo, "src/f29.txt"), "utf8")).toBe("original\n");
   });
 });
 

@@ -478,7 +478,7 @@ export function createServer(): McpServer {
     {
       title: "Restore files after an interrupted fail-first run",
       description:
-        "If a check_can_fail run was killed mid-break, or could not put a file back, restore the files it changed from its backups. A file that changed while the break was on disk is left as it is and listed in unresolved; checks refuse until you settle it. Ask the person, then call again with resolve: original (put the backup back over it) or keep (keep it as it is now). retry: true means a restore failed; fix the cause and call again. When an error says va cannot see the process behind a lock file or check-run record (another machine, or a container with its own hostname), ask the person whether that process is gone, and only then pass that file as forceStale.",
+        "If a check_can_fail run was killed mid-break, or could not put a file back, restore the files it changed from its backups. A file that changed while the break was on disk is left as it is and listed in unresolved; checks refuse until you settle it. Ask the person, then call again with resolve: original (put back what it held before the run) or keep (keep it as it is now). retry: true means a restore failed; fix the cause and call again. When an error says va cannot see the process behind a lock file or check-run record (another machine, or a container with its own hostname), ask the person whether that process is gone, and only then pass that file as forceStale.",
       inputSchema: {
         repo: repoArg,
         resolve: optionalChoice(["original", "keep"]).describe("only for files in unresolved, and only after the person chose"),

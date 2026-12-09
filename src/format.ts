@@ -353,7 +353,10 @@ export function formatRecovery(recovery: RecoveryResult): string {
   if (r.retry) out.push("Fix what stopped the restore, then run va restore again.");
   if (r.unresolved.length) {
     const one = r.unresolved.length === 1;
-    out.push(`To put the original back from the backup: va restore --original. To keep ${one ? "it" : "them"} as ${one ? "it is" : "they are"} now: va restore --keep. Checks refuse to run until you choose.`);
+    // A link, a file the break added, or a mode-only break has no backup file: --original puts back what the lock records.
+    out.push(
+      `To put back what ${one ? "it" : "they"} held before the run: va restore --original. To keep ${one ? "it" : "them"} as ${one ? "it is" : "they are"} now: va restore --keep. Checks refuse to run until you choose.`,
+    );
   }
   if (r.note) out.push(r.note);
   if (!out.length) out.push("Done. Nothing was left to put back.");
