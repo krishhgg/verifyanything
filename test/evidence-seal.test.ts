@@ -5,23 +5,35 @@
 import { execFileSync } from "node:child_process";
 import { cpSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { getDefaultEnvironment } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 import { runAndRecord } from "../src/core/checks.js";
 import { currentRunId, loadRun, noRun } from "../src/core/evidence.js";
 import { buildReport } from "../src/core/report.js";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
-const saved = process.env.HOME;
+const saved = { HOME: process.env.HOME, USERPROFILE: process.env.USERPROFILE };
 afterEach(() => {
-  process.env.HOME = saved;
+  for (const [k, v] of Object.entries(saved)) {
+    if (v === undefined) delete process.env[k];
+    else process.env[k] = v;
+  }
 });
 afterAll(cleanupTemp);
+
+/** The home folder, as os.homedir() reads it on each platform. */
+const homeEnv = (home: string): NodeJS.ProcessEnv => ({ HOME: home, USERPROFILE: home });
+function moveHome(home: string): void {
+  process.env.HOME = home;
+  process.env.USERPROFILE = home;
+}
+const stateDir = (home: string): string => (process.platform === "win32" ? join(home, "AppData", "Local", "verifyanything") : join(home, ".local", "state", "verifyanything"));
 
 const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
 
 /** A repo whose check fails, recorded by the person whose home is `home`, with the entry then edited to say it passed. */
 async function forgedPass(home: string): Promise<{ repo: string; runId: string }> {
-  process.env.HOME = home;
+  moveHome(home);
   const repo = makeRepo({ "src/add.js": "export const add = (a, b) => a - b;\n" });
   await runAndRecord(repo, { command: "node -e process.exit(1)", name: "unit" });
   const runId = currentRunId(repo)!;
@@ -42,7 +54,7 @@ describe("a run copied with the repo's .git", () => {
     cpSync(repo, shipped, { recursive: true });
     rmSync(repo, { recursive: true, force: true });
     cpSync(shipped, repo, { recursive: true });
-    process.env.HOME = tempDir("va-me-");
+    moveHome(tempDir("va-me-"));
 
     expect(loadRun(repo, runId)).toBeUndefined();
     expect(noRun(repo, runId)).toMatch(/has no seal from va in this repository on this machine, so va will not use it as evidence/);
@@ -66,21 +78,22 @@ describe("a run copied with the repo's .git", () => {
   it("counts where it was recorded, for the same person, in a later process", () => {
     const home = tempDir("va-me-");
     const repo = makeRepo({ "a.txt": "a\n" });
-    const env = { ...process.env, HOME: home };
+    const env = { ...process.env, ...homeEnv(home) };
     execFileSync(process.execPath, [CLI, "note", "--kind", "note", "seen in the browser"], { cwd: repo, env, stdio: "pipe" });
     const report = execFileSync(process.execPath, [CLI, "report"], { cwd: repo, env, encoding: "utf8" });
     expect(report).toContain("seen in the browser");
     // The person's key lives in their own state folder, not in the repo.
-    expect(readdirSync(join(home, ".local", "state", "verifyanything"))).toEqual(["run-seal-key"]);
+    expect(readdirSync(stateDir(home))).toEqual(["run-seal-key"]);
   });
 
-  it("counts for the MCP server an agent starts with only PATH and HOME", () => {
+  it("counts for an MCP server started with the environment an agent passes on", () => {
     const home = tempDir("va-me-");
     const repo = makeRepo({ "a.txt": "a\n" });
     // The person's shell sets more than the agent passes on: a state folder of its own, and a stand-in home for setup.
-    const shell = { ...process.env, HOME: home, XDG_STATE_HOME: tempDir("va-xdg-"), VA_HOME: tempDir("va-setup-") };
+    const shell = { ...process.env, ...homeEnv(home), XDG_STATE_HOME: tempDir("va-xdg-"), VA_HOME: tempDir("va-setup-") };
     execFileSync(process.execPath, [CLI, "note", "--kind", "note", "seen in the browser"], { cwd: repo, env: shell, stdio: "pipe" });
-    const agent = { PATH: process.env.PATH!, HOME: home };
+    // What the MCP SDK passes to a server it starts, when the client adds nothing.
+    const agent = { ...getDefaultEnvironment(), ...homeEnv(home) };
     expect(execFileSync(process.execPath, [CLI, "report"], { cwd: repo, env: agent, encoding: "utf8" })).toContain("seen in the browser");
   });
 });
