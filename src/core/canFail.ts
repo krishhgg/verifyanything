@@ -10,7 +10,7 @@ import { TOOL_DIRS } from "./files.js";
 import { gitTopLevel, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
 import { changedBetween, checkRegExp, coveredFilesNow, getCheck, recordFailFirst, scratchCopyWarning, workingContent } from "./checks.js";
-import { loadCrash } from "./crash.js";
+import { loadCrash, ranNoTests } from "./crash.js";
 import { bare, clause } from "./text.js";
 import { VERIFY_DIR } from "./verifyDir.js";
 
@@ -885,6 +885,8 @@ interface Judgement {
   verdict: CanFailVerdict;
   /** For wrong-reason: the expect the broken output did not match. */
   missed?: string;
+  /** For no-tests: whether the run that ran none was one of the clean runs, the side that must pass. */
+  noTestsClean?: boolean;
   /** The runs the entry shows as clean and broken. */
   clean: Pass;
   broken: Pass;
@@ -907,18 +909,28 @@ function missedExpect(runs: Pass[], expects: string[]): { expect: string; run: P
  * Every unbroken run must pass and every broken run must fail, for the reason each of `expects` names.
  * Runs that disagree make the check flaky. A broken run that timed out, or without `expect` one that
  * crashed while loading or compiling, did not fail for the check's reason: that is wrong-reason, with the
- * timeout or the crash line in `crash`. `timeoutSeconds` is the limit the runs had, which a timeout names:
- * the time a run took past it depends on how busy the machine was.
+ * timeout or the crash line in `crash`. A run whose test runner ran no tests shows nothing either way: that
+ * is no-tests, with the line that shows it in `crash`. `timeoutSeconds` is the limit the runs had, which a
+ * timeout names: the time a run took past it depends on how busy the machine was.
  */
 function judge(cleanRuns: Pass[], brokenRuns: Pass[], expects: string[], timeoutSeconds: number): Judgement {
   const n = cleanRuns.length;
   const cleanPasses = cleanRuns.filter((r) => r.passed).length;
   const brokenPasses = brokenRuns.filter((r) => r.passed).length;
   const pick = (runs: Pass[], odd: (r: Pass) => boolean): Pass => runs.find(odd) ?? runs[0]!;
-  const clean = pick(cleanRuns, (r) => !r.passed);
+  let clean = pick(cleanRuns, (r) => !r.passed);
   let broken = pick(brokenRuns, (r) => r.passed);
   const result = (verdict: CanFailVerdict, crash?: string): Judgement => ({ verdict, clean, broken, crash, cleanPasses, brokenPasses });
   if ([...cleanRuns, ...brokenRuns].some((r) => r.result.spawnError)) return result("error");
+  for (const [runs, isClean] of [[cleanRuns, true], [brokenRuns, false]] as const) {
+    for (const r of runs) {
+      const none = ranNoTests(r.output);
+      if (!none) continue;
+      if (isClean) clean = r;
+      else broken = r;
+      return { ...result("no-tests", none), noTestsClean: isClean };
+    }
+  }
   if ((cleanPasses !== 0 && cleanPasses !== n) || (brokenPasses !== 0 && brokenPasses !== n)) return result("flaky");
   if (cleanPasses === 0) return result(brokenPasses === 0 ? "baseline-fails" : "inverted");
   if (brokenPasses === n) return result("never-fails");
@@ -2491,8 +2503,11 @@ async function breakAndRun(
   const finishIt = "Make it finish, or raise its timeout, then rerun can-fail.";
   // The proof is recorded for the check's own expect, which the narrower one only adds to.
   const narrowed = narrower ? ` Its output matched /${narrower}/ and the check's own expect /${input.expect}/, which the proof is recorded for.` : "";
+  // judge's clean side is the run with the fix for a repro check, the broken runs here.
+  const noTestsWhere = judged.noTestsClean === Boolean(repro) ? `when ${what}` : "on the current code";
   const explanations: Record<CanFailVerdict, string> = {
     "can-fail": `The check passes on the current code and fails when ${what}. It can catch this break.${all}${narrowed}`,
+    "no-tests": `The check ran no tests ${noTestsWhere}: "${crash}". A run that tests nothing passes or fails whatever the code does, so the break proves nothing and no proof is recorded. Fix the command's test filter or path so it runs the tests it is meant to, then rerun can-fail.`,
     "never-fails": `The check passed even when ${what}. It does not detect this break, so a pass proves nothing about it. Strengthen the check or pick a break it is meant to catch.`,
     "baseline-fails": neverFinished
       ? `The check ${neverFinished} on the current code, so it never finished and the break proves nothing. ${finishIt} Read the unbroken output first.`

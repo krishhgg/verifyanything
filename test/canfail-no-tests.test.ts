@@ -1,0 +1,86 @@
+// A check whose test runner ran no tests, such as a vitest -t filter that matches nothing, passes or fails
+// whatever the code does. can-fail must say so instead of calling it never-fails or a proof.
+import { afterAll, describe, expect, it } from "vitest";
+import { symlinkSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { checkCanFail } from "../src/core/canFail.js";
+import { loadRegistry, upsertCheck } from "../src/core/checks.js";
+import { ranNoTests } from "../src/core/crash.js";
+import { buildReport } from "../src/core/report.js";
+import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+
+afterAll(cleanupTemp);
+
+describe("ranNoTests", () => {
+  it.each([
+    ["vitest -t", " Test Files  1 skipped (1)\n      Tests  3 skipped (3)\n   Start at  08:27:13\n", "Tests  3 skipped (3)"],
+    ["vitest, colored", "      \x1b[2mTests \x1b[22m \x1b[2m2 skipped | 1 todo\x1b[22m\x1b[90m (3)\x1b[39m\n", "Tests  2 skipped | 1 todo (3)"],
+    ["jest -t", "Test Suites: 1 skipped, 0 of 1 total\nTests:       3 skipped, 3 total\n", "Tests:       3 skipped, 3 total"],
+    ["vitest --passWithNoTests", "No test files found, exiting with code 0\n", "No test files found, exiting with code 0"],
+    ["jest --passWithNoTests", "No tests found, exiting with code 0\n", "No tests found, exiting with code 0"],
+    ["pytest", "collected 0 items\n\n============================ no tests ran in 0.01s =============================\n", "============================ no tests ran in 0.01s ============================="],
+    ["pytest -k", "=========================== 3 deselected in 0.01s ===========================\n", "=========================== 3 deselected in 0.01s ==========================="],
+    ["go test, no test files", "?   \texample.com/f\t[no test files]\n", "?   \texample.com/f\t[no test files]"],
+    ["go test -run", "testing: warning: no tests to run\nPASS\nok  \texample.com/f\t0.002s [no tests to run]\n", "ok  \texample.com/f\t0.002s [no tests to run]"],
+    ["cargo test", "\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n", "running 0 tests"],
+    ["mocha", "\n  0 passing (2ms)\n\n", "0 passing (2ms)"],
+    ["node --test", "ℹ tests 0\nℹ suites 0\nℹ pass 0\n", "ℹ tests 0"],
+  ])("finds the line in %s output", (_runner, output, line) => {
+    expect(ranNoTests(output)).toBe(line);
+  });
+
+  it.each([
+    ["vitest", "      Tests  2 passed | 1 skipped (3)\n"],
+    ["jest", "Tests:       1 skipped, 2 passed, 3 total\n"],
+    ["pytest", "================= 1 passed, 2 deselected in 0.01s =================\n"],
+    ["cargo with doc tests", "running 3 tests\ntest result: ok. 3 passed\n\n   Doc-tests f\n\nrunning 0 tests\n"],
+    ["go test over packages", "ok  \texample.com/f\t0.002s\n?   \texample.com/g\t[no test files]\n"],
+    ["mocha", "  2 passing (3ms)\n"],
+    ["a failure", "AssertionError: expected 1 to be 2\n"],
+  ])("finds none when %s ran tests", (_runner, output) => {
+    expect(ranNoTests(output)).toBeUndefined();
+  });
+});
+
+describe("can-fail on a check that runs no tests", () => {
+  const ROOT = join(import.meta.dirname, "..");
+
+  it("says no-tests for a vitest -t filter that matches nothing, where it said never-fails", async () => {
+    const repo = makeRepo({
+      "add.mjs": "export const add = (a, b) => a + b;\n",
+      "add.test.mjs": 'import { expect, it } from "vitest";\nimport { add } from "./add.mjs";\nit("adds", () => expect(add(2, 3)).toBe(5));\n',
+      ".gitignore": "node_modules\n",
+    });
+    symlinkSync(join(ROOT, "node_modules"), join(repo, "node_modules"), "junction");
+    const vitest = join(ROOT, "node_modules", "vitest", "vitest.mjs");
+    upsertCheck(repo, { id: "add", lane: "unit", command: `node "${vitest}" run --root . -t "adds two numbers"`, covers: ["add.mjs"] });
+    const res = await checkCanFail(repo, { checkId: "add", edits: [{ file: "add.mjs", find: "a + b", replace: "a - b" }] });
+    expect(res.entry.verdict).toBe("no-tests");
+    expect(res.entry.crash).toMatch(/^Tests\s+1 skipped \(1\)$/);
+    expect(res.explanation).toMatch(/^The check ran no tests on the current code: "Tests\s+1 skipped \(1\)"\./);
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
+    expect(buildReport(repo).markdown).toContain("ran no tests");
+  });
+
+  it("says no-tests where pytest exits 5 on both sides, which read as baseline-fails", async () => {
+    const repo = makeRepo({ "lib.txt": "ok\n" });
+    const side = tempDir("va-no-tests-");
+    writeFileSync(join(side, "pytest.cjs"), 'console.log("collected 0 items\\n\\n===== no tests ran in 0.01s =====");\nprocess.exit(5);\n');
+    const res = await checkCanFail(repo, { command: `node "${join(side, "pytest.cjs")}"`, edits: [{ file: "lib.txt", find: "ok", replace: "broken" }] });
+    expect(res.entry.verdict).toBe("no-tests");
+    expect(res.entry.crash).toBe("===== no tests ran in 0.01s =====");
+  });
+
+  it("says no-tests when only the broken run ran none, so a failure there is no proof", async () => {
+    const repo = makeRepo({ "lib.txt": "ok\n" });
+    const side = tempDir("va-no-tests-");
+    // Runs its one test while lib.txt reads ok; with the break it collects nothing and exits 5, as pytest does.
+    writeFileSync(
+      join(side, "runner.cjs"),
+      'const ok = require("fs").readFileSync("lib.txt", "utf8") === "ok\\n";\nconsole.log(ok ? "===== 1 passed in 0.01s =====" : "===== no tests ran in 0.01s =====");\nprocess.exit(ok ? 0 : 5);\n',
+    );
+    const res = await checkCanFail(repo, { command: `node "${join(side, "runner.cjs")}"`, edits: [{ file: "lib.txt", find: "ok", replace: "broken" }] });
+    expect(res.entry.verdict).toBe("no-tests");
+    expect(res.explanation).toMatch(/^The check ran no tests when /);
+  });
+});

@@ -53,3 +53,51 @@ export function loadCrash(cleanOutput: string, brokenOutput: string): string | u
   }
   return undefined;
 }
+
+/**
+ * Summary lines that show a test runner ran no tests: a name filter or a path that matched nothing, or every
+ * test skipped. Most runners then exit 0, so the run passes whatever the code does; pytest exits 5.
+ */
+const RAN_NONE = [
+  // vitest, every test skipped, as with a -t filter that matches nothing.
+  /^Tests\s+\d+ (?:skipped|todo)(?: \| \d+ (?:skipped|todo))*\s+\(\d+\)$/,
+  // jest
+  /^Tests:\s+(?:\d+ (?:skipped|todo), )*\d+ total$/,
+  // vitest and jest with --passWithNoTests
+  /\bNo test files found, exiting with code 0\b.*/,
+  /\bNo tests found, exiting with code 0\b.*/,
+  // pytest
+  /^=*\s*no tests ran in [\d.]+s\s*=*$/,
+  /^=*\s*\d+ (?:deselected|skipped)(?:, \d+ (?:deselected|skipped|warnings?))* in [\d.]+s\s*=*$/,
+  // go test
+  /\s\[no test files\]$/,
+  /\s\[no tests to run\]$/,
+  // cargo test, mocha, and node --test
+  /^running 0 tests$/,
+  /^0 passing\b.*/,
+  /^(?:#|ℹ) tests 0$/,
+];
+
+/** Summary lines that show a runner ran at least one test, so a RAN_NONE line from another part of the command does not decide. */
+const RAN_SOME = [
+  /^Tests:?\s+.*\b[1-9]\d* (?:passed|failed)\b/,
+  /^=*\s*.*\b[1-9]\d* (?:passed|failed|errors?|xfailed|xpassed)\b.* in [\d.]+s\s*=*$/,
+  /^(?:ok|FAIL)\s+\S+\s+(?:[\d.]+s|\(cached\))(?:\s+coverage: .*)?$/,
+  /^--- (?:PASS|FAIL)\b/,
+  /^running [1-9]\d* tests?$/,
+  /^[1-9]\d* (?:passing|failing)\b/,
+  /^(?:#|ℹ) tests [1-9]\d*$/,
+];
+
+const COLOR = /\x1b\[[0-9;]*m/g;
+
+/**
+ * The line of a run's output that shows its test runner ran no tests, when no other line shows that one ran.
+ * Such a run passes or fails whatever the code does, so it shows nothing about a break.
+ */
+export function ranNoTests(output: string): string | undefined {
+  const lines = output.replace(COLOR, "").split("\n").map((l) => l.trim());
+  if (lines.some((l) => RAN_SOME.some((re) => re.test(l)))) return undefined;
+  const line = lines.find((l) => RAN_NONE.some((re) => re.test(l)));
+  return line === undefined ? undefined : line.length > 200 ? line.slice(0, 197) + "..." : line;
+}

@@ -322,6 +322,9 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
         case "never-fails":
           out.push(`- **${who} did not fail** when ${what}${files}. It does not detect that break.`);
           break;
+        case "no-tests":
+          out.push(`- **${who} ran no tests** (${mdCode(c.crash ?? "")}), so its fail-first run when ${what}${files} shows nothing.`);
+          break;
         case "baseline-fails":
           out.push(`- **${who} fails on the unbroken code**, so the fail-first run proves nothing yet.`);
           break;
