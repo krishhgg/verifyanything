@@ -1,7 +1,7 @@
 // Uninstall removes the folders setup created once they are empty. A run killed partway must not lose
 // their list: the next setup or uninstall finishes the job, and the home ends as setup found it.
 import { spawnSync } from "node:child_process";
-import { readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { cleanupTemp, tempDir } from "./helpers.js";
@@ -17,8 +17,15 @@ function killAt(fn: string): string {
   return file;
 }
 
-function va(home: string, args: string[], preload?: string) {
-  const env = { ...process.env, VA_HOME: home, CLAUDE_CONFIG_DIR: undefined, CODEX_HOME: undefined, NO_COLOR: "1" };
+/** A script for node -r that SIGKILLs the process when it renames a file whose name ends with `suffix`, before the rename. */
+function killAtRename(suffix: string): string {
+  const file = join(tempDir("va-kill-"), "kill-at-rename.cjs");
+  writeFileSync(file, `const fs = require("fs"); const rename = fs.renameSync;\nfs.renameSync = (a, b) => { if (String(a).endsWith(${JSON.stringify(suffix)})) process.kill(process.pid, "SIGKILL"); return rename(a, b); };\n`);
+  return file;
+}
+
+function va(home: string, args: string[], preload?: string, extra: NodeJS.ProcessEnv = {}) {
+  const env = { ...process.env, VA_HOME: home, CLAUDE_CONFIG_DIR: undefined, CODEX_HOME: undefined, NO_COLOR: "1", ...extra };
   const r = spawnSync(process.execPath, [...(preload ? ["-r", preload] : []), CLI, ...args], { encoding: "utf8", env });
   return { code: r.status, signal: r.signal, out: `${r.stdout}${r.stderr}` };
 }
@@ -35,6 +42,32 @@ describe.skipIf(process.platform === "win32")("a setup or uninstall killed partw
     expect(va(home, ["uninstall", "--yes"], killAt("rmdirSync")).signal).toBe("SIGKILL");
     const again = va(home, ["uninstall", "--yes"]);
     expect(again.code, again.out).toBe(0);
+    expect(contents(home)).toEqual([]);
+  });
+
+  // Setup writes each file to a temp file beside it, then renames it into place. A kill before the
+  // rename leaves the temp file, which holds the whole config, and keeps the folder from being empty.
+  it.each(["config.toml.va.tmp", "config.toml.va.created.tmp", ".claude.json.va.tmp", "mcp.json.va.tmp"])("setup killed before it renames %s: uninstall leaves the home empty", (suffix) => {
+    const home = tempDir("va-killed-");
+    const client = suffix.startsWith("config.toml") ? "codex" : suffix.startsWith(".claude") ? "claude-code" : "cursor";
+    expect(va(home, ["setup", "--client", client, "--no-skill", "--yes"], killAtRename(suffix)).signal).toBe("SIGKILL");
+    expect(contents(home).some((p) => p.endsWith(suffix))).toBe(true);
+    const removed = va(home, ["uninstall", "--yes"]);
+    expect(removed.code, removed.out).toBe(0);
+    expect(contents(home)).toEqual([]);
+  });
+
+  it("setup with CODEX_HOME outside the home: uninstall removes the folders setup made for it", () => {
+    const home = tempDir("va-killed-");
+    const outside = join(tempDir("va-outside-"), "a", "codex-work");
+    // CODEX_HOME applies only to the real home, so HOME is the temp folder here, and nothing points outside it but CODEX_HOME.
+    const env = { HOME: home, VA_HOME: undefined, CODEX_HOME: outside, XDG_DATA_HOME: undefined, XDG_CONFIG_HOME: undefined, LOCALAPPDATA: undefined };
+    const setup = va(home, ["setup", "--home", home, "--client", "codex", "--yes"], undefined, env);
+    expect(setup.code, setup.out).toBe(0);
+    expect(existsSync(join(outside, "config.toml"))).toBe(true);
+    const removed = va(home, ["uninstall", "--home", home, "--yes"], undefined, env);
+    expect(removed.code, removed.out).toBe(0);
+    expect(existsSync(join(outside, "..")), removed.out).toBe(false);
     expect(contents(home)).toEqual([]);
   });
 
