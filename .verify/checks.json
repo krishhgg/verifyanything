@@ -58,6 +58,24 @@
       }
     },
     {
+      "id": "attach-media-signatures",
+      "lane": "unit",
+      "command": "npx vitest run test/attach-media.test.ts",
+      "covers": [
+        "src/core/keep.ts",
+        "src/core/evidence.ts",
+        "test/attach-media.test.ts"
+      ],
+      "proves": "only a binary file whose first box is an ISO media box counts as video: text whose bytes 4 to 8 spell skip, free, wide, mdat, moov, or ftyp is kept as text with its credentials masked, and a HEIC or AVIF image is refused as an image the report cannot show",
+      "failFirst": {
+        "commit": "2baaf5649c5b2f2df3f943e6d4161abc063e27f0",
+        "at": "2026-12-09T08:19:52.239Z",
+        "break": "keep.ts from origin/main, which calls any text with skip or free at bytes 4 to 8 a video",
+        "expect": "to equal|toThrow|HEIC|video named",
+        "content": "sha256:b4d91adabf17879262c3196ad744a0d29dd2fe410969cc14469f5be936d7ac8d"
+      }
+    },
+    {
       "id": "attach-names",
       "lane": "unit",
       "command": "npx vitest run test/attach-names.test.ts",
