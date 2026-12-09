@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
+import { readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { launch } from "../../src/core/exec.js";
 import { cleanupTemp, tempDir } from "../helpers.js";
 import { CLI, has, standInHome, va } from "./support.js";
@@ -20,9 +22,9 @@ afterAll(cleanupTemp);
 
 // Run each client from an empty folder. Run from the stand-in home itself, Cursor treats ~/.cursor/mcp.json
 // as a project config and holds every server for approval.
-function run(bin: string, args: string[], env: NodeJS.ProcessEnv): { code: number; out: string; err: string } {
+function run(bin: string, args: string[], env: NodeJS.ProcessEnv, cwd: string = tempDir("va-e2e-cwd-")): { code: number; out: string; err: string } {
   const l = launch(bin, args);
-  const r = spawnSync(l.file, l.args, { cwd: tempDir("va-e2e-cwd-"), encoding: "utf8", timeout: 90_000, env: { ...process.env, ...env, NO_COLOR: "1" }, windowsVerbatimArguments: l.windowsVerbatimArguments });
+  const r = spawnSync(l.file, l.args, { cwd, encoding: "utf8", timeout: 90_000, env: { ...process.env, ...env, NO_COLOR: "1" }, windowsVerbatimArguments: l.windowsVerbatimArguments });
   return { code: r.status ?? -1, out: r.stdout, err: r.stderr };
 }
 
@@ -41,16 +43,23 @@ describe("real agent CLIs read the config setup wrote", () => {
     const home = standInHome();
     const env = { HOME: home, CLAUDE_CONFIG_DIR: home };
     setUp(home, "claude-code");
+    // Claude Code 2.1.337 and later check a user server only from a folder the person trusts, and report
+    // "Not checked (folder not trusted)" anywhere else. Trust the folder the test runs claude from.
+    const cwd = tempDir("va-e2e-cwd-");
+    const configFile = join(home, ".claude.json");
+    const config = JSON.parse(readFileSync(configFile, "utf8")) as { projects?: Record<string, Record<string, unknown>> };
+    config.projects = { ...config.projects, [cwd]: { ...config.projects?.[cwd], hasTrustDialogAccepted: true } };
+    writeFileSync(configFile, JSON.stringify(config, null, 2) + "\n");
 
-    const get = run("claude", ["mcp", "get", "verifyanything"], env);
+    const get = run("claude", ["mcp", "get", "verifyanything"], env, cwd);
     expect(get.code, get.out + get.err).toBe(0);
     expect(get.out).toMatch(/Status: .*Connected/);
     expect(get.out).toContain(`Args: ${CLI} mcp`);
     // The person's own server is still configured next to ours.
-    expect(run("claude", ["mcp", "list"], env).out).toMatch(/^other: /m);
+    expect(run("claude", ["mcp", "list"], env, cwd).out).toMatch(/^other: /m);
 
     tearDown(home, "claude-code");
-    const gone = run("claude", ["mcp", "get", "verifyanything"], env);
+    const gone = run("claude", ["mcp", "get", "verifyanything"], env, cwd);
     expect(gone.code).not.toBe(0);
     expect(gone.out + gone.err).toContain('No MCP server named "verifyanything"');
   });
