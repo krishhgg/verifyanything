@@ -1,7 +1,9 @@
 /**
  * Lines that show the code never loaded or compiled, or the check's command never ran its tests, so the
  * check failed before its assertions ran. Node and Python errors, TypeScript, esbuild (vitest), Rust, Go,
- * a missing npm, pnpm, or yarn script, a test runner that found no tests, and a shell command not found.
+ * C and C++ compilers, linkers, javac, Maven, the C# compiler, a missing npm, pnpm, or yarn script, a test
+ * runner that found no tests, and a shell command not found. Not make's own "*** [...] Error" line, which
+ * also follows a test that ran and failed.
  */
 const CRASH_PATTERNS = [
   /\b(?:SyntaxError|ReferenceError|ImportError|ModuleNotFoundError|IndentationError|TabError): .*/,
@@ -12,6 +14,20 @@ const CRASH_PATTERNS = [
   /^error\[E\d+\]: .*/,
   /^error: could not compile\b.*/,
   /^\S+\.go:\d+:\d+: .*/,
+  // C, C++, Objective-C, CUDA, and Swift compilers (gcc, clang, swiftc): file:line:column: error.
+  /^\S+\.(?:c|h|cc|cpp|cxx|c\+\+|hh|hpp|hxx|ipp|inl|m|mm|cu|swift):\d+:\d+: (?:fatal )?error: .*/,
+  // MSVC: error C2143 compiling, error LNK2019 linking.
+  /\berror (?:C|LNK)\d{4}: .*/,
+  // Linkers: GNU ld, lld, and Apple ld.
+  /\bundefined reference to\b.*/,
+  /\bcollect2: error: ld returned\b.*/,
+  /\berror: undefined symbol: .*/,
+  /^Undefined symbols for architecture\b.*/,
+  /^ld: symbol\(s\) not found\b.*/,
+  // javac, Maven, and the C# compiler.
+  /^\S+\.java:\d+: error: .*/,
+  /\bCOMPILATION ERROR\b.*/,
+  /\berror CS\d{4}: .*/,
   /\[build failed\].*/,
   /\bMissing script:? .*/,
   /\berror Command ".*" not found\b.*/,

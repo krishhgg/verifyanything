@@ -1,5 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { chmodSync, existsSync, lstatSync, mkdirSync, readFileSync, readlinkSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { checkCanFail, loadCrash, recoverInterruptedBreak } from "../src/core/canFail.js";
 import { getCheck, upsertCheck } from "../src/core/checks.js";
@@ -158,6 +159,25 @@ describe("folders a break creates", () => {
     expect(res.entry.verdict).toBe("can-fail");
     expect(existsSync(join(repo, "src", "plugins", "x.js"))).toBe(false);
     expect(readFileSync(join(repo, "src", "plugins", "notes.txt"), "utf8")).toBe("mine\n");
+  });
+});
+
+// The base lacks add3, so the test cannot even link there: that shows nothing about the bug fix.
+describe.skipIf(spawnSync("cc", ["--version"], { stdio: "ignore" }).status !== 0)("can-fail --against on a C check", () => {
+  it("counts a link error on the base as the wrong reason and records no proof", async () => {
+    const repo = makeRepo({ "lib.c": "int add(int a, int b) { return a + b; }\n", "tests/t.c": '#include <stdio.h>\nint main(void) { printf("PASS\\n"); return 0; }\n', ".gitignore": "t\n" });
+    git(repo, "checkout", "-q", "-b", "fix");
+    writeFiles(repo, {
+      "lib.c": "int add(int a, int b) { return a + b; }\nint add3(int a, int b, int c) { return a + b + c; }\n",
+      "tests/t.c": '#include <stdio.h>\nint add3(int, int, int);\nint main(void) { if (add3(1, 2, 3) != 6) { printf("FAIL\\n"); return 1; } printf("PASS\\n"); return 0; }\n',
+    });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "add add3");
+    upsertCheck(repo, { id: "t", lane: "unit", command: "cc -o t tests/t.c lib.c && ./t", covers: ["lib.c"] });
+    const res = await checkCanFail(repo, { checkId: "t", againstRef: "main" });
+    expect(res.entry.verdict).toBe("wrong-reason");
+    expect(res.entry.crash).toMatch(/undefined reference to `add3'|Undefined symbols|undefined symbol/);
+    expect(getCheck(repo, "t").failFirst).toBeUndefined();
   });
 });
 
