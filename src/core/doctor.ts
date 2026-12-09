@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { existsSync, lstatSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { inProbeFolder, probe, probeEnv, probeProgram, programFile } from "./exec.js";
 import { readFileText } from "./files.js";
+import { KANI_INSTALL, ownFolderInstall, pipInstall, QUINT_INSTALL } from "./installs.js";
 import { clientStatus, makeContext, resolveHome, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
 
 export interface Probe {
@@ -83,8 +84,23 @@ function browserInstall(repo: string, pw: RepoPlaywright): string {
   return `node ${pw.path}/${script} install chromium`;
 }
 
-/** Where the skill installs Playwright, from the public registry with scripts off, so a repo's .npmrc cannot choose the package or run code. */
-const PLAYWRIGHT_INSTALL = "npm install --prefix tests/e2e --registry=https://registry.npmjs.org/ --ignore-scripts playwright";
+/**
+ * How to install a drive tool in tests/e2e, as the skill does: npm installs it in a new temp folder, so no
+ * file in the repo can choose the package or run code, and the result is copied into a new tests/e2e.
+ * When anything is already at tests/e2e, doctor gives no command: copying into it could replace the
+ * repo's files or follow its links.
+ */
+function e2eInstall(repo: string | undefined, pkg: string): string {
+  const folder = repo ? join(repo, "tests", "e2e") : undefined;
+  let taken = false;
+  try {
+    if (folder) taken = Boolean(lstatSync(folder));
+  } catch {
+    taken = false;
+  }
+  if (!taken) return `This installs it in a new temp folder, where no file in the repo can choose the package or run code, then copies it into a new tests/e2e: ${ownFolderInstall([pkg])}`;
+  return `tests/e2e is already there, and the install copies only into a new folder. If you made it, move your own files out, delete it, and run this, with any other package the folder needs added after ${pkg}: ${ownFolderInstall([pkg])}. If the repo made it, install the way the repo's README or CI does, and only in a repo whose tests you would run`;
+}
 
 /**
  * Where Playwright keeps its browsers, as playwright-core works it out: PLAYWRIGHT_BROWSERS_PATH, where
@@ -344,7 +360,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     label: "Playwright in this repo",
     ok: Boolean(pw ?? pwBin),
     detail: pw ? join(repo!, pw.path) : (pwBin ?? (repo ? "not installed in node_modules or tests/e2e/node_modules" : "no repo given")),
-    remedy: pw || pwBin ? undefined : `For a web app, install Playwright in its own folder from the public registry with scripts off: ${PLAYWRIGHT_INSTALL}`,
+    remedy: pw || pwBin ? undefined : `For a web app, install Playwright in its own folder. ${e2eInstall(repo, "playwright")}`,
   });
   const install = pw ? browserInstall(repo!, pw) : "Install Playwright first, then: node tests/e2e/node_modules/playwright/cli.js install chromium";
   const browsersDir = playwrightBrowsersDir(home, ctx.realHome, core, repo ?? process.cwd());
@@ -386,7 +402,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     label: "e2e (TesterArmy) in this repo",
     ok: Boolean(e2eBin),
     detail: e2eBin ?? "not installed",
-    remedy: e2eBin ? undefined : "Optional for web and mobile apps. Install it in its own folder as Playwright: npm install --prefix tests/e2e --registry=https://registry.npmjs.org/ --ignore-scripts e2e, then run tests/e2e/node_modules/.bin/e2e init",
+    remedy: e2eBin ? undefined : `Optional for web and mobile apps. ${e2eInstall(repo, "e2e")}. Then run tests/e2e/node_modules/.bin/e2e init`,
   });
   const ffmpeg = programFile("ffmpeg", avoid);
   add({ id: "ffmpeg", area: "e2e", label: "ffmpeg (turn recordings into GIFs)", ok: Boolean(ffmpeg), detail: ffmpeg ?? "not found", remedy: ffmpeg ? undefined : "Optional: install ffmpeg to convert video evidence to GIFs for PRs." });
@@ -414,10 +430,10 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
   const lake = programFile("lake", avoid) ?? programFile("lean", avoid);
   add({ id: "lean", area: "formal", label: "Lean 4", ok: Boolean(lake), detail: lake ?? "not found", remedy: lake ? undefined : "Optional: curl https://elan.lean-lang.org/elan-init.sh -sSf | sh" });
   const quint = programFile("quint", avoid);
-  add({ id: "quint", area: "formal", label: "Quint", ok: Boolean(quint), detail: quint ?? "not found", remedy: quint ? undefined : "Optional. From your home folder, so no repo's .npmrc picks the package: npm i -g @informalsystems/quint" });
+  add({ id: "quint", area: "formal", label: "Quint", ok: Boolean(quint), detail: quint ?? "not found", remedy: quint ? undefined : `Optional. From your home folder, so no repo's .npmrc picks the package: ${QUINT_INSTALL}` });
   if (repo && existsSync(join(repo, "Cargo.toml"))) {
     const kani = probeProgram("cargo-kani", avoid);
-    add({ id: "kani", area: "formal", label: "Kani (Rust)", ok: Boolean(kani), detail: kani ?? "not installed", remedy: kani ? undefined : "cargo install --locked kani-verifier && cargo kani setup" });
+    add({ id: "kani", area: "formal", label: "Kani (Rust)", ok: Boolean(kani), detail: kani ?? "not installed", remedy: kani ? undefined : `From your home folder, so no .cargo/config.toml in the repo runs in place of Kani: ${KANI_INSTALL}` });
   }
 
   // property
@@ -448,12 +464,12 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
       });
     } else {
       const hyp = probe("python3", ["-E", "-c", "import importlib.metadata as m; print(m.version('hypothesis'))"], { avoid });
-      add({ id: "hypothesis", area: "property", label: "Hypothesis (Python)", ok: hyp.ok, detail: hyp.ok ? `hypothesis ${hyp.output}` : "not installed", remedy: hyp.ok ? undefined : "pip install hypothesis" });
+      add({ id: "hypothesis", area: "property", label: "Hypothesis (Python)", ok: hyp.ok, detail: hyp.ok ? `hypothesis ${hyp.output}` : "not installed", remedy: hyp.ok ? undefined : pipInstall("hypothesis") });
     }
   }
   if (repo && existsSync(join(repo, "package.json"))) {
     const fc = existsSync(join(repo, "node_modules", "fast-check"));
-    add({ id: "fast-check", area: "property", label: "fast-check (JS/TS)", ok: fc, detail: fc ? "installed" : "not installed", remedy: fc ? undefined : "npm i -D fast-check" });
+    add({ id: "fast-check", area: "property", label: "fast-check (JS/TS)", ok: fc, detail: fc ? "installed" : "not installed", remedy: fc ? undefined : "fast-check joins the repo's dev dependencies, so npm installs it with the repo's .npmrc and package files, as when you install them to run its tests. Do that only in a repo whose tests you would run: npm i -D fast-check" });
   }
 
   // skills

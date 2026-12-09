@@ -1,6 +1,7 @@
 import { AUX_ONLY, appSlug, GATE_SCRIPT, hasWordStarting } from "./survey.js";
 import { join } from "node:path";
 import { ensureVerifyDir, verifyLink, writeFileAtomic } from "./evidence.js";
+import { KANI_INSTALL, ownFolderInstall, pipInstall, QUINT_INSTALL } from "./installs.js";
 import type { Evidence, Lane, Survey, SurfaceKind } from "./types.js";
 
 export interface ToolChoice {
@@ -47,7 +48,7 @@ const PROOF_BAR = [
 const PROPERTY_TOOLS: Record<string, ToolChoice> = {
   TypeScript: { name: "fast-check", why: "property-based testing for TypeScript and JavaScript", setup: "npm i -D fast-check", docs: "https://fast-check.dev" },
   JavaScript: { name: "fast-check", why: "property-based testing for JavaScript", setup: "npm i -D fast-check", docs: "https://fast-check.dev" },
-  Python: { name: "Hypothesis", why: "property-based testing for Python, works inside pytest", setup: "pip install hypothesis", docs: "https://hypothesis.readthedocs.io" },
+  Python: { name: "Hypothesis", why: "property-based testing for Python, works inside pytest", setup: pipInstall("hypothesis"), docs: "https://hypothesis.readthedocs.io" },
   Rust: { name: "proptest", why: "property-based testing with shrinking for Rust", setup: "cargo add --dev proptest", docs: "https://proptest-rs.github.io/proptest/" },
   Go: { name: "rapid", why: "property-based testing with shrinking for Go", setup: "go get pgregory.net/rapid", docs: "https://pkg.go.dev/pgregory.net/rapid" },
   Swift: { name: "Swift Testing parameterized tests over generated inputs", why: "no mainstream Swift property library is maintained; generate inputs with a seeded generator and run them as arguments", docs: "https://developer.apple.com/documentation/testing" },
@@ -125,12 +126,11 @@ function unitRegisterStep(survey: Survey, testCmd: string | undefined, hasTests:
 }
 
 /**
- * Installs a drive tool in tests/e2e, apart from the product's dependencies, from the public registry with
- * scripts off, as the skill does. npx or npm init run in the repo read its .npmrc, which can choose the
- * code that runs.
+ * Installs a drive tool in tests/e2e, apart from the product's dependencies, as the skill does: npm runs in
+ * a new temp folder, so no file in the repo can choose the package or run code.
  */
 function ownFolder(pkg: string): string {
-  return `npm install --prefix tests/e2e --registry=https://registry.npmjs.org/ --ignore-scripts ${pkg}`;
+  return ownFolderInstall([pkg]);
 }
 
 function e2eTools(survey: Survey, surface: SurfaceKind | undefined): ToolChoice[] {
@@ -196,12 +196,12 @@ function e2eTools(survey: Survey, surface: SurfaceKind | undefined): ToolChoice[
 function formalTools(survey: Survey, lang: string | undefined): ToolChoice[] {
   const tools: ToolChoice[] = [TLA];
   if (lang === "Rust") {
-    tools.push({ name: "Kani", why: "checks the real Rust code for every input up to a bound: overflow, panics, unsafe memory, and assertions", setup: "cargo install --locked kani-verifier && cargo kani setup", docs: "https://model-checking.github.io/kani/" });
+    tools.push({ name: "Kani", why: "checks the real Rust code for every input up to a bound: overflow, panics, unsafe memory, and assertions", setup: KANI_INSTALL, docs: "https://model-checking.github.io/kani/" });
     tools.push({ name: "loom", why: "runs a concurrent Rust test under every interleaving the memory model allows", docs: "https://docs.rs/loom" });
   }
   if (lang === "C" || lang === "C++") tools.push({ name: "CBMC", why: "bounded model checking of C code for memory safety and assertions", docs: "https://www.cprover.org/cbmc/" });
-  if (lang === "Python") tools.push({ name: "CrossHair", why: "checks Python contracts and type hints with an SMT solver on the real code", setup: "pip install crosshair-tool", docs: "https://crosshair.readthedocs.io" });
-  tools.push({ name: "Quint", why: "TLA+ semantics with TypeScript-like syntax and a simulator; easier for teams new to formal methods", setup: "npm i -g @informalsystems/quint, run from your home folder", docs: "https://quint-lang.org" });
+  if (lang === "Python") tools.push({ name: "CrossHair", why: "checks Python contracts and type hints with an SMT solver on the real code", setup: pipInstall("crosshair-tool"), docs: "https://crosshair.readthedocs.io" });
+  tools.push({ name: "Quint", why: "TLA+ semantics with TypeScript-like syntax and a simulator; easier for teams new to formal methods", setup: QUINT_INSTALL, docs: "https://quint-lang.org" });
   tools.push({ name: "Lean 4", why: "a proof that holds at every size, when a bounded check is not enough; the checker decides whether each step is valid", setup: "curl https://elan.lean-lang.org/elan-init.sh -sSf | sh", docs: "https://lean-lang.org" });
   return tools;
 }
@@ -369,6 +369,7 @@ export function planVerification(survey: Survey): VerificationPlan {
       "Prefer an oracle the agent did not write. Writing the rule from the implementation proves nothing.",
       "Write the property, run it, and keep the shrunk counterexample of any failure as a regular test.",
       "Plant a bug in the function (an off-by-one, a missing branch) and confirm the property catches it (`va can-fail`).",
+      "The property library joins the repo's own test dependencies, so its install reads the repo's .npmrc, package files, or .cargo/config.toml, as installing the rest of them does. Install it only in a repo whose tests you would run.",
     ],
     doneWhen: ["Each property ran thousands of cases, was seen failing on a planted bug, and is registered as a check."],
   });
@@ -538,7 +539,7 @@ export function planVerification(survey: Survey): VerificationPlan {
 
   // The gate script needs no va, so it comes first, and the va line says how to get va.
   const gate = survey.verification.find((f) => f.claim === GATE_SCRIPT)?.evidence[0]?.path;
-  const getVa = "It needs `va`: install it from your home folder with `npm install --global verifyanything`.";
+  const getVa = "It needs `va`: install it from your home folder with `(cd ~ && npm install --global verifyanything)`.";
   const rulesLines = [
     "## Verification",
     "",

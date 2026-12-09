@@ -182,7 +182,7 @@ describe.skipIf(process.platform === "win32")("doctor in a repo set up the way t
       expect(remedies.filter((r) => /\bnpx\b|\bnpm init\b/.test(r))).toEqual([]);
     }
     const bare = probes(makeRepo({ "package.json": '{"name":"shop","version":"1.0.0"}\n' }), tempDir("va-pw-home-"));
-    expect(bare.playwright!.remedy).toBe("For a web app, install Playwright in its own folder from the public registry with scripts off: npm install --prefix tests/e2e --registry=https://registry.npmjs.org/ --ignore-scripts playwright");
+    expect(bare.playwright!.remedy).toBe('For a web app, install Playwright in its own folder. This installs it in a new temp folder, where no file in the repo can choose the package or run code, then copies it into a new tests/e2e: T=$(mktemp -d) && npm install --prefix "$T" --ignore-scripts playwright && mkdir -p tests && mkdir tests/e2e && cp -R "$T"/. tests/e2e/');
     expect(bare["playwright-browsers"]!.remedy).toBe("Install Playwright first, then: node tests/e2e/node_modules/playwright/cli.js install chromium");
   });
 });

@@ -192,7 +192,7 @@ describe.skipIf(process.platform === "win32")("Hypothesis in the repo's virtuale
     const repo = makeRepo({ "pyproject.toml": '[project]\nname = "x"\nversion = "0"\n' });
     program(join(repo, ".venv", "bin", "python"), "", marks);
     const hyp = doctor(repo, tempDir("va-doctor-home-"), [], { PATH: "/usr/bin:/bin" }).hypothesis!;
-    if (!hyp.ok) expect(hyp.remedy).toBe("pip install hypothesis");
+    if (!hyp.ok) expect(hyp.remedy).toBe("(cd ~ && pip install hypothesis)");
     expect(readdirSync(marks)).toEqual([]);
   });
 
