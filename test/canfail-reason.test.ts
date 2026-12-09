@@ -268,6 +268,18 @@ describe("loadCrash", () => {
     ["python", '  File "f.py", line 2\nIndentationError: unexpected indent\n', "IndentationError: unexpected indent"],
     ["rust", "error[E0425]: cannot find value `y` in this scope\n", "error[E0425]: cannot find value `y` in this scope"],
     ["go", "# example.com/f\n./f.go:3:9: undefined: y\nFAIL\texample.com/f [build failed]\n", "./f.go:3:9: undefined: y"],
+    ["gcc", "lib.c: In function 'add':\nlib.c:1:37: error: expected ';' before '}' token\n", "lib.c:1:37: error: expected ';' before '}' token"],
+    ["clang header", "t.cpp:1:10: fatal error: 'nope.h' file not found\n", "t.cpp:1:10: fatal error: 'nope.h' file not found"],
+    ["swiftc", "Sources/f.swift:3:5: error: cannot find 'y' in scope\n", "Sources/f.swift:3:5: error: cannot find 'y' in scope"],
+    ["GNU ld", "/usr/bin/ld: /tmp/cc.o: in function `main':\nt.c:(.text+0x18): undefined reference to `add3'\ncollect2: error: ld returned 1 exit status\n", "t.c:(.text+0x18): undefined reference to `add3'"],
+    ["collect2", "collect2: error: ld returned 1 exit status\n", "collect2: error: ld returned 1 exit status"],
+    ["lld", "ld.lld: error: undefined symbol: add3\n", "ld.lld: error: undefined symbol: add3"],
+    ["Apple ld", "Undefined symbols for architecture arm64:\n  \"_add3\", referenced from:\nld: symbol(s) not found for architecture arm64\n", "Undefined symbols for architecture arm64:"],
+    ["MSVC", "lib.c(1): error C2143: syntax error: missing ';' before '}'\n", "lib.c(1): error C2143: syntax error: missing ';' before '}'"],
+    ["MSVC link", "t.obj : error LNK2019: unresolved external symbol add3 referenced in function main\n", "t.obj : error LNK2019: unresolved external symbol add3 referenced in function main"],
+    ["javac", "src/F.java:3: error: cannot find symbol\n", "src/F.java:3: error: cannot find symbol"],
+    ["maven", "[ERROR] COMPILATION ERROR : \n", "[ERROR] COMPILATION ERROR :"],
+    ["C#", "F.cs(3,9): error CS0103: The name 'y' does not exist in the current context\n", "F.cs(3,9): error CS0103: The name 'y' does not exist in the current context"],
   ])("recognizes a %s crash", (_lang, broken, line) => {
     expect(loadCrash("ok\n", broken)).toBe(line.trim());
   });
@@ -275,5 +287,15 @@ describe("loadCrash", () => {
   it("ignores an assertion failure and a crash line the passing run printed too", () => {
     expect(loadCrash("", "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n6 !== 4\n")).toBeUndefined();
     expect(loadCrash("ok: SyntaxError: bad input is rejected\n", "ok: SyntaxError: bad input is rejected\nAssertionError: 1 !== 2\n")).toBeUndefined();
+  });
+
+  it.each([
+    ["make", "make: *** [Makefile:2: test] Error 1\n"],
+    ["cmocka", "[   LINE   ] --- tests/t.c:12: error: Failure!\n"],
+    ["Boost.Test", 't.cpp(12): error: in "s/add": check add(2, 3) == 5 has failed [-1 != 5]\n'],
+    ["GoogleTest", "t.cc:12: Failure\nExpected equality of these values:\n"],
+    ["Unity", "tests/t.c:12:test_add:FAIL: Expected 5 Was -1\n"],
+  ])("ignores a failed %s test", (_runner, broken) => {
+    expect(loadCrash("ok\n", broken)).toBeUndefined();
   });
 });

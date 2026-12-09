@@ -194,11 +194,11 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "syncContent": "sha256:88871f9314ea081fbbb76c92968c6e93776a3190e142c7c4ae9d3c63a8b4ebfc",
       "failFirst": {
-        "commit": "70ea28eaa41c28855081b4d0bba5176ea233f88d",
-        "at": "2026-12-02T13:23:45.621Z",
-        "break": "the restore leaves the folders a break made",
-        "expect": "expected true to be false|flaky",
-        "content": "sha256:e2b8b1d0606f7f50e1119edd61424c889a472a0dfb84bbb769a1875675b5d6b1"
+        "commit": "80441736c464f456a7d0f605196f68383d14fbf7",
+        "at": "2026-12-09T07:58:38.909Z",
+        "break": "edited src/core/crash.ts",
+        "expect": "AssertionError|expected|outside the repository",
+        "content": "sha256:84de233bcb25dd22b4567c5c4b73a7f5643d6225da27ce1643d85dd9510c6534"
       }
     },
     {
@@ -491,11 +491,11 @@
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1",
       "syncContent": "sha256:6ec24769a47218cccccf2333871f27bdfcb45373df3ee3f794ff41c26b9a02d2",
       "failFirst": {
-        "commit": "857fc07c86ac308a24633b3f38a4510ea078cd51",
-        "at": "2026-12-02T14:44:17.880Z",
-        "break": "the check runs again after the restore only when the verdict is a proof",
-        "expect": "expected 'bad",
-        "content": "sha256:4e6fb20dd4fc70c2520109e9edcbd63377a352d5df07bf399a0265c0584a085a"
+        "commit": "5dedfbdb93c3711cb80404c83a0c40b9412c685a",
+        "at": "2026-12-09T07:54:45.435Z",
+        "break": "edited src/core/crash.ts",
+        "expect": "AssertionError|expected",
+        "content": "sha256:d2f3560ecd635e166d20b7b831eebc99f7779d93d494ab42549b14da89952b2e"
       }
     },
     {
