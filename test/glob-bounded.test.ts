@@ -112,3 +112,33 @@ describe("a name with a line break in it", () => {
     expect(matchesGlob(path, pattern)).toBe(want);
   });
 });
+
+// Each cover had its own limits, but nothing bounded the covers of a whole registry. Four covers within
+// every limit ("*a" 120 times, then "{a,b}" 8 times) each expand to 256 patterns of 121 pieces, and drift
+// tests each piece against each file: 117 s of CPU for 2000 files with long names. The registry as a
+// whole now has a budget of glob pieces, far above what real registries use (this repo's is about 360).
+describe("the covers of a whole registry", () => {
+  const heavy = (k: number): string => "*a".repeat(120) + "{a,b}".repeat(8) + "x".repeat(k);
+
+  it("are refused when they expand past the budget, naming the costliest cover", () => {
+    const checks = [0, 1, 2, 3].map((k) => ({ id: `c${k}`, lane: "unit", command: "true", covers: [heavy(k)] }));
+    const repo = makeRepo({ ".verify/checks.json": JSON.stringify({ version: 1, checks }), "a.txt": "a\n" });
+    expect(() => loadRegistry(repo)).toThrow(/expand to \d+ glob pieces together, and va matches at most 8192\. The largest is check "c0"/);
+    const r = va(repo, "drift");
+    expect(r.code).toBe(1);
+    expect(r.ms).toBeLessThan(10_000);
+  });
+
+  it("refuses va checks add when the new cover would take the registry past the budget", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    expect(va(repo, "checks", "add", "c0", "--lane", "unit", "--covers", heavy(0), "--", "true").code).toBe(1);
+    expect(loadRegistry(repo).checks).toEqual([]);
+  });
+
+  it("are counted once for a cover many checks share", () => {
+    const cover = "{a,b,c,d}/**/*.{ts,tsx,js,jsx}";
+    const checks = Array.from({ length: 2000 }, (_, i) => ({ id: `c${i}`, lane: "unit", command: "true", covers: [cover] }));
+    const repo = makeRepo({ ".verify/checks.json": JSON.stringify({ version: 1, checks }), "a.txt": "a\n" });
+    expect(loadRegistry(repo).checks).toHaveLength(2000);
+  });
+});

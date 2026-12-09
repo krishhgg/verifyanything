@@ -51,6 +51,18 @@ function braceParts(body: string): string[] {
  * Splits a comma list of globs, as `va checks add --covers 'src/**,test/**'` takes. A comma inside
  * `{...}` or a `[...]` class belongs to its glob, so `*.{ts,tsx}` stays one glob.
  */
+/**
+ * The most glob pieces the covers of one registry may expand to together. Each cover's own limits still
+ * let a few covers cost minutes: drift tests every piece of every cover against every file. This repo's
+ * registry of about 300 checks uses about 360.
+ */
+export const MAX_REGISTRY_PIECES = 8192;
+
+/** What matching a glob costs: for each pattern its braces expand to, one plus its runs of `*`. */
+export function globPieces(glob: string): number {
+  return expandBraces(forwardSlashes(glob)).reduce((n, p) => n + 1 + (p.match(/\*+/g)?.length ?? 0), 0);
+}
+
 export function splitGlobList(list: string): string[] {
   const globs: string[] = [];
   let start = 0;

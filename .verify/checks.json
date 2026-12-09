@@ -3485,6 +3485,24 @@
       }
     },
     {
+      "id": "registry-glob-budget",
+      "lane": "unit",
+      "command": "npx vitest run test/glob-bounded.test.ts -t 'whole registry'",
+      "covers": [
+        "src/core/glob.ts",
+        "src/core/checks.ts",
+        "test/glob-bounded.test.ts"
+      ],
+      "failFirst": {
+        "commit": "472f55c070d44ba108172fdd04af69838c6a5111",
+        "at": "2026-12-09T10:46:28.797Z",
+        "break": "edited src/core/checks.ts",
+        "expect": "expected \\[Function\\] to throw an error",
+        "content": "sha256:5bf7a41181547443c94b9d6d66e64004b33db6ae4a5f4cd2f61ba9e302f83fb4",
+        "command": "npx vitest run test/glob-bounded.test.ts -t 'whole registry'"
+      }
+    },
+    {
       "id": "registry-json-escape",
       "lane": "unit",
       "command": "npx vitest run test/registry-untrusted.test.ts -t 'not valid JSON'",

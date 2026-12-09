@@ -7,7 +7,7 @@ import { passed, runCommand, type CommandResult } from "./exec.js";
 import { loadCrash } from "./crash.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, dirtyFiles, GitReadError, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
 import { readFile } from "./files.js";
-import { bracesClosed, expandBraces, forwardSlashes, globProblem, matchesAny, shortGlob } from "./glob.js";
+import { bracesClosed, expandBraces, forwardSlashes, globPieces, globProblem, matchesAny, MAX_REGISTRY_PIECES, shortGlob } from "./glob.js";
 import { assertNoBreakOnDisk, guardCheckRun } from "./canFail.js";
 import { sameCheck } from "./freshness.js";
 import { escaped } from "./text.js";
@@ -134,7 +134,26 @@ export function loadRegistry(repoInput: string): Registry {
     }
     first.set(check.id, i);
   });
+  const costly = piecesProblem(checks);
+  if (costly) throw new Error(`${file}: ${costly}`);
   return { version: 1, checks };
+}
+
+/**
+ * When the covers of all checks together expand past MAX_REGISTRY_PIECES, the problem and the costliest
+ * cover. A cover many checks share counts once, since drift matches each distinct cover once.
+ */
+function piecesProblem(checks: CheckDef[]): string | undefined {
+  const pieces = new Map<string, { id: string; n: number }>();
+  for (const check of checks) for (const cover of check.covers) if (!pieces.has(cover)) pieces.set(cover, { id: check.id, n: globPieces(cover) });
+  let total = 0;
+  let top: [string, { id: string; n: number }] | undefined;
+  for (const entry of pieces) {
+    total += entry[1].n;
+    if (!top || entry[1].n > top[1].n) top = entry;
+  }
+  if (total <= MAX_REGISTRY_PIECES || !top) return undefined;
+  return `the covers of its checks expand to ${total} glob pieces together, and va matches at most ${MAX_REGISTRY_PIECES}. The largest is check "${top[1].id}"'s cover ${shown(shortGlob(top[0]))} (${top[1].n} pieces). Use fewer braces and * in it, or split it into plain covers such as src/**.`;
 }
 
 /** A full commit id, SHA-1 or SHA-256. A ref such as HEAD or main moves with each commit. */
@@ -408,6 +427,8 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     for (const k of Object.keys(check) as (keyof CheckDef)[]) if (check[k] === undefined) delete check[k];
     if (idx >= 0) reg.checks[idx] = check;
     else reg.checks.push(check);
+    const costly = piecesProblem(reg.checks);
+    if (costly) throw new Error(costly);
     saveRegistry(repo, reg);
     const warning = [...coverWarnings, ...warnings, scratchCopyWarning(repo)].filter(Boolean).join("\n");
     return { check, created: idx < 0, ...(warning ? { warning } : {}) };
