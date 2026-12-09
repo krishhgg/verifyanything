@@ -587,6 +587,12 @@ function hashOf(abs: string): string | undefined {
   return body === undefined ? undefined : bodyHash(body);
 }
 
+/** The permission bits of the file at the path, or undefined for a symlink or nothing. */
+function fileMode(abs: string): number | undefined {
+  const st = lstatSync(abs, { throwIfNoEntry: false });
+  return st && !st.isSymbolicLink() ? st.mode & 0o7777 : undefined;
+}
+
 /** The temporary file a run writes next to `abs` before renaming it into place. */
 function tempFor(abs: string, id: string): string {
   return join(dirname(abs), `.${basename(abs)}.va-${id}.tmp`);
@@ -791,7 +797,10 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
         errors.push(`the backup of ${s.path} at ${repoRelative(repo, backup)} does not match its recorded sha256`);
         continue;
       }
-      writeWhole(abs, bytes, id, s.mode);
+      // A file that holds the break with another mode than the break wrote was chmodded meanwhile, by someone
+      // or a git switch that flipped only its executable bit: the original bytes go back with that mode.
+      const modeNow = holdsBreak ? fileMode(abs) : undefined;
+      writeWhole(abs, bytes, id, modeNow !== undefined && modeNow !== (s.brokenMode ?? s.mode) ? modeNow : s.mode);
       if (hashOf(abs) !== s.sha256) errors.push(`${s.path} did not restore byte for byte`);
       else outcome = "restored";
     } catch (e) {
@@ -2326,11 +2335,11 @@ async function breakAndRun(
   const brokenRuns: Pass[] = [];
   let changedFirst: string | undefined;
   try {
-    // Write the break only over the exact bytes the snapshot holds. A file that changed during the clean
-    // pass was edited by someone else; stop, and let the restore below undo what was already written.
+    // Write the break only over the exact bytes and mode the snapshot holds. A file that changed during the
+    // clean pass was edited by someone else; stop, and let the restore below undo what was already written.
     for (const [i, w] of writes.entries()) {
       const abs = join(repo, w.path);
-      if (hashOf(abs) !== snapshots[i]!.sha256) {
+      if (hashOf(abs) !== snapshots[i]!.sha256 || (snapshots[i]!.mode !== undefined && fileMode(abs) !== snapshots[i]!.mode)) {
         changedFirst = w.path;
         step("break-stopped", trace, { file: w.path });
         break;

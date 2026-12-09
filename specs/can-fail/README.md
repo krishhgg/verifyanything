@@ -25,7 +25,7 @@ Each side writes its own file before it reads the other's, so at least one of th
 
 Writes check hashes in both directions:
 
-- The break is written only over the bytes the snapshot holds. If a file changed during the clean pass, the run stops, undoes what it already wrote, and reports the file.
+- The break is written only over the bytes and mode the snapshot holds. If a file changed during the clean pass, its content or only its mode, the run stops, undoes what it already wrote, and reports the file. The models treat a mode change as one more edit. A file that still holds the break but got another mode meanwhile gets its original bytes back with that new mode.
 - A restore writes only over the bytes the break wrote. A file that holds anything else is left as it is, and the run reports where the backup is.
 - A run restores only the files it wrote its break to. A file the break never reached is left alone even when it holds the break's bytes: `git switch` to the ref that `--against` puts back, or `git stash`, writes exactly those bytes.
 

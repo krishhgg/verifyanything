@@ -338,9 +338,11 @@
       ],
       "proves": "can-fail keeps a file someone edits during the clean pass or while the break is applied, and plants no break over an edit",
       "failFirst": {
-        "commit": "79603049d9e63657f7cfcbca0a0e9c4a6ae1d639",
-        "at": "2026-12-01T10:27:19.055Z",
-        "break": "canFail.ts is put back to main, where the restore and the break ignore what the file holds"
+        "commit": "5dedfbdb93c3711cb80404c83a0c40b9412c685a",
+        "at": "2026-12-09T08:16:23.886Z",
+        "break": "edited src/core/canFail.ts",
+        "expect": "expected 'finished' to match",
+        "content": "sha256:f136b51b35396e4fe014c4180c5ee3af643b6c70306fa43f0217f573eef98af2"
       },
       "syncCommit": "86c541f40810b3da8fb93f3c4d1517fba4d78de1"
     },
