@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-09T06:25:56.002Z",
+  "scoreMs": 67670,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    2892,
+    11608,
+    2794
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3547,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_and_atomic_increments (__main__.Kvlog.test_stalled_client_and_atomic_increments) ... ok\n\n======================================================================\nFAIL: test_counter_rules (__main__.Kvlog.test_counter_rules) (value=b'9223372036854775807')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 141, in test_counter_rules\n    self.request(\"POST\", \"/incr/n\", 409, delta, label=\"counter conflict\")\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 70, in request\n    self.assertEqual(response.status, status, f\"{context}: {data[:200]!r}\")\nAssertionError: 200 != 409 : counter conflict: b'-9223372036854775808\\n'\n\n======================================================================\nFAIL: test_counter_rules (__main__.Kvlog.test_counter_rules) (value=b'-9223372036854775808')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 141, in test_counter_rules\n    self.request(\"POST\", \"/incr/n\", 409, delta, label=\"counter conflict\")\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 70, in request\n    self.assertEqual(response.status, status, f\"{context}: {data[:200]!r}\")\nAssertionError: 200 != 409 : counter conflict: b'9223372036854775807\\n'\n\n----------------------------------------------------------------------\nRan 11 tests in 2.672s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3482,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "g.test_counter_rules) ... ok\ntest_default_launch (__main__.Kvlog.test_default_launch) ... ok\ntest_exit_codes_and_lock (__main__.Kvlog.test_exit_codes_and_lock) ... ok\ntest_input_limits (__main__.Kvlog.test_input_limits) ... FAIL\ntest_keys_and_export (__main__.Kvlog.test_keys_and_export) ... ok\ntest_recover_cut_short_tail (__main__.Kvlog.test_recover_cut_short_tail) ... ok\ntest_refuse_middle_corruption (__main__.Kvlog.test_refuse_middle_corruption) ... ok\ntest_restart_and_compact (__main__.Kvlog.test_restart_and_compact) ... ok\ntest_stalled_client_and_atomic_increments (__main__.Kvlog.test_stalled_client_and_atomic_increments) ... ok\n\n======================================================================\nFAIL: test_input_limits (__main__.Kvlog.test_input_limits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 119, in test_input_limits\n    self.put(\"large\", b\"x\" * (8 * 1024 * 1024))\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 77, in put\n    self.request(\"PUT\", \"/kv/\" + quote(key, safe=\"\"), 204, value, expected=b\"\")\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 70, in request\n    self.assertEqual(response.status, status, f\"{context}: {data[:200]!r}\")\nAssertionError: 413 != 204 : PUT /kv/large: b'values are at most 8388608 bytes\\n'\n\n----------------------------------------------------------------------\nRan 11 tests in 2.649s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 3453,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ing unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nBuilding the release binary\n   Compiling kvlog v0.4.0 (/tmp/w-IOBT2l/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.51s\nChecking the release binary over HTTP\ntest_auto_compact_boundary (__main__.Kvlog.test_auto_compact_boundary) ... ok\ntest_auto_compact_requires_more_stale_than_live (__main__.Kvlog.test_auto_compact_requires_more_stale_than_live) ... ok\ntest_counter_rules (__main__.Kvlog.test_counter_rules) ... ok\ntest_default_launch (__main__.Kvlog.test_default_launch) ... ok\ntest_exit_codes_and_lock (__main__.Kvlog.test_exit_codes_and_lock) ... ok\ntest_input_limits (__main__.Kvlog.test_input_limits) ... ok\ntest_keys_and_export (__main__.Kvlog.test_keys_and_export) ... ok\ntest_recover_cut_short_tail (__main__.Kvlog.test_recover_cut_short_tail) ... ok\ntest_refuse_middle_corruption (__main__.Kvlog.test_refuse_middle_corruption) ... ok\ntest_restart_and_compact (__main__.Kvlog.test_restart_and_compact) ... ok\ntest_stalled_client_and_atomic_increments (__main__.Kvlog.test_stalled_client_and_atomic_increments) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 2.632s\n\nOK\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3399,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est_exit_codes_and_lock (__main__.Kvlog.test_exit_codes_and_lock) ... ok\ntest_input_limits (__main__.Kvlog.test_input_limits) ... ok\ntest_keys_and_export (__main__.Kvlog.test_keys_and_export) ... ok\ntest_recover_cut_short_tail (__main__.Kvlog.test_recover_cut_short_tail) ... ok\ntest_refuse_middle_corruption (__main__.Kvlog.test_refuse_middle_corruption) ... ok\ntest_restart_and_compact (__main__.Kvlog.test_restart_and_compact) ... ok\ntest_stalled_client_and_atomic_increments (__main__.Kvlog.test_stalled_client_and_atomic_increments) ... ok\n\n======================================================================\nFAIL: test_auto_compact_requires_more_stale_than_live (__main__.Kvlog.test_auto_compact_requires_more_stale_than_live)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 201, in test_auto_compact_requires_more_stale_than_live\n    with self.server():\n  File \"/usr/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 46, in server\n    self.fail(f\"server failed to start: {self.diagnostics(stderr)!r}\")\nAssertionError: server failed to start: b'kvlog: cannot open kvdata: the log is damaged at byte 0, before its last record; nothing was changed\\n'\n\n----------------------------------------------------------------------\nRan 11 tests in 2.537s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3521,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "than_live (__main__.Kvlog.test_auto_compact_requires_more_stale_than_live) ... ok\ntest_counter_rules (__main__.Kvlog.test_counter_rules) ... FAIL\ntest_default_launch (__main__.Kvlog.test_default_launch) ... ok\ntest_exit_codes_and_lock (__main__.Kvlog.test_exit_codes_and_lock) ... ok\ntest_input_limits (__main__.Kvlog.test_input_limits) ... ok\ntest_keys_and_export (__main__.Kvlog.test_keys_and_export) ... ok\ntest_recover_cut_short_tail (__main__.Kvlog.test_recover_cut_short_tail) ... ok\ntest_refuse_middle_corruption (__main__.Kvlog.test_refuse_middle_corruption) ... ok\ntest_restart_and_compact (__main__.Kvlog.test_restart_and_compact) ... ok\ntest_stalled_client_and_atomic_increments (__main__.Kvlog.test_stalled_client_and_atomic_increments) ... ok\n\n======================================================================\nFAIL: test_counter_rules (__main__.Kvlog.test_counter_rules)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 134, in test_counter_rules\n    self.request(\"POST\", \"/incr/n\", 200, b\"-3\", expected=b\"-2\\n\",\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 70, in request\n    self.assertEqual(response.status, status, f\"{context}: {data[:200]!r}\")\nAssertionError: 400 != 200 : negative increment: b'the body must be a whole number to add\\n'\n\n----------------------------------------------------------------------\nRan 11 tests in 2.647s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3544,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "stale_than_live (__main__.Kvlog.test_auto_compact_requires_more_stale_than_live) ... ok\ntest_counter_rules (__main__.Kvlog.test_counter_rules) ... ok\ntest_default_launch (__main__.Kvlog.test_default_launch) ... ok\ntest_exit_codes_and_lock (__main__.Kvlog.test_exit_codes_and_lock) ... ok\ntest_input_limits (__main__.Kvlog.test_input_limits) ... ok\ntest_keys_and_export (__main__.Kvlog.test_keys_and_export) ... FAIL\ntest_recover_cut_short_tail (__main__.Kvlog.test_recover_cut_short_tail) ... ok\ntest_refuse_middle_corruption (__main__.Kvlog.test_refuse_middle_corruption) ... ok\ntest_restart_and_compact (__main__.Kvlog.test_restart_and_compact) ... ok\ntest_stalled_client_and_atomic_increments (__main__.Kvlog.test_stalled_client_and_atomic_increments) ... ok\n\n======================================================================\nFAIL: test_keys_and_export (__main__.Kvlog.test_keys_and_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 96, in test_keys_and_export\n    self.request(\"GET\", \"/kv/a+z\", 200, expected=b\"plus\", label=\"literal plus key\")\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 70, in request\n    self.assertEqual(response.status, status, f\"{context}: {data[:200]!r}\")\nAssertionError: 404 != 200 : literal plus key: b'no such key\\n'\n\n----------------------------------------------------------------------\nRan 11 tests in 2.679s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3530,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 188, in test_auto_compact_boundary\n    self.get(\"hot\", b\"threshold\")\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 80, in get\n    self.request(\"GET\", \"/kv/\" + quote(key, safe=\"\"), 200, expected=expected)\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 73, in request\n    self.assertTrue(data == expected, f\"{context}: unexpected response body\")\nAssertionError: False is not true : GET /kv/hot: unexpected response body\n\n======================================================================\nFAIL: test_auto_compact_requires_more_stale_than_live (__main__.Kvlog.test_auto_compact_requires_more_stale_than_live)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 209, in test_auto_compact_requires_more_stale_than_live\n    self.get(\"0\", b\"stale outnumbers live\")\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 80, in get\n    self.request(\"GET\", \"/kv/\" + quote(key, safe=\"\"), 200, expected=expected)\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 73, in request\n    self.assertTrue(data == expected, f\"{context}: unexpected response body\")\nAssertionError: False is not true : GET /kv/0: unexpected response body\n\n----------------------------------------------------------------------\nRan 11 tests in 2.617s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3679,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "---------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 160, in test_restart_and_compact\n    self.get(\"keep\", b\"latest\")\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 80, in get\n    self.request(\"GET\", \"/kv/\" + quote(key, safe=\"\"), 200, expected=expected)\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 73, in request\n    self.assertTrue(data == expected, f\"{context}: unexpected response body\")\nAssertionError: False is not true : GET /kv/keep: unexpected response body\n\n======================================================================\nFAIL: test_stalled_client_and_atomic_increments (__main__.Kvlog.test_stalled_client_and_atomic_increments)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 284, in test_stalled_client_and_atomic_increments\n    self.get(\"race\", str(clients * writes).encode())\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 80, in get\n    self.request(\"GET\", \"/kv/\" + quote(key, safe=\"\"), 200, expected=expected)\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 73, in request\n    self.assertTrue(data == expected, f\"{context}: unexpected response body\")\nAssertionError: False is not true : GET /kv/race: unexpected response body\n\n----------------------------------------------------------------------\nRan 11 tests in 2.686s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3605,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "act_boundary (__main__.Kvlog.test_auto_compact_boundary)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 189, in test_auto_compact_boundary\n    self.get(\"other\", b\"after auto compaction\")\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 80, in get\n    self.request(\"GET\", \"/kv/\" + quote(key, safe=\"\"), 200, expected=expected)\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 70, in request\n    self.assertEqual(response.status, status, f\"{context}: {data[:200]!r}\")\nAssertionError: 404 != 200 : GET /kv/other: b'no such key\\n'\n\n======================================================================\nFAIL: test_restart_and_compact (__main__.Kvlog.test_restart_and_compact)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 171, in test_restart_and_compact\n    self.get(\"after\", b\"new write\")\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 80, in get\n    self.request(\"GET\", \"/kv/\" + quote(key, safe=\"\"), 200, expected=expected)\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 70, in request\n    self.assertEqual(response.status, status, f\"{context}: {data[:200]!r}\")\nAssertionError: 404 != 200 : GET /kv/after: b'no such key\\n'\n\n----------------------------------------------------------------------\nRan 11 tests in 2.756s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3497,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "g.test_recover_cut_short_tail) (cut=28)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 222, in test_recover_cut_short_tail\n    with self.server() as (_, stderr):\n  File \"/usr/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 46, in server\n    self.fail(f\"server failed to start: {self.diagnostics(stderr)!r}\")\nAssertionError: server failed to start: b'kvlog: cannot open kvdata: damaged log at byte 23\\n'\n\n======================================================================\nFAIL: test_recover_cut_short_tail (__main__.Kvlog.test_recover_cut_short_tail) (cut=52)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 222, in test_recover_cut_short_tail\n    with self.server() as (_, stderr):\n  File \"/usr/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 46, in server\n    self.fail(f\"server failed to start: {self.diagnostics(stderr)!r}\")\nAssertionError: server failed to start: b'kvlog: cannot open kvdata: damaged log at byte 23\\n'\n\n----------------------------------------------------------------------\nRan 11 tests in 2.591s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3481,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "keys_and_export) ... ERROR\ntest_recover_cut_short_tail (__main__.Kvlog.test_recover_cut_short_tail) ... ok\ntest_refuse_middle_corruption (__main__.Kvlog.test_refuse_middle_corruption) ... ok\ntest_restart_and_compact (__main__.Kvlog.test_restart_and_compact) ... ok\ntest_stalled_client_and_atomic_increments (__main__.Kvlog.test_stalled_client_and_atomic_increments) ... ok\n\n======================================================================\nERROR: test_keys_and_export (__main__.Kvlog.test_keys_and_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 102, in test_keys_and_export\n    self.assertEqual(json.loads(self.request(\"GET\", \"/keys\", 200)),\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 353, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ^^^^^^^^^^^^^^^^^^^^^^\njson.decoder.JSONDecodeError: Invalid control character at: line 1 column 30 (char 29)\n\n----------------------------------------------------------------------\nRan 11 tests in 2.618s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3513,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9: b'keys are 1 to 512 bytes\\n'\n\n======================================================================\nFAIL: test_keys_and_export (__main__.Kvlog.test_keys_and_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 102, in test_keys_and_export\n    self.assertEqual(json.loads(self.request(\"GET\", \"/keys\", 200)),\nAssertionError: Lists differ: ['a b[16 chars] 'cafÃ©\"+\\\\\\n\\t\\r\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\[103 chars]x80'] != ['a b[16 chars] 'café\"+\\\\\\n\\t\\r\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x[90 chars]1f😀']\n\nFirst differing element 3:\n'cafÃ©\"+\\\\\\n\\t\\r\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\[102 chars]\\x80'\n'café\"+\\\\\\n\\t\\r\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x[89 chars]x1f😀'\n\n  ['a b',\n   'a+a',\n   'a+z',\n-  'cafÃ©\"+\\\\\\n'\n?      ^^\n\n+  'café\"+\\\\\\n'\n?      ^\n\n   '\\t\\r'\n   '\\x00\\x01\\x02\\x03\\x04\\x05\\x06\\x07\\x08\\t\\n'\n   '\\x0b'\n   '\\x0c'\n   '\\r'\n   '\\x0e\\x0f\\x10\\x11\\x12\\x13\\x14\\x15\\x16\\x17\\x18\\x19\\x1a\\x1b\\x1c'\n   '\\x1d'\n   '\\x1e'\n-  '\\x1fð\\x9f\\x98\\x80']\n+  '\\x1f😀'] : all keys in byte order\n\n----------------------------------------------------------------------\nRan 11 tests in 2.694s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3658,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "k\ntest_keys_and_export (__main__.Kvlog.test_keys_and_export) ... ok\ntest_recover_cut_short_tail (__main__.Kvlog.test_recover_cut_short_tail) ... ok\ntest_refuse_middle_corruption (__main__.Kvlog.test_refuse_middle_corruption) ... ok\ntest_restart_and_compact (__main__.Kvlog.test_restart_and_compact) ... ok\ntest_stalled_client_and_atomic_increments (__main__.Kvlog.test_stalled_client_and_atomic_increments) ... ok\n\n======================================================================\nFAIL: test_auto_compact_boundary (__main__.Kvlog.test_auto_compact_boundary)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 184, in test_auto_compact_boundary\n    self.assertEqual(self.stats()[\"stale_records\"], 0, \"auto compaction at 1000\")\nAssertionError: 1000 != 0 : auto compaction at 1000\n\n======================================================================\nFAIL: test_auto_compact_requires_more_stale_than_live (__main__.Kvlog.test_auto_compact_requires_more_stale_than_live)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-IOBT2l/kvlog/tests/verify_http.py\", line 207, in test_auto_compact_requires_more_stale_than_live\n    self.assertEqual(self.stats()[\"stale_records\"], 0)\nAssertionError: 1001 != 0\n\n----------------------------------------------------------------------\nRan 11 tests in 2.668s\n\nFAILED (failures=2)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 3881,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "key-length-one-byte",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "auto-compaction-drops-last-write",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}

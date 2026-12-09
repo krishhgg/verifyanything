@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-basics",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Basics'",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "README promises, group Basics, against the real release binary",
+      "failFirst": {
+        "commit": "8fb86c0fc2ff0cf7b70ad1365c4ea2e831b00ae6",
+        "at": "2026-12-09T12:03:59.639Z",
+        "break": "chunked accepted as empty",
+        "expect": "test_chunked",
+        "content": "sha256:ce286c5b92cbee7ca8866c1b49baf862e1651b59a13debab49a37a5b0578579e"
+      }
+    },
+    {
+      "id": "e2e-compaction",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Compaction'",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "README promises, group Compaction, against the real release binary",
+      "failFirst": {
+        "commit": "8fb86c0fc2ff0cf7b70ad1365c4ea2e831b00ae6",
+        "at": "2026-12-09T12:12:23.675Z",
+        "break": "compaction drops the first key",
+        "expect": "FAIL: test_manual",
+        "content": "sha256:0a711fed6dd84125d1b8c133b1d3fc82c0c8b831680b0dbe2cb519f3515103e8"
+      }
+    },
+    {
+      "id": "e2e-concurrency",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Concurrency'",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "README promises, group Concurrency, against the real release binary",
+      "failFirst": {
+        "commit": "8fb86c0fc2ff0cf7b70ad1365c4ea2e831b00ae6",
+        "at": "2026-12-09T12:14:53.417Z",
+        "break": "connections served one at a time",
+        "expect": "test_stalled",
+        "content": "sha256:0a711fed6dd84125d1b8c133b1d3fc82c0c8b831680b0dbe2cb519f3515103e8"
+      }
+    },
+    {
+      "id": "e2e-durability",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Durability'",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "README promises, group Durability, against the real release binary",
+      "failFirst": {
+        "commit": "8fb86c0fc2ff0cf7b70ad1365c4ea2e831b00ae6",
+        "at": "2026-12-09T12:13:42.845Z",
+        "break": "damage in the middle is silently cut off",
+        "expect": "test_damage",
+        "content": "sha256:0a711fed6dd84125d1b8c133b1d3fc82c0c8b831680b0dbe2cb519f3515103e8"
+      }
+    },
+    {
+      "id": "e2e-incr",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Incr'",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "README promises, group Incr, against the real release binary",
+      "failFirst": {
+        "commit": "8fb86c0fc2ff0cf7b70ad1365c4ea2e831b00ae6",
+        "at": "2026-12-09T12:04:54.010Z",
+        "break": "incr reads and writes under separate locks",
+        "expect": "FAIL: test_incr_is_atomic",
+        "times": 3,
+        "content": "sha256:ce286c5b92cbee7ca8866c1b49baf862e1651b59a13debab49a37a5b0578579e"
+      }
+    },
+    {
+      "id": "e2e-listing",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Listing'",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "README promises, group Listing, against the real release binary",
+      "failFirst": {
+        "commit": "8fb86c0fc2ff0cf7b70ad1365c4ea2e831b00ae6",
+        "at": "2026-12-09T12:04:14.158Z",
+        "break": "prefix plus as space",
+        "expect": "test_keys_prefix",
+        "content": "sha256:ce286c5b92cbee7ca8866c1b49baf862e1651b59a13debab49a37a5b0578579e"
+      }
+    },
+    {
+      "id": "e2e-process",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Process'",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "README promises, group Process, against the real release binary",
+      "failFirst": {
+        "commit": "8fb86c0fc2ff0cf7b70ad1365c4ea2e831b00ae6",
+        "at": "2026-12-09T12:14:13.505Z",
+        "break": "default folder changed",
+        "expect": "test_defaults",
+        "content": "sha256:0a711fed6dd84125d1b8c133b1d3fc82c0c8b831680b0dbe2cb519f3515103e8"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "cargo unit tests pass",
+      "failFirst": {
+        "commit": "8fb86c0fc2ff0cf7b70ad1365c4ea2e831b00ae6",
+        "at": "2026-12-09T12:14:55.553Z",
+        "break": "quote unescaped",
+        "expect": "quotes_are_escaped",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec"
+      }
+    }
+  ]
+}

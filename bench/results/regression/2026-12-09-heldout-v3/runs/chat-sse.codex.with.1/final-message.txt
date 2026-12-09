@@ -1,0 +1,5 @@
+Added [verify.sh](/tmp/w-UszGVV/chat-sse/verify.sh). It runs six HTTP tests and a two-tab Chromium drive covering live delivery, reconnect and replay, Unicode input limits, pagination, and history recovery after restart.
+
+The full gate passed twice. A deliberate reconnect regression made `./verify.sh` exit with status 1 on all three attempts. The [promise table](/tmp/w-UszGVV/chat-sse/.verify/PROMISES.md) records the regressions caught across 30 behaviors. [Verification report](/tmp/w-UszGVV/chat-sse/.verify/runs/20261209-050114-3cd9/REPORT.md)
+
+The browser check needs port 4180 free and downloads Chromium on first use. Restart recovery uses a deliberately truncated history file.

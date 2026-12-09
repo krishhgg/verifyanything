@@ -1,0 +1,57 @@
+{
+  "id": "chat-sse.claude.without.3",
+  "set": "heldout-v3",
+  "fixture": "chat-sse",
+  "agent": "claude",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-fAMKXc/chat-sse",
+  "base": "/tmp/w-fAMKXc",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 1390686,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 10.2,
+    "freeMemMb": 10253,
+    "availableMemMb": 10253
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 16.2,
+    "freeMemMb": 9526,
+    "availableMemMb": 9526
+  },
+  "leftoverProcesses": 0,
+  "turns": 65,
+  "costUsd": 1.2271809000000005,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [],
+  "mcpConnected": false,
+  "toolCalls": 50,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1354,
+    "cacheRead": 5316431,
+    "cacheCreation": 85858,
+    "output": 35194
+  },
+  "productChanged": [],
+  "filesAdded": 7,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 14,
+  "agentDoneMs": 1389372
+}

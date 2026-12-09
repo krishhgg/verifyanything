@@ -1,0 +1,82 @@
+{
+  "id": "chat-sse.claude.with.1",
+  "set": "heldout-v3",
+  "fixture": "chat-sse",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-6WVDnW/chat-sse",
+  "base": "/tmp/w-6WVDnW",
+  "pathPrefix": "/tmp/w-6WVDnW/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 729700,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 3.8,
+    "freeMemMb": 11092,
+    "availableMemMb": 11092
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7,
+    "freeMemMb": 9359,
+    "availableMemMb": 9359
+  },
+  "leftoverProcesses": 0,
+  "turns": 25,
+  "costUsd": 0.7259278999999998,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 22,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1272,
+    "cacheRead": 1645146,
+    "cacheCreation": 71121,
+    "output": 27688
+  },
+  "productChanged": [],
+  "filesAdded": 11,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "proven": true
+    },
+    {
+      "id": "promises",
+      "lane": "property",
+      "command": "node --test test/promises.test.js",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/api.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 1,
+  "agentDoneMs": 728532
+}

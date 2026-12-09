@@ -1,0 +1,38 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passes on the current code, in about 6 seconds. I haven't committed anything.
+
+**What it runs**
+- **Syntax check:** it parses every Python file, and requires Python 3.10 or later.
+- **Test suite:** the 4 existing tests plus 29 new ones in `tests/test_contract.py`. It runs with `ResourceWarning` as an error, and prints the output if anything fails.
+
+**What the new tests cover**
+Almost all of them run `bin/schemashift` as a subprocess, the way a user would, and each one checks a promise in the README:
+- **Core commands:**
+  - `up`, `up --to`, `down` (latest only) and `new`, including numbering past gaps.
+  - `status` and its JSON shape, and `applied_at` as UTC under a different `TZ`.
+  - The `--db` and `--dir` defaults, numeric ordering (`9_x` before `10_y`, with or without leading zeros), and files that aren't migrations being ignored.
+- **SQL handling:** triggers and strings that contain semicolons or `--`, a `-- migrate:down` marker inside a string or comment, and non-ASCII SQL.
+- **Rollback:** a failed `up` or `down` leaves nothing behind, earlier migrations stay applied, and the exit code is 1.
+- **Edit detection:** an edited up part is refused with exit 2, an edited down part is allowed, and CRLF or a byte order mark doesn't count as an edit.
+- **Concurrent deploys:**
+  - Four simultaneous `up` runs apply each migration exactly once.
+  - A second run waits on a held lock instead of failing.
+  - Different SQL applied meanwhile for the same version is refused.
+- **Upgrade from 1.x:** both cases, a `schema_version` row present and no row at all.
+- **Exit code 2:** duplicate versions, a missing migrations folder, a `--db` file that isn't SQLite, nothing to revert, and a missing down part.
+- **Running from other places:** `bin/schemashift` ignores a `json.py` in the folder you run it from, and `python3 -m schemashift` works inside the checkout.
+- **README example:** the JSON example keeps the same keys as real `status --json` output.
+
+To check the tests catch real breakage, I temporarily broke the code nine ways and ran `./verify.sh` each time. It failed every time. The breakages were:
+- sorting by filename instead of version
+- checksumming the whole file instead of the up part
+- using a plain `BEGIN` instead of `BEGIN IMMEDIATE`
+- local time instead of UTC
+- wrong `new` numbering
+- exit code 1 instead of 2
+- the 1.x upgrade with no row
+- a zero lock timeout
+- dropping BOM handling
+
+I restored every file afterwards.
+
+Two limits. The tests don't cover the interrupted-process case, such as killing `up` mid-migration. The lock-wait test also takes about 2 seconds because it has to confirm the second run is actually waiting.

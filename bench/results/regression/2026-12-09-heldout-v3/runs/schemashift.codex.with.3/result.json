@@ -1,0 +1,74 @@
+{
+  "id": "schemashift.codex.with.3",
+  "set": "heldout-v3",
+  "fixture": "schemashift",
+  "agent": "codex",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-nIxTs8/schemashift",
+  "base": "/tmp/w-nIxTs8",
+  "pathPrefix": "/tmp/w-nIxTs8/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 515394,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 6.9,
+    "freeMemMb": 10642,
+    "availableMemMb": 10642
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 17.9,
+    "freeMemMb": 10827,
+    "availableMemMb": 10827
+  },
+  "leftoverProcesses": 0,
+  "turns": 39,
+  "mcpCalls": 0,
+  "mcpConnected": true,
+  "costUsd": null,
+  "inputTokens": 3889215,
+  "outputTokens": 17210,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 12,
+  "checks": 5,
+  "checksProven": 5,
+  "checkList": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s verification -p cli_contract.py -v",
+      "proven": true
+    },
+    {
+      "id": "concurrent",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s verification -p concurrent_deploys.py -v",
+      "proven": true
+    },
+    {
+      "id": "quoted-identifier",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s verification -p quoted_identifier_repro.py -v",
+      "proven": true
+    },
+    {
+      "id": "sql-reference",
+      "lane": "property",
+      "command": "python3 -m unittest discover -s verification -p sql_reference.py -v",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

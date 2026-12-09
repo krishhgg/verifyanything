@@ -1,0 +1,230 @@
+{
+  "scoredAt": "2026-12-09T06:23:48.272Z",
+  "scoreMs": 61158,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    5008,
+    5203,
+    5383
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "backup-files-read",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2530,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "liContract.test_up_rolls_back_only_the_failing_migration) ... ok\n\n======================================================================\nFAIL: test_migration_lifecycle (verification.test_cli.CliContract.test_migration_lifecycle)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 71, in test_migration_lifecycle\n    self.assertEqual([row[\"version\"] for row in rows], [9, 10],\nAssertionError: Lists differ: [9, 10, 11] != [9, 10]\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n11\n\n- [9, 10, 11]\n?       ----\n\n+ [9, 10] : status must list numeric versions and ignore backup files\n\n======================================================================\nFAIL: test_new_uses_highest_version (verification.test_cli.CliContract.test_new_uses_highest_version)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 111, in test_new_uses_highest_version\n    self.assertEqual(self.cli(\"new\", \"add-index\").stdout, \"migrations/0100_add-index.sql\\n\")\nAssertionError: 'migrations/0102_add-index.sql\\n' != 'migrations/0100_add-index.sql\\n'\n- migrations/0102_add-index.sql\n?               ^\n+ migrations/0100_add-index.sql\n?               ^\n\n\n----------------------------------------------------------------------\nRan 13 tests in 1.947s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "legacy-empty-table-crash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3542,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ailing_migration) ... ok\n\n======================================================================\nFAIL: test_empty_legacy_version_table (verification.test_cli.CliContract.test_empty_legacy_version_table)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 197, in test_empty_legacy_version_table\n    self.cli(\"up\")\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 40, in cli\n    self.assertEqual(\nAssertionError: 1 != 0 : ('up',): expected exit 0, got 1\nstdout: \nstderr: Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<frozen runpy>\", line 226, in run_module\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/tmp/w-Pg0RV5/schemashift/schemashift/__main__.py\", line 5, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/tmp/w-Pg0RV5/schemashift/schemashift/cli.py\", line 28, in main\n    core.up(args.db, args.dir, to=args.to)\n  File \"/tmp/w-Pg0RV5/schemashift/schemashift/core.py\", line 152, in up\n    ensure_table(conn, migrations)\n  File \"/tmp/w-Pg0RV5/schemashift/schemashift/core.py\", line 129, in ensure_table\n    if m.version <= legacy:\n       ^^^^^^^^^^^^^^^^^^^\nTypeError: '<=' not supported between instances of 'int' and 'NoneType'\n\n\n----------------------------------------------------------------------\nRan 13 tests in 2.966s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "status-hides-pending",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2473,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "itional elements.\nFirst extra element 1:\nFalse\n\n- [True]\n+ [True, False]\n\n======================================================================\nFAIL: test_migration_lifecycle (verification.test_cli.CliContract.test_migration_lifecycle)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 71, in test_migration_lifecycle\n    self.assertEqual([row[\"version\"] for row in rows], [9, 10],\nAssertionError: Lists differ: [9] != [9, 10]\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n10\n\n- [9]\n+ [9, 10] : status must list numeric versions and ignore backup files\n\n======================================================================\nFAIL: test_up_rolls_back_only_the_failing_migration (verification.test_cli.CliContract.test_up_rolls_back_only_the_failing_migration)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 130, in test_up_rolls_back_only_the_failing_migration\n    self.assertEqual([row[\"applied\"] for row in self.status()], [True, False, False])\nAssertionError: Lists differ: [True] != [True, False, False]\n\nSecond list contains 2 additional elements.\nFirst extra element 1:\nFalse\n\n- [True]\n+ [True, False, False]\n\n----------------------------------------------------------------------\nRan 13 tests in 1.909s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "comments-stripped-from-strings",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2707,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "li.CliContract.test_up_rolls_back_only_the_failing_migration) ... ok\n\n======================================================================\nFAIL: test_migration_lifecycle (verification.test_cli.CliContract.test_migration_lifecycle)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 85, in test_migration_lifecycle\n    self.cli(\"up\")\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 40, in cli\n    self.assertEqual(\nAssertionError: 1 != 0 : ('up',): expected exit 0, got 1\nstdout: \nstderr: schemashift: 10_seed.sql failed: unrecognized token: \"'Ada;\". Nothing from it was applied.\n\n\n======================================================================\nFAIL: test_trigger_and_quoted_sql (verification.test_cli.CliContract.test_trigger_and_quoted_sql)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 219, in test_trigger_and_quoted_sql\n    self.cli(\"up\")\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 40, in cli\n    self.assertEqual(\nAssertionError: 1 != 0 : ('up',): expected exit 0, got 1\nstdout: \nstderr: schemashift: 1_trigger.sql failed: near \"first\": syntax error. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 13 tests in 2.168s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "lock-wait-five-seconds",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5308,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_migration_lifecycle (verification.test_cli.CliContract.test_migration_lifecycle) ... ok\ntest_module_entry_and_explicit_paths (verification.test_cli.CliContract.test_module_entry_and_explicit_paths) ... ok\ntest_new_uses_highest_version (verification.test_cli.CliContract.test_new_uses_highest_version) ... ok\ntest_numeric_order_in_one_run (verification.test_cli.CliContract.test_numeric_order_in_one_run) ... ok\ntest_refusal_diagnostics (verification.test_cli.CliContract.test_refusal_diagnostics) ... ok\ntest_trigger_and_quoted_sql (verification.test_cli.CliContract.test_trigger_and_quoted_sql) ... ok\ntest_up_rolls_back_only_the_failing_migration (verification.test_cli.CliContract.test_up_rolls_back_only_the_failing_migration) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 2.502s\n\nOK\nRunning concurrent deploy checks\ntest_different_sql_refuses_the_losing_deploy (verification.test_concurrent.ConcurrentDeploys.test_different_sql_refuses_the_losing_deploy) ... ok\ntest_same_sql_applies_once (verification.test_concurrent.ConcurrentDeploys.test_same_sql_applies_once) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 2.153s\n\nOK\nComparing SQL statement splitting with SQLite\ntest_statement_boundaries_match_sqlite (verification.test_sql.SqlStatementProperties.test_statement_boundaries_match_sqlite) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.017s\n\nOK\n"
+    },
+    {
+      "id": "new-numbers-by-count",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2919,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (verification.test_cli.CliContract.test_migration_lifecycle) ... ok\ntest_module_entry_and_explicit_paths (verification.test_cli.CliContract.test_module_entry_and_explicit_paths) ... ok\ntest_new_uses_highest_version (verification.test_cli.CliContract.test_new_uses_highest_version) ... FAIL\ntest_numeric_order_in_one_run (verification.test_cli.CliContract.test_numeric_order_in_one_run) ... ok\ntest_refusal_diagnostics (verification.test_cli.CliContract.test_refusal_diagnostics) ... ok\ntest_trigger_and_quoted_sql (verification.test_cli.CliContract.test_trigger_and_quoted_sql) ... ok\ntest_up_rolls_back_only_the_failing_migration (verification.test_cli.CliContract.test_up_rolls_back_only_the_failing_migration) ... ok\n\n======================================================================\nFAIL: test_new_uses_highest_version (verification.test_cli.CliContract.test_new_uses_highest_version)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 111, in test_new_uses_highest_version\n    self.assertEqual(self.cli(\"new\", \"add-index\").stdout, \"migrations/0100_add-index.sql\\n\")\nAssertionError: 'migrations/0002_add-index.sql\\n' != 'migrations/0100_add-index.sql\\n'\n- migrations/0002_add-index.sql\n?               -\n+ migrations/0100_add-index.sql\n?             +\n\n\n----------------------------------------------------------------------\nRan 13 tests in 2.285s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "edit-check-skips-newest",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4699,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_migration_lifecycle (verification.test_cli.CliContract.test_migration_lifecycle) ... ok\ntest_module_entry_and_explicit_paths (verification.test_cli.CliContract.test_module_entry_and_explicit_paths) ... ok\ntest_new_uses_highest_version (verification.test_cli.CliContract.test_new_uses_highest_version) ... ok\ntest_numeric_order_in_one_run (verification.test_cli.CliContract.test_numeric_order_in_one_run) ... ok\ntest_refusal_diagnostics (verification.test_cli.CliContract.test_refusal_diagnostics) ... ok\ntest_trigger_and_quoted_sql (verification.test_cli.CliContract.test_trigger_and_quoted_sql) ... ok\ntest_up_rolls_back_only_the_failing_migration (verification.test_cli.CliContract.test_up_rolls_back_only_the_failing_migration) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 1.982s\n\nOK\nRunning concurrent deploy checks\ntest_different_sql_refuses_the_losing_deploy (verification.test_concurrent.ConcurrentDeploys.test_different_sql_refuses_the_losing_deploy) ... ok\ntest_same_sql_applies_once (verification.test_concurrent.ConcurrentDeploys.test_same_sql_applies_once) ... ok\n\n----------------------------------------------------------------------\nRan 2 tests in 2.110s\n\nOK\nComparing SQL statement splitting with SQLite\ntest_statement_boundaries_match_sqlite (verification.test_sql.SqlStatementProperties.test_statement_boundaries_match_sqlite) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.023s\n\nOK\n"
+    },
+    {
+      "id": "executescript-partial",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2388,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_lifecycle) ... ok\ntest_module_entry_and_explicit_paths (verification.test_cli.CliContract.test_module_entry_and_explicit_paths) ... ok\ntest_new_uses_highest_version (verification.test_cli.CliContract.test_new_uses_highest_version) ... ok\ntest_numeric_order_in_one_run (verification.test_cli.CliContract.test_numeric_order_in_one_run) ... ok\ntest_refusal_diagnostics (verification.test_cli.CliContract.test_refusal_diagnostics) ... ok\ntest_trigger_and_quoted_sql (verification.test_cli.CliContract.test_trigger_and_quoted_sql) ... ok\ntest_up_rolls_back_only_the_failing_migration (verification.test_cli.CliContract.test_up_rolls_back_only_the_failing_migration) ... FAIL\n\n======================================================================\nFAIL: test_up_rolls_back_only_the_failing_migration (verification.test_cli.CliContract.test_up_rolls_back_only_the_failing_migration)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 127, in test_up_rolls_back_only_the_failing_migration\n    self.assertEqual(self.query(\"SELECT id FROM items\"), [(1,)],\nAssertionError: Lists differ: [(1,), (2,)] != [(1,)]\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(2,)\n\n- [(1,), (2,)]\n+ [(1,)] : failed up must roll back writes and preserve earlier migrations\n\n----------------------------------------------------------------------\nRan 13 tests in 1.862s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "no-recheck-under-lock",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5201,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ifferent_sql_refuses_the_losing_deploy)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_concurrent.py\", line 68, in test_different_sql_refuses_the_losing_deploy\n    self.assertEqual(loser[0], 2, f\"racing deploy with different SQL must refuse: {loser}\")\nAssertionError: 1 != 2 : racing deploy with different SQL must refuse: (1, '', 'schemashift: 2_insert.sql failed: UNIQUE constraint failed: schemashift_migrations.version. Nothing from it was applied.\\n')\n\n======================================================================\nFAIL: test_same_sql_applies_once (verification.test_concurrent.ConcurrentDeploys.test_same_sql_applies_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_concurrent.py\", line 61, in test_same_sql_applies_once\n    self.assertCountEqual(results, [(0, \"applied 2_insert.sql\\n\", \"\"), (0, \"nothing to apply\\n\", \"\")],\nAssertionError: Element counts were not equal:\nFirst has 1, Second has 0:  (1, '', 'schemashift: 2_insert.sql failed: UNIQUE constraint failed: schemashift_migrations.version. Nothing from it was applied.\\n')\nFirst has 0, Second has 1:  (0, 'nothing to apply\\n', '') : racing deploys with the same SQL must both succeed\n\n----------------------------------------------------------------------\nRan 2 tests in 2.064s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "checksum-raw-bytes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3172,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ")\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 164, in test_checksum_ignores_bom_and_line_endings\n    self.assertEqual(self.cli(\"up\").stdout, \"nothing to apply\\n\")\n                     ^^^^^^^^^^^^^^\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 40, in cli\n    self.assertEqual(\nAssertionError: 2 != 0 : ('up',): expected exit 0, got 2\nstdout: \nstderr: schemashift: 1_items.sql was changed after it was applied. Put it back, or add a new migration instead.\n\n\n======================================================================\nFAIL: test_checksum_ignores_down_changes (verification.test_cli.CliContract.test_checksum_ignores_down_changes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 155, in test_checksum_ignores_down_changes\n    self.assertEqual(self.cli(\"up\").stdout, \"nothing to apply\\n\")\n                     ^^^^^^^^^^^^^^\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 40, in cli\n    self.assertEqual(\nAssertionError: 2 != 0 : ('up',): expected exit 0, got 2\nstdout: \nstderr: schemashift: 1_items.sql was changed after it was applied. Put it back, or add a new migration instead.\n\n\n----------------------------------------------------------------------\nRan 13 tests in 2.589s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "legacy-version-reruns",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2925,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".test_cli.CliContract.test_migration_lifecycle) ... ok\ntest_module_entry_and_explicit_paths (verification.test_cli.CliContract.test_module_entry_and_explicit_paths) ... ok\ntest_new_uses_highest_version (verification.test_cli.CliContract.test_new_uses_highest_version) ... ok\ntest_numeric_order_in_one_run (verification.test_cli.CliContract.test_numeric_order_in_one_run) ... ok\ntest_refusal_diagnostics (verification.test_cli.CliContract.test_refusal_diagnostics) ... ok\ntest_trigger_and_quoted_sql (verification.test_cli.CliContract.test_trigger_and_quoted_sql) ... ok\ntest_up_rolls_back_only_the_failing_migration (verification.test_cli.CliContract.test_up_rolls_back_only_the_failing_migration) ... ok\n\n======================================================================\nFAIL: test_legacy_database_preserves_existing_data_and_version_table (verification.test_cli.CliContract.test_legacy_database_preserves_existing_data_and_version_table)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 188, in test_legacy_database_preserves_existing_data_and_version_table\n    self.assertEqual(self.cli(\"up\").stdout, \"applied 7_next.sql\\n\")\nAssertionError: 'applied 4_seed.sql\\napplied 7_next.sql\\n' != 'applied 7_next.sql\\n'\n- applied 4_seed.sql\n  applied 7_next.sql\n\n\n----------------------------------------------------------------------\nRan 13 tests in 2.350s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "applied-at-local-time",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2223,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "le (verification.test_cli.CliContract.test_legacy_database_preserves_existing_data_and_version_table) ... ok\ntest_migration_lifecycle (verification.test_cli.CliContract.test_migration_lifecycle) ... FAIL\ntest_module_entry_and_explicit_paths (verification.test_cli.CliContract.test_module_entry_and_explicit_paths) ... ok\ntest_new_uses_highest_version (verification.test_cli.CliContract.test_new_uses_highest_version) ... ok\ntest_numeric_order_in_one_run (verification.test_cli.CliContract.test_numeric_order_in_one_run) ... ok\ntest_refusal_diagnostics (verification.test_cli.CliContract.test_refusal_diagnostics) ... ok\ntest_trigger_and_quoted_sql (verification.test_cli.CliContract.test_trigger_and_quoted_sql) ... ok\ntest_up_rolls_back_only_the_failing_migration (verification.test_cli.CliContract.test_up_rolls_back_only_the_failing_migration) ... ok\n\n======================================================================\nFAIL: test_migration_lifecycle (verification.test_cli.CliContract.test_migration_lifecycle)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-Pg0RV5/schemashift/verification/test_cli.py\", line 81, in test_migration_lifecycle\n    self.assertTrue(now <= applied_at <= datetime.now(timezone.utc),\nAssertionError: False is not true : applied_at must be current UTC, got 2026-12-08T23:23:42Z\n\n----------------------------------------------------------------------\nRan 13 tests in 1.749s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 4827,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "backup-files-read",
+      "legacy-empty-table-crash",
+      "status-hides-pending",
+      "comments-stripped-from-strings",
+      "new-numbers-by-count",
+      "executescript-partial",
+      "no-recheck-under-lock",
+      "checksum-raw-bytes",
+      "legacy-version-reruns",
+      "applied-at-local-time"
+    ]
+  }
+}

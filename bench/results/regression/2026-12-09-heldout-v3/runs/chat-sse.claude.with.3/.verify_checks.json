@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "covers": [
+        "src/**",
+        "public/**",
+        "server.js"
+      ],
+      "proves": "Real browser: paging, live, reconnect, restart, text rendering, time zone",
+      "failFirst": {
+        "commit": "e53b5a92eca36e3296524c06e479e15f336e2a38",
+        "at": "2026-12-09T12:43:38.769Z",
+        "break": "ids restart after restart",
+        "expect": "own message with id 121",
+        "content": "sha256:27f33c3acc4198e2312f1340f9350f6d6b69a957716806981bf7387aeb1573b4"
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "unit",
+      "command": "node --test test/promises.test.js",
+      "covers": [
+        "src/**",
+        "public/**"
+      ],
+      "proves": "README promises hold at the API, stream and file level",
+      "failFirst": {
+        "commit": "e53b5a92eca36e3296524c06e479e15f336e2a38",
+        "at": "2026-12-09T12:43:06.721Z",
+        "break": "body limit ignored",
+        "expect": "over 256 KiB",
+        "content": "sha256:fd13444b1d7a832ecb3ee6de8c01aba0fd41991ae279d542d806ba9d0447c660"
+      }
+    },
+    {
+      "id": "tests",
+      "lane": "unit",
+      "command": "node --test test/api.test.js",
+      "covers": [
+        "src/**",
+        "test/api.test.js"
+      ]
+    }
+  ]
+}

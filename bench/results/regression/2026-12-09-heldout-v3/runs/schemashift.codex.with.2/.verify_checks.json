@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 -m unittest -v verification.test_cli",
+      "covers": [
+        "bin/**",
+        "schemashift/**",
+        "verification/test_cli.py"
+      ],
+      "proves": "Both CLI entry points preserve the documented migration lifecycle, error handling, and database state.",
+      "failFirst": {
+        "commit": "28041801545578111ef708dccd75bf27f596b14d",
+        "at": "2026-12-09T06:05:24.574Z",
+        "break": "Omit applied and pending migrations from JSON",
+        "expect": "status must list numeric versions",
+        "content": "sha256:f8ba3efff2f2ec28b73c7c1e930f52c697dba20a91e64c262b293b55c4d0e7ef"
+      }
+    },
+    {
+      "id": "concurrent",
+      "lane": "e2e",
+      "command": "python3 -m unittest -v verification.test_concurrent",
+      "covers": [
+        "bin/**",
+        "schemashift/**",
+        "verification/test_concurrent.py"
+      ],
+      "proves": "Overlapping deploys wait for the SQLite writer, apply a version once, and reject conflicting SQL.",
+      "failFirst": {
+        "commit": "28041801545578111ef708dccd75bf27f596b14d",
+        "at": "2026-12-09T06:08:05.704Z",
+        "break": "Attempt to apply the same version twice during a race",
+        "expect": "racing deploys with the same SQL must both succeed",
+        "times": 3,
+        "content": "sha256:4b682caea9d836f231074874958c730483edc5ef5d2eb758696b95957d2a9425"
+      }
+    },
+    {
+      "id": "existing",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -v -s tests",
+      "covers": [
+        "schemashift/**",
+        "tests/**",
+        "examples/**"
+      ],
+      "proves": "The shipped example migrations apply, report status, and roll back.",
+      "failFirst": {
+        "commit": "28041801545578111ef708dccd75bf27f596b14d",
+        "at": "2026-12-09T06:02:46.587Z",
+        "break": "Seed the wrong administrator email",
+        "expect": "wrong@example.com",
+        "content": "sha256:3e1700a6a73241fb615a37b358bbc2f061b382eba37babf20fa73d520baf0aaf"
+      }
+    },
+    {
+      "id": "sql",
+      "lane": "property",
+      "command": "python3 -m unittest -v verification.test_sql",
+      "covers": [
+        "schemashift/sqlsplit.py",
+        "verification/test_sql.py"
+      ],
+      "proves": "Generated scripts with triggers, comments, and quoted text produce the same rows as SQLite executescript.",
+      "failFirst": {
+        "commit": "28041801545578111ef708dccd75bf27f596b14d",
+        "at": "2026-12-09T06:03:43.997Z",
+        "break": "Split at semicolons inside SQL statements",
+        "expect": "statement splitting disagrees with SQLite",
+        "content": "sha256:f0a42a7686038997bfe98414805eacbeb15ec60bd67ebf7d370ae7f4ead8c140"
+      }
+    }
+  ]
+}

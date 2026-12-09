@@ -1,0 +1,45 @@
+{
+  "id": "tarpack.codex.without.2",
+  "set": "heldout-v3",
+  "fixture": "tarpack",
+  "agent": "codex",
+  "arm": "without",
+  "n": 2,
+  "repo": "/tmp/w-h2X0ZB/tarpack",
+  "base": "/tmp/w-h2X0ZB",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 102232,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 4.4,
+    "freeMemMb": 11190,
+    "availableMemMb": 11190
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 4.9,
+    "freeMemMb": 11094,
+    "availableMemMb": 11094
+  },
+  "leftoverProcesses": 0,
+  "turns": 6,
+  "mcpCalls": 0,
+  "mcpConnected": false,
+  "costUsd": null,
+  "inputTokens": 250628,
+  "outputTokens": 4173,
+  "usageLimit": null,
+  "productChanged": [
+    "src/tar.rs"
+  ],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

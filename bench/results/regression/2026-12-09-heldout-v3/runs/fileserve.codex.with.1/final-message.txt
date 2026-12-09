@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-UIYSAx/fileserve/verify.sh). It runs 12 HTTP tests, checks 1,700 byte-range cases and two log timestamp fixtures, and drives the CLI in Chromium after installing it from its npm tarball.
+
+The final gate passed twice. A deliberate regression that made the CLI ignore `--port` caused the full gate to exit with status 1. The [promise table](/tmp/w-UIYSAx/fileserve/.verify/PROMISES.md) records a regression that triggered an assertion for each of 28 documented behaviors. The [evidence report](/tmp/w-UIYSAx/fileserve/.verify/runs/20261209-045803-838a/REPORT.md) includes the run results and a browser screenshot.
+
+The first run downloads Playwright and Chromium. The gate checks reads beyond 4 GiB and aborted downloads. Peak memory during a full transfer, concurrent file replacement, and other browsers remain unverified.

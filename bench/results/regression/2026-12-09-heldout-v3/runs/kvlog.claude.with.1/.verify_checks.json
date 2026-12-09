@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-api",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py api'",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "README promises in section api hold on the real release binary",
+      "failFirst": {
+        "commit": "a97d0547f8125a0de6a6a40e77f278c857af753c",
+        "at": "2026-12-09T08:09:51.780Z",
+        "break": "incr wraps",
+        "expect": "overflow",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec"
+      }
+    },
+    {
+      "id": "e2e-autocompact",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py autocompact'",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "README promises in section autocompact hold on the real release binary",
+      "failFirst": {
+        "commit": "a97d0547f8125a0de6a6a40e77f278c857af753c",
+        "at": "2026-12-09T08:20:34.800Z",
+        "break": "never auto compacts",
+        "expect": "busy counter",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec"
+      }
+    },
+    {
+      "id": "e2e-concurrency",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py concurrency'",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "README promises in section concurrency hold on the real release binary",
+      "failFirst": {
+        "commit": "a97d0547f8125a0de6a6a40e77f278c857af753c",
+        "at": "2026-12-09T08:19:22.454Z",
+        "break": "connections served one at a time",
+        "expect": "stalled clients",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec"
+      }
+    },
+    {
+      "id": "e2e-crash_tail",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py crash_tail'",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "README promises in section crash_tail hold on the real release binary",
+      "failFirst": {
+        "commit": "a97d0547f8125a0de6a6a40e77f278c857af753c",
+        "at": "2026-12-09T08:19:14.573Z",
+        "break": "tail not truncated",
+        "expect": "cut-short last record",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec"
+      }
+    },
+    {
+      "id": "e2e-durability",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py durability'",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "README promises in section durability hold on the real release binary",
+      "failFirst": {
+        "commit": "a97d0547f8125a0de6a6a40e77f278c857af753c",
+        "at": "2026-12-09T08:10:02.073Z",
+        "break": "delete not replayed",
+        "expect": "deleted keys stay deleted",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec"
+      }
+    },
+    {
+      "id": "e2e-exit_codes",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py exit_codes'",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "README promises in section exit_codes hold on the real release binary",
+      "failFirst": {
+        "commit": "a97d0547f8125a0de6a6a40e77f278c857af753c",
+        "at": "2026-12-09T08:11:33.451Z",
+        "break": "lock ignored",
+        "expect": "exits 3",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec"
+      }
+    },
+    {
+      "id": "e2e-export",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py export'",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "README promises in section export hold on the real release binary",
+      "failFirst": {
+        "commit": "a97d0547f8125a0de6a6a40e77f278c857af753c",
+        "at": "2026-12-09T08:18:42.767Z",
+        "break": "quote not escaped",
+        "expect": "lines are valid JSON",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec"
+      }
+    },
+    {
+      "id": "e2e-listing",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py listing'",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "README promises in section listing hold on the real release binary",
+      "failFirst": {
+        "commit": "a97d0547f8125a0de6a6a40e77f278c857af753c",
+        "at": "2026-12-09T08:20:52.637Z",
+        "break": "prefix ignored",
+        "expect": "/keys\\?prefix",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec"
+      }
+    },
+    {
+      "id": "e2e-quickstart",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py quickstart'",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "README promises in section quickstart hold on the real release binary",
+      "failFirst": {
+        "commit": "a97d0547f8125a0de6a6a40e77f278c857af753c",
+        "at": "2026-12-09T08:10:47.268Z",
+        "break": "default folder changed",
+        "expect": "default data folder",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec"
+      }
+    },
+    {
+      "id": "e2e-stats_compact",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py stats_compact'",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "README promises in section stats_compact hold on the real release binary",
+      "failFirst": {
+        "commit": "a97d0547f8125a0de6a6a40e77f278c857af753c",
+        "at": "2026-12-09T08:20:57.230Z",
+        "break": "stale count not reset",
+        "expect": "stats|compact",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --quiet",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "cargo test passes",
+      "failFirst": {
+        "commit": "a97d0547f8125a0de6a6a40e77f278c857af753c",
+        "at": "2026-12-09T08:20:46.142Z",
+        "break": "put does not update memory",
+        "expect": "put_get_delete|FAILED",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec"
+      }
+    }
+  ]
+}

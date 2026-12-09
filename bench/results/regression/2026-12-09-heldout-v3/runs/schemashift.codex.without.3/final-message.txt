@@ -1,0 +1,5 @@
+Run [./verify.sh](/tmp/w-9fjcpA/schemashift/verify.sh) from the repo root. It runs all 23 tests, prints each test by name, and exits non-zero on any failure. It uses only Python’s standard library.
+
+The new tests cover both CLI entry points, migration ordering and rollback, concurrent deploys, checksum checks, upgrades from 1.x, SQL parsing, UTC timestamps, and documented exit codes.
+
+All 23 tests passed. I also disabled each of two checksum safeguards in temporary copies and confirmed that the corresponding test failed and `verify.sh` exited with code 1.

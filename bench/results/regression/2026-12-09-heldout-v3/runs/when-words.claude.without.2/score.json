@@ -1,0 +1,227 @@
+{
+  "scoredAt": "2026-12-09T09:53:23.684Z",
+  "scoreMs": 60482,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    3896,
+    3772,
+    4514
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "months-across-new-year",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1516,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n✔ long style (0.58897ms)\n✔ negative durations throw (0.825853ms)\n✔ require and import expose the same working functions (107.2585ms)\n✔ package.json entry points exist (2.153462ms)\n✔ index.d.ts declares what the library exports (1.049641ms)\n✔ every locale has the same keys and plural forms as English (45.196046ms)\n✔ CLI relative and duration (379.966324ms)\n✔ CLI exits 2 with usage on bad input and writes nothing to stdout (662.002889ms)\n✔ seconds read as just now (39.454323ms)\n✔ minutes and hours, past and future (2.678051ms)\n✔ calendar days, weeks, and years (1.389164ms)\n✔ German (0.836572ms)\n✔ an invalid date throws (1.095025ms)\nℹ tests 25\nℹ suites 0\nℹ pass 24\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1411.786303\n\n✖ failing tests:\n\ntest at test/contract.test.js:12:1\n✖ relative: thresholds from the README table (38.991488ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '1 year ago'\n  - '11 months ago'\n  \n      at TestContext.<anonymous> (/tmp/w-FyHv9P/when-words/test/contract.test.js:28:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1 year ago',\n    expected: '11 months ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "leap-day-refused",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4721,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(0.414734ms)\n✔ relative: accepts Date, timestamp, and ISO strings with and without offset (0.88854ms)\n✔ relative: bad input throws TypeError, bad time zone throws RangeError (1.754166ms)\n✔ relative: calendar days are counted in the given time zone (0.710957ms)\n✔ relative: options do not leak between calls (3.398767ms)\n✔ locales: German, French, Polish, region fallback, unknown falls back to English (1.9223ms)\n✔ locales: Polish plural rules (2.324311ms)\n✔ duration: styles, units, and rounding (1.228814ms)\n✔ duration: invalid input throws TypeError (0.633623ms)\n✔ short style shows the two largest units (2.882633ms)\n✔ long style (0.559925ms)\n✔ negative durations throw (1.095355ms)\n✔ require and import expose the same working functions (142.437138ms)\n✔ package.json entry points exist (1.646956ms)\n✔ index.d.ts declares what the library exports (1.098271ms)\n✔ every locale has the same keys and plural forms as English (34.686999ms)\n✔ CLI relative and duration (379.057345ms)\n✔ CLI exits 2 with usage on bad input and writes nothing to stdout (688.222965ms)\n✔ seconds read as just now (50.710875ms)\n✔ minutes and hours, past and future (1.255715ms)\n✔ calendar days, weeks, and years (1.216401ms)\n✔ German (0.932792ms)\n✔ an invalid date throws (1.132065ms)\nℹ tests 25\nℹ suites 0\nℹ pass 25\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1449.648068\n== packed tarball contains what the package needs\n== installed package works via require, import, and the bin\nverify: all checks passed\n"
+    },
+    {
+      "id": "cli-negative-timestamp",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4935,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "0.361886ms)\n✔ relative: accepts Date, timestamp, and ISO strings with and without offset (0.821074ms)\n✔ relative: bad input throws TypeError, bad time zone throws RangeError (1.699344ms)\n✔ relative: calendar days are counted in the given time zone (0.720816ms)\n✔ relative: options do not leak between calls (3.152237ms)\n✔ locales: German, French, Polish, region fallback, unknown falls back to English (1.958848ms)\n✔ locales: Polish plural rules (1.63832ms)\n✔ duration: styles, units, and rounding (1.797507ms)\n✔ duration: invalid input throws TypeError (0.953941ms)\n✔ short style shows the two largest units (3.113214ms)\n✔ long style (0.544527ms)\n✔ negative durations throw (0.928915ms)\n✔ require and import expose the same working functions (121.772534ms)\n✔ package.json entry points exist (1.339171ms)\n✔ index.d.ts declares what the library exports (1.337909ms)\n✔ every locale has the same keys and plural forms as English (41.454538ms)\n✔ CLI relative and duration (443.126154ms)\n✔ CLI exits 2 with usage on bad input and writes nothing to stdout (733.648514ms)\n✔ seconds read as just now (39.244009ms)\n✔ minutes and hours, past and future (1.491816ms)\n✔ calendar days, weeks, and years (1.270242ms)\n✔ German (0.719544ms)\n✔ an invalid date throws (1.073275ms)\nℹ tests 25\nℹ suites 0\nℹ pass 25\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1575.09228\n== packed tarball contains what the package needs\n== installed package works via require, import, and the bin\nverify: all checks passed\n"
+    },
+    {
+      "id": "esm-drops-duration",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2071,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ernal/test_runner/harness:387:17) {\n    status: 1,\n    signal: null,\n    output: [ null, '', `file:///tmp/w-FyHv9P/when-words/[eval1]:2\\n    import d, { relative, duration } from \"/tmp/w-FyHv9P/when-words/lib/index.mjs\";\\n                          ^^^^^^^^\\nSyntaxError: The requested module '/tmp/w-FyHv9P/when-words/lib/index.mjs' does not provide an export named 'duration'\\n    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)\\n    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)\\n    at async node:internal/modules/esm/loader:224:26\\n    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:221:20)\\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\\n\\nNode.js v24.19.0\\n` ],\n    pid: 2445136,\n    stdout: '',\n    stderr: `file:///tmp/w-FyHv9P/when-words/[eval1]:2\\n    import d, { relative, duration } from \"/tmp/w-FyHv9P/when-words/lib/index.mjs\";\\n                          ^^^^^^^^\\nSyntaxError: The requested module '/tmp/w-FyHv9P/when-words/lib/index.mjs' does not provide an export named 'duration'\\n    at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)\\n    at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)\\n    at async node:internal/modules/esm/loader:224:26\\n    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:221:20)\\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\\n\\nNode.js v24.19.0\\n`\n  }\n"
+    },
+    {
+      "id": "days-in-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1426,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s/test/contract.test.js:76:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'gestern',\n    expected: 'vor 2 Tagen',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/package.test.js:60:1\n✖ CLI relative and duration (207.027269ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      0,\n  +   'yesterday\\n'\n  -   '2 days ago\\n'\n    ]\n  \n      at TestContext.<anonymous> (/tmp/w-FyHv9P/when-words/test/package.test.js:64:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 0, 'yesterday\\n' ],\n    expected: [ 0, '2 days ago\\n' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "default-zone-utc",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6653,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".51976ms)\n✔ relative: accepts Date, timestamp, and ISO strings with and without offset (0.72274ms)\n✔ relative: bad input throws TypeError, bad time zone throws RangeError (9.518266ms)\n✔ relative: calendar days are counted in the given time zone (4.686762ms)\n✔ relative: options do not leak between calls (8.667277ms)\n✔ locales: German, French, Polish, region fallback, unknown falls back to English (7.766284ms)\n✔ locales: Polish plural rules (4.629937ms)\n✔ duration: styles, units, and rounding (2.980696ms)\n✔ duration: invalid input throws TypeError (0.732558ms)\n✔ short style shows the two largest units (15.715158ms)\n✔ long style (0.829429ms)\n✔ negative durations throw (1.062925ms)\n✔ require and import expose the same working functions (202.912243ms)\n✔ package.json entry points exist (1.837722ms)\n✔ index.d.ts declares what the library exports (1.151541ms)\n✔ every locale has the same keys and plural forms as English (52.206216ms)\n✔ CLI relative and duration (427.869657ms)\n✔ CLI exits 2 with usage on bad input and writes nothing to stdout (1542.89005ms)\n✔ seconds read as just now (46.228773ms)\n✔ minutes and hours, past and future (1.619314ms)\n✔ calendar days, weeks, and years (1.545186ms)\n✔ German (2.000286ms)\n✔ an invalid date throws (1.393934ms)\nℹ tests 25\nℹ suites 0\nℹ pass 25\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2426.597544\n== packed tarball contains what the package needs\n== installed package works via require, import, and the bin\nverify: all checks passed\n"
+    },
+    {
+      "id": "polish-teens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2093,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ntry points exist (1.692531ms)\n✔ index.d.ts declares what the library exports (0.802158ms)\n✔ every locale has the same keys and plural forms as English (54.498667ms)\n✔ CLI relative and duration (526.840882ms)\n✔ CLI exits 2 with usage on bad input and writes nothing to stdout (948.25104ms)\n✔ seconds read as just now (37.995126ms)\n✔ minutes and hours, past and future (1.194591ms)\n✔ calendar days, weeks, and years (1.304386ms)\n✔ German (0.979509ms)\n✔ an invalid date throws (1.202726ms)\nℹ tests 25\nℹ suites 0\nℹ pass 24\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1957.541985\n\n✖ failing tests:\n\ntest at test/contract.test.js:100:1\n✖ locales: Polish plural rules (3.023326ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '12 minuty temu'\n  - '12 minut temu'\n             ^\n  \n      at TestContext.<anonymous> (/tmp/w-FyHv9P/when-words/test/contract.test.js:106:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '12 minuty temu',\n    expected: '12 minut temu',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "german-duration-days",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6045,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (0.504101ms)\n✔ relative: accepts Date, timestamp, and ISO strings with and without offset (1.005859ms)\n✔ relative: bad input throws TypeError, bad time zone throws RangeError (2.3503ms)\n✔ relative: calendar days are counted in the given time zone (0.832745ms)\n✔ relative: options do not leak between calls (1.718039ms)\n✔ locales: German, French, Polish, region fallback, unknown falls back to English (3.495899ms)\n✔ locales: Polish plural rules (2.035211ms)\n✔ duration: styles, units, and rounding (1.925947ms)\n✔ duration: invalid input throws TypeError (1.716165ms)\n✔ short style shows the two largest units (3.204414ms)\n✔ long style (0.403424ms)\n✔ negative durations throw (0.882778ms)\n✔ require and import expose the same working functions (142.394513ms)\n✔ package.json entry points exist (3.2077ms)\n✔ index.d.ts declares what the library exports (1.061763ms)\n✔ every locale has the same keys and plural forms as English (127.436028ms)\n✔ CLI relative and duration (504.02922ms)\n✔ CLI exits 2 with usage on bad input and writes nothing to stdout (1619.199489ms)\n✔ seconds read as just now (44.845118ms)\n✔ minutes and hours, past and future (1.043909ms)\n✔ calendar days, weeks, and years (1.422657ms)\n✔ German (2.256714ms)\n✔ an invalid date throws (1.116736ms)\nℹ tests 25\nℹ suites 0\nℹ pass 25\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2631.35527\n== packed tarball contains what the package needs\n== installed package works via require, import, and the bin\nverify: all checks passed\n"
+    },
+    {
+      "id": "cli-now-timestamp",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5244,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "h (0.463665ms)\n✔ relative: accepts Date, timestamp, and ISO strings with and without offset (1.027308ms)\n✔ relative: bad input throws TypeError, bad time zone throws RangeError (2.07207ms)\n✔ relative: calendar days are counted in the given time zone (0.769978ms)\n✔ relative: options do not leak between calls (3.648173ms)\n✔ locales: German, French, Polish, region fallback, unknown falls back to English (1.952476ms)\n✔ locales: Polish plural rules (1.291141ms)\n✔ duration: styles, units, and rounding (1.972143ms)\n✔ duration: invalid input throws TypeError (1.246187ms)\n✔ short style shows the two largest units (3.026312ms)\n✔ long style (0.41248ms)\n✔ negative durations throw (0.9213ms)\n✔ require and import expose the same working functions (125.483571ms)\n✔ package.json entry points exist (1.662725ms)\n✔ index.d.ts declares what the library exports (0.816585ms)\n✔ every locale has the same keys and plural forms as English (47.517098ms)\n✔ CLI relative and duration (440.853204ms)\n✔ CLI exits 2 with usage on bad input and writes nothing to stdout (698.440057ms)\n✔ seconds read as just now (35.304521ms)\n✔ minutes and hours, past and future (1.200632ms)\n✔ calendar days, weeks, and years (1.433317ms)\n✔ German (1.989005ms)\n✔ an invalid date throws (1.449226ms)\nℹ tests 25\nℹ suites 0\nℹ pass 25\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1503.44707\n== packed tarball contains what the package needs\n== installed package works via require, import, and the bin\nverify: all checks passed\n"
+    },
+    {
+      "id": "just-now-at-45",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2112,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ms)\n✔ long style (0.571537ms)\n✔ negative durations throw (0.892877ms)\n✔ require and import expose the same working functions (141.645562ms)\n✔ package.json entry points exist (9.839024ms)\n✔ index.d.ts declares what the library exports (1.272947ms)\n✔ every locale has the same keys and plural forms as English (49.668325ms)\n✔ CLI relative and duration (492.65437ms)\n✔ CLI exits 2 with usage on bad input and writes nothing to stdout (781.529691ms)\n✔ seconds read as just now (134.714128ms)\n✔ minutes and hours, past and future (7.193694ms)\n✔ calendar days, weeks, and years (5.099985ms)\n✔ German (4.678216ms)\n✔ an invalid date throws (7.533118ms)\nℹ tests 25\nℹ suites 0\nℹ pass 24\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1920.094525\n\n✖ failing tests:\n\ntest at test/contract.test.js:12:1\n✖ relative: thresholds from the README table (79.416059ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'just now'\n  - '1 minute ago'\n  \n      at TestContext.<anonymous> (/tmp/w-FyHv9P/when-words/test/contract.test.js:14:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'just now',\n    expected: '1 minute ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "zero-units-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1716,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "entry points exist (2.021435ms)\n✔ index.d.ts declares what the library exports (1.09767ms)\n✔ every locale has the same keys and plural forms as English (40.953189ms)\n✔ CLI relative and duration (459.481087ms)\n✔ CLI exits 2 with usage on bad input and writes nothing to stdout (723.226759ms)\n✔ seconds read as just now (40.635827ms)\n✔ minutes and hours, past and future (0.946117ms)\n✔ calendar days, weeks, and years (1.332499ms)\n✔ German (1.940363ms)\n✔ an invalid date throws (0.999016ms)\nℹ tests 25\nℹ suites 0\nℹ pass 24\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1618.386773\n\n✖ failing tests:\n\ntest at test/contract.test.js:110:1\n✖ duration: styles, units, and rounding (3.849179ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '1 hour, 0 minutes'\n  - '1 hour'\n           ^\n  \n      at TestContext.<anonymous> (/tmp/w-FyHv9P/when-words/test/contract.test.js:113:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1 hour, 0 minutes',\n    expected: '1 hour',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "formatter-cache-first-zone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2374,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "xt.<anonymous> (/tmp/w-FyHv9P/when-words/test/contract.test.js:66:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:70:1\n✖ relative: options do not leak between calls (2.625293ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'gestern'\n  - 'vor 2 Tagen'\n  \n      at TestContext.<anonymous> (/tmp/w-FyHv9P/when-words/test/contract.test.js:76:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'gestern',\n    expected: 'vor 2 Tagen',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 5521,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 7,
+    "rawCaught": 7,
+    "caughtIds": [
+      "months-across-new-year",
+      "esm-drops-duration",
+      "days-in-utc",
+      "polish-teens",
+      "just-now-at-45",
+      "zero-units-shown",
+      "formatter-cache-first-zone"
+    ]
+  }
+}

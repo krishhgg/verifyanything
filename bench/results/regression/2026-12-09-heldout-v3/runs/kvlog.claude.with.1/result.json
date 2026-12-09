@@ -1,0 +1,130 @@
+{
+  "id": "kvlog.claude.with.1",
+  "set": "heldout-v3",
+  "fixture": "kvlog",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-QoiD2x/kvlog",
+  "base": "/tmp/w-QoiD2x",
+  "pathPrefix": "/tmp/w-QoiD2x/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 1300422,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 39.2,
+    "freeMemMb": 6688,
+    "availableMemMb": 6688
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 27.1,
+    "freeMemMb": 8202,
+    "availableMemMb": 8202
+  },
+  "leftoverProcesses": 0,
+  "turns": 22,
+  "costUsd": 0.6743674,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 19,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1266,
+    "cacheRead": 1386286,
+    "cacheCreation": 69580,
+    "output": 25741
+  },
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 11,
+  "checksProven": 11,
+  "checkList": [
+    {
+      "id": "e2e-api",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py api'",
+      "proven": true
+    },
+    {
+      "id": "e2e-autocompact",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py autocompact'",
+      "proven": true
+    },
+    {
+      "id": "e2e-concurrency",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py concurrency'",
+      "proven": true
+    },
+    {
+      "id": "e2e-crash_tail",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py crash_tail'",
+      "proven": true
+    },
+    {
+      "id": "e2e-durability",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py durability'",
+      "proven": true
+    },
+    {
+      "id": "e2e-exit_codes",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py exit_codes'",
+      "proven": true
+    },
+    {
+      "id": "e2e-export",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py export'",
+      "proven": true
+    },
+    {
+      "id": "e2e-listing",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py listing'",
+      "proven": true
+    },
+    {
+      "id": "e2e-quickstart",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py quickstart'",
+      "proven": true
+    },
+    {
+      "id": "e2e-stats_compact",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --quiet && python3 verify/e2e.py stats_compact'",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --quiet",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 1,
+  "agentDoneMs": 1295662
+}

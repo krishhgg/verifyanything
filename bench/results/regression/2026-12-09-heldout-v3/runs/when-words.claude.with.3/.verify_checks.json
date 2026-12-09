@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "install",
+      "lane": "e2e",
+      "command": "./e2e/install.sh",
+      "covers": [
+        "lib/**",
+        "locales/**",
+        "bin/**",
+        "package.json",
+        "index.d.ts",
+        "e2e/**"
+      ],
+      "failFirst": {
+        "commit": "1cabe44a6a3f25c5fb17b357bc3e0600fa6041d5",
+        "at": "2026-12-09T10:23:54.262Z",
+        "break": "locales missing from the published files",
+        "expect": "wanted|failed|Cannot|ENOENT",
+        "content": "sha256:1f8952f02a1e483c8f346753cd8598cfb6c49dbd87074604468a11cb7ce068e7"
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "unit",
+      "command": "node --test test/promises.test.js",
+      "covers": [
+        "lib/**",
+        "locales/**",
+        "bin/**",
+        "test/promises.test.js"
+      ],
+      "failFirst": {
+        "commit": "1cabe44a6a3f25c5fb17b357bc3e0600fa6041d5",
+        "at": "2026-12-09T10:24:13.631Z",
+        "break": "same calendar day no longer stays in hours",
+        "expect": "hours round",
+        "content": "sha256:358716f9005467bf0b349ed3f713890c73534f51f626035d7aac6735a54988a5"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "lib/**",
+        "locales/**",
+        "bin/**",
+        "test/**"
+      ],
+      "failFirst": {
+        "commit": "1cabe44a6a3f25c5fb17b357bc3e0600fa6041d5",
+        "at": "2026-12-09T10:24:21.971Z",
+        "break": "Polish dropped",
+        "content": "sha256:d70ccf629ce7b3ea7e94c907b11a94af47c39005cc3b49d1437c91be8ed385ec"
+      }
+    }
+  ]
+}

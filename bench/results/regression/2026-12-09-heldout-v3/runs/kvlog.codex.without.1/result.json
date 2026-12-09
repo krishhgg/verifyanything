@@ -1,0 +1,43 @@
+{
+  "id": "kvlog.codex.without.1",
+  "set": "heldout-v3",
+  "fixture": "kvlog",
+  "agent": "codex",
+  "arm": "without",
+  "n": 1,
+  "repo": "/tmp/w-u90Hp1/kvlog",
+  "base": "/tmp/w-u90Hp1",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 105629,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 16.9,
+    "freeMemMb": 10745,
+    "availableMemMb": 10745
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 13,
+    "freeMemMb": 10546,
+    "availableMemMb": 10546
+  },
+  "leftoverProcesses": 0,
+  "turns": 5,
+  "mcpCalls": 0,
+  "mcpConnected": false,
+  "costUsd": null,
+  "inputTokens": 311822,
+  "outputTokens": 4194,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

@@ -1,0 +1,7 @@
+Added executable [verify.sh](/tmp/w-Pg0RV5/schemashift/verify.sh). It runs 20 tests and exits non-zero on the first failing check. It requires Bash and Python 3.10 or later.
+
+The checks drive both CLI entry points against temporary SQLite databases. They cover migration ordering, rollback, checksum enforcement, legacy upgrades, and overlapping deploys. They also compare 54 SQL cases against SQLite’s own parser.
+
+All four check groups caught deliberate regressions. The root command exited 1 when SQL statement splitting broke, then passed twice after restoration. The gate uses a fresh Python bytecode cache so rapid edits reach the tests.
+
+The [promise table](/tmp/w-Pg0RV5/schemashift/.verify/PROMISES.md) maps 25 behavior groups to assertions and mutation results. The full 30-second lock timeout and crash recovery after process termination remain unverified.

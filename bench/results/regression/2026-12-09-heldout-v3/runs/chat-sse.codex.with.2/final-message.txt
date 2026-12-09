@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-HXaw4S/chat-sse/verify.sh) runs the HTTP tests and a Chromium chat scenario. It runs both suites even if one fails, then exits nonzero if either failed.
+
+The gate covers live delivery, reconnect and replay, concurrent message ordering, history recovery after a partial write, pagination, Unicode limits, and desktop and phone rendering. Both clean runs passed. Deliberate API and browser regressions independently made the root command exit `1`. [Coverage and controlled breaks](/tmp/w-HXaw4S/chat-sse/.verify/PROMISES.md) · [Evidence report](/tmp/w-HXaw4S/chat-sse/.verify/runs/20261209-054926-9498/REPORT.md)
+
+On a fresh checkout, run `npm ci` and `npx playwright install chromium` first. The browser check needs loopback port `4180` free and uses a temporary history file.

@@ -1,0 +1,230 @@
+{
+  "scoredAt": "2026-12-09T12:21:18.140Z",
+  "scoreMs": 87996,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    4534,
+    3924,
+    4460
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "backup-files-read",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4608,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.155s\n\nOK\n................F...........\n======================================================================\nFAIL: test_other_files_are_ignored (test_promises.FileFormat.test_other_files_are_ignored)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 136, in test_other_files_are_ignored\n    self.run_cli(\"--db\", self.db, \"--dir\", self.mig, \"up\", expect=0)\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 41, in run_cli\n    self.assertEqual(p.returncode, expect, f\"args={args}\\nstdout={out}\\nstderr={err}\")\nAssertionError: 2 != 0 : args=('--db', '/tmp/tmp070xoxu6/app.db', '--dir', '/tmp/tmp070xoxu6/migrations', 'up')\nstdout=\nstderr=schemashift: 0002_b.sql~ and 0002_b.sql.bak have the same version 2\n\n\n----------------------------------------------------------------------\nRan 28 tests in 4.311s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "legacy-empty-table-crash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4610,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s_everything)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 278, in test_one_x_database_without_a_row_applies_everything\n    self.run_cli(\"--db\", self.db, \"--dir\", self.mig, \"up\", expect=0)\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 41, in run_cli\n    self.assertEqual(p.returncode, expect, f\"args={args}\\nstdout={out}\\nstderr={err}\")\nAssertionError: 1 != 0 : args=('--db', '/tmp/tmpaiv_q98s/app.db', '--dir', '/tmp/tmpaiv_q98s/migrations', 'up')\nstdout=\nstderr=Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<frozen runpy>\", line 226, in run_module\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/tmp/w-VIBMxD/schemashift/schemashift/__main__.py\", line 5, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/tmp/w-VIBMxD/schemashift/schemashift/cli.py\", line 28, in main\n    core.up(args.db, args.dir, to=args.to)\n  File \"/tmp/w-VIBMxD/schemashift/schemashift/core.py\", line 152, in up\n    ensure_table(conn, migrations)\n  File \"/tmp/w-VIBMxD/schemashift/schemashift/core.py\", line 129, in ensure_table\n    if m.version <= legacy:\n       ^^^^^^^^^^^^^^^^^^^\nTypeError: '<=' not supported between instances of 'int' and 'NoneType'\n\n\n----------------------------------------------------------------------\nRan 28 tests in 4.295s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "status-hides-pending",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4609,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.201s\n\nOK\n........F...................\n======================================================================\nFAIL: test_status_text_and_json (test_promises.Commands.test_status_text_and_json)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 87, in test_status_text_and_json\n    self.assertEqual([set(r) for r in rows], [{\"version\", \"name\", \"file\", \"applied\", \"applied_at\"}] * 2)\nAssertionError: Lists differ: [{'fi[40 chars] 'name'}] != [{'fi[40 chars] 'name'}, {'file', 'applied_at', 'applied', 'version', 'name'}]\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n{'file', 'applied_at', 'applied', 'version', 'name'}\n\n- [{'file', 'applied_at', 'applied', 'version', 'name'}]\n?                                                      ^\n\n+ [{'file', 'applied_at', 'applied', 'version', 'name'},\n?                                                      ^\n\n+  {'file', 'applied_at', 'applied', 'version', 'name'}]\n\n----------------------------------------------------------------------\nRan 28 tests in 4.278s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "comments-stripped-from-strings",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4234,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.170s\n\nOK\n.................F..........\n======================================================================\nFAIL: test_triggers_strings_and_comments_with_semicolons (test_promises.FileFormat.test_triggers_strings_and_comments_with_semicolons)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 154, in test_triggers_strings_and_comments_with_semicolons\n    self.run_cli(\"--db\", self.db, \"--dir\", self.mig, \"up\", expect=0)\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 41, in run_cli\n    self.assertEqual(p.returncode, expect, f\"args={args}\\nstdout={out}\\nstderr={err}\")\nAssertionError: 1 != 0 : args=('--db', '/tmp/tmpihry7ksl/app.db', '--dir', '/tmp/tmpihry7ksl/migrations', 'up')\nstdout=\nstderr=schemashift: 0001_a.sql failed: near \"it\": syntax error. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 28 tests in 3.897s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "lock-wait-five-seconds",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4171,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.099s\n\nOK\n............................\n----------------------------------------------------------------------\nRan 28 tests in 3.944s\n\nOK\n"
+    },
+    {
+      "id": "new-numbers-by-count",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4341,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.171s\n\nOK\n.....F......................\n======================================================================\nFAIL: test_new_numbers_one_above_the_highest_even_with_gaps (test_promises.Commands.test_new_numbers_one_above_the_highest_even_with_gaps)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 100, in test_new_numbers_one_above_the_highest_even_with_gaps\n    self.assertEqual(os.path.basename(out.strip()), \"0008_add-index.sql\")\nAssertionError: '0003_add-index.sql' != '0008_add-index.sql'\n- 0003_add-index.sql\n?    ^\n+ 0008_add-index.sql\n?    ^\n\n\n----------------------------------------------------------------------\nRan 28 tests in 4.040s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "edit-check-skips-newest",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4740,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.193s\n\nOK\n............................\n----------------------------------------------------------------------\nRan 28 tests in 4.404s\n\nOK\n"
+    },
+    {
+      "id": "executescript-partial",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15080,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.306s\n\nOK\n.F..........................\n======================================================================\nFAIL: test_failed_migration_leaves_nothing_and_earlier_ones_stay (test_promises.Atomicity.test_failed_migration_leaves_nothing_and_earlier_ones_stay)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 174, in test_failed_migration_leaves_nothing_and_earlier_ones_stay\n    self.assertEqual(self.tables() - {\"schemashift_migrations\"}, {\"a\"})\nAssertionError: Items in the first set but not the second:\n'b'\n\n----------------------------------------------------------------------\nRan 28 tests in 14.636s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "no-recheck-under-lock",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8702,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 1.810s\n\nOK\n..........F.................\n======================================================================\nFAIL: test_two_ups_at_once_apply_each_migration_once (test_promises.Concurrency.test_two_ups_at_once_apply_each_migration_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 198, in test_two_ups_at_once_apply_each_migration_once\n    self.assertEqual([rc for _, rc in results], [0, 0], results)\nAssertionError: Lists differ: [1, 0] != [0, 0]\n\nFirst differing element 0:\n1\n0\n\n- [1, 0]\n?  ^\n\n+ [0, 0]\n?  ^\n : [(('', 'schemashift: 0001_slow.sql failed: table r already exists. Nothing from it was applied.\\n'), 1), (('applied 0001_slow.sql\\napplied 0002_after.sql\\n', ''), 0)]\n\n----------------------------------------------------------------------\nRan 28 tests in 6.774s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "checksum-raw-bytes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5135,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est_crlf_and_bom_files_apply_normally_and_match_lf_checksum\n    self.run_cli(\"--db\", self.db, \"--dir\", self.mig, \"up\", expect=0)\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 41, in run_cli\n    self.assertEqual(p.returncode, expect, f\"args={args}\\nstdout={out}\\nstderr={err}\")\nAssertionError: 2 != 0 : args=('--db', '/tmp/tmplamn_ut2/app.db', '--dir', '/tmp/tmplamn_ut2/migrations', 'up')\nstdout=\nstderr=schemashift: 0001_a.sql was changed after it was applied. Put it back, or add a new migration instead.\n\n\n======================================================================\nFAIL: test_editing_the_down_part_is_allowed (test_promises.Edits.test_editing_the_down_part_is_allowed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 238, in test_editing_the_down_part_is_allowed\n    self.run_cli(\"--db\", self.db, \"--dir\", self.mig, \"up\", expect=0)\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 41, in run_cli\n    self.assertEqual(p.returncode, expect, f\"args={args}\\nstdout={out}\\nstderr={err}\")\nAssertionError: 2 != 0 : args=('--db', '/tmp/tmpy7dtstw3/app.db', '--dir', '/tmp/tmpy7dtstw3/migrations', 'up')\nstdout=\nstderr=schemashift: 0001_a.sql was changed after it was applied. Put it back, or add a new migration instead.\n\n\n----------------------------------------------------------------------\nRan 28 tests in 4.763s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "legacy-version-reruns",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4277,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.105s\n\nOK\n..................F.........\n======================================================================\nFAIL: test_one_x_database_marks_everything_up_to_its_version_applied (test_promises.Legacy.test_one_x_database_marks_everything_up_to_its_version_applied)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 272, in test_one_x_database_marks_everything_up_to_its_version_applied\n    self.assertEqual(self.tables() - {\"schema_version\", \"schemashift_migrations\"}, {\"t3\"})\nAssertionError: Items in the first set but not the second:\n't2'\n\n----------------------------------------------------------------------\nRan 28 tests in 4.002s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "applied-at-local-time",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4904,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.113s\n\nOK\n...........................F\n======================================================================\nFAIL: test_applied_at_is_utc_whatever_the_machine_time_zone (test_promises.UtcTimes.test_applied_at_is_utc_whatever_the_machine_time_zone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-VIBMxD/schemashift/tests/test_promises.py\", line 318, in test_applied_at_is_utc_whatever_the_machine_time_zone\n    self.assertLess(abs(epoch - before), 30)\nAssertionError: 50399.89598059654 not less than 30\n\n----------------------------------------------------------------------\nRan 28 tests in 4.621s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 4775,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "backup-files-read",
+      "legacy-empty-table-crash",
+      "status-hides-pending",
+      "comments-stripped-from-strings",
+      "new-numbers-by-count",
+      "executescript-partial",
+      "no-recheck-under-lock",
+      "checksum-raw-bytes",
+      "legacy-version-reruns",
+      "applied-at-local-time"
+    ]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "installed-cli",
+      "lane": "e2e",
+      "command": "bash tests/installed.sh",
+      "covers": [
+        "src/**/*.rs",
+        "tests/**",
+        "Cargo.toml"
+      ],
+      "proves": "The freshly packaged and installed CLI matches the README and independent tar tools on the fixtures.",
+      "failFirst": {
+        "commit": "9b99ddfec946ed403113d255c04ac0d5bfbef030",
+        "at": "2026-12-09T06:24:18.262Z",
+        "break": "Always print the Unix epoch in verbose listings",
+        "expect": "verbose file metadata",
+        "times": 3,
+        "content": "sha256:53a2f83ad512580ba4a1928a223743e4f24b5444c39a08b4ac5ad52beca42b0e"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --locked",
+      "covers": [
+        "src/**/*.rs",
+        "Cargo.toml"
+      ],
+      "proves": "The tar header and pax record unit tests pass.",
+      "failFirst": {
+        "commit": "9b99ddfec946ed403113d255c04ac0d5bfbef030",
+        "at": "2026-12-09T06:23:55.055Z",
+        "break": "Delay pax size by one byte at the 8 GiB boundary",
+        "expect": "large files require a pax header",
+        "content": "sha256:e50a1d64941d89ee74da3e4cbd1ee2197ac630132db61d442caf1b6cc0a1f4a1"
+      }
+    }
+  ]
+}

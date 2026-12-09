@@ -1,0 +1,3 @@
+Added executable [verify.sh](/tmp/w-h2X0ZB/tarpack/verify.sh). It runs the Rust unit tests and CLI checks for GNU tar and Python interoperability, reproducible output, metadata and link preservation, extraction boundaries, and damaged archive diagnostics. The 8 GiB format checks use synthetic headers, so the suite needs no multi-gigabyte fixture.
+
+All 10 tests passed. In a temporary copy, reversing archive entry order triggered a named test failure and made `./verify.sh` exit with status 1.

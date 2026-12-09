@@ -1,0 +1,2 @@
+test/package.test.js
+verify.sh

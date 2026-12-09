@@ -1,0 +1,12 @@
+`./verify.sh` now runs all the checks and exits non-zero on any failure. It currently passes, and the existing code needed no changes. I haven't committed anything.
+
+It does three things:
+1. **Tests:** it runs `node --test`, which covers the existing tests plus two new files.
+   - `test/contract.test.js` pins what the README promises about `relative` and `duration`. That includes every threshold in the table, the Berlin time-zone example and the 1 h 59 min 40 s rounding case. It also covers the error types, `de-AT` and `fr-CA` fallbacks, Polish plurals, and that options don't leak between calls.
+   - `test/package.test.js` checks that `require` and `import` expose the same functions and that the `package.json` entry points exist. It also checks the types file, that all four locale files have matching keys and the plural forms each language needs, and the CLI output and its exit code 2 on bad input.
+2. **Tarball:** it runs `npm pack` and checks the tarball contains the library files, types, `bin` script and all four locale files.
+3. **Install:** it installs that tarball into a scratch project. It then checks `require`, `import` and the `when-words` command against the installed copy.
+
+I also checked that it fails when it should. Changing the "just now" threshold from 45 to 50 seconds made it exit 1. So did dropping `locales` from `package.json`'s `files`.
+
+The type check only runs if `node_modules/.bin/tsc` exists. This repo has no dependencies and `tsc` isn't installed, so it's skipped. The check on `index.d.ts` is therefore only a text match for the exported names and options. Adding `typescript` as a dev dependency would make it a real type check.

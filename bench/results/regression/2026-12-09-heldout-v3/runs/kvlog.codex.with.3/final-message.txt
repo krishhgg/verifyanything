@@ -1,0 +1,5 @@
+Added an executable [verify.sh](/tmp/w-ty2xGg/kvlog/verify.sh) at the repo root. It runs all 4 Rust unit tests and 11 HTTP scenarios against the release binary, then exits nonzero if either suite fails.
+
+The gate passed twice. A deliberate unit test failure and a separate regression that brought deleted keys back after restart each made it exit 1. The [promise table](/tmp/w-ty2xGg/kvlog/.verify/PROMISES.md) records 30 behaviors and the regressions that exposed them. [Verification evidence](/tmp/w-ty2xGg/kvlog/.verify/runs/20261209-065828-473c/REPORT.md)
+
+The disk-sync fault test runs on Linux. Recovery coverage includes process kills and damaged logs. Actual power loss and exhaustive concurrency remain unverified.

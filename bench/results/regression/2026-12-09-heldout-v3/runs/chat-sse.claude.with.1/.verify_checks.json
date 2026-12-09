@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "covers": [
+        "src/**",
+        "public/**",
+        "server.js"
+      ],
+      "proves": "the real server on default settings and real browsers: live, reconnect, restart, time zones, links, limits, phone layout",
+      "failFirst": {
+        "commit": "688f3010c603b9d3dd262efee825184c7abbd37c",
+        "at": "2026-12-09T07:45:04.924Z",
+        "break": "earlier button never hides",
+        "expect": "isHidden|true|Expected",
+        "content": "sha256:27f33c3acc4198e2312f1340f9350f6d6b69a957716806981bf7387aeb1573b4"
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "property",
+      "command": "node --test test/promises.test.js",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "each README promise about the API, stream, order, history, limits and refusals has its own exact assertion",
+      "failFirst": {
+        "commit": "688f3010c603b9d3dd262efee825184c7abbd37c",
+        "at": "2026-12-09T07:42:17.526Z",
+        "break": "oldest page first",
+        "expect": "history",
+        "content": "sha256:16aa32cd1af2e65ce1d39d01fd3d2dfe18bfb366b4c3247d58bafd6b53129610"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/api.test.js",
+      "covers": [
+        "src/**",
+        "test/api.test.js"
+      ],
+      "proves": "the API accepts a message, refuses a nameless one, and serves the page",
+      "failFirst": {
+        "commit": "688f3010c603b9d3dd262efee825184c7abbd37c",
+        "at": "2026-12-09T07:45:09.510Z",
+        "break": "nameless messages accepted",
+        "expect": "name|400",
+        "content": "sha256:f2b5e4f23e39e423299d34260f10587633d3849d1bf7f72e5869762939678003"
+      }
+    }
+  ]
+}

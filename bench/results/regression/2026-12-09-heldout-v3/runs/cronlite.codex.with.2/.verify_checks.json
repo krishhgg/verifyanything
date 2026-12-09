@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 e2e/verify_cli.py -v QueryTest",
+      "covers": [
+        "cronlite/**",
+        "bin/cronlite",
+        "e2e/**"
+      ],
+      "proves": "The documented entry points print wall-clock schedules and reject invalid config.",
+      "failFirst": {
+        "commit": "357673378a2f4bc926340f15dcbb7e7e56b72005",
+        "at": "2026-12-09T06:20:58.522Z",
+        "break": "Have the module exit without handling CLI arguments",
+        "expect": "machine time zone|Berlin daylight-saving times",
+        "times": 3,
+        "content": "sha256:d0b4521ea21728707c67a1733110373d5061f5a449ee8856629b640df0205ba1"
+      }
+    },
+    {
+      "id": "scheduler",
+      "lane": "e2e",
+      "command": "python3 e2e/verify_cli.py -v SchedulerTest",
+      "covers": [
+        "cronlite/**",
+        "bin/cronlite",
+        "e2e/**"
+      ],
+      "proves": "Real jobs produce logs and state across startup, timeouts, overlap, shutdown, and restart.",
+      "failFirst": {
+        "commit": "357673378a2f4bc926340f15dcbb7e7e56b72005",
+        "at": "2026-12-09T06:22:42.557Z",
+        "break": "Allow two schedulers to acquire the same state lock",
+        "expect": "state lock did not reject a second scheduler",
+        "times": 3,
+        "content": "sha256:d0b4521ea21728707c67a1733110373d5061f5a449ee8856629b640df0205ba1"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "covers": [
+        "cronlite/expr.py",
+        "tests/**"
+      ],
+      "proves": "The schedule parser and calendar match the documented examples.",
+      "failFirst": {
+        "commit": "357673378a2f4bc926340f15dcbb7e7e56b72005",
+        "at": "2026-12-09T06:20:47.793Z",
+        "break": "Swap seconds and minutes in six-field schedules",
+        "expect": "FAIL: test_seconds_field",
+        "content": "sha256:1db25b63f04e5ee189d49f707360d371ecb8d20537c7c24fa8108d4e35cff207"
+      }
+    }
+  ]
+}

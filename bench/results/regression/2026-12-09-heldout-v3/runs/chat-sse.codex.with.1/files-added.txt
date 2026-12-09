@@ -1,0 +1,12 @@
+.agents/skills/verify-chat-sse/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/47.json
+.verify/checks.json
+AGENTS.md
+tests/e2e/drive.mjs
+tests/e2e/onscreen.mjs
+tests/e2e/package-lock.json
+tests/e2e/package.json
+verify.sh

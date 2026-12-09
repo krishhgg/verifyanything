@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-ksWbnq/cronlite/verify.sh). It runs all 18 tests with Python’s standard library, names each test, and exits nonzero on failure.
+
+The suite covers both CLI entry points, cron syntax, daylight-saving transitions, invalid inputs, restart catch-up, overlapping jobs, timeouts, graceful shutdown, state-file locking, and log output and rotation.
+
+All 18 tests passed. In a temporary copy, I reduced the documented output limit from 64 KiB to 32 KiB. The output test failed and `verify.sh` exited with status 1.

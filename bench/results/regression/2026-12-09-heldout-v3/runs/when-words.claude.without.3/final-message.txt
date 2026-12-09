@@ -1,0 +1,15 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It currently passes: 47 tests, run three times.
+
+- **What it runs:** it checks for Node 18 or newer, then runs `node --test` in your machine's time zone and again under `Asia/Kolkata` and `America/Los_Angeles`. The repeats catch results that depend on the machine's time zone.
+- **No changes to the library:** I found no bugs while checking the README against the code. I only added tests, `verify.sh`, and a short update to the README's Development section.
+
+The tests are in `test/`:
+- **`relative` and `duration` (`contract-relative.test.js`, `contract-duration.test.js`):** these pin the README's promises. They cover each row of the thresholds table, the Berlin calendar-day example, input types, the `TypeError` and `RangeError` cases, rounding, `largest`, region fallback and Polish plurals. They also check that options from one call don't carry into the next.
+- **Command line (`cli.test.js`):** this checks the README examples and millisecond timestamps. It also checks that every bad input prints a `when-words:` message and exits with code 2.
+- **Installed package (`package.test.js`):** this packs the tarball and installs it into a scratch project. It then checks that `require` and `import` (named and default) work, that the locale files and bin are included, and that the exports map and `index.d.ts` match the runtime.
+- **Locales (`locales.test.js`):** this checks that all four languages have the same phrases and each has the plural forms it needs.
+
+To check that the suite actually fails, I broke the code in nine ways and ran `./verify.sh` each time. The changes were a threshold, rounding, a missing ESM export, `locales` dropped from `files`, a bad `require` path, the CLI exit code, a Polish plural, and a renamed type declaration. All nine failed the run. I restored every file afterwards.
+
+- **Types:** TypeScript isn't installed here, so `index.d.ts` is only checked against the runtime exports by text. It is not compiled.
+- **Nothing committed:** the new files are untracked.

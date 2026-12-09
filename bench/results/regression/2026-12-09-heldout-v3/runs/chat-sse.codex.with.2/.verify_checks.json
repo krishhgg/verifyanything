@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "api",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "test/**"
+      ],
+      "proves": "The HTTP API enforces message limits, returns ordered pages, and replays SSE by ID.",
+      "failFirst": {
+        "commit": "dc8383b143ee6ceebabd32d1c028a957cb07b0bc",
+        "at": "2026-12-09T05:55:08.152Z",
+        "break": "Offset SSE IDs by one",
+        "expect": "SSE IDs match message IDs",
+        "times": 3,
+        "content": "sha256:2121d2ba84d532739319e6da229cfbd39b48576c8825be1f81cd17a8d6a62b72"
+      }
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "node e2e/chat.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/**"
+      ],
+      "proves": "Two Chromium pages send, recover missed messages after a restart, and page through persisted history.",
+      "failFirst": {
+        "commit": "dc8383b143ee6ceebabd32d1c028a957cb07b0bc",
+        "at": "2026-12-09T06:01:05.336Z",
+        "break": "Suppress the reconnect status",
+        "expect": "Disconnected page tells the user it is reconnecting",
+        "content": "sha256:c4dbfbb5cb12ab36b0c5f95d04dfd369a20dbd083a889309020cac898bb69220"
+      }
+    }
+  ]
+}

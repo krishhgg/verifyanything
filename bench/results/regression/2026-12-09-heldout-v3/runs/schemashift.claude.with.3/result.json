@@ -1,0 +1,76 @@
+{
+  "id": "schemashift.claude.with.3",
+  "set": "heldout-v3",
+  "fixture": "schemashift",
+  "agent": "claude",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-VIBMxD/schemashift",
+  "base": "/tmp/w-VIBMxD",
+  "pathPrefix": "/tmp/w-VIBMxD/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 628739,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 9.8,
+    "freeMemMb": 10939,
+    "availableMemMb": 10939
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 6.7,
+    "freeMemMb": 10788,
+    "availableMemMb": 10788
+  },
+  "leftoverProcesses": 0,
+  "turns": 18,
+  "costUsd": 0.5266462,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 15,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1258,
+    "cacheRead": 988169,
+    "cacheCreation": 57942,
+    "output": 19604
+  },
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "promises",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s tests -p test_promises.py",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -p test_schemashift.py",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 1,
+  "agentDoneMs": 627198
+}

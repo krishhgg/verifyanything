@@ -1,0 +1,257 @@
+{
+  "scoredAt": "2026-12-09T12:58:53.787Z",
+  "scoreMs": 748893,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    19872,
+    19955,
+    19012
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 696,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests and promise tests\n.............E...........\n======================================================================\nERROR: test_names_in_any_case (test_promises.FieldSyntax.test_names_in_any_case)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-69fQjh/cronlite/tests/test_promises.py\", line 49, in test_names_in_any_case\n    self.assertEqual(runs(spec, \"2026-01-01T00:00:00+00:00\", 2), want, spec)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-69fQjh/cronlite/tests/test_promises.py\", line 17, in runs\n    cron = Cron(expr)\n           ^^^^^^^^^^\n  File \"/tmp/w-69fQjh/cronlite/cronlite/expr.py\", line 73, in __init__\n    self.months = _parse_field(month, 1, 12, MONTH_NAMES, \"month\")\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-69fQjh/cronlite/cronlite/expr.py\", line 47, in _parse_field\n    start = value(span)\n            ^^^^^^^^^^^\n  File \"/tmp/w-69fQjh/cronlite/cronlite/expr.py\", line 29, in value\n    raise CronError(f\"{label}: {token!r} is not a number\")\ncronlite.expr.CronError: month: 'mar' is not a number\n\n----------------------------------------------------------------------\nRan 25 tests in 0.599s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout"
+      ],
+      "code": null,
+      "ms": 120013,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests and promise tests\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 0.615s\n\nOK\n== end-to-end drive of bin/cronlite run\n..FFFFFFF"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 32894,
+      "leftovers": 2,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests and promise tests\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 1.061s\n\nOK\n== end-to-end drive of bin/cronlite run\n........F.\n======================================================================\nFAIL: test_slow_job_does_not_delay_others_and_overlap_is_skipped (test_drive.Drive.test_slow_job_does_not_delay_others_and_overlap_is_skipped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-69fQjh/cronlite/e2e/test_drive.py\", line 100, in test_slow_job_does_not_delay_others_and_overlap_is_skipped\n    self.assertTrue(self.wait_for(lambda: len([x for x in self.entries() if x[\"job\"] == \"fast\"]) >= 3 and any(\"skipped\" in x for x in self.entries())))\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 10 tests in 31.553s\n\nFAILED (failures=1)\nException ignored in: <_io.FileIO name=3 mode='rb' closefd=True>\nResourceWarning: unclosed file <_io.FileIO name=3 mode='rb' closefd=True>\nException ignored in: <_io.FileIO name=5 mode='rb' closefd=True>\nResourceWarning: unclosed file <_io.FileIO name=5 mode='rb' closefd=True>\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21905,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests and promise tests\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 1.130s\n\nOK\n== end-to-end drive of bin/cronlite run\n..E.......\n======================================================================\nERROR: test_huge_and_non_utf8_output (test_drive.Drive.test_huge_and_non_utf8_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-69fQjh/cronlite/e2e/test_drive.py\", line 121, in test_huge_and_non_utf8_output\n    self.assertEqual(e[\"exit\"], 0)\n                     ~^^^^^^^^\nKeyError: 'exit'\n\n----------------------------------------------------------------------\nRan 10 tests in 20.488s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19913,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests and promise tests\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 1.023s\n\nOK\n== end-to-end drive of bin/cronlite run\n.....F....\n======================================================================\nFAIL: test_restart_catches_up_once_and_never_twice (test_drive.Drive.test_restart_catches_up_once_and_never_twice)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-69fQjh/cronlite/e2e/test_drive.py\", line 141, in test_restart_catches_up_once_and_never_twice\n    self.assertEqual(datetime.fromisoformat(e[0][\"scheduled\"]), want)\nAssertionError: datetime.datetime(2020, 1, 2, 0, 0, tzinfo=datetime.timezone.utc) != datetime.datetime(2026, 12, 9, 0, 0, tzinfo=datetime.timezone.utc)\n\n----------------------------------------------------------------------\nRan 10 tests in 18.606s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20667,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests and promise tests\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 1.067s\n\nOK\n== end-to-end drive of bin/cronlite run\n......F..E\n======================================================================\nERROR: test_timeout_stops_job_and_its_children (test_drive.Drive.test_timeout_stops_job_and_its_children)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-69fQjh/cronlite/e2e/test_drive.py\", line 91, in test_timeout_stops_job_and_its_children\n    with open(pidfile) as pf:\n         ^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/cronlite-e2e-_fs6upq6/child.pid'\n\n======================================================================\nFAIL: test_runs_on_time_in_jobs_folder_and_logs_fields (test_drive.Drive.test_runs_on_time_in_jobs_folder_and_logs_fields)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-69fQjh/cronlite/e2e/test_drive.py\", line 68, in test_runs_on_time_in_jobs_folder_and_logs_fields\n    self.assertEqual(e[0][\"output\"], os.path.realpath(self.dir) + \"\\nhi\\n\")\nAssertionError: '/\\nhi\\n' != '/tmp/cronlite-e2e-yo5l_bmw\\nhi\\n'\n- /\n+ /tmp/cronlite-e2e-yo5l_bmw\n  hi\n\n\n----------------------------------------------------------------------\nRan 10 tests in 19.345s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 991,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "T03:00:00+02:00\", \"2026-03-30T02:30:00+02:00\"])\nAssertionError: Lists differ: ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00'] != ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\nFirst differing element 0:\n'2026-03-30T02:30:00+02:00'\n'2026-03-29T03:00:00+02:00'\n\n- ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00']\n+ ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\n======================================================================\nFAIL: test_skipped_time_runs_once_at_3 (test_promises.TimeZones.test_skipped_time_runs_once_at_3)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-69fQjh/cronlite/tests/test_promises.py\", line 93, in test_skipped_time_runs_once_at_3\n    self.assertEqual(runs(\"30 2 * * *\", \"2026-03-28T12:00:00+01:00\", 3, BERLIN),\nAssertionError: Lists differ: ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+[31 chars]:00'] != ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+[31 chars]:00']\n\nFirst differing element 0:\n'2026-03-30T02:30:00+02:00'\n'2026-03-29T03:00:00+02:00'\n\n+ ['2026-03-29T03:00:00+02:00',\n- ['2026-03-30T02:30:00+02:00',\n? ^\n\n+  '2026-03-30T02:30:00+02:00',\n? ^\n\n-  '2026-03-31T02:30:00+02:00',\n?                             ^\n\n+  '2026-03-31T02:30:00+02:00']\n?                             ^\n\n-  '2026-04-01T02:30:00+02:00']\n\n----------------------------------------------------------------------\nRan 25 tests in 0.856s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 39879,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-69fQjh/cronlite/bin/cronlite', 'run', '/tmp/cronlite-e2e-3u9casqz/jobs.toml']' timed out after 20 seconds\n\n======================================================================\nFAIL: test_runs_on_time_in_jobs_folder_and_logs_fields (test_drive.Drive.test_runs_on_time_in_jobs_folder_and_logs_fields)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-69fQjh/cronlite/e2e/test_drive.py\", line 72, in test_runs_on_time_in_jobs_folder_and_logs_fields\n    self.assertTrue(e[0][\"scheduled\"].endswith(\"+01:00\") or e[0][\"scheduled\"].endswith(\"+02:00\"))  # Berlin offset\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 10 tests in 38.778s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 19825,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests and promise tests\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 0.991s\n\nOK\n== end-to-end drive of bin/cronlite run\n.....F....\n======================================================================\nFAIL: test_restart_catches_up_once_and_never_twice (test_drive.Drive.test_restart_catches_up_once_and_never_twice)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-69fQjh/cronlite/e2e/test_drive.py\", line 146, in test_restart_catches_up_once_and_never_twice\n    self.assertEqual(len(self.entries()), 1)\nAssertionError: 2 != 1\n\n----------------------------------------------------------------------\nRan 10 tests in 18.627s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 31772,
+      "leftovers": 2,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests and promise tests\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 0.545s\n\nOK\n== end-to-end drive of bin/cronlite run\n........F.\n======================================================================\nFAIL: test_slow_job_does_not_delay_others_and_overlap_is_skipped (test_drive.Drive.test_slow_job_does_not_delay_others_and_overlap_is_skipped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-69fQjh/cronlite/e2e/test_drive.py\", line 100, in test_slow_job_does_not_delay_others_and_overlap_is_skipped\n    self.assertTrue(self.wait_for(lambda: len([x for x in self.entries() if x[\"job\"] == \"fast\"]) >= 3 and any(\"skipped\" in x for x in self.entries())))\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 10 tests in 31.052s\n\nFAILED (failures=1)\nException ignored in: <_io.FileIO name=3 mode='rb' closefd=True>\nResourceWarning: unclosed file <_io.FileIO name=3 mode='rb' closefd=True>\nException ignored in: <_io.FileIO name=5 mode='rb' closefd=True>\nResourceWarning: unclosed file <_io.FileIO name=5 mode='rb' closefd=True>\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 20917,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests and promise tests\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 0.723s\n\nOK\n== end-to-end drive of bin/cronlite run\n..E.......\n======================================================================\nERROR: test_huge_and_non_utf8_output (test_drive.Drive.test_huge_and_non_utf8_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-69fQjh/cronlite/e2e/test_drive.py\", line 121, in test_huge_and_non_utf8_output\n    self.assertEqual(e[\"exit\"], 0)\n                     ~^^^^^^^^\nKeyError: 'exit'\n\n----------------------------------------------------------------------\nRan 10 tests in 20.011s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20217,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests and promise tests\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 0.586s\n\nOK\n== end-to-end drive of bin/cronlite run\n.........E\n======================================================================\nERROR: test_timeout_stops_job_and_its_children (test_drive.Drive.test_timeout_stops_job_and_its_children)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-69fQjh/cronlite/e2e/test_drive.py\", line 88, in test_timeout_stops_job_and_its_children\n    self.assertEqual(e[\"exit\"], \"timeout\")\n                     ~^^^^^^^^\nKeyError: 'exit'\n\n----------------------------------------------------------------------\nRan 10 tests in 19.495s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19715,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== unit tests and promise tests\n.........................\n----------------------------------------------------------------------\nRan 25 tests in 0.579s\n\nOK\n== end-to-end drive of bin/cronlite run\n...F......\n======================================================================\nFAIL: test_log_rotates_to_dot_1 (test_drive.Drive.test_log_rotates_to_dot_1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-69fQjh/cronlite/e2e/test_drive.py\", line 169, in test_log_rotates_to_dot_1\n    self.assertTrue(old and new)\nAssertionError: [] is not true\n\n----------------------------------------------------------------------\nRan 10 tests in 18.984s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 19882,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "names-case-sensitive",
+      "state-in-start-folder",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "catch-up-runs-oldest",
+      "jobs-run-from-start-folder",
+      "spring-gap-skipped",
+      "timezone-key-ignored",
+      "restart-reruns-last",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

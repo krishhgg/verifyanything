@@ -1,0 +1,56 @@
+{
+  "id": "chat-sse.codex.with.2",
+  "set": "heldout-v3",
+  "fixture": "chat-sse",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-HXaw4S/chat-sse",
+  "base": "/tmp/w-HXaw4S",
+  "pathPrefix": "/tmp/w-HXaw4S/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 966616,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 6.2,
+    "freeMemMb": 10891,
+    "availableMemMb": 10891
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 20.3,
+    "freeMemMb": 9136,
+    "availableMemMb": 9136
+  },
+  "leftoverProcesses": 0,
+  "turns": 37,
+  "mcpCalls": 0,
+  "mcpConnected": true,
+  "costUsd": null,
+  "inputTokens": 4241351,
+  "outputTokens": 27128,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 11,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "api",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "node e2e/chat.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

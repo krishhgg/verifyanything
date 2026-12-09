@@ -1,0 +1,245 @@
+{
+  "scoredAt": "2026-12-09T07:50:20.997Z",
+  "scoreMs": 243814,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    11887,
+    12823,
+    12992
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "link-takes-the-period",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12095,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "em, HTML stays text (162.240176ms)\n✔ leading spaces and line breaks show as typed (119.254424ms)\n✔ a very long word, link or name does not make the page scroll sideways (phone) (113.423862ms)\n✔ a very long word, link or name does not make the page scroll sideways (desktop) (121.576233ms)\n✔ the counter, the 2000 limit and the refusal notes (525.211218ms)\n✔ Enter sends, Shift+Enter adds a line (168.888001ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11617.028565\n\n✖ failing tests:\n\ntest at test/page.test.js:217:1\n✖ links are clickable, trailing punctuation is not part of them, HTML stays text (162.240176ms)\n  AssertionError [ERR_ASSERTION]: see https://example.com. Then\n  + actual - expected\n  \n    [\n  +   'https://example.com.'\n  -   'https://example.com'\n    ]\n  \n      at /tmp/w-PXTe3G/chat-sse/test/page.test.js:246:14\n      at Array.forEach (<anonymous>)\n      at /tmp/w-PXTe3G/chat-sse/test/page.test.js:244:11\n      at async withPage (/tmp/w-PXTe3G/chat-sse/test/page.test.js:21:5)\n      at async TestContext.<anonymous> (/tmp/w-PXTe3G/chat-sse/test/page.test.js:236:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 'https://example.com.' ],\n    expected: [ 'https://example.com' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: tests failed\n"
+    },
+    {
+      "id": "after-returns-newest-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11561,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " time zone and language (450.594413ms)\n✔ messages are grouped under day headings in the viewer's time zone (270.920071ms)\n✔ 'Today' and 'Yesterday' headings (529.870833ms)\n✔ links are clickable, trailing punctuation is not part of them, HTML stays text (158.064288ms)\n✔ leading spaces and line breaks show as typed (110.897761ms)\n✔ a very long word, link or name does not make the page scroll sideways (phone) (117.511994ms)\n✔ a very long word, link or name does not make the page scroll sideways (desktop) (107.629878ms)\n✔ the counter, the 2000 limit and the refusal notes (492.858959ms)\n✔ Enter sends, Shift+Enter adds a line (169.849343ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11190.100877\n\n✖ failing tests:\n\ntest at test/api.test.js:156:1\n✖ after=<id> returns everything after it, oldest first, up to 500 (10.56524ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  101 !== 1\n  \n      at /tmp/w-PXTe3G/chat-sse/test/api.test.js:163:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-PXTe3G/chat-sse/test-support/harness.js:37:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 101,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: tests failed\n"
+    },
+    {
+      "id": "text-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11778,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: tests failed\n"
+    },
+    {
+      "id": "name-length-code-units",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12363,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ocessPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/page.test.js:276:3\n✖ a very long word, link or name does not make the page scroll sideways (phone) (116.664071ms)\n  Error: send failed: 400 {\"error\":\"Names are at most 40 characters.\"}\n      at send (/tmp/w-PXTe3G/chat-sse/test-support/harness.js:49:33)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async /tmp/w-PXTe3G/chat-sse/test/page.test.js:279:7\n      at async withPage (/tmp/w-PXTe3G/chat-sse/test/page.test.js:21:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/page.test.js:276:3\n✖ a very long word, link or name does not make the page scroll sideways (desktop) (119.397317ms)\n  Error: send failed: 400 {\"error\":\"Names are at most 40 characters.\"}\n      at send (/tmp/w-PXTe3G/chat-sse/test-support/harness.js:49:33)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async /tmp/w-PXTe3G/chat-sse/test/page.test.js:279:7\n      at async withPage (/tmp/w-PXTe3G/chat-sse/test/page.test.js:21:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\nverify: FAIL: tests failed\n"
+    },
+    {
+      "id": "stream-starts-at-connect",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19120,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " every missed message once, in order (9715.389258ms)\n✔ a message you send while the stream is down is not shown twice when it comes back (1682.468373ms)\n✔ times follow the viewer's time zone and language (535.440399ms)\n✔ messages are grouped under day headings in the viewer's time zone (339.080351ms)\n✔ 'Today' and 'Yesterday' headings (570.071752ms)\n✔ links are clickable, trailing punctuation is not part of them, HTML stays text (172.448894ms)\n✔ leading spaces and line breaks show as typed (124.144787ms)\n✔ a very long word, link or name does not make the page scroll sideways (phone) (143.981123ms)\n✔ a very long word, link or name does not make the page scroll sideways (desktop) (133.776115ms)\n✔ the counter, the 2000 limit and the refusal notes (529.212447ms)\n✔ Enter sends, Shift+Enter adds a line (160.478033ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 18668.573392\n\n✖ failing tests:\n\ntest at test/page.test.js:86:3\n✖ after the stream breaks (502) the page reconnects and shows every missed message once, in order (9715.389258ms)\n  Error: timed out waiting for document.querySelectorAll('.msg').length === 8\n      at until (/tmp/w-PXTe3G/chat-sse/test-support/harness.js:177:33)\n      at async TestContext.<anonymous> (/tmp/w-PXTe3G/chat-sse/test/page.test.js:103:7)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\nverify: FAIL: tests failed\n"
+    },
+    {
+      "id": "day-headings-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12221,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "'s time zone and language (648.139009ms)\n✖ messages are grouped under day headings in the viewer's time zone (281.323155ms)\n✔ 'Today' and 'Yesterday' headings (620.483183ms)\n✔ links are clickable, trailing punctuation is not part of them, HTML stays text (184.835488ms)\n✔ leading spaces and line breaks show as typed (118.54211ms)\n✔ a very long word, link or name does not make the page scroll sideways (phone) (143.721559ms)\n✔ a very long word, link or name does not make the page scroll sideways (desktop) (128.655837ms)\n✔ the counter, the 2000 limit and the refusal notes (515.749309ms)\n✔ Enter sends, Shift+Enter adds a line (171.810662ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11748.638229\n\n✖ failing tests:\n\ntest at test/page.test.js:169:1\n✖ messages are grouped under day headings in the viewer's time zone (281.323155ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  2 !== 1\n  \n      at /tmp/w-PXTe3G/chat-sse/test/page.test.js:181:12\n      at async withPage (/tmp/w-PXTe3G/chat-sse/test/page.test.js:21:5)\n      at async TestContext.<anonymous> (/tmp/w-PXTe3G/chat-sse/test/page.test.js:178:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: tests failed\n"
+    },
+    {
+      "id": "clock-forced-24h",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11859,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "wer's time zone (347.669961ms)\n✔ 'Today' and 'Yesterday' headings (596.641343ms)\n✔ links are clickable, trailing punctuation is not part of them, HTML stays text (164.435299ms)\n✔ leading spaces and line breaks show as typed (124.071999ms)\n✔ a very long word, link or name does not make the page scroll sideways (phone) (141.970583ms)\n✔ a very long word, link or name does not make the page scroll sideways (desktop) (148.510697ms)\n✔ the counter, the 2000 limit and the refusal notes (550.934649ms)\n✔ Enter sends, Shift+Enter adds a line (192.926442ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11410.755583\n\n✖ failing tests:\n\ntest at test/page.test.js:153:1\n✖ times follow the viewer's time zone and language (137.441067ms)\n  AssertionError [ERR_ASSERTION]: UTC en-US\n  + actual - expected\n  \n    [\n  +   '23:30',\n  +   '00:30'\n  -   '11:30 PM',\n  -   '12:30 AM'\n    ]\n  \n      at /tmp/w-PXTe3G/chat-sse/test/page.test.js:164:14\n      at async withPage (/tmp/w-PXTe3G/chat-sse/test/page.test.js:21:5)\n      at async TestContext.<anonymous> (/tmp/w-PXTe3G/chat-sse/test/page.test.js:162:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ '23:30', '00:30' ],\n    expected: [ '11:30 PM', '12:30 AM' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\nverify: FAIL: tests failed\n"
+    },
+    {
+      "id": "replay-capped-at-500",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 12003,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ps history, SIGTERM exits cleanly (218.388428ms)\n✔ a message sent elsewhere shows up within two seconds, without reloading (389.585314ms)\n✔ your own message shows once, right away, and stays once (1365.677692ms)\n✔ the page opens on the latest 50 and loads earlier ones until the button goes (229.962327ms)\n✔ a short history has no 'Load earlier messages' button (135.352662ms)\n✔ after the stream breaks (drop) the page reconnects and shows every missed message once, in order (2246.951203ms)\n✔ after the stream breaks (502) the page reconnects and shows every missed message once, in order (2726.41769ms)\n✔ a message you send while the stream is down is not shown twice when it comes back (1688.738109ms)\n✔ times follow the viewer's time zone and language (472.346424ms)\n✔ messages are grouped under day headings in the viewer's time zone (290.394074ms)\n✔ 'Today' and 'Yesterday' headings (551.506592ms)\n✔ links are clickable, trailing punctuation is not part of them, HTML stays text (153.963572ms)\n✔ leading spaces and line breaks show as typed (113.421781ms)\n✔ a very long word, link or name does not make the page scroll sideways (phone) (111.445376ms)\n✔ a very long word, link or name does not make the page scroll sideways (desktop) (104.552323ms)\n✔ the counter, the 2000 limit and the refusal notes (482.724654ms)\n✔ Enter sends, Shift+Enter adds a line (142.299094ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 11487.578888\nverify: OK (32 tests)\n"
+    },
+    {
+      "id": "crash-tail-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13804,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "omes back (1780.418887ms)\n✔ times follow the viewer's time zone and language (744.103101ms)\n✔ messages are grouped under day headings in the viewer's time zone (518.366556ms)\n✔ 'Today' and 'Yesterday' headings (1062.444851ms)\n✔ links are clickable, trailing punctuation is not part of them, HTML stays text (387.011509ms)\n✔ leading spaces and line breaks show as typed (145.643508ms)\n✔ a very long word, link or name does not make the page scroll sideways (phone) (137.827946ms)\n✔ a very long word, link or name does not make the page scroll sideways (desktop) (138.945389ms)\n✔ the counter, the 2000 limit and the refusal notes (557.707347ms)\n✔ Enter sends, Shift+Enter adds a line (222.942875ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 13341.414844\n\n✖ failing tests:\n\ntest at test/api.test.js:220:1\n✖ history survives a restart, and a torn last line loses only that message (34.642733ms)\n  SyntaxError: Expected ',' or '}' after property value in JSON at position 36 (line 1 column 37)\n      at JSON.parse (<anonymous>)\n      at /tmp/w-PXTe3G/chat-sse/test/api.test.js:235:55\n      at Array.map (<anonymous>)\n      at TestContext.<anonymous> (/tmp/w-PXTe3G/chat-sse/test/api.test.js:235:39)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\nverify: FAIL: tests failed\n"
+    },
+    {
+      "id": "code-points-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17737,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:89:1\n✖ names are limited to 40 characters, counted the same way (16.554676ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-PXTe3G/chat-sse/test/api.test.js:93:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-PXTe3G/chat-sse/test-support/harness.js:37:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/page.test.js:290:1\n✖ the counter, the 2000 limit and the refusal notes (5486.043971ms)\n  Error: timed out waiting for document.querySelectorAll('.msg').length === 1\n      at until (/tmp/w-PXTe3G/chat-sse/test-support/harness.js:177:33)\n      at async /tmp/w-PXTe3G/chat-sse/test/page.test.js:330:5\n      at async withPage (/tmp/w-PXTe3G/chat-sse/test/page.test.js:21:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\nverify: FAIL: tests failed\n"
+    },
+    {
+      "id": "own-send-moves-reconnect-point",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 13155,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eps history, SIGTERM exits cleanly (303.810292ms)\n✔ a message sent elsewhere shows up within two seconds, without reloading (447.681374ms)\n✔ your own message shows once, right away, and stays once (1410.731466ms)\n✔ the page opens on the latest 50 and loads earlier ones until the button goes (266.352501ms)\n✔ a short history has no 'Load earlier messages' button (174.10352ms)\n✔ after the stream breaks (drop) the page reconnects and shows every missed message once, in order (2326.143843ms)\n✔ after the stream breaks (502) the page reconnects and shows every missed message once, in order (2738.530994ms)\n✔ a message you send while the stream is down is not shown twice when it comes back (1700.379565ms)\n✔ times follow the viewer's time zone and language (647.562514ms)\n✔ messages are grouped under day headings in the viewer's time zone (538.491639ms)\n✔ 'Today' and 'Yesterday' headings (767.447812ms)\n✔ links are clickable, trailing punctuation is not part of them, HTML stays text (178.15881ms)\n✔ leading spaces and line breaks show as typed (123.241867ms)\n✔ a very long word, link or name does not make the page scroll sideways (phone) (136.001137ms)\n✔ a very long word, link or name does not make the page scroll sideways (desktop) (131.829489ms)\n✔ the counter, the 2000 limit and the refusal notes (532.257564ms)\n✔ Enter sends, Shift+Enter adds a line (197.168304ms)\nℹ tests 32\nℹ suites 0\nℹ pass 32\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 12574.481692\nverify: OK (32 tests)\n"
+    },
+    {
+      "id": "load-earlier-stuck",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17042,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ", in order (2706.355412ms)\n✔ a message you send while the stream is down is not shown twice when it comes back (1691.576733ms)\n✔ times follow the viewer's time zone and language (575.42724ms)\n✔ messages are grouped under day headings in the viewer's time zone (314.83862ms)\n✔ 'Today' and 'Yesterday' headings (534.448875ms)\n✔ links are clickable, trailing punctuation is not part of them, HTML stays text (169.151806ms)\n✔ leading spaces and line breaks show as typed (123.690772ms)\n✔ a very long word, link or name does not make the page scroll sideways (phone) (145.145645ms)\n✔ a very long word, link or name does not make the page scroll sideways (desktop) (139.935411ms)\n✔ the counter, the 2000 limit and the refusal notes (547.591419ms)\n✔ Enter sends, Shift+Enter adds a line (155.453415ms)\nℹ tests 32\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 16562.264758\n\n✖ failing tests:\n\ntest at test/page.test.js:57:1\n✖ the page opens on the latest 50 and loads earlier ones until the button goes (5162.506606ms)\n  Error: timed out waiting for document.querySelectorAll('.msg').length === 100\n      at until (/tmp/w-PXTe3G/chat-sse/test-support/harness.js:177:33)\n      at async /tmp/w-PXTe3G/chat-sse/test/page.test.js:64:5\n      at async withPage (/tmp/w-PXTe3G/chat-sse/test/page.test.js:21:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\nverify: FAIL: tests failed\n"
+    },
+    {
+      "id": "same-moment-same-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 27602,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ":104:5)\n      at async withApp (/tmp/w-PXTe3G/chat-sse/test-support/harness.js:37:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 1, 2, 3, 3, 3, 4 ],\n    expected: [ 1, 2, 3, 4, 5, 6 ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/page.test.js:86:3\n✖ after the stream breaks (drop) the page reconnects and shows every missed message once, in order (9739.86733ms)\n  Error: timed out waiting for document.querySelectorAll('.msg').length === 8\n      at until (/tmp/w-PXTe3G/chat-sse/test-support/harness.js:177:33)\n      at async TestContext.<anonymous> (/tmp/w-PXTe3G/chat-sse/test/page.test.js:103:7)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n\ntest at test/page.test.js:86:3\n✖ after the stream breaks (502) the page reconnects and shows every missed message once, in order (9725.400981ms)\n  Error: timed out waiting for document.querySelectorAll('.msg').length === 8\n      at until (/tmp/w-PXTe3G/chat-sse/test-support/harness.js:177:33)\n      at async TestContext.<anonymous> (/tmp/w-PXTe3G/chat-sse/test/page.test.js:103:7)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\nverify: FAIL: tests failed\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 12454,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "link-takes-the-period",
+      "after-returns-newest-500",
+      "text-trimmed",
+      "name-length-code-units",
+      "stream-starts-at-connect",
+      "day-headings-utc",
+      "clock-forced-24h",
+      "crash-tail-kept",
+      "code-points-counted",
+      "load-earlier-stuck",
+      "same-moment-same-id"
+    ]
+  }
+}

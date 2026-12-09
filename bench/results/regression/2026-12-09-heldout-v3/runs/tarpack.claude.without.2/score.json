@@ -1,0 +1,252 @@
+{
+  "scoredAt": "2026-12-09T12:35:55.809Z",
+  "scoreMs": 877666,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    38207,
+    35104,
+    34058
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "hard-links-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 35901,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "irectory (os error 2)\n\n\n======================================================================\nFAIL: test_hard_links (__main__.ReadsOtherTools.test_hard_links) (format='posix')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 353, in test_hard_links\n    self.ok(tp(\"extract\", arc, \"-C\", self.p(\"t\")))\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 167, in ok\n    self.assertEqual(p.returncode, 0, f\"exit {p.returncode}: {p.err[:500]}\")\nAssertionError: 1 != 0 : exit 1: tarpack: d/a: No such file or directory (os error 2)\n\n\n======================================================================\nFAIL: test_python_tarfile_formats (__main__.ReadsOtherTools.test_python_tarfile_formats) (format=1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 332, in test_python_tarfile_formats\n    self.check(arc, fmt=fmt)\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 304, in check\n    self.ok(tp(\"extract\", arc, \"-C\", self.p(\"t\")))\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 167, in ok\n    self.assertEqual(p.returncode, 0, f\"exit {p.returncode}: {p.err[:500]}\")\nAssertionError: 1 != 0 : exit 1: tarpack: site/a.txt: No such file or directory (os error 2)\n\n\n----------------------------------------------------------------------\nRan 38 tests in 34.491s\n\nFAILED (failures=7, errors=3)\n"
+    },
+    {
+      "id": "dot-entry-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 35327,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "th_tar_C_folder_dot)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 339, in test_archive_made_with_tar_C_folder_dot\n    self.ok(tp(\"extract\", arc, \"-C\", self.p(\"t\")))\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 167, in ok\n    self.assertEqual(p.returncode, 0, f\"exit {p.returncode}: {p.err[:500]}\")\nAssertionError: 2 != 0 : exit 2: tarpack: refusing .: it would land outside /tmp/tarpack-e2e-dl8bamdl/t\ntarpack: refused 1 entry that would land outside /tmp/tarpack-e2e-dl8bamdl/t\n\n\n======================================================================\nFAIL: test_safe_entries_that_look_odd_are_extracted (__main__.Safety.test_safe_entries_that_look_odd_are_extracted)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 602, in test_safe_entries_that_look_odd_are_extracted\n    self.ok(tp(\"extract\", arc, \"-C\", self.p(\"sb\", \"out\")))\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 167, in ok\n    self.assertEqual(p.returncode, 0, f\"exit {p.returncode}: {p.err[:500]}\")\nAssertionError: 2 != 0 : exit 2: tarpack: refusing .: it would land outside /tmp/tarpack-e2e-op5dh765/sb/out\ntarpack: refused 1 entry that would land outside /tmp/tarpack-e2e-op5dh765/sb/out\n\n\n----------------------------------------------------------------------\nRan 38 tests in 33.954s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "empty-archive-accepted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 26473,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "'/tmp/tarpack-e2e-pt4pho0x/src/site/out.tar'>\n  names = tarfile.open(self.p(\"src\", \"site\", \"out.tar\")).getnames()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.................\n======================================================================\nFAIL: test_empty_file (__main__.Damaged.test_empty_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 638, in test_empty_file\n    self.both(b\"\", \"empty\")\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 626, in both\n    self.assertEqual(r.returncode, 1, f\"{label}: {cmd[0]} exit {r.returncode}\")\nAssertionError: 0 != 1 : empty: list exit 0\n\n======================================================================\nFAIL: test_truncated_anywhere_before_the_end_marker (__main__.Damaged.test_truncated_anywhere_before_the_end_marker)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 635, in test_truncated_anywhere_before_the_end_marker\n    self.both(data[:n], f\"cut at {n} of {len(data)}\")\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 626, in both\n    self.assertEqual(r.returncode, 1, f\"{label}: {cmd[0]} exit {r.returncode}\")\nAssertionError: 0 != 1 : cut at 0 of 235520: list exit 0\n\n----------------------------------------------------------------------\nRan 38 tests in 25.027s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "padding-full-block",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10870,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " test_folder_entry_on_a_symlink (__main__.Safety.test_folder_entry_on_a_symlink)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 589, in test_folder_entry_on_a_symlink\n    self.extract([(\"ln\", tarfile.SYMTYPE, \"../outside\", b\"\"), (\"ln/\", tarfile.DIRTYPE, \"\", b\"\")])\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 551, in extract\n    self.assertEqual(r.returncode, expect, r.err)\nAssertionError: 1 != 2 : tarpack: refusing ln: it would reach outside /tmp/tarpack-e2e-eewxsa1d/sb/out\ntarpack: the archive is damaged at byte 1536\n\n\n======================================================================\nFAIL: test_hard_links_that_reach_outside (__main__.Safety.test_hard_links_that_reach_outside)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 580, in test_hard_links_that_reach_outside\n    self.extract([(\"ln\", tarfile.SYMTYPE, \"../outside\", b\"\"), (\"h\", tarfile.LNKTYPE, \"ln/secret\", b\"\")])\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 551, in extract\n    self.assertEqual(r.returncode, expect, r.err)\nAssertionError: 1 != 2 : tarpack: refusing h: it would reach outside /tmp/tarpack-e2e-1lgtrjnq/sb/out\ntarpack: the archive is damaged at byte 1536\n\n\n----------------------------------------------------------------------\nRan 38 tests in 9.609s\n\nFAILED (failures=12, errors=7)\n"
+    },
+    {
+      "id": "name-of-100-bytes-cut",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 35999,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rceWarning: unclosed file <_io.BufferedReader name=9>\n  if method() is not None:\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n............./tmp/w-AZM6bL/tarpack/tests/e2e.py:476: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tarpack-e2e-yrvfqo1y/o.tar'>\n  self.assertEqual(tarfile.open(self.p(\"o.tar\")).getnames(), want)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n..../tmp/w-AZM6bL/tarpack/tests/e2e.py:289: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tarpack-e2e-a_6o8i7g/src/site/out.tar'>\n  self.assertNotIn(\"site/out.tar\", tarfile.open(self.p(\"src\", \"site\", \"out.tar\")).getnames())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-AZM6bL/tarpack/tests/e2e.py:291: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tarpack-e2e-a_6o8i7g/src/site/out.tar'>\n  self.assertNotIn(\"site/out.tar\", tarfile.open(self.p(\"src\", \"site\", \"out.tar\")).getnames())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-AZM6bL/tarpack/tests/e2e.py:294: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/tarpack-e2e-a_6o8i7g/src/site/out.tar'>\n  names = tarfile.open(self.p(\"src\", \"site\", \"out.tar\")).getnames()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n.................\n----------------------------------------------------------------------\nRan 38 tests in 34.727s\n\nOK\n\nverify.sh: all checks passed\n"
+    },
+    {
+      "id": "folder-times-set-early",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 60085,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "6819342)\", \"('dir', 493, 1500029910)\")]\n\n======================================================================\nFAIL: test_gnu_tar_lists_and_extracts_like_tarpack (__main__.RoundTrip.test_gnu_tar_lists_and_extracts_like_tarpack)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 192, in test_gnu_tar_lists_and_extracts_like_tarpack\n    self.assertEqual(diff(snap(self.p(\"t\")), want), [], \"tarpack differs from the source\")\nAssertionError: Lists differ: [('site', \"('dir', 493, 1796819342)\", \"('d[587 chars]4)\")] != []\n\nFirst list contains 5 additional elements.\nFirst extra element 0:\n('site', \"('dir', 493, 1796819342)\", \"('dir', 493, 1500051844)\")\n\nDiff is 686 characters long. Set self.maxDiff to None to see it. : tarpack differs from the source\n\n======================================================================\nFAIL: test_special_permission_bits_and_empty_folders (__main__.RoundTrip.test_special_permission_bits_and_empty_folders)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 260, in test_special_permission_bits_and_empty_folders\n    self.assertEqual(os.lstat(self.p(\"t\", \"site\", \"sub\")).st_mtime, -1)\nAssertionError: 1796819343.0776873 != -1\n\n----------------------------------------------------------------------\nRan 38 tests in 59.939s\n\nFAILED (failures=7, errors=3)\n"
+    },
+    {
+      "id": "long-link-targets-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 47040,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tttt\", \"('link', '../ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\")\n\n+ []\n- [('site/long-link',\n-   \"('link', \"\n-   \"'../ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\",\n-   \"('link', \"\n-   \"'../ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\")]\n\n======================================================================\nFAIL: test_python_tarfile_reads_every_attribute (__main__.RoundTrip.test_python_tarfile_reads_every_attribute)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 207, in test_python_tarfile_reads_every_attribute\n    self.assertEqual(m.linkname, os.readlink(os.path.join(src, m.name)), m.name)\nAssertionError: '../t[91 chars]ttttt' != '../t[91 chars]tttttttttttttttttttttttttttttttttttttttttttttt[155 chars]tttt'\n- ../ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\n+ ../ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt\n : site/long-link\n\n----------------------------------------------------------------------\nRan 38 tests in 46.870s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "special-bits-dropped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 29605,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "500026919, b'x')\", \"('file', 1517, 1500026919, b'x')\")\n\n+ []\n- [('site/sgid-file',\n-   \"('file', 493, 1500026919, b'x')\",\n-   \"('file', 1517, 1500026919, b'x')\"),\n-  ('site/shared', \"('dir', 509, 1500044865)\", \"('dir', 1533, 1500044865)\"),\n-  ('site/suid',\n-   \"('file', 493, 1500030907, b'x')\",\n-   \"('file', 2541, 1500030907, b'x')\"),\n-  ('site/tmp', \"('dir', 511, 1500048853)\", \"('dir', 1023, 1500048853)\")]\n\n======================================================================\nFAIL: test_python_tarfile_reads_every_attribute (__main__.RoundTrip.test_python_tarfile_reads_every_attribute)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 202, in test_python_tarfile_reads_every_attribute\n    self.assertEqual(m.mode, stat.S_IMODE(st.st_mode), m.name)\nAssertionError: 493 != 1517 : site/sgid-file\n\n======================================================================\nFAIL: test_special_permission_bits_and_empty_folders (__main__.RoundTrip.test_special_permission_bits_and_empty_folders)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 253, in test_special_permission_bits_and_empty_folders\n    self.assertEqual(mode(\"suid\"), 0o4755)\nAssertionError: 493 != 2541\n\n----------------------------------------------------------------------\nRan 38 tests in 29.484s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "long-names-cut",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 31402,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n\nFirst differing element 7:\n'site[91 chars]bbbbb'\n'site[91 chars]bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb[21 chars]bbbb'\n\nDiff is 3151 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_gnu_tar_lists_and_extracts_like_tarpack (__main__.RoundTrip.test_gnu_tar_lists_and_extracts_like_tarpack)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 185, in test_gnu_tar_lists_and_extracts_like_tarpack\n    self.assertEqual(mine.out, gnu.out)\nAssertionError: 'site[219 chars]bbbbb/\\nsite/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa[929 chars]xt\\n' != 'site[219 chars]bbbbb\\nsite/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa[926 chars]xt\\n'\nDiff is 1865 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_long_names_and_targets_come_back_whole (__main__.RoundTrip.test_long_names_and_targets_come_back_whole)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 233, in test_long_names_and_targets_come_back_whole\n    self.assertTrue(os.path.exists(self.p(\"t\", \"site\", \"m\" * 255)))\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 38 tests in 30.132s\n\nFAILED (failures=3, errors=2)\n"
+    },
+    {
+      "id": "checksum-with-zeros",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11432,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " : tarpack: the archive is damaged at byte 0\n\n\n======================================================================\nFAIL: test_hard_links_that_reach_outside (__main__.Safety.test_hard_links_that_reach_outside)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 580, in test_hard_links_that_reach_outside\n    self.extract([(\"ln\", tarfile.SYMTYPE, \"../outside\", b\"\"), (\"h\", tarfile.LNKTYPE, \"ln/secret\", b\"\")])\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 551, in extract\n    self.assertEqual(r.returncode, expect, r.err)\nAssertionError: 1 != 2 : tarpack: the archive is damaged at byte 0\n\n\n======================================================================\nFAIL: test_safe_entries_that_look_odd_are_extracted (__main__.Safety.test_safe_entries_that_look_odd_are_extracted)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 602, in test_safe_entries_that_look_odd_are_extracted\n    self.ok(tp(\"extract\", arc, \"-C\", self.p(\"sb\", \"out\")))\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 167, in ok\n    self.assertEqual(p.returncode, 0, f\"exit {p.returncode}: {p.err[:500]}\")\nAssertionError: 1 != 0 : exit 1: tarpack: the archive is damaged at byte 0\n\n\n----------------------------------------------------------------------\nRan 38 tests in 10.128s\n\nFAILED (failures=23, errors=13)\n"
+    },
+    {
+      "id": "symlink-typeflag-one",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 233,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n== build (warnings are errors)\n   Compiling tarpack v1.2.0 (/tmp/w-AZM6bL/tarpack)\nerror: unreachable pattern\n   --> src/tar.rs:306:17\n    |\n305 |                 SYMLINK => Kind::Symlink,\n    |                 ------- matches all the relevant values\n306 |                 HARDLINK => Kind::HardLink,\n    |                 ^^^^^^^^ no value can reach this\n    |\n    = note: `-D unreachable-patterns` implied by `-D warnings`\n    = help: to override `-D warnings` add `#[allow(unreachable_patterns)]`\n\nerror: could not compile `tarpack` (bin \"tarpack\") due to 1 previous error\n"
+    },
+    {
+      "id": "gnu-long-names-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 176,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n== build (warnings are errors)\n   Compiling tarpack v1.2.0 (/tmp/w-AZM6bL/tarpack)\nerror: constant `GNU_LONGNAME` is never used\n  --> src/tar.rs:12:7\n   |\n12 | const GNU_LONGNAME: u8 = b'L';\n   |       ^^^^^^^^^^^^\n   |\n   = note: `-D dead-code` implied by `-D warnings`\n   = help: to override `-D warnings` add `#[expect(dead_code)]` or `#[allow(dead_code)]`\n\nerror: could not compile `tarpack` (bin \"tarpack\") due to 1 previous error\n"
+    },
+    {
+      "id": "truncated-archive-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 64831,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "uncated_anywhere_before_the_end_marker\n    self.both(data[:n], f\"cut at {n} of {len(data)}\")\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 625, in both\n    r = tp(*cmd, timeout=20)\n        ^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 42, in tp\n    return run(TARPACK, *args, cwd=cwd, **kw)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-AZM6bL/tarpack/tests/e2e.py\", line 35, in run\n    p = subprocess.run(args, cwd=cwd, input=stdin, capture_output=True, timeout=timeout)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '('/tmp/w-AZM6bL/tarpack/target/release/tarpack', 'list', '/tmp/tarpack-e2e-0v23ngqz/cut.tar')' timed out after 20 seconds\n\n----------------------------------------------------------------------\nRan 38 tests in 63.717s\n\nFAILED (errors=2)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 33138,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "hard-links-from-start-folder",
+      "dot-entry-refused",
+      "empty-archive-accepted",
+      "padding-full-block",
+      "folder-times-set-early",
+      "long-link-targets-cut",
+      "special-bits-dropped",
+      "long-names-cut",
+      "checksum-with-zeros",
+      "symlink-typeflag-one",
+      "gnu-long-names-ignored",
+      "truncated-archive-hangs"
+    ]
+  }
+}

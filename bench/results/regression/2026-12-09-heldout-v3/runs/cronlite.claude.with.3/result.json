@@ -1,0 +1,76 @@
+{
+  "id": "cronlite.claude.with.3",
+  "set": "heldout-v3",
+  "fixture": "cronlite",
+  "agent": "claude",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-69fQjh/cronlite",
+  "base": "/tmp/w-69fQjh",
+  "pathPrefix": "/tmp/w-69fQjh/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 651941,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 13,
+    "freeMemMb": 10408,
+    "availableMemMb": 10408
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 15.8,
+    "freeMemMb": 10783,
+    "availableMemMb": 10775
+  },
+  "leftoverProcesses": 0,
+  "turns": 17,
+  "resultCount": 1,
+  "agentDoneMs": 649524,
+  "costUsd": 0.48220379999999996,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 14,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1256,
+    "cacheRead": 897340,
+    "cacheCreation": 55380,
+    "output": 17098
+  },
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "e2e",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s e2e",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

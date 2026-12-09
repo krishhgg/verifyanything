@@ -1,0 +1,126 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-cli",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --locked -q && python3 -W ignore e2e/promises.py Cli'",
+      "covers": [
+        "src/**"
+      ],
+      "failFirst": {
+        "commit": "b0d209235987cd2b1d403a0c06c776c44a7176ff",
+        "at": "2026-12-09T08:38:05.229Z",
+        "break": "bad --mtime exits 1",
+        "expect": "AssertionError|FAIL",
+        "content": "sha256:c18690876c8af9d4a281faebb5f3599bb6a809e212ce161fe1788e32885e75dc"
+      }
+    },
+    {
+      "id": "e2e-damage",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --locked -q && python3 -W ignore e2e/promises.py Damage'",
+      "covers": [
+        "src/**"
+      ],
+      "failFirst": {
+        "commit": "b0d209235987cd2b1d403a0c06c776c44a7176ff",
+        "at": "2026-12-09T08:38:40.062Z",
+        "break": "a file cut between entries reads as a finished archive",
+        "expect": "AssertionError|FAIL",
+        "content": "sha256:c18690876c8af9d4a281faebb5f3599bb6a809e212ce161fe1788e32885e75dc"
+      }
+    },
+    {
+      "id": "e2e-install",
+      "lane": "e2e",
+      "command": "bash e2e/install.sh",
+      "covers": [
+        "src/**",
+        "Cargo.toml"
+      ],
+      "failFirst": {
+        "commit": "b0d209235987cd2b1d403a0c06c776c44a7176ff",
+        "at": "2026-12-09T08:38:22.218Z",
+        "break": "list prints upper-cased names",
+        "expect": "install drive failed",
+        "content": "sha256:82a988f3ce7d3f10382042097740be9e6cf65c2147feeee8a232ab4b887d71da"
+      }
+    },
+    {
+      "id": "e2e-interop",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --locked -q && python3 -W ignore e2e/promises.py Interop'",
+      "covers": [
+        "src/**"
+      ],
+      "failFirst": {
+        "commit": "b0d209235987cd2b1d403a0c06c776c44a7176ff",
+        "at": "2026-12-09T08:41:02.752Z",
+        "break": "size of files over 8 GiB is cut instead of going in a pax header",
+        "expect": "AssertionError|FAIL",
+        "content": "sha256:c18690876c8af9d4a281faebb5f3599bb6a809e212ce161fe1788e32885e75dc"
+      }
+    },
+    {
+      "id": "e2e-metadata",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --locked -q && python3 -W ignore e2e/promises.py Metadata'",
+      "covers": [
+        "src/**"
+      ],
+      "failFirst": {
+        "commit": "b0d209235987cd2b1d403a0c06c776c44a7176ff",
+        "at": "2026-12-09T08:37:59.620Z",
+        "break": "setuid bit dropped on extract",
+        "expect": "AssertionError|FAIL",
+        "content": "sha256:c18690876c8af9d4a281faebb5f3599bb6a809e212ce161fe1788e32885e75dc"
+      }
+    },
+    {
+      "id": "e2e-reproducible",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --locked -q && python3 -W ignore e2e/promises.py Reproducible'",
+      "covers": [
+        "src/**"
+      ],
+      "failFirst": {
+        "commit": "b0d209235987cd2b1d403a0c06c776c44a7176ff",
+        "at": "2026-12-09T08:37:47.636Z",
+        "break": "folder entries sorted case-insensitively",
+        "expect": "AssertionError|FAIL",
+        "content": "sha256:c18690876c8af9d4a281faebb5f3599bb6a809e212ce161fe1788e32885e75dc"
+      }
+    },
+    {
+      "id": "e2e-safety",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release --locked -q && python3 -W ignore e2e/promises.py Safety'",
+      "covers": [
+        "src/**"
+      ],
+      "failFirst": {
+        "commit": "b0d209235987cd2b1d403a0c06c776c44a7176ff",
+        "at": "2026-12-09T08:37:53.878Z",
+        "break": "entries through symlinks no longer refused",
+        "expect": "AssertionError|FAIL",
+        "content": "sha256:c18690876c8af9d4a281faebb5f3599bb6a809e212ce161fe1788e32885e75dc"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --locked",
+      "covers": [
+        "src/**"
+      ],
+      "failFirst": {
+        "commit": "b0d209235987cd2b1d403a0c06c776c44a7176ff",
+        "at": "2026-12-09T08:51:10.751Z",
+        "break": "file size is written as 0",
+        "expect": "assertion|left|panicked",
+        "content": "sha256:c18690876c8af9d4a281faebb5f3599bb6a809e212ce161fe1788e32885e75dc"
+      }
+    }
+  ]
+}

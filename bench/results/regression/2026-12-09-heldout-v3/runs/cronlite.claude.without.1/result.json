@@ -1,0 +1,57 @@
+{
+  "id": "cronlite.claude.without.1",
+  "set": "heldout-v3",
+  "fixture": "cronlite",
+  "agent": "claude",
+  "arm": "without",
+  "n": 1,
+  "repo": "/tmp/w-jsC7iO/cronlite",
+  "base": "/tmp/w-jsC7iO",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 411558,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 7,
+    "freeMemMb": 9358,
+    "availableMemMb": 9358
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 15.5,
+    "freeMemMb": 7149,
+    "availableMemMb": 7149
+  },
+  "leftoverProcesses": 0,
+  "turns": 19,
+  "costUsd": 0.5356863,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [],
+  "mcpConnected": false,
+  "toolCalls": 17,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1262,
+    "cacheRead": 1069510,
+    "cacheCreation": 54549,
+    "output": 21051
+  },
+  "productChanged": [],
+  "filesAdded": 3,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 1,
+  "agentDoneMs": 410511
+}

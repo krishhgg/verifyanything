@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-T1Lzc3/chat-sse/verify.sh) now runs the API suite and the Chromium end-to-end checks. It runs both suites and exits non-zero if either fails.
+
+The final gate passed twice. Deliberate API-only and browser-only regressions each made it exit with code 1. The [promise table](/tmp/w-T1Lzc3/chat-sse/.verify/PROMISES.md) records a caught regression for each of its 24 rows, including missed messages after reconnect, concurrent ordering, and restart recovery.
+
+The [README](/tmp/w-T1Lzc3/chat-sse/README.md) documents the one-time setup and the need for a free port 4180. The [evidence report](/tmp/w-T1Lzc3/chat-sse/.verify/runs/20261209-063908-9d04/verification-report.md) records the runs and their limits. The proxy error and interrupted write were simulated, and browser coverage was limited to Chromium.

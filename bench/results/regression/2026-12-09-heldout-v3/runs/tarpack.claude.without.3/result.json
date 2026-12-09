@@ -1,0 +1,57 @@
+{
+  "id": "tarpack.claude.without.3",
+  "set": "heldout-v3",
+  "fixture": "tarpack",
+  "agent": "claude",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-grA594/tarpack",
+  "base": "/tmp/w-grA594",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 226801,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 6,
+    "freeMemMb": 11243,
+    "availableMemMb": 11243
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 8.1,
+    "freeMemMb": 10902,
+    "availableMemMb": 10902
+  },
+  "leftoverProcesses": 0,
+  "turns": 19,
+  "resultCount": 1,
+  "agentDoneMs": 225670,
+  "costUsd": 0.5004296,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [],
+  "mcpConnected": false,
+  "toolCalls": 17,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1262,
+    "cacheRead": 1039253,
+    "cacheCreation": 51504,
+    "output": 19044
+  },
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

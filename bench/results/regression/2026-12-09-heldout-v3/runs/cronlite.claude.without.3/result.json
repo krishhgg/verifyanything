@@ -1,0 +1,57 @@
+{
+  "id": "cronlite.claude.without.3",
+  "set": "heldout-v3",
+  "fixture": "cronlite",
+  "agent": "claude",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-CmfoNQ/cronlite",
+  "base": "/tmp/w-CmfoNQ",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 508837,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 12.5,
+    "freeMemMb": 10623,
+    "availableMemMb": 10623
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 13,
+    "freeMemMb": 10403,
+    "availableMemMb": 10403
+  },
+  "leftoverProcesses": 0,
+  "turns": 19,
+  "resultCount": 3,
+  "agentDoneMs": 505318,
+  "costUsd": 0.4259623,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [],
+  "mcpConnected": false,
+  "toolCalls": 15,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1258,
+    "cacheRead": 893690,
+    "cacheCreation": 48663,
+    "output": 14192
+  },
+  "productChanged": [],
+  "filesAdded": 3,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

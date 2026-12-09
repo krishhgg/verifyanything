@@ -1,0 +1,4 @@
+browser/chat.spec.js
+package-lock.json
+test-results/.last-run.json
+verify.sh

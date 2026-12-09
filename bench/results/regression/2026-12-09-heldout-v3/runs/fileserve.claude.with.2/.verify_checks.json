@@ -1,0 +1,52 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "covers": [
+        "src/**",
+        "bin/**"
+      ],
+      "proves": "The real command serves, ranges, caches, logs and stops over a socket"
+    },
+    {
+      "id": "install",
+      "lane": "e2e",
+      "command": "bash e2e/install.sh",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "package.json"
+      ],
+      "proves": "The packed and installed fileserve command works from outside the checkout"
+    },
+    {
+      "id": "promises",
+      "lane": "property",
+      "command": "env TZ=Asia/Kolkata node --test test/promises.test.js",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "Each README promise holds on inputs where a wrong rule differs",
+      "failFirst": {
+        "commit": "876319efc1b38f68ea30ae69b200592986446306",
+        "at": "2026-12-09T09:23:32.548Z",
+        "break": "If-None-Match compares whole header",
+        "expect": "other|304|200",
+        "content": "sha256:f5034e1a6899676f795ed123cc68442b15bc7613945f234caee9ced601d0b56b"
+      }
+    },
+    {
+      "id": "suite",
+      "lane": "unit",
+      "command": "node --test test/server.test.js",
+      "covers": [
+        "src/**",
+        "bin/**"
+      ],
+      "proves": "The original unit tests pass"
+    }
+  ]
+}

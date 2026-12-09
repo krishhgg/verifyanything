@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "api",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "public/index.html",
+        "test/**"
+      ],
+      "proves": "Checks HTTP responses, limits, history and SSE cursors.",
+      "failFirst": {
+        "commit": "80136add2d6cd5ec082c81d472e3d7253d77b0e3",
+        "at": "2026-12-09T06:52:19.840Z",
+        "break": "POST timestamps are fixed at the Unix epoch",
+        "expect": "message timestamp falls between",
+        "content": "sha256:557bff3704b7ce3f5346e2dc6ab079bed7b62a60b669084ae19563ed0c1e7701"
+      }
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "node e2e/chat.mjs",
+      "covers": [
+        "server.js",
+        "src/**",
+        "public/**",
+        "e2e/**",
+        "package*.json"
+      ],
+      "proves": "Drives live chat in Chromium and checks reconnect, persistence, pagination and rendering.",
+      "failFirst": {
+        "commit": "80136add2d6cd5ec082c81d472e3d7253d77b0e3",
+        "at": "2026-12-09T06:55:45.671Z",
+        "break": "Sending while disconnected advances the stream cursor past missed messages",
+        "expect": "reconnect replays every missed message once",
+        "times": 3,
+        "content": "sha256:e30cdbba4d91fbb0e46ad6934490e796770f0e19bce2d885f6c2b0b9e941f9ae"
+      }
+    }
+  ]
+}

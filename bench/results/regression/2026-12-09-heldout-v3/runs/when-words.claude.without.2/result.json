@@ -1,0 +1,57 @@
+{
+  "id": "when-words.claude.without.2",
+  "set": "heldout-v3",
+  "fixture": "when-words",
+  "agent": "claude",
+  "arm": "without",
+  "n": 2,
+  "repo": "/tmp/w-FyHv9P/when-words",
+  "base": "/tmp/w-FyHv9P",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 84918,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 29.7,
+    "freeMemMb": 10053,
+    "availableMemMb": 10053
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 29.4,
+    "freeMemMb": 8252,
+    "availableMemMb": 8252
+  },
+  "leftoverProcesses": 0,
+  "turns": 10,
+  "costUsd": 0.2575952,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [],
+  "mcpConnected": false,
+  "toolCalls": 8,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1244,
+    "cacheRead": 374834,
+    "cacheCreation": 33324,
+    "output": 8687
+  },
+  "productChanged": [],
+  "filesAdded": 3,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 1,
+  "agentDoneMs": 81738
+}

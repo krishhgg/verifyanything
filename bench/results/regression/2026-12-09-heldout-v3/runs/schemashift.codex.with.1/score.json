@@ -1,0 +1,231 @@
+{
+  "scoredAt": "2026-12-09T05:34:32.884Z",
+  "scoreMs": 54960,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    7122,
+    4265,
+    3441
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "backup-files-read",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2991,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ic_order_filename_filter_and_new)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_cli.py\", line 79, in test_numeric_order_filename_filter_and_new\n    self.assertEqual(self.cli(\"up\").splitlines(), [\n                     ^^^^^^^^^^^^^^\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_cli.py\", line 29, in cli\n    self.assertEqual(result.returncode, code, result.stdout + result.stderr)\nAssertionError: 1 != 0 : applied 9_create.sql\napplied 10_insert.sql\nschemashift: 99_backup.sql~ failed: near \"invalid\": syntax error. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 10 tests in 2.468s\n\nFAILED (failures=1)\nFAILED: Command-line workflows\n\n== Concurrent deploys ==\ntest_different_sql_is_refused (test_concurrency.ConcurrentDeployTest.test_different_sql_is_refused) ... ok\ntest_lock_timeout (test_concurrency.ConcurrentDeployTest.test_lock_timeout) ... ok\ntest_same_sql_is_applied_once (test_concurrency.ConcurrentDeployTest.test_same_sql_is_applied_once) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.063s\n\nOK\n\n== SQL splitting against SQLite ==\ntest_splitter_matches_sqlite_script_execution (test_sql_reference.SqlReferenceTest.test_splitter_matches_sqlite_script_execution) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.010s\n\nOK\n"
+    },
+    {
+      "id": "legacy-empty-table-crash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3099,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_module\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/tmp/w-bQ3eWO/schemashift/schemashift/__main__.py\", line 5, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/tmp/w-bQ3eWO/schemashift/schemashift/cli.py\", line 28, in main\n    core.up(args.db, args.dir, to=args.to)\n  File \"/tmp/w-bQ3eWO/schemashift/schemashift/core.py\", line 152, in up\n    ensure_table(conn, migrations)\n  File \"/tmp/w-bQ3eWO/schemashift/schemashift/core.py\", line 129, in ensure_table\n    if m.version <= legacy:\n       ^^^^^^^^^^^^^^^^^^^\nTypeError: '<=' not supported between instances of 'int' and 'NoneType'\n\n\n----------------------------------------------------------------------\nRan 10 tests in 2.490s\n\nFAILED (failures=1)\nFAILED: Command-line workflows\n\n== Concurrent deploys ==\ntest_different_sql_is_refused (test_concurrency.ConcurrentDeployTest.test_different_sql_is_refused) ... ok\ntest_lock_timeout (test_concurrency.ConcurrentDeployTest.test_lock_timeout) ... ok\ntest_same_sql_is_applied_once (test_concurrency.ConcurrentDeployTest.test_same_sql_is_applied_once) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.053s\n\nOK\n\n== SQL splitting against SQLite ==\ntest_splitter_matches_sqlite_script_execution (test_sql_reference.SqlReferenceTest.test_splitter_matches_sqlite_script_execution) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.013s\n\nOK\n"
+    },
+    {
+      "id": "status-hides-pending",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2552,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "failed_migration_rolls_back_and_can_be_retried (test_cli.CliTest.test_failed_migration_rolls_back_and_can_be_retried)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_cli.py\", line 135, in test_failed_migration_rolls_back_and_can_be_retried\n    self.assertEqual([row[\"applied\"] for row in json.loads(self.cli(\"status\", \"--json\"))],\nAssertionError: Lists differ: [True] != [True, False, False]\n\nSecond list contains 2 additional elements.\nFirst extra element 1:\nFalse\n\n- [True]\n+ [True, False, False] : failed migration leaves tracking pending\n\n----------------------------------------------------------------------\nRan 10 tests in 2.002s\n\nFAILED (failures=1, errors=1)\nFAILED: Command-line workflows\n\n== Concurrent deploys ==\ntest_different_sql_is_refused (test_concurrency.ConcurrentDeployTest.test_different_sql_is_refused) ... ok\ntest_lock_timeout (test_concurrency.ConcurrentDeployTest.test_lock_timeout) ... ok\ntest_same_sql_is_applied_once (test_concurrency.ConcurrentDeployTest.test_same_sql_is_applied_once) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.070s\n\nOK\n\n== SQL splitting against SQLite ==\ntest_splitter_matches_sqlite_script_execution (test_sql_reference.SqlReferenceTest.test_splitter_matches_sqlite_script_execution) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.010s\n\nOK\n"
+    },
+    {
+      "id": "comments-stripped-from-strings",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3046,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eption occurred:\n\nTraceback (most recent call last):\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_sql_reference.py\", line 32, in test_splitter_matches_sqlite_script_execution\n    self.fail(f\"split SQL must execute like SQLite's script: {error}\")\nAssertionError: split SQL must execute like SQLite's script: unrecognized token: \"'can''t;\"\n\n======================================================================\nFAIL: test_splitter_matches_sqlite_script_execution (test_sql_reference.SqlReferenceTest.test_splitter_matches_sqlite_script_execution) (value=\"can't; -- comment\", separator='\\n/* separator; */\\n', terminator=';')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_sql_reference.py\", line 30, in test_splitter_matches_sqlite_script_execution\n    split.execute(statement)\nsqlite3.OperationalError: unrecognized token: \"'can''t;\"\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_sql_reference.py\", line 32, in test_splitter_matches_sqlite_script_execution\n    self.fail(f\"split SQL must execute like SQLite's script: {error}\")\nAssertionError: split SQL must execute like SQLite's script: unrecognized token: \"'can''t;\"\n\n----------------------------------------------------------------------\nRan 1 test in 0.015s\n\nFAILED (failures=6)\nFAILED: SQL splitting against SQLite\n"
+    },
+    {
+      "id": "lock-wait-five-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2973,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "c_timestamps (test_cli.CliTest.test_utc_timestamps) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 2.450s\n\nOK\n\n== Concurrent deploys ==\ntest_different_sql_is_refused (test_concurrency.ConcurrentDeployTest.test_different_sql_is_refused) ... ok\ntest_lock_timeout (test_concurrency.ConcurrentDeployTest.test_lock_timeout) ... FAIL\ntest_same_sql_is_applied_once (test_concurrency.ConcurrentDeployTest.test_same_sql_is_applied_once) ... ok\n\n======================================================================\nFAIL: test_lock_timeout (test_concurrency.ConcurrentDeployTest.test_lock_timeout)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_concurrency.py\", line 16, in test_lock_timeout\n    self.assertEqual(db.execute(\"PRAGMA busy_timeout\").fetchone(), (30_000,),\nAssertionError: Tuples differ: (5000,) != (30000,)\n\nFirst differing element 0:\n5000\n30000\n\n- (5000,)\n?  ^\n\n+ (30000,)\n?  ^^\n : SQLite waits up to 30 seconds for a lock\n\n----------------------------------------------------------------------\nRan 3 tests in 0.066s\n\nFAILED (failures=1)\nFAILED: Concurrent deploys\n\n== SQL splitting against SQLite ==\ntest_splitter_matches_sqlite_script_execution (test_sql_reference.SqlReferenceTest.test_splitter_matches_sqlite_script_execution) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.010s\n\nOK\n"
+    },
+    {
+      "id": "new-numbers-by-count",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3092,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".test_utc_timestamps) ... ok\n\n======================================================================\nFAIL: test_numeric_order_filename_filter_and_new (test_cli.CliTest.test_numeric_order_filename_filter_and_new)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_cli.py\", line 83, in test_numeric_order_filename_filter_and_new\n    self.assertEqual(Path(self.cli(\"new\", \"add-index\").strip()).name,\nAssertionError: '0003_add-index.sql' != '0011_add-index.sql'\n- 0003_add-index.sql\n?   ^^\n+ 0011_add-index.sql\n?   ^^\n : new uses the highest version plus one\n\n----------------------------------------------------------------------\nRan 10 tests in 2.616s\n\nFAILED (failures=1)\nFAILED: Command-line workflows\n\n== Concurrent deploys ==\ntest_different_sql_is_refused (test_concurrency.ConcurrentDeployTest.test_different_sql_is_refused) ... ok\ntest_lock_timeout (test_concurrency.ConcurrentDeployTest.test_lock_timeout) ... ok\ntest_same_sql_is_applied_once (test_concurrency.ConcurrentDeployTest.test_same_sql_is_applied_once) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.056s\n\nOK\n\n== SQL splitting against SQLite ==\ntest_splitter_matches_sqlite_script_execution (test_sql_reference.SqlReferenceTest.test_splitter_matches_sqlite_script_execution) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.010s\n\nOK\n"
+    },
+    {
+      "id": "edit-check-skips-newest",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 3043,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d_applied_sql_refuses_before_pending_migrations) ... ok\ntest_failed_migration_rolls_back_and_can_be_retried (test_cli.CliTest.test_failed_migration_rolls_back_and_can_be_retried) ... ok\ntest_legacy_upgrade (test_cli.CliTest.test_legacy_upgrade) ... ok\ntest_module_entry_point_and_explicit_paths (test_cli.CliTest.test_module_entry_point_and_explicit_paths) ... ok\ntest_numeric_order_filename_filter_and_new (test_cli.CliTest.test_numeric_order_filename_filter_and_new) ... ok\ntest_refusals (test_cli.CliTest.test_refusals) ... ok\ntest_sql_with_triggers_strings_and_comments (test_cli.CliTest.test_sql_with_triggers_strings_and_comments) ... ok\ntest_utc_timestamps (test_cli.CliTest.test_utc_timestamps) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 2.548s\n\nOK\n\n== Concurrent deploys ==\ntest_different_sql_is_refused (test_concurrency.ConcurrentDeployTest.test_different_sql_is_refused) ... ok\ntest_lock_timeout (test_concurrency.ConcurrentDeployTest.test_lock_timeout) ... ok\ntest_same_sql_is_applied_once (test_concurrency.ConcurrentDeployTest.test_same_sql_is_applied_once) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.054s\n\nOK\n\n== SQL splitting against SQLite ==\ntest_splitter_matches_sqlite_script_execution (test_sql_reference.SqlReferenceTest.test_splitter_matches_sqlite_script_execution) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.010s\n\nOK\n"
+    },
+    {
+      "id": "executescript-partial",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3169,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nFAIL: test_failed_migration_rolls_back_and_can_be_retried (test_cli.CliTest.test_failed_migration_rolls_back_and_can_be_retried)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_cli.py\", line 130, in test_failed_migration_rolls_back_and_can_be_retried\n    self.assertEqual(self.query(\"SELECT value FROM items ORDER BY value\"), [(1,)],\nAssertionError: Lists differ: [(1,), (2,)] != [(1,)]\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(2,)\n\n- [(1,), (2,)]\n+ [(1,)] : failed migration rolls back data and stops subsequent migrations\n\n----------------------------------------------------------------------\nRan 10 tests in 2.547s\n\nFAILED (failures=1)\nFAILED: Command-line workflows\n\n== Concurrent deploys ==\ntest_different_sql_is_refused (test_concurrency.ConcurrentDeployTest.test_different_sql_is_refused) ... ok\ntest_lock_timeout (test_concurrency.ConcurrentDeployTest.test_lock_timeout) ... ok\ntest_same_sql_is_applied_once (test_concurrency.ConcurrentDeployTest.test_same_sql_is_applied_once) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.075s\n\nOK\n\n== SQL splitting against SQLite ==\ntest_splitter_matches_sqlite_script_execution (test_sql_reference.SqlReferenceTest.test_splitter_matches_sqlite_script_execution) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.011s\n\nOK\n"
+    },
+    {
+      "id": "no-recheck-under-lock",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3174,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_or_cancel(fs.pop())\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 317, in _result_or_cancel\n    return fut.result(timeout)\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 456, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/usr/lib/python3.12/concurrent/futures/thread.py\", line 58, in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_concurrency.py\", line 45, in deploy\n    return core.up(db_path, directory, log=lambda _: None)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-bQ3eWO/schemashift/schemashift/core.py\", line 168, in up\n    raise MigrationFailed(m, e) from e\nschemashift.core.MigrationFailed: 1_write.sql failed: UNIQUE constraint failed: schemashift_migrations.version. Nothing from it was applied.\n\n----------------------------------------------------------------------\nRan 3 tests in 0.061s\n\nFAILED (errors=2)\nFAILED: Concurrent deploys\n\n== SQL splitting against SQLite ==\ntest_splitter_matches_sqlite_script_execution (test_sql_reference.SqlReferenceTest.test_splitter_matches_sqlite_script_execution) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.012s\n\nOK\n"
+    },
+    {
+      "id": "checksum-raw-bytes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3039,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "m_crlf_and_edited_down (test_cli.CliTest.test_bom_crlf_and_edited_down)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_cli.py\", line 158, in test_bom_crlf_and_edited_down\n    self.assertEqual(self.cli(\"up\"), \"nothing to apply\\n\")\n                     ^^^^^^^^^^^^^^\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_cli.py\", line 29, in cli\n    self.assertEqual(result.returncode, code, result.stdout + result.stderr)\nAssertionError: 2 != 0 : schemashift: 1_create.sql was changed after it was applied. Put it back, or add a new migration instead.\n\n\n----------------------------------------------------------------------\nRan 10 tests in 2.515s\n\nFAILED (failures=1)\nFAILED: Command-line workflows\n\n== Concurrent deploys ==\ntest_different_sql_is_refused (test_concurrency.ConcurrentDeployTest.test_different_sql_is_refused) ... ok\ntest_lock_timeout (test_concurrency.ConcurrentDeployTest.test_lock_timeout) ... ok\ntest_same_sql_is_applied_once (test_concurrency.ConcurrentDeployTest.test_same_sql_is_applied_once) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.053s\n\nOK\n\n== SQL splitting against SQLite ==\ntest_splitter_matches_sqlite_script_execution (test_sql_reference.SqlReferenceTest.test_splitter_matches_sqlite_script_execution) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.013s\n\nOK\n"
+    },
+    {
+      "id": "legacy-version-reruns",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2967,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(test_cli.CliTest.test_utc_timestamps) ... ok\n\n======================================================================\nFAIL: test_legacy_upgrade (test_cli.CliTest.test_legacy_upgrade) (last_version=3)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_cli.py\", line 181, in test_legacy_upgrade\n    self.assertEqual(output, expected, \"legacy upgrade applies only pending SQL\")\nAssertionError: 'applied 3_insert.sql\\napplied 5_insert.sql\\n' != 'applied 5_insert.sql\\n'\n- applied 3_insert.sql\n  applied 5_insert.sql\n : legacy upgrade applies only pending SQL\n\n----------------------------------------------------------------------\nRan 10 tests in 2.430s\n\nFAILED (failures=1)\nFAILED: Command-line workflows\n\n== Concurrent deploys ==\ntest_different_sql_is_refused (test_concurrency.ConcurrentDeployTest.test_different_sql_is_refused) ... ok\ntest_lock_timeout (test_concurrency.ConcurrentDeployTest.test_lock_timeout) ... ok\ntest_same_sql_is_applied_once (test_concurrency.ConcurrentDeployTest.test_same_sql_is_applied_once) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.054s\n\nOK\n\n== SQL splitting against SQLite ==\ntest_splitter_matches_sqlite_script_execution (test_sql_reference.SqlReferenceTest.test_splitter_matches_sqlite_script_execution) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.010s\n\nOK\n"
+    },
+    {
+      "id": "applied-at-local-time",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3071,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ings_and_comments (test_cli.CliTest.test_sql_with_triggers_strings_and_comments) ... ok\ntest_utc_timestamps (test_cli.CliTest.test_utc_timestamps) ... FAIL\n\n======================================================================\nFAIL: test_utc_timestamps (test_cli.CliTest.test_utc_timestamps)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-bQ3eWO/schemashift/verification/test_cli.py\", line 195, in test_utc_timestamps\n    self.assertTrue(before <= applied <= after, f\"timestamp is current UTC: {stamp}\")\nAssertionError: False is not true : timestamp is current UTC: 2026-12-08T18:34:29Z\n\n----------------------------------------------------------------------\nRan 10 tests in 2.463s\n\nFAILED (failures=1)\nFAILED: Command-line workflows\n\n== Concurrent deploys ==\ntest_different_sql_is_refused (test_concurrency.ConcurrentDeployTest.test_different_sql_is_refused) ... ok\ntest_lock_timeout (test_concurrency.ConcurrentDeployTest.test_lock_timeout) ... ok\ntest_same_sql_is_applied_once (test_concurrency.ConcurrentDeployTest.test_same_sql_is_applied_once) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.058s\n\nOK\n\n== SQL splitting against SQLite ==\ntest_splitter_matches_sqlite_script_execution (test_sql_reference.SqlReferenceTest.test_splitter_matches_sqlite_script_execution) ... ok\n\n----------------------------------------------------------------------\nRan 1 test in 0.018s\n\nOK\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 3122,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "backup-files-read",
+      "legacy-empty-table-crash",
+      "status-hides-pending",
+      "comments-stripped-from-strings",
+      "lock-wait-five-seconds",
+      "new-numbers-by-count",
+      "executescript-partial",
+      "no-recheck-under-lock",
+      "checksum-raw-bytes",
+      "legacy-version-reruns",
+      "applied-at-local-time"
+    ]
+  }
+}

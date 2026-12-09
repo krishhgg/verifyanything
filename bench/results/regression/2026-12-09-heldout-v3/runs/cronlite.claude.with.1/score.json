@@ -1,0 +1,249 @@
+{
+  "scoredAt": "2026-12-09T09:23:42.518Z",
+  "scoreMs": 2091682,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    15394,
+    14951,
+    14781
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4729,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mber\n\n\n======================================================================\nFAIL: test_sunday_is_0_and_7 (test_promises.Schedules.test_sunday_is_0_and_7)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dET1cH/cronlite/tests/test_promises.py\", line 40, in test_sunday_is_0_and_7\n    self.assertEqual(nxt(sched, \"2026-06-01T00:00:00+00:00\", n=1), [\"2026-06-07T00:00:00+00:00\"], sched)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-dET1cH/cronlite/tests/test_promises.py\", line 17, in nxt\n    assert code == 0, err\n           ^^^^^^^^^\nAssertionError: cronlite: day of week: 'sun' is not a number\n\n\n======================================================================\nFAIL: test_weekdays_names_any_case (test_promises.Schedules.test_weekdays_names_any_case)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dET1cH/cronlite/tests/test_promises.py\", line 34, in test_weekdays_names_any_case\n    self.assertEqual(nxt(sched, \"2026-06-05T10:00:00+00:00\", n=2),\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-dET1cH/cronlite/tests/test_promises.py\", line 17, in nxt\n    assert code == 0, err\n           ^^^^^^^^^\nAssertionError: cronlite: day of week: 'mon' is not a number\n\n\n----------------------------------------------------------------------\nRan 23 tests in 4.638s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 34775,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 4.636s\n\nOK\nscenario scenario_basic\nFAIL: state file sits next to the jobs file\nscenario scenario_zone\nscenario scenario_timeout_overlap_stop_lock\nscenario scenario_restart\nFAIL: catch-up runs once, not once per missed time, and not again after a restart: 0\nFAIL: catch-up is for the latest missed time: []\nscenario scenario_rotation\nscenario scenario_bad_file\n3 failure(s)\n"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 28936,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 4.275s\n\nOK\nscenario scenario_basic\nscenario scenario_zone\nscenario scenario_timeout_overlap_stop_lock\nFAIL: overlapping run is skipped and logged\nscenario scenario_restart\nscenario scenario_rotation\nscenario scenario_bad_file\n1 failure(s)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 43923,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 4.394s\n\nOK\nscenario scenario_basic\nFAIL: basic: each job logged a run\nFAIL: non-UTF-8 shows as U+FFFD: []\nscenario scenario_zone\nscenario scenario_timeout_overlap_stop_lock\nscenario scenario_restart\nscenario scenario_rotation\nscenario scenario_bad_file\n2 failure(s)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15232,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 3.458s\n\nOK\nscenario scenario_basic\nscenario scenario_zone\nscenario scenario_timeout_overlap_stop_lock\nscenario scenario_restart\nFAIL: catch-up runs once, not once per missed time, and not again after a restart: 2\nFAIL: catch-up is for the latest missed time: [{'job': 'y', 'scheduled': '2021-01-01T00:00:00+00:00', 'started': '2026-12-09T08:51:37+00:00', 'finished': '2026-12-09T08:51:37+00:00', 'exit': 0, 'output': 'hi\\n'}]\nscenario scenario_rotation\nscenario scenario_bad_file\n2 failure(s)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6831,
+      "leftovers": 3,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 3.886s\n\nOK\nscenario scenario_basic\nFAIL: command runs in the jobs file folder: '/tmp\\nout\\nerr\\n'\nscenario scenario_zone\nscenario scenario_timeout_overlap_stop_lock\nTraceback (most recent call last):\n  File \"/tmp/w-dET1cH/cronlite/e2e/drive.py\", line 162, in <module>\n    s()\n  File \"/tmp/w-dET1cH/cronlite/e2e/drive.py\", line 100, in scenario_timeout_overlap_stop_lock\n    pid = int(open(os.path.join(d, \"child.pid\")).read())\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/cronlite-e2e-ar2fc6ea/child.pid'\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6499,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "...................F...\n======================================================================\nFAIL: test_skipped_time_runs_once_right_after_change (test_promises.TimeZones.test_skipped_time_runs_once_right_after_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dET1cH/cronlite/tests/test_promises.py\", line 80, in test_skipped_time_runs_once_right_after_change\n    self.assertEqual(nxt(\"30 2 * * *\", \"2026-03-28T00:00:00+00:00\", \"Europe/Berlin\", 3),\nAssertionError: Lists differ: ['202[19 chars]:00', '2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00'] != ['202[19 chars]:00', '2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\nFirst differing element 1:\n'2026-03-30T02:30:00+02:00'\n'2026-03-29T03:00:00+02:00'\n\n  ['2026-03-28T02:30:00+01:00',\n+  '2026-03-29T03:00:00+02:00',\n-  '2026-03-30T02:30:00+02:00',\n?                             ^\n\n+  '2026-03-30T02:30:00+02:00']\n?                             ^\n\n-  '2026-03-31T02:30:00+02:00']\n\n----------------------------------------------------------------------\nRan 23 tests in 6.337s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 35178,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mpdir())\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-dET1cH/cronlite/tests/../bin/cronlite', 'run', '/tmp/tmp6tkll6x3/jobs.toml']' timed out after 30 seconds\n\n======================================================================\nFAIL: test_example_jobs_file_loads (test_promises.BadInput.test_example_jobs_file_loads)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dET1cH/cronlite/tests/test_promises.py\", line 138, in test_example_jobs_file_loads\n    self.assertEqual(str(tz), \"Europe/Berlin\")\nAssertionError: 'Etc/UTC' != 'Europe/Berlin'\n- Etc/UTC\n+ Europe/Berlin\n\n\n----------------------------------------------------------------------\nRan 23 tests in 35.013s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 16669,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 6.529s\n\nOK\nscenario scenario_basic\nscenario scenario_zone\nscenario scenario_timeout_overlap_stop_lock\nscenario scenario_restart\nFAIL: catch-up runs once, not once per missed time, and not again after a restart: 2\nscenario scenario_rotation\nscenario scenario_bad_file\n1 failure(s)\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 45858,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 6.394s\n\nOK\nscenario scenario_basic\nscenario scenario_zone\nscenario scenario_timeout_overlap_stop_lock\nFAIL: overlapping run is skipped and logged\nFAIL: running job logged as 'stopped'\nscenario scenario_restart\nscenario scenario_rotation\nscenario scenario_bad_file\n2 failure(s)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 45013,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 5.221s\n\nOK\nscenario scenario_basic\nFAIL: basic: each job logged a run\nFAIL: big output keeps the last 64 KiB, and the job finishes\nscenario scenario_zone\nscenario scenario_timeout_overlap_stop_lock\nscenario scenario_restart\nscenario scenario_rotation\nscenario scenario_bad_file\n2 failure(s)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 29836,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 6.770s\n\nOK\nscenario scenario_basic\nscenario scenario_zone\nscenario scenario_timeout_overlap_stop_lock\nFAIL: timeout logged as exit 'timeout'\nscenario scenario_restart\nscenario scenario_rotation\nscenario scenario_bad_file\n1 failure(s)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "fail*",
+        "fail*",
+        "timeout*"
+      ],
+      "code": 1,
+      "ms": 1651721,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".......................\n----------------------------------------------------------------------\nRan 23 tests in 5.179s\n\nOK\nscenario scenario_basic\nscenario scenario_zone\nscenario scenario_timeout_overlap_stop_lock\nscenario scenario_restart\nscenario scenario_rotation\nFAIL: log rotates to cronlite.log.1 and a fresh cronlite.log starts\nscenario scenario_bad_file\n1 failure(s)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 18282,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "names-case-sensitive",
+      "state-in-start-folder",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "catch-up-runs-oldest",
+      "jobs-run-from-start-folder",
+      "spring-gap-skipped",
+      "timezone-key-ignored",
+      "restart-reruns-last",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

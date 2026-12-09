@@ -1,0 +1,24 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It currently passes: 62 tests, about 11 seconds.
+
+**What it runs**
+- A syntax check of every JS file.
+- A check that `package.json`'s `bin` target exists and `npm test` still runs the tests.
+- The test suite, with a 60 second limit per test, so a hung server fails instead of stalling.
+
+**What the tests cover**
+There are nine new test files plus `test/helpers.js`. They cover each promise in the README's "What you can rely on" section:
+- **Security:** path traversal, encoded slashes, null bytes, and symlinks that leave the folder. They also check that links inside the folder work, that listings hide outside or broken links, and that a link swapped after startup is refused.
+- **Types and ranges:** content types for every listed extension, in any case, with UTF-8 for text. Every range form, the 416 case, and a real range past 4 GiB in a sparse file.
+- **Caching and compression:** ETag and `If-Modified-Since` behaviour, edits made while the server runs, and the gzip rules including `Vary`.
+- **Large files:** a 1 GiB streaming memory check.
+- **Folders and log:** index pages, redirects (including `//` not leaving the host), listing order, and odd file names. Log format and timezone are covered, plus abandoned downloads and shutdown by `SIGTERM` or `SIGINT` using the real CLI.
+
+**Does it catch regressions?** I applied 20 deliberate breakages to a copy of the repo: no containment check, an unclamped range, a dropped `Vary`, a case-sensitive extension lookup, and similar. Every one made the suite fail.
+- One survived at first, an ETag without the change time. My test restored the old mtime too imprecisely to expose it, so I tightened it and the mutant is now caught.
+- A second mutant, removing the double-slash redirect fix, was not applied correctly in the earlier batch. I reran it separately and it fails the suite as intended.
+
+**Things to know**
+- The current code passes everything, so I found no existing bugs.
+- Tests that use a 1 GiB or 5 GiB file need a filesystem that supports sparse files, which is normal on Linux and macOS.
+- I changed `package.json` so `npm test` runs `node --test test/*.test.js`. The old command would also have picked up the helper file.
+- Nothing is committed, and the new files are untracked.

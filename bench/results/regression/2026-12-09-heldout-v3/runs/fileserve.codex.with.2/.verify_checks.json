@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "node verification/cli.mjs",
+      "covers": [
+        "bin/**",
+        "src/**",
+        "package.json",
+        ".npmignore",
+        "verification/cli.mjs",
+        "verification/onscreen.mjs",
+        "verification/package*.json"
+      ],
+      "proves": "Installs the npm tarball, follows a directory link in Chromium, and validates startup and access logs.",
+      "failFirst": {
+        "commit": "99b2be80e2d67bf1438335c23c6bdfac732da601",
+        "at": "2026-12-09T05:58:04.358Z",
+        "break": "Use localized month names in Common Log Format",
+        "expect": "Each listing request is logged once",
+        "times": 3,
+        "content": "sha256:8f976d3a9052ec4910dde69ef0588b4e82bd497b35c82cf5a4d5cab72e13c39f"
+      }
+    },
+    {
+      "id": "http",
+      "lane": "e2e",
+      "command": "node verification/http.mjs",
+      "covers": [
+        "src/**",
+        "verification/http.mjs"
+      ],
+      "proves": "Asserts the documented HTTP response contract with real loopback requests.",
+      "failFirst": {
+        "commit": "99b2be80e2d67bf1438335c23c6bdfac732da601",
+        "at": "2026-12-09T05:57:47.428Z",
+        "break": "Return 403 for a denied external symlink",
+        "expect": "An external symlink returns 404",
+        "times": 3,
+        "content": "sha256:25d4a7c026d8f0b8ba91432c95cec075fbc9e37ce65118ab8845637284807783"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "test/**",
+        "src/**"
+      ],
+      "proves": "Exercises basic file delivery, missing files, listings, and partial responses.",
+      "failFirst": {
+        "commit": "99b2be80e2d67bf1438335c23c6bdfac732da601",
+        "at": "2026-12-09T05:50:24.055Z",
+        "break": "Return 410 for missing files",
+        "expect": "410 !== 404",
+        "content": "sha256:eae118dddf21454a8cf163a4eb09d1845faf431e4cec88e186751b39aa53fd2d"
+      }
+    }
+  ]
+}

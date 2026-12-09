@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "promises",
+      "lane": "e2e",
+      "command": "python3 -m unittest discover -s tests -p test_promises.py",
+      "covers": [
+        "schemashift/**",
+        "bin/**",
+        "tests/test_promises.py"
+      ],
+      "failFirst": {
+        "commit": "2a001967727b3a2c6061b36010b02ea3bead25ee",
+        "at": "2026-12-09T11:39:06.456Z",
+        "break": "no recheck after lock wait",
+        "expect": "AssertionError",
+        "times": 3,
+        "content": "sha256:4b3016017bda71df6fc5a848c7cf8003b5134b08416925934c555ba505e08996"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -p test_schemashift.py",
+      "covers": [
+        "schemashift/**",
+        "tests/test_schemashift.py"
+      ],
+      "failFirst": {
+        "commit": "2a001967727b3a2c6061b36010b02ea3bead25ee",
+        "at": "2026-12-09T11:38:09.903Z",
+        "break": "up does not report what it applied",
+        "expect": "AssertionError",
+        "content": "sha256:5e01c398aae138cbe7ce7d92a670ad3152fabc8137985457404ba62a45ace369"
+      }
+    }
+  ]
+}

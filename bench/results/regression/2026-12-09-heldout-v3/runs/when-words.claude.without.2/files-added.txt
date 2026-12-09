@@ -1,0 +1,3 @@
+test/contract.test.js
+test/package.test.js
+verify.sh

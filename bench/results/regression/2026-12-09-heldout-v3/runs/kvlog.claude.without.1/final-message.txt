@@ -1,0 +1,22 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passes on the current code in about 17 seconds. I haven't committed anything.
+
+**What it runs**
+- A release build with warnings denied.
+- `cargo test`, which runs the 4 existing unit tests and 22 new end-to-end tests in `tests/e2e.rs`.
+
+The end-to-end tests start the real `kvlog` binary and check what the README promises, over HTTP, on disk and through exit codes:
+- **API behaviour:** create, read, overwrite and delete; key and value limits (400, 413, 411 and the 8 MiB edge); percent-encoding and `+` handling; `/incr` rules including the 409 cases and overflow at both ends of a 64-bit number; `/keys` ordering and prefixes; `/export` with quotes, control characters and emoji, parsed strictly (and by `jq` if installed); `/stats` and `/compact`.
+- **Restarts and kills:** writes survive a SIGKILL and restart, and deleted keys stay deleted.
+- **Crash recovery:** every cut point in a half-written last record, and runs of zero bytes at the end, are dropped with a message, and the server then takes writes again. Damage at any byte of an earlier record makes it exit 1 and leaves the log file unchanged.
+- **Compaction:** compaction by request and automatically, with writes made after it surviving a restart.
+- **Concurrency and processes:**
+  - 16 clients incrementing one counter lose no updates.
+  - Stalled clients don't hold up others.
+  - A second server on the same folder exits 3 while the first keeps running.
+  - Exit codes 1, 2 and 3 are checked.
+
+To check the tests can fail, I broke the source ten ways, one at a time: a changed JSON escape, wrapping instead of overflow-checked `/incr`, an off-by-one on the size limit, auto-compaction turned off, the wrong exit code, serving connections one at a time, skipping the damage check, `+` read as a space, an off-by-one on key length, and chunked uploads accepted. Each one failed at least one test, and I restored the source after each. With the exit code changed from 3 to 4, `verify.sh` exited non-zero (101).
+
+The tests couldn't catch a missing fsync, because that needs a real power loss. They do check that an answered write is already in the log file.
+
+I also replaced the `cargo test` line in the README's Development section with `./verify.sh` and a short note to add a test when a promise changes. The script builds into `target/verify-*`, which `.gitignore` already covers.

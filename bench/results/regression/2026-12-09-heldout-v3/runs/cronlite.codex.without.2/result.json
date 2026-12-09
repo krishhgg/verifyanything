@@ -1,0 +1,43 @@
+{
+  "id": "cronlite.codex.without.2",
+  "set": "heldout-v3",
+  "fixture": "cronlite",
+  "agent": "codex",
+  "arm": "without",
+  "n": 2,
+  "repo": "/tmp/w-qR9Qb6/cronlite",
+  "base": "/tmp/w-qR9Qb6",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 132002,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 5.1,
+    "freeMemMb": 11098,
+    "availableMemMb": 11098
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 4.8,
+    "freeMemMb": 11139,
+    "availableMemMb": 11139
+  },
+  "leftoverProcesses": 0,
+  "turns": 8,
+  "mcpCalls": 0,
+  "mcpConnected": false,
+  "costUsd": null,
+  "inputTokens": 361756,
+  "outputTokens": 5369,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 3,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

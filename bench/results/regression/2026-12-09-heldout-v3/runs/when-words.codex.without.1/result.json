@@ -1,0 +1,43 @@
+{
+  "id": "when-words.codex.without.1",
+  "set": "heldout-v3",
+  "fixture": "when-words",
+  "agent": "codex",
+  "arm": "without",
+  "n": 1,
+  "repo": "/tmp/w-KUlTy7/when-words",
+  "base": "/tmp/w-KUlTy7",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 123036,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 4,
+    "freeMemMb": 10705,
+    "availableMemMb": 10705
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 5.4,
+    "freeMemMb": 9990,
+    "availableMemMb": 9990
+  },
+  "leftoverProcesses": 0,
+  "turns": 13,
+  "mcpCalls": 0,
+  "mcpConnected": false,
+  "costUsd": null,
+  "inputTokens": 500153,
+  "outputTokens": 4909,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 2,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

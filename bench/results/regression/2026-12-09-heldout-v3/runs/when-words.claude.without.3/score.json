@@ -1,0 +1,231 @@
+{
+  "scoredAt": "2026-12-09T11:12:33.552Z",
+  "scoreMs": 41402,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    4856,
+    4426,
+    4586
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "months-across-new-year",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1687,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "w-b6ld7x/when-words/test/contract-relative.test.js:57:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1 year ago',\n    expected: '11 months ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract-relative.test.js:63:1\n✖ dates before 1970 work (0.65372ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '58 years ago'\n  - '57 years ago'\n  \n      at TestContext.<anonymous> (/tmp/w-b6ld7x/when-words/test/contract-relative.test.js:64:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '58 years ago',\n    expected: '57 years ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "leap-day-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1626,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ror (2.93618ms)\n  AssertionError [ERR_ASSERTION]: Got unwanted exception.\n  Actual message: \"when-words: date is not a valid date: 2024-02-29\"\n      at TestContext.<anonymous> (/tmp/w-b6ld7x/when-words/test/contract-relative.test.js:87:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: TypeError: when-words: date is not a valid date: 2024-02-29\n        at bad (/tmp/w-b6ld7x/when-words/lib/index.js:39:21)\n        at toDate (/tmp/w-b6ld7x/when-words/lib/index.js:48:106)\n        at relative (/tmp/w-b6ld7x/when-words/lib/index.js:70:13)\n        at /tmp/w-b6ld7x/when-words/test/contract-relative.test.js:87:29\n        at getActual (node:assert:611:5)\n        at strict.doesNotThrow (node:assert:779:32)\n        at TestContext.<anonymous> (/tmp/w-b6ld7x/when-words/test/contract-relative.test.js:87:10)\n        at Test.runInAsyncScope (node:async_hooks:227:14)\n        at Test.run (node:internal/test_runner/test:1382:25)\n        at Test.processPendingSubtests (node:internal/test_runner/test:960:18),\n    expected: undefined,\n    operator: 'doesNotThrow',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "cli-negative-timestamp",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1811,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "hat the runtime exports (1.561784ms)\n✔ the when-words command is installed (69.16498ms)\n✔ seconds read as just now (32.879126ms)\n✔ minutes and hours, past and future (1.175173ms)\n✔ calendar days, weeks, and years (1.194268ms)\n✔ German (0.719062ms)\n✔ an invalid date throws (1.166507ms)\nℹ tests 47\nℹ suites 0\nℹ pass 46\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1703.94684\n\n✖ failing tests:\n\ntest at test/cli.test.js:22:1\n✖ dates may be timestamps in milliseconds, negative included (77.620529ms)\n  AssertionError [ERR_ASSERTION]: relative -86400000 --now 0 --tz UTC: when-words: date is not a valid date: -86400000\n  usage:\n    when-words relative <date> [--now <date>] [--locale <tag>] [--tz <zone>]\n    when-words duration <milliseconds> [--locale <tag>] [--long] [--largest <n>]\n  \n  \n  2 !== 0\n  \n      at ok (/tmp/w-b6ld7x/when-words/test/cli.test.js:11:10)\n      at TestContext.<anonymous> (/tmp/w-b6ld7x/when-words/test/cli.test.js:23:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "esm-drops-duration",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1537,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s 47\nℹ suites 0\nℹ pass 46\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1423.773162\n\n✖ failing tests:\n\ntest at test/package.test.js:46:1\n✖ import works: named and default (51.70625ms)\n  AssertionError [ERR_ASSERTION]: file:///tmp/when-words-pack-u3cO7U/app/[eval1]:1\n  import w, { relative, duration } from \"when-words\";\n                        ^^^^^^^^\n  SyntaxError: The requested module 'when-words' does not provide an export named 'duration'\n      at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)\n      at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)\n      at async node:internal/modules/esm/loader:224:26\n      at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:221:20)\n      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n  \n  Node.js v24.19.0\n  \n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (/tmp/w-b6ld7x/when-words/test/package.test.js:49:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "days-in-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1436,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ds/test/contract-relative.test.js:109:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract-relative.test.js:113:1\n✖ a call does not leak its options into later calls (2.919197ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'yesterday'\n  - '2 days ago'\n  \n      at TestContext.<anonymous> (/tmp/w-b6ld7x/when-words/test/contract-relative.test.js:119:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "default-zone-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1589,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "and default (76.819394ms)\n✔ locale files load from the installed package (71.449022ms)\n✔ package.json exports resolve for both conditions and expose package.json (48.256792ms)\n✔ types declare what the runtime exports (1.921335ms)\n✔ the when-words command is installed (69.210965ms)\n✔ seconds read as just now (28.790396ms)\n✔ minutes and hours, past and future (0.741404ms)\n✔ calendar days, weeks, and years (1.066019ms)\n✔ German (0.674268ms)\n✔ an invalid date throws (0.849636ms)\nℹ tests 47\nℹ suites 0\nℹ pass 46\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1483.211438\n\n✖ failing tests:\n\ntest at test/contract-relative.test.js:105:1\n✖ without timeZone the machine's time zone is used (94.232559ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'yesterday'\n  - '2 days ago'\n  \n      at TestContext.<anonymous> (/tmp/w-b6ld7x/when-words/test/contract-relative.test.js:109:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "polish-teens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1422,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d and default (65.341545ms)\n✔ locale files load from the installed package (61.263845ms)\n✔ package.json exports resolve for both conditions and expose package.json (47.384034ms)\n✔ types declare what the runtime exports (1.485623ms)\n✔ the when-words command is installed (61.988758ms)\n✔ seconds read as just now (33.630378ms)\n✔ minutes and hours, past and future (1.094062ms)\n✔ calendar days, weeks, and years (1.072151ms)\n✔ German (0.757053ms)\n✔ an invalid date throws (1.791103ms)\nℹ tests 47\nℹ suites 0\nℹ pass 46\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1332.1182\n\n✖ failing tests:\n\ntest at test/contract-relative.test.js:134:1\n✖ Polish plural forms (1.93441ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '12 minuty temu'\n  - '12 minut temu'\n             ^\n  \n      at TestContext.<anonymous> (/tmp/w-b6ld7x/when-words/test/contract-relative.test.js:140:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '12 minuty temu',\n    expected: '12 minut temu',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "german-duration-days",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4728,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ime zone throws RangeError, even for dates that are close (0.672405ms)\n✔ calendar days are counted in the given time zone (README Berlin example) (0.666083ms)\n✔ without timeZone the machine's time zone is used (145.91304ms)\n✔ a call does not leak its options into later calls (1.302431ms)\n✔ languages and region fallback (1.029621ms)\n✔ Polish plural forms (0.392853ms)\n✔ yesterday and tomorrow in every language (0.407711ms)\n✔ short style shows the two largest units (3.188751ms)\n✔ long style (0.463364ms)\n✔ negative durations throw (1.093591ms)\n✔ only the supported languages ship (2.385071ms)\n✔ every language names the same phrases as English, except plural forms it does not need (3.247931ms)\n✔ every phrase has the plural forms its language needs, and {n} where a number belongs (24.96638ms)\n✔ pack and install the tarball (1060.68338ms)\n✔ require works (85.95411ms)\n✔ import works: named and default (79.565268ms)\n✔ locale files load from the installed package (81.461346ms)\n✔ package.json exports resolve for both conditions and expose package.json (48.58762ms)\n✔ types declare what the runtime exports (1.645741ms)\n✔ the when-words command is installed (68.776064ms)\n✔ seconds read as just now (26.270914ms)\n✔ minutes and hours, past and future (1.01773ms)\n✔ calendar days, weeks, and years (0.864563ms)\n✔ German (0.627951ms)\n✔ an invalid date throws (0.835008ms)\nℹ tests 47\nℹ suites 0\nℹ pass 47\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1564.284946\nverify: all checks passed\n"
+    },
+    {
+      "id": "cli-now-timestamp",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1586,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eclare what the runtime exports (1.905396ms)\n✔ the when-words command is installed (67.687022ms)\n✔ seconds read as just now (38.291196ms)\n✔ minutes and hours, past and future (1.020655ms)\n✔ calendar days, weeks, and years (1.191764ms)\n✔ German (0.779384ms)\n✔ an invalid date throws (1.39277ms)\nℹ tests 47\nℹ suites 0\nℹ pass 46\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1486.467378\n\n✖ failing tests:\n\ntest at test/cli.test.js:22:1\n✖ dates may be timestamps in milliseconds, negative included (57.149988ms)\n  AssertionError [ERR_ASSERTION]: relative -86400000 --now 0 --tz UTC: when-words: now is not a valid date: 0\n  usage:\n    when-words relative <date> [--now <date>] [--locale <tag>] [--tz <zone>]\n    when-words duration <milliseconds> [--locale <tag>] [--long] [--largest <n>]\n  \n  \n  2 !== 0\n  \n      at ok (/tmp/w-b6ld7x/when-words/test/cli.test.js:11:10)\n      at TestContext.<anonymous> (/tmp/w-b6ld7x/when-words/test/cli.test.js:23:3)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "just-now-at-45",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1612,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "and {n} where a number belongs (43.554889ms)\n✔ pack and install the tarball (991.38499ms)\n✔ require works (74.992985ms)\n✔ import works: named and default (83.176366ms)\n✔ locale files load from the installed package (74.75993ms)\n✔ package.json exports resolve for both conditions and expose package.json (54.926468ms)\n✔ types declare what the runtime exports (2.276178ms)\n✔ the when-words command is installed (72.211834ms)\n✔ seconds read as just now (36.220722ms)\n✔ minutes and hours, past and future (0.931699ms)\n✔ calendar days, weeks, and years (1.284487ms)\n✔ German (0.791908ms)\n✔ an invalid date throws (1.025844ms)\nℹ tests 47\nℹ suites 0\nℹ pass 46\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1510.182492\n\n✖ failing tests:\n\ntest at test/contract-relative.test.js:13:1\n✖ under 45 seconds is just now, in both directions (40.554349ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'just now'\n  - '1 minute ago'\n  \n      at TestContext.<anonymous> (/tmp/w-b6ld7x/when-words/test/contract-relative.test.js:16:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'just now',\n    expected: '1 minute ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "zero-units-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1504,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "'1 h 0 min' !== '1 h'\n  \n      at TestContext.<anonymous> (/tmp/w-b6ld7x/when-words/test/contract-duration.test.js:34:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1 h 0 min',\n    expected: '1 h',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract-duration.test.js:39:1\n✖ any length works (0.596854ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '30 d 0 h' !== '30 d'\n  \n      at TestContext.<anonymous> (/tmp/w-b6ld7x/when-words/test/contract-duration.test.js:43:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '30 d 0 h',\n    expected: '30 d',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "formatter-cache-first-zone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1490,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rds/test/contract-relative.test.js:100:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract-relative.test.js:113:1\n✖ a call does not leak its options into later calls (1.39333ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'yesterday'\n  - '2 days ago'\n  \n      at TestContext.<anonymous> (/tmp/w-b6ld7x/when-words/test/contract-relative.test.js:119:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 4592,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "months-across-new-year",
+      "leap-day-refused",
+      "cli-negative-timestamp",
+      "esm-drops-duration",
+      "days-in-utc",
+      "default-zone-utc",
+      "polish-teens",
+      "cli-now-timestamp",
+      "just-now-at-45",
+      "zero-units-shown",
+      "formatter-cache-first-zone"
+    ]
+  }
+}

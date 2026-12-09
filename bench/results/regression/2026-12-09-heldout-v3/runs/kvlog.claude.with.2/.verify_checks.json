@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "promises",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release && python3 e2e/promises.py'",
+      "covers": [
+        "src/**"
+      ],
+      "failFirst": {
+        "commit": "5817d2fc1c247e2ea588b1b61b94616a187e11d8",
+        "at": "2026-12-09T10:48:07.180Z",
+        "break": "writes after compaction go to the replaced log",
+        "expect": "(FAIL|ERROR): test_manual_compact",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test",
+      "covers": [
+        "src/**"
+      ]
+    }
+  ]
+}

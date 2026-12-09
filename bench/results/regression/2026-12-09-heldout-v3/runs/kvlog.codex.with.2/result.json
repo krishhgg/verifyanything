@@ -1,0 +1,56 @@
+{
+  "id": "kvlog.codex.with.2",
+  "set": "heldout-v3",
+  "fixture": "kvlog",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-IOBT2l/kvlog",
+  "base": "/tmp/w-IOBT2l",
+  "pathPrefix": "/tmp/w-IOBT2l/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 422648,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 6,
+    "freeMemMb": 10430,
+    "availableMemMb": 10430
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 14,
+    "freeMemMb": 10713,
+    "availableMemMb": 10713
+  },
+  "leftoverProcesses": 0,
+  "turns": 28,
+  "mcpCalls": 0,
+  "mcpConnected": true,
+  "costUsd": null,
+  "inputTokens": 2464200,
+  "outputTokens": 13961,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "http",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --locked --release && python3 tests/verify_http.py'",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --locked",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

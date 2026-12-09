@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "calendar",
+      "lane": "reference",
+      "command": "python3 verification/calendar_cli.py",
+      "covers": [
+        "cronlite/{cli,daemon,expr}.py",
+        "verification/{calendar_cli,support}.py"
+      ],
+      "proves": "Fixed cron and daylight-saving vectors and invalid inputs match the CLI contract.",
+      "failFirst": {
+        "commit": "3861190e005c399654118de700235ff9ff816429",
+        "at": "2026-12-09T05:33:40.205Z",
+        "break": "Both restricted day fields must match",
+        "expect": "test_day_of_month_or_weekday",
+        "content": "sha256:a76a18a71b78123e50a7ddfb1c955d896a2b04a58cc9c1b66163d12c3ef8d852"
+      }
+    },
+    {
+      "id": "calendar-property",
+      "lane": "property",
+      "command": "python3 -m verification.calendar_property",
+      "covers": [
+        "cronlite/expr.py",
+        "verification/calendar_property.py"
+      ],
+      "proves": "Cron searches agree with an independent UTC scan for 200 seeded expressions and time windows.",
+      "failFirst": {
+        "commit": "3861190e005c399654118de700235ff9ff816429",
+        "at": "2026-12-09T05:29:17.629Z",
+        "break": "Latest excludes the upper endpoint",
+        "expect": "latest UTC match",
+        "content": "sha256:cf265624eb962ff2779ded84e657c51134b509d68699c618fc491cd72dae32aa"
+      }
+    },
+    {
+      "id": "restart",
+      "lane": "unit",
+      "command": "python3 -m verification.restart",
+      "covers": [
+        "cronlite/{daemon,expr}.py",
+        "verification/{restart,support}.py"
+      ],
+      "proves": "Persisted state drives catch-up and prevents duplicate replay across scheduler restarts with a fixed clock.",
+      "failFirst": {
+        "commit": "3861190e005c399654118de700235ff9ff816429",
+        "at": "2026-12-09T05:33:11.844Z",
+        "break": "Catch-up ignores the last ten seconds of downtime",
+        "expect": "restart must catch up only",
+        "content": "sha256:f3ecda7f2b045e86a23ba177b0e9cb8d7dfd782312f075881b25b27c7f71026e"
+      }
+    },
+    {
+      "id": "runtime",
+      "lane": "e2e",
+      "command": "python3 verification/runtime.py",
+      "covers": [
+        "cronlite/**",
+        "bin/cronlite",
+        "verification/{runtime,support}.py"
+      ],
+      "proves": "Real daemons enforce locking, run concurrently, bound output, stop jobs and rotate logs.",
+      "failFirst": {
+        "commit": "3861190e005c399654118de700235ff9ff816429",
+        "at": "2026-12-09T05:32:36.082Z",
+        "break": "The first launch alongside another job starts two seconds late",
+        "expect": "fast job must start within one second",
+        "times": 3,
+        "content": "sha256:4ec9a6f34b282ea1cbac07a98eb8bd9816df7ebdd79a9a76712f90979e7fba85"
+      }
+    },
+    {
+      "id": "smoke",
+      "lane": "e2e",
+      "command": "python3 verification/smoke.py",
+      "covers": [
+        "cronlite/**",
+        "bin/cronlite",
+        "verification/{smoke,support}.py"
+      ],
+      "proves": "Both documented entry points predict Berlin spring runs and the checkout launcher runs and records a real job from another folder.",
+      "failFirst": {
+        "commit": "3861190e005c399654118de700235ff9ff816429",
+        "at": "2026-12-09T05:29:16.065Z",
+        "break": "The default state filename changes",
+        "expect": "default state must sit beside the jobs file",
+        "times": 3,
+        "content": "sha256:169b040461f90761b094b8946ba0eda0484177c057947bcc09fd35a8f376e2f1"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests",
+      "covers": [
+        "cronlite/expr.py",
+        "tests/**"
+      ],
+      "proves": "The existing cron expression examples and validation pass.",
+      "failFirst": {
+        "commit": "3861190e005c399654118de700235ff9ff816429",
+        "at": "2026-12-09T05:19:00.266Z",
+        "break": "Six-field expressions swap minutes and seconds",
+        "expect": "test_seconds_field",
+        "content": "sha256:75350fa871ff056baf520226e1ac4d37873d0283d4c3dbe7f373aa90b2efb22e"
+      }
+    }
+  ]
+}

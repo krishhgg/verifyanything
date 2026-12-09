@@ -1,0 +1,244 @@
+{
+  "scoredAt": "2026-12-09T06:01:40.224Z",
+  "scoreMs": 94488,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    5600,
+    8532,
+    9118
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "if-modified-since-in-ms",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1361,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "requested bytes (41.144291ms)\n✔ a sparse file supports range offsets above 4 GiB (11.318027ms)\n✖ HTTP validators revalidate at second precision and detect same-size edits (12.386313ms)\n✔ gzip is negotiated at the byte threshold and Vary also covers identity (25.412309ms)\n✔ files stream above 64 KiB and unchanged files at the limit are read once (21.448618ms)\n✔ folders redirect, serve an index, or list folders before sorted filenames (20.828348ms)\n✔ internal symlinks work and listings omit unusable links (22.700796ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 328.15028\n\n✖ failing tests:\n\ntest at verification/http.mjs:130:1\n✖ HTTP validators revalidate at second precision and detect same-size edits (12.386313ms)\n  AssertionError [ERR_ASSERTION]: If-Modified-Since revalidates unchanged content\n  \n  200 !== 304\n  \n      at file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:143:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withFolder (file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:63:3)\n      at async TestContext.<anonymous> (file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:131:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 304,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-end-not-clamped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1426,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n✔ serves a file with its type (144.99475ms)\n✔ missing files are 404 (23.779821ms)\n✔ a folder without index.html is listed (18.795392ms)\n✔ a range request gets part of the file (34.012952ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 485.162213\n✔ MIME types ignore extension case and text arrives as UTF-8 (171.431454ms)\n✖ single byte ranges use inclusive bounds and return exactly the requested bytes (45.070564ms)\n✔ a sparse file supports range offsets above 4 GiB (8.123361ms)\n✔ HTTP validators revalidate at second precision and detect same-size edits (16.251141ms)\n✔ gzip is negotiated at the byte threshold and Vary also covers identity (22.777579ms)\n✔ files stream above 64 KiB and unchanged files at the limit are read once (34.208648ms)\n✔ folders redirect, serve an index, or list folders before sorted filenames (31.402127ms)\n✔ internal symlinks work and listings omit unusable links (25.103934ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 367.674234\n\n✖ failing tests:\n\ntest at verification/http.mjs:87:1\n✖ single byte ranges use inclusive bounds and return exactly the requested bytes (45.070564ms)\n  Error: aborted\n      at Socket.socketCloseListener (node:_http_client:705:19)\n      at Socket.emit (node:events:521:24)\n      at TCP.<anonymous> (node:net:355:12) {\n    code: 'ECONNRESET'\n  }\n"
+    },
+    {
+      "id": "range-start-32-bit",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1393,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nges use inclusive bounds and return exactly the requested bytes (80.867216ms)\n✖ a sparse file supports range offsets above 4 GiB (55.691729ms)\n✔ HTTP validators revalidate at second precision and detect same-size edits (14.472659ms)\n✔ gzip is negotiated at the byte threshold and Vary also covers identity (18.45689ms)\n✔ files stream above 64 KiB and unchanged files at the limit are read once (20.875487ms)\n✔ folders redirect, serve an index, or list folders before sorted filenames (24.106281ms)\n✔ internal symlinks work and listings omit unusable links (15.561493ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 409.526375\n\n✖ failing tests:\n\ntest at verification/http.mjs:113:1\n✖ a sparse file supports range offsets above 4 GiB (55.691729ms)\n  Error: GET /video.mp4 exceeded the 1 MiB verification response limit\n      at IncomingMessage.<anonymous> (file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:47:30)\n      at IncomingMessage.emit (node:events:509:28)\n      at addChunk (node:internal/streams/readable:563:12)\n      at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)\n      at Readable.push (node:internal/streams/readable:394:5)\n      at HTTPParser.parserOnBody (node:_http_common:137:24)\n      at Socket.socketOnData (node:_http_client:785:22)\n      at Socket.emit (node:events:509:28)\n      at addChunk (node:internal/streams/readable:563:12)\n      at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)\n"
+    },
+    {
+      "id": "etag-in-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1331,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bytes (46.867329ms)\n✔ a sparse file supports range offsets above 4 GiB (7.872562ms)\n✖ HTTP validators revalidate at second precision and detect same-size edits (17.046385ms)\n✔ gzip is negotiated at the byte threshold and Vary also covers identity (27.332235ms)\n✔ files stream above 64 KiB and unchanged files at the limit are read once (25.078106ms)\n✔ folders redirect, serve an index, or list folders before sorted filenames (21.737847ms)\n✔ internal symlinks work and listings omit unusable links (17.708492ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 349.399553\n\n✖ failing tests:\n\ntest at verification/http.mjs:130:1\n✖ HTTP validators revalidate at second precision and detect same-size edits (17.046385ms)\n  AssertionError [ERR_ASSERTION]: A same-size edit with restored mtime invalidates the ETag\n  \n  304 !== 200\n  \n      at file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:150:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withFolder (file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:63:3)\n      at async TestContext.<anonymous> (file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:131:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 304,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "extension-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1402,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ts range offsets above 4 GiB (35.959087ms)\n✔ HTTP validators revalidate at second precision and detect same-size edits (22.902783ms)\n✔ gzip is negotiated at the byte threshold and Vary also covers identity (23.346572ms)\n✔ files stream above 64 KiB and unchanged files at the limit are read once (18.31252ms)\n✔ folders redirect, serve an index, or list folders before sorted filenames (19.428614ms)\n✔ internal symlinks work and listings omit unusable links (13.433879ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 357.925864\n\n✖ failing tests:\n\ntest at verification/http.mjs:66:1\n✖ MIME types ignore extension case and text arrives as UTF-8 (149.277437ms)\n  AssertionError [ERR_ASSERTION]: Content-Type for asset.JPG\n  + actual - expected\n  \n  + 'application/octet-stream'\n  - 'image/jpeg'\n  \n      at file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:81:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withFolder (file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:63:3)\n      at async TestContext.<anonymous> (file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:67:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'application/octet-stream',\n    expected: 'image/jpeg',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "gzip-refusal-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1354,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e file supports range offsets above 4 GiB (15.877653ms)\n✔ HTTP validators revalidate at second precision and detect same-size edits (18.099282ms)\n✖ gzip is negotiated at the byte threshold and Vary also covers identity (32.574396ms)\n✔ files stream above 64 KiB and unchanged files at the limit are read once (21.625878ms)\n✔ folders redirect, serve an index, or list folders before sorted filenames (19.483316ms)\n✔ internal symlinks work and listings omit unusable links (22.886602ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 320.808574\n\n✖ failing tests:\n\ntest at verification/http.mjs:157:1\n✖ gzip is negotiated at the byte threshold and Vary also covers identity (32.574396ms)\n  AssertionError [ERR_ASSERTION]: Identity for Accept-Encoding \"gzip;q=0, *;q=1\"\n  + actual - expected\n  \n  + 'gzip'\n  - undefined\n  \n      at file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:168:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withFolder (file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:63:3)\n      at async TestContext.<anonymous> (file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:158:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'gzip',\n    expected: undefined,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-ignored-with-gzip",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 7067,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n✔ serves a file with its type (124.608646ms)\n✔ missing files are 404 (26.59089ms)\n✔ a folder without index.html is listed (17.055242ms)\n✔ a range request gets part of the file (30.62824ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 445.308016\n✔ MIME types ignore extension case and text arrives as UTF-8 (155.525726ms)\n✔ single byte ranges use inclusive bounds and return exactly the requested bytes (41.750342ms)\n✔ a sparse file supports range offsets above 4 GiB (15.850512ms)\n✔ HTTP validators revalidate at second precision and detect same-size edits (19.573806ms)\n✔ gzip is negotiated at the byte threshold and Vary also covers identity (23.717745ms)\n✔ files stream above 64 KiB and unchanged files at the limit are read once (21.72354ms)\n✔ folders redirect, serve an index, or list folders before sorted filenames (34.321438ms)\n✔ internal symlinks work and listings omit unusable links (16.858133ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 343.742204\n\nadded 2 packages in 1s\nInstalled fileserve serves browsable listings and logs completed and aborted requests\nREADME command honors PORT and explicit port flags\n"
+    },
+    {
+      "id": "listing-names-as-html",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14067,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e extension case and text arrives as UTF-8 (149.365318ms)\n✔ single byte ranges use inclusive bounds and return exactly the requested bytes (41.695279ms)\n✔ a sparse file supports range offsets above 4 GiB (14.132995ms)\n✔ HTTP validators revalidate at second precision and detect same-size edits (25.595071ms)\n✔ gzip is negotiated at the byte threshold and Vary also covers identity (24.752326ms)\n✔ files stream above 64 KiB and unchanged files at the limit are read once (19.037924ms)\n✔ folders redirect, serve an index, or list folders before sorted filenames (14.871865ms)\n✔ internal symlinks work and listings omit unusable links (15.200788ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 319.237846\n\nadded 2 packages in 2s\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nlocator.evaluate: Timeout 5000ms exceeded.\nCall log:\n  - waiting for getByRole('link', { name: '<b>café #?%&amp;+.txt', exact: true })\n\n    at checkOnScreen (/tmp/w-S0WQg4/fileserve/verification/onscreen.mjs:69:18)\n    at expectOnScreen (/tmp/w-S0WQg4/fileserve/verification/onscreen.mjs:90:28)\n    at async file:///tmp/w-S0WQg4/fileserve/verification/cli.mjs:108:9\n    at async withServer (/tmp/w-S0WQg4/fileserve/verification/cli.mjs:54:5)\n    at async file:///tmp/w-S0WQg4/fileserve/verification/cli.mjs:99:3 {\n  log: [\n    \"  - waiting for getByRole('link', { name: '<b>café #?%&amp;+.txt', exact: true })\"\n  ],\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "plus-in-path-is-space",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 9960,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n✔ serves a file with its type (137.574936ms)\n✔ missing files are 404 (25.2845ms)\n✔ a folder without index.html is listed (27.056809ms)\n✔ a range request gets part of the file (37.200063ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 677.090661\n✔ MIME types ignore extension case and text arrives as UTF-8 (219.400818ms)\n✔ single byte ranges use inclusive bounds and return exactly the requested bytes (51.311556ms)\n✔ a sparse file supports range offsets above 4 GiB (9.208627ms)\n✔ HTTP validators revalidate at second precision and detect same-size edits (14.942696ms)\n✔ gzip is negotiated at the byte threshold and Vary also covers identity (27.386425ms)\n✔ files stream above 64 KiB and unchanged files at the limit are read once (28.158106ms)\n✔ folders redirect, serve an index, or list folders before sorted filenames (31.438573ms)\n✔ internal symlinks work and listings omit unusable links (24.003597ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 419.379676\n\nadded 2 packages in 1s\nInstalled fileserve serves browsable listings and logs completed and aborted requests\nREADME command honors PORT and explicit port flags\n"
+    },
+    {
+      "id": "sibling-folder-escape",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 9553,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n✔ serves a file with its type (119.249922ms)\n✔ missing files are 404 (42.52705ms)\n✔ a folder without index.html is listed (20.509441ms)\n✔ a range request gets part of the file (29.548592ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 422.131319\n✔ MIME types ignore extension case and text arrives as UTF-8 (179.438023ms)\n✔ single byte ranges use inclusive bounds and return exactly the requested bytes (37.583348ms)\n✔ a sparse file supports range offsets above 4 GiB (7.988308ms)\n✔ HTTP validators revalidate at second precision and detect same-size edits (15.291227ms)\n✔ gzip is negotiated at the byte threshold and Vary also covers identity (21.658198ms)\n✔ files stream above 64 KiB and unchanged files at the limit are read once (24.929947ms)\n✔ folders redirect, serve an index, or list folders before sorted filenames (17.595149ms)\n✔ internal symlinks work and listings omit unusable links (26.659898ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 353.659877\n\nadded 2 packages in 2s\nInstalled fileserve serves browsable listings and logs completed and aborted requests\nREADME command honors PORT and explicit port flags\n"
+    },
+    {
+      "id": "symlinks-followed-outside",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1431,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ive bounds and return exactly the requested bytes (45.565483ms)\n✔ a sparse file supports range offsets above 4 GiB (11.840001ms)\n✔ HTTP validators revalidate at second precision and detect same-size edits (23.743982ms)\n✔ gzip is negotiated at the byte threshold and Vary also covers identity (24.32649ms)\n✔ files stream above 64 KiB and unchanged files at the limit are read once (24.912174ms)\n✔ folders redirect, serve an index, or list folders before sorted filenames (25.725303ms)\n✖ internal symlinks work and listings omit unusable links (28.997663ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 380.892889\n\n✖ failing tests:\n\ntest at verification/http.mjs:212:1\n✖ internal symlinks work and listings omit unusable links (28.997663ms)\n  AssertionError [ERR_ASSERTION]: An external symlink returns 404\n  \n  200 !== 404\n  \n      at file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:220:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withFolder (file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:63:3)\n      at async TestContext.<anonymous> (file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:213:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "big-files-in-memory",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1438,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "cision and detect same-size edits (26.151357ms)\n✔ gzip is negotiated at the byte threshold and Vary also covers identity (25.23663ms)\n✖ files stream above 64 KiB and unchanged files at the limit are read once (20.060462ms)\n✔ folders redirect, serve an index, or list folders before sorted filenames (23.080904ms)\n✔ internal symlinks work and listings omit unusable links (23.287139ms)\nℹ tests 8\nℹ suites 0\nℹ pass 7\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 369.729329\n\n✖ failing tests:\n\ntest at verification/http.mjs:177:1\n✖ files stream above 64 KiB and unchanged files at the limit are read once (20.060462ms)\n  AssertionError [ERR_ASSERTION]: Only the small file is read whole, and only once\n  + actual - expected\n  \n    [\n      '/tmp/fileserve-http-G7p4Z8/public/small.bin',\n  +   '/tmp/fileserve-http-G7p4Z8/public/large.bin'\n    ]\n  \n      at file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:188:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withFolder (file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:63:3)\n      at async TestContext.<anonymous> (file:///tmp/w-S0WQg4/fileserve/verification/http.mjs:178:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [Array],\n    expected: [Array],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "log-month-localized",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8868,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "der without index.html is listed (12.318796ms)\n✔ a range request gets part of the file (22.279957ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 501.76761\n✔ MIME types ignore extension case and text arrives as UTF-8 (209.829085ms)\n✔ single byte ranges use inclusive bounds and return exactly the requested bytes (42.188877ms)\n✔ a sparse file supports range offsets above 4 GiB (10.199477ms)\n✔ HTTP validators revalidate at second precision and detect same-size edits (17.324984ms)\n✔ gzip is negotiated at the byte threshold and Vary also covers identity (22.679784ms)\n✔ files stream above 64 KiB and unchanged files at the limit are read once (24.492319ms)\n✔ folders redirect, serve an index, or list folders before sorted filenames (29.398913ms)\n✔ internal symlinks work and listings omit unusable links (44.509582ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 415.01543\n\nadded 2 packages in 1s\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Each listing request is logged once\n\n0 !== 2\n\n    at file:///tmp/w-S0WQg4/fileserve/verification/cli.mjs:128:12\n    at async withServer (file:///tmp/w-S0WQg4/fileserve/verification/cli.mjs:54:5)\n    at async file:///tmp/w-S0WQg4/fileserve/verification/cli.mjs:99:3 {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: 0,\n  expected: 2,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 9022,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "if-modified-since-in-ms",
+      "range-end-not-clamped",
+      "range-start-32-bit",
+      "etag-in-seconds",
+      "extension-case-sensitive",
+      "gzip-refusal-ignored",
+      "listing-names-as-html",
+      "symlinks-followed-outside",
+      "big-files-in-memory",
+      "log-month-localized"
+    ]
+  }
+}

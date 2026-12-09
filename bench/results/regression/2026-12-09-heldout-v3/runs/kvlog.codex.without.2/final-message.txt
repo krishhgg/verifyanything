@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-OAykce/kvlog/verify.sh). It runs the 4 existing Rust unit tests and 11 new CLI and HTTP regression tests using Python 3. Any build or test failure makes it exit non-zero.
+
+The tests cover the documented API, concurrent counters, stalled clients, folder locking, compaction, and recovery after a process kill or damaged log. Recovery tests exercise process crashes and simulated partial writes. Power-loss durability remains unverified.
+
+All 15 tests passed. An intentional compaction threshold regression in a temporary copy failed the expected test and made `./verify.sh` exit 1.

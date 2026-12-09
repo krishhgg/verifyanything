@@ -1,0 +1,3 @@
+verification/package.cjs
+verification/types.mts
+verify.sh

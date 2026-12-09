@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-g3QNLs/kvlog/verify.sh) runs all 4 Rust unit tests and 12 checks against the release binary. It runs both suites and exits nonzero if either fails. I verified that behavior with intentional failures in each suite, then ran the restored gate twice successfully.
+
+The checks cover the HTTP API, restart durability, log recovery, compaction, concurrent counters, and folder locking. Each of the 29 behaviors in the [promise table](/tmp/w-g3QNLs/kvlog/.verify/PROMISES.md) has a check that caught an intentional regression.
+
+The [evidence report](/tmp/w-g3QNLs/kvlog/.verify/runs/20261209-053018-a41b/REPORT.md) records the results. Durability testing covers process kills and Linux sync failures. Physical power loss and exhaustive thread schedules remain unverified.

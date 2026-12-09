@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-nIxTs8/schemashift/verify.sh). It runs 16 tests and one known-bug reproduction without third-party Python packages. The checks cover both CLI entry points, SQLite rollback and migration history, concurrent deploys, and SQL parsing.
+
+The full gate passed twice in about six seconds per run. It exited `1` on all three runs with a deliberate regression that made `up --to` ignore its target. The [promise table](/tmp/w-nIxTs8/schemashift/.verify/PROMISES.md) records 25 behaviors tested against deliberate regressions and one existing parser bug.
+
+The bug occurs when `-- migrate:down` appears inside a multiline backtick-quoted identifier. The gate checks for the exact SQLite error so a fix or a changed failure gets surfaced. [Verification evidence](/tmp/w-nIxTs8/schemashift/.verify/runs/20261209-063900-e056/REPORT.md) records the limits, including crash recovery and the full 30-second lock expiration.

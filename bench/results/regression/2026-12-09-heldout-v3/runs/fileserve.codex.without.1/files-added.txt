@@ -1,0 +1,3 @@
+test/cli.test.js
+test/log.test.js
+verify.sh

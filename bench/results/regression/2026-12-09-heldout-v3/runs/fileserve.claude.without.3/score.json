@@ -1,0 +1,250 @@
+{
+  "scoredAt": "2026-12-09T12:19:50.132Z",
+  "scoreMs": 566317,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    7284,
+    7243,
+    7191
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "if-modified-since-in-ms",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7146,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ")\n  AssertionError [ERR_ASSERTION]: a.txt\n  \n  200 !== 304\n  \n      at /tmp/w-aA9XNV/fileserve/test/ranges-cache.test.js:143:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-aA9XNV/fileserve/test/helpers.js:26:5)\n      at async TestContext.<anonymous> (/tmp/w-aA9XNV/fileserve/test/ranges-cache.test.js:125:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 304,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/ranges-cache.test.js:152:1\n✖ caching: If-Modified-Since works to the second, as HTTP dates do (6.321768ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 304\n  \n      at /tmp/w-aA9XNV/fileserve/test/ranges-cache.test.js:163:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-aA9XNV/fileserve/test/helpers.js:26:5)\n      at async TestContext.<anonymous> (/tmp/w-aA9XNV/fileserve/test/ranges-cache.test.js:153:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 304,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-end-not-clamped",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout*",
+        "timeout*",
+        "timeout*"
+      ],
+      "code": null,
+      "ms": 120021,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "cal machine can connect (127.0.0.1) (65.106509ms)\n✔ cli: an unknown option exits 2, a missing or non-folder path exits 1 (167.843638ms)\n\nInterrupted while running:\n\n⚠ test/ranges-cache.test.js (test/ranges-cache.test.js:1:1)\n⚠ test/security.test.js (test/security.test.js:1:1)\n⚠ test/server.test.js (test/server.test.js:1:1)\n✖ test/ranges-cache.test.js (119426.13866ms)\n✔ paths that climb out of the folder get 404 and never the secret (100.820744ms)\n✔ a NUL byte in the path is 404, and a bad escape is 400 (10.23988ms)\n✔ a symbolic link that points outside the folder is 404, whether to a file or a folder (13.734809ms)\n✔ a link to a sibling folder whose name starts with the served folder's name is still outside (4.199203ms)\n✔ a folder index.html that links outside is not served (5.34541ms)\n✔ symbolic links that stay inside the folder work, for files and folders (13.358206ms)\n✔ a listing leaves out links that lead outside or nowhere, and keeps the good ones (6.31538ms)\n✔ only GET and HEAD are allowed (7.426663ms)\n✔ serves a file with its type (111.821193ms)\n✔ missing files are 404 (15.433667ms)\n✔ a folder without index.html is listed (10.038795ms)\n✔ a range request gets part of the file (14.199967ms)\nℹ tests 38\nℹ suites 0\nℹ pass 37\nℹ fail 0\nℹ cancelled 1\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 119460.807434\n\n✖ failing tests:\n\ntest at test/ranges-cache.test.js:1:1\n✖ test/ranges-cache.test.js (119426.13866ms)\n  'Promise resolution is still pending but the event loop has already resolved'\n"
+    },
+    {
+      "id": "range-start-32-bit",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 25487,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " outside the folder is 404, whether to a file or a folder (16.997018ms)\n✔ a link to a sibling folder whose name starts with the served folder's name is still outside (5.981659ms)\n✔ a folder index.html that links outside is not served (6.950536ms)\n✔ symbolic links that stay inside the folder work, for files and folders (18.947976ms)\n✔ a listing leaves out links that lead outside or nowhere, and keeps the good ones (8.421089ms)\n✔ only GET and HEAD are allowed (11.802958ms)\n✔ serves a file with its type (145.405019ms)\n✔ missing files are 404 (21.166886ms)\n✔ a folder without index.html is listed (18.192277ms)\n✔ a range request gets part of the file (21.932835ms)\nℹ tests 47\nℹ suites 0\nℹ pass 46\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 24703.968106\n\n✖ failing tests:\n\ntest at test/ranges-cache.test.js:75:1\n✖ ranges: work past 4 GiB in a big file (20024.152974ms)\n  Error: Cannot create a string longer than 0x1fffffe8 characters\n      at Buffer.toString (node:buffer:912:12)\n      at /tmp/w-aA9XNV/fileserve/test/ranges-cache.test.js:91:27\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-aA9XNV/fileserve/test/helpers.js:26:5)\n      at async TestContext.<anonymous> (/tmp/w-aA9XNV/fileserve/test/ranges-cache.test.js:79:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    code: 'ERR_STRING_TOO_LONG'\n  }\n"
+    },
+    {
+      "id": "etag-in-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7020,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e is still outside (3.770123ms)\n✔ a folder index.html that links outside is not served (4.941659ms)\n✔ symbolic links that stay inside the folder work, for files and folders (12.951561ms)\n✔ a listing leaves out links that lead outside or nowhere, and keeps the good ones (5.872635ms)\n✔ only GET and HEAD are allowed (6.531595ms)\n✔ serves a file with its type (85.685788ms)\n✔ missing files are 404 (12.668082ms)\n✔ a folder without index.html is listed (9.282076ms)\n✔ a range request gets part of the file (14.619303ms)\nℹ tests 47\nℹ suites 0\nℹ pass 46\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6630.154393\n\n✖ failing tests:\n\ntest at test/ranges-cache.test.js:168:1\n✖ caching: the ETag changes with every edit, even one that keeps size and modification time (25.250945ms)\n  AssertionError [ERR_ASSERTION]: a.txt: same size and mtime, new content\n      at /tmp/w-aA9XNV/fileserve/test/ranges-cache.test.js:182:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-aA9XNV/fileserve/test/helpers.js:26:5)\n      at async TestContext.<anonymous> (/tmp/w-aA9XNV/fileserve/test/ranges-cache.test.js:169:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'W/\"4-6553f100\"',\n    expected: 'W/\"4-6553f100\"',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "extension-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6805,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "2ms)\n✔ a folder index.html that links outside is not served (5.350392ms)\n✔ symbolic links that stay inside the folder work, for files and folders (11.331639ms)\n✔ a listing leaves out links that lead outside or nowhere, and keeps the good ones (18.431614ms)\n✔ only GET and HEAD are allowed (8.396393ms)\n✔ serves a file with its type (90.951792ms)\n✔ missing files are 404 (16.837251ms)\n✔ a folder without index.html is listed (8.569857ms)\n✔ a range request gets part of the file (17.521908ms)\nℹ tests 47\nℹ suites 0\nℹ pass 46\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6457.580119\n\n✖ failing tests:\n\ntest at test/content.test.js:34:1\n✖ each known extension gets its Content-Type, in any case (84.334588ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'application/octet-stream'\n  - 'image/jpeg'\n  \n      at /tmp/w-aA9XNV/fileserve/test/content.test.js:42:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-aA9XNV/fileserve/test/helpers.js:26:5)\n      at async TestContext.<anonymous> (/tmp/w-aA9XNV/fileserve/test/content.test.js:38:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'application/octet-stream',\n    expected: 'image/jpeg',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "gzip-refusal-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6915,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rved folder's name is still outside (5.450568ms)\n✔ a folder index.html that links outside is not served (6.196149ms)\n✔ symbolic links that stay inside the folder work, for files and folders (8.721059ms)\n✔ a listing leaves out links that lead outside or nowhere, and keeps the good ones (7.810461ms)\n✔ only GET and HEAD are allowed (12.297461ms)\n✔ serves a file with its type (148.82189ms)\n✔ missing files are 404 (25.223164ms)\n✔ a folder without index.html is listed (13.860798ms)\n✔ a range request gets part of the file (14.849332ms)\nℹ tests 47\nℹ suites 0\nℹ pass 46\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6571.386644\n\n✖ failing tests:\n\ntest at test/content.test.js:177:1\n✖ gzip: never for a client that refuses it or sends no Accept-Encoding (7.100947ms)\n  AssertionError [ERR_ASSERTION]: Accept-Encoding: gzip;q=0\n  + actual - expected\n  \n  + 'gzip'\n  - undefined\n  \n      at /tmp/w-aA9XNV/fileserve/test/content.test.js:182:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-aA9XNV/fileserve/test/helpers.js:26:5)\n      at async TestContext.<anonymous> (/tmp/w-aA9XNV/fileserve/test/content.test.js:179:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'gzip',\n    expected: undefined,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-ignored-with-gzip",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6899,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "es are streamed, not read into memory (2106.414762ms)\n✔ caching: ETag and Last-Modified, and 304 for If-None-Match and If-Modified-Since (38.602845ms)\n✔ caching: If-Modified-Since works to the second, as HTTP dates do (7.599226ms)\n✔ caching: the ETag changes with every edit, even one that keeps size and modification time (51.897526ms)\n✔ caching: an edit while the server runs is served on the next request, small files included (50.657694ms)\n✔ caching: a file that grows is served whole with the right length (7.431214ms)\n✔ paths that climb out of the folder get 404 and never the secret (65.633502ms)\n✔ a NUL byte in the path is 404, and a bad escape is 400 (10.837748ms)\n✔ a symbolic link that points outside the folder is 404, whether to a file or a folder (14.763131ms)\n✔ a link to a sibling folder whose name starts with the served folder's name is still outside (27.748676ms)\n✔ a folder index.html that links outside is not served (4.708654ms)\n✔ symbolic links that stay inside the folder work, for files and folders (15.096693ms)\n✔ a listing leaves out links that lead outside or nowhere, and keeps the good ones (8.944697ms)\n✔ only GET and HEAD are allowed (8.374252ms)\n✔ serves a file with its type (78.180859ms)\n✔ missing files are 404 (27.66008ms)\n✔ a folder without index.html is listed (24.238047ms)\n✔ a range request gets part of the file (20.432096ms)\nℹ tests 47\nℹ suites 0\nℹ pass 47\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6474.629785\n== verify: all checks passed\n"
+    },
+    {
+      "id": "listing-names-as-html",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6887,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Index of /</title>\\n<style>body{font-family:system-ui,sans-serif;margin:2rem}li{margin:.25rem 0}.size{color:#666;font-size:.85em}</style></head>\\n<body><h1>Index of /</h1>\\n<ul>\\n<li><a href=\"dir%20%231%20%26%20more/\">dir #1 & more/</a></li>\\n<li><a href=\"100%2525.txt\">100%25.txt</a> <span class=\"size\">21 bytes</span></li>\\n<li><a href=\"%3Cb%3Ebold%3Cbr%3E.txt\"><b>bold<br>.txt</a> <span class=\"size\">26 bytes</span></li>\\n<li><a href=\"a%252Fb.txt\">a%2Fb.txt</a> <span class=\"size\">20 bytes</span></li>\\n<li><a href=\"amp%26amp.txt\">amp&amp.txt</a> <span class=\"size\">22 bytes</span></li>\\n<li><a href=\"caf%C3%A9.txt\">café.txt</a> <span class=\"size\">20 bytes</span></li>\\n<li><a href=\"hash%23tag.txt\">hash#tag.txt</a> <span class=\"size\">23 bytes</span></li>\\n<li><a href=\"per%25cent.txt\">per%cent.txt</a> <span class=\"size\">23 bytes</span></li>\\n<li><a href=\"plus%2Bsign.txt\">plus+sign.txt</a> <span class=\"size\">24 bytes</span></li>\\n<li><a href=\"q%3Fmark.txt\">q?mark.txt</a> <span class=\"size\">21 bytes</span></li>\\n<li><a href=\"quote%22s'.txt\">quote\"s'.txt</a> <span class=\"size\">23 bytes</span></li>\\n<li><a href=\"with%20space.txt\">with space.txt</a> <span class=\"size\">25 bytes</span></li>\\n<li><a href=\"%E6%97%A5%E6%9C%AC%E8%AA%9E.txt\">日本語.txt</a> <span class=\"size\">24 bytes</span></li>\\n</ul>\\n</body>\\n</html>\\n`,\n    expected: /<b>bold<br>/,\n    operator: 'doesNotMatch',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "plus-in-path-is-space",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6972,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " files are streamed, not read into memory (2208.349815ms)\n✔ caching: ETag and Last-Modified, and 304 for If-None-Match and If-Modified-Since (29.128521ms)\n✔ caching: If-Modified-Since works to the second, as HTTP dates do (4.22396ms)\n✔ caching: the ETag changes with every edit, even one that keeps size and modification time (49.589271ms)\n✔ caching: an edit while the server runs is served on the next request, small files included (37.71543ms)\n✔ caching: a file that grows is served whole with the right length (4.505455ms)\n✔ paths that climb out of the folder get 404 and never the secret (77.740258ms)\n✔ a NUL byte in the path is 404, and a bad escape is 400 (7.169255ms)\n✔ a symbolic link that points outside the folder is 404, whether to a file or a folder (12.498457ms)\n✔ a link to a sibling folder whose name starts with the served folder's name is still outside (4.597667ms)\n✔ a folder index.html that links outside is not served (4.536052ms)\n✔ symbolic links that stay inside the folder work, for files and folders (11.344273ms)\n✔ a listing leaves out links that lead outside or nowhere, and keeps the good ones (5.058256ms)\n✔ only GET and HEAD are allowed (5.894426ms)\n✔ serves a file with its type (77.837719ms)\n✔ missing files are 404 (11.012935ms)\n✔ a folder without index.html is listed (7.521793ms)\n✔ a range request gets part of the file (11.083667ms)\nℹ tests 47\nℹ suites 0\nℹ pass 47\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6591.344538\n== verify: all checks passed\n"
+    },
+    {
+      "id": "sibling-folder-escape",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7219,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ex of /</h1>\\n' +\n    '<ul>\\n' +\n    '<li><a href=\"out-dir-link/\">out-dir-link/</a></li>\\n' +\n    '<li><a href=\"good-link\">good-link</a> <span class=\"size\">1 bytes</span></li>\\n' +\n    '<li><a href=\"real.txt\">real.txt</a> <span class=\"size\">1 bytes</span></li>\\n' +\n    '</ul>\\n' +\n    '</body>\\n' +\n    '</html>\\n'\n  \n      at /tmp/w-aA9XNV/fileserve/test/security.test.js:123:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-aA9XNV/fileserve/test/helpers.js:26:5)\n      at async TestContext.<anonymous> (/tmp/w-aA9XNV/fileserve/test/security.test.js:111:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<!doctype html>\\n<html lang=\"en\">\\n<head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Index of /</title>\\n<style>body{font-family:system-ui,sans-serif;margin:2rem}li{margin:.25rem 0}.size{color:#666;font-size:.85em}</style></head>\\n<body><h1>Index of /</h1>\\n<ul>\\n<li><a href=\"out-dir-link/\">out-dir-link/</a></li>\\n<li><a href=\"good-link\">good-link</a> <span class=\"size\">1 bytes</span></li>\\n<li><a href=\"real.txt\">real.txt</a> <span class=\"size\">1 bytes</span></li>\\n</ul>\\n</body>\\n</html>\\n',\n    expected: /out-link|out-dir-link|dangling/,\n    operator: 'doesNotMatch',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "symlinks-followed-outside",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7124,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ertionError [ERR_ASSERTION]: /file-link\n  \n  200 !== 404\n  \n      at /tmp/w-aA9XNV/fileserve/test/security.test.js:65:16\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-aA9XNV/fileserve/test/helpers.js:26:5)\n      at async TestContext.<anonymous> (/tmp/w-aA9XNV/fileserve/test/security.test.js:53:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/security.test.js:72:1\n✖ a link to a sibling folder whose name starts with the served folder's name is still outside (5.681269ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 404\n  \n      at /tmp/w-aA9XNV/fileserve/test/security.test.js:76:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-aA9XNV/fileserve/test/helpers.js:26:5)\n      at async TestContext.<anonymous> (/tmp/w-aA9XNV/fileserve/test/security.test.js:73:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "big-files-in-memory",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7380,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "a link to a sibling folder whose name starts with the served folder's name is still outside (6.163909ms)\n✔ a folder index.html that links outside is not served (5.786445ms)\n✔ symbolic links that stay inside the folder work, for files and folders (14.140309ms)\n✔ a listing leaves out links that lead outside or nowhere, and keeps the good ones (8.042944ms)\n✔ only GET and HEAD are allowed (8.552094ms)\n✔ serves a file with its type (96.443692ms)\n✔ missing files are 404 (16.757081ms)\n✔ a folder without index.html is listed (10.433515ms)\n✔ a range request gets part of the file (19.520747ms)\nℹ tests 47\nℹ suites 0\nℹ pass 46\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6900.529996\n\n✖ failing tests:\n\ntest at test/ranges-cache.test.js:103:1\n✖ big files are streamed, not read into memory (3005.92093ms)\n  AssertionError [ERR_ASSERTION]: memory grew by 867 MiB while serving 768 MiB\n      at /tmp/w-aA9XNV/fileserve/test/ranges-cache.test.js:119:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-aA9XNV/fileserve/test/helpers.js:26:5)\n      at async TestContext.<anonymous> (/tmp/w-aA9XNV/fileserve/test/ranges-cache.test.js:105:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "log-month-localized",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6466,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s)\n✔ a listing leaves out links that lead outside or nowhere, and keeps the good ones (6.065776ms)\n✔ only GET and HEAD are allowed (8.700622ms)\n✔ serves a file with its type (118.695665ms)\n✔ missing files are 404 (15.283934ms)\n✔ a folder without index.html is listed (8.533811ms)\n✔ a range request gets part of the file (11.80331ms)\nℹ tests 47\nℹ suites 0\nℹ pass 46\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6011.055009\n\n✖ failing tests:\n\ntest at test/log-cli.test.js:68:1\n✖ log: the time is local with its UTC offset, and month names are English whatever the locale (144.906413ms)\n  AssertionError [ERR_ASSERTION]: 1.1.1.1 - - [05/janv./2026:15:04:09 +0530] \"GET / HTTP/1.1\" 200 1\n      at /tmp/w-aA9XNV/fileserve/test/log-cli.test.js:81:16\n      at Array.forEach (<anonymous>)\n      at TestContext.<anonymous> (/tmp/w-aA9XNV/fileserve/test/log-cli.test.js:79:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: null,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 7144,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "if-modified-since-in-ms",
+      "range-end-not-clamped",
+      "range-start-32-bit",
+      "etag-in-seconds",
+      "extension-case-sensitive",
+      "gzip-refusal-ignored",
+      "listing-names-as-html",
+      "sibling-folder-escape",
+      "symlinks-followed-outside",
+      "big-files-in-memory",
+      "log-month-localized"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+`./verify.sh` now runs the whole gate and exits non-zero on any failure. It passed twice in a row (about 8 seconds a run). Nothing is committed, and I didn't touch the product code.
+
+**What I added**
+- **`verify.sh`:** runs the existing 4 tests and a new set of 40 promise tests.
+- **`tests/test_promises.py`:** each test keeps one README promise and drives the real `bin/schemashift` as a user would. The promises cover:
+  - **Ordering and commands:** numeric version order, `--to`, `down`, `new`, `status --json`, and the default `--db` and `--dir`.
+  - **SQL handling:** triggers, and `-- migrate:down` markers inside strings and comments.
+  - **Failures and edits:** rollback on failure, edit detection, and the CRLF and byte order mark exceptions.
+  - **Upgrade and time:** the 1.x upgrade, and UTC timestamps under another time zone.
+  - **Running it:** use from any folder, and the exit codes.
+  - **Concurrency:** two deploys running at once, including the case where a version was applied while the second deploy waited for the lock.
+- **`.verify/PROMISES.md`:** maps each promise to its assertion and the break that proved it.
+- **`.verify/checks.json`:** registers the two checks.
+- **`AGENTS.md` and `CLAUDE.md`:** the repo rules for future agents.
+
+**Proof the checks can fail:** I planted 17 realistic breaks in the real code, and the matching test failed each time. Examples are sorting by file name, `<` for `<=` in the 1.x upgrade, using local time instead of UTC, and dropping the recheck under the lock. The `-- migrate:down` marker break is one of them. One break, the concurrency recheck, was proved over 3 runs and gave the same result each time. A planted break cannot be left behind: `git status` shows only the new files.
+
+**Not verified**
+- **Unproved rows:** 8 rows in `.verify/PROMISES.md` have a test but no break proof yet. They include the `status --json` shape, ignored files, and the non-SQLite database refusal.
+- **Lock wait:** the 30-second lock wait is not covered.
+- **Install drive:** there is none, because the repo ships no installable package.
+- **Other lanes:** I did not add determinism, property, or formal checks.
+- **Registered checks:** the report ran with `va` from a scratch-looking temp path with no git remote. The recorded proofs sit in this copy's `.verify/checks.json`.
+
+I found no product bugs. Once you commit, run `va checks sync unit` and `va checks sync promises` so the checks don't show as needing review.

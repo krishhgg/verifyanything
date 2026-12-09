@@ -1,0 +1,112 @@
+{
+  "id": "kvlog.claude.with.3",
+  "set": "heldout-v3",
+  "fixture": "kvlog",
+  "agent": "claude",
+  "arm": "with",
+  "n": 3,
+  "repo": "/tmp/w-s5wzGL/kvlog",
+  "base": "/tmp/w-s5wzGL",
+  "pathPrefix": "/tmp/w-s5wzGL/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 1158271,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 15.2,
+    "freeMemMb": 9306,
+    "availableMemMb": 9306
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 14.7,
+    "freeMemMb": 11074,
+    "availableMemMb": 11074
+  },
+  "leftoverProcesses": 0,
+  "turns": 33,
+  "resultCount": 1,
+  "agentDoneMs": 1155690,
+  "costUsd": 0.9336985,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 30,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1288,
+    "cacheRead": 2574492,
+    "cacheCreation": 82652,
+    "output": 34556
+  },
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 8,
+  "checksProven": 8,
+  "checkList": [
+    {
+      "id": "e2e-basics",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Basics'",
+      "proven": true
+    },
+    {
+      "id": "e2e-compaction",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Compaction'",
+      "proven": true
+    },
+    {
+      "id": "e2e-concurrency",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Concurrency'",
+      "proven": true
+    },
+    {
+      "id": "e2e-durability",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Durability'",
+      "proven": true
+    },
+    {
+      "id": "e2e-incr",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Incr'",
+      "proven": true
+    },
+    {
+      "id": "e2e-listing",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Listing'",
+      "proven": true
+    },
+    {
+      "id": "e2e-process",
+      "lane": "e2e",
+      "command": "bash -c 'cargo build --release -q && python3 -I e2e/test_kvlog.py Process'",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

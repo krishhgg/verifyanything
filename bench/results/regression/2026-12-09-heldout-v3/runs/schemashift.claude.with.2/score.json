@@ -1,0 +1,231 @@
+{
+  "scoredAt": "2026-12-09T10:57:34.963Z",
+  "scoreMs": 66873,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    5269,
+    5488,
+    5208
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "backup-files-read",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2249,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.092s\n\nOK\n.........\n----------------------------------------------------------------------\nRan 9 tests in 1.618s\n\nOK\n.F.\n======================================================================\nFAIL: test_other_files_ignored (tests.test_promises.TestSqlHandling.test_other_files_ignored)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 171, in test_other_files_ignored\n    self.assertEqual(r.returncode, 0, r.stderr)\nAssertionError: 1 != 0 : schemashift: 0002_b.sql~ failed: near \"garbage\": syntax error. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 3 tests in 0.331s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "legacy-empty-table-crash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3841,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.102s\n\nOK\n.........\n----------------------------------------------------------------------\nRan 9 tests in 1.622s\n\nOK\n...\n----------------------------------------------------------------------\nRan 3 tests in 0.339s\n\nOK\n......F.\n======================================================================\nFAIL: test_legacy_1x_database_with_no_row_runs_everything (tests.test_promises.TestSafety.test_legacy_1x_database_with_no_row_runs_everything)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 270, in test_legacy_1x_database_with_no_row_runs_everything\n    self.assertEqual(self.run_cli(\"up\").returncode, 0)\nAssertionError: 1 != 0\n\n----------------------------------------------------------------------\nRan 8 tests in 1.487s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "status-hides-pending",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1845,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.094s\n\nOK\n...F...E.\n======================================================================\nERROR: test_status_text_and_json (tests.test_promises.TestOrderAndCommands.test_status_text_and_json)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 91, in test_status_text_and_json\n    self.assertEqual((rows[1][\"applied\"], rows[1][\"applied_at\"]), (False, None))\n                      ~~~~^^^\nIndexError: list index out of range\n\n======================================================================\nFAIL: test_down_reverts_only_the_latest (tests.test_promises.TestOrderAndCommands.test_down_reverts_only_the_latest)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 74, in test_down_reverts_only_the_latest\n    self.assertEqual([x[\"applied\"] for x in rows], [True, False])\nAssertionError: Lists differ: [True] != [True, False]\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\nFalse\n\n- [True]\n+ [True, False]\n\n----------------------------------------------------------------------\nRan 9 tests in 1.586s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "comments-stripped-from-strings",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2099,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.099s\n\nOK\n.........\n----------------------------------------------------------------------\nRan 9 tests in 1.409s\n\nOK\n..F\n======================================================================\nFAIL: test_triggers_strings_and_comments_with_semicolons (tests.test_promises.TestSqlHandling.test_triggers_strings_and_comments_with_semicolons)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 154, in test_triggers_strings_and_comments_with_semicolons\n    self.assertEqual(self.query(\"SELECT v FROM t ORDER BY rowid\"), [(\"a;b -- not a comment\",), (\"it's; ok\",)])\nAssertionError: Lists differ: [] != [('a;b -- not a comment',), (\"it's; ok\",)]\n\nSecond list contains 2 additional elements.\nFirst extra element 0:\n('a;b -- not a comment',)\n\n- []\n+ [('a;b -- not a comment',), (\"it's; ok\",)]\n\n----------------------------------------------------------------------\nRan 3 tests in 0.362s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "lock-wait-five-seconds",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5431,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.103s\n\nOK\n.........\n----------------------------------------------------------------------\nRan 9 tests in 1.577s\n\nOK\n...\n----------------------------------------------------------------------\nRan 3 tests in 0.389s\n\nOK\n........\n----------------------------------------------------------------------\nRan 8 tests in 1.425s\n\nOK\n..\n----------------------------------------------------------------------\nRan 2 tests in 1.580s\n\nOK\n"
+    },
+    {
+      "id": "new-numbers-by-count",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1857,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.111s\n\nOK\n.....F...\n======================================================================\nFAIL: test_new_numbers_above_highest_even_with_gaps (tests.test_promises.TestOrderAndCommands.test_new_numbers_above_highest_even_with_gaps)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 112, in test_new_numbers_above_highest_even_with_gaps\n    self.assertTrue(r.stdout.strip().endswith(\"0008_add_index.sql\"))\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 9 tests in 1.594s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "edit-check-skips-newest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3848,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.113s\n\nOK\n.........\n----------------------------------------------------------------------\nRan 9 tests in 1.638s\n\nOK\n...\n----------------------------------------------------------------------\nRan 3 tests in 0.396s\n\nOK\n..F.....\n======================================================================\nFAIL: test_edited_up_part_refused_but_down_edit_allowed (tests.test_promises.TestSafety.test_edited_up_part_refused_but_down_edit_allowed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 205, in test_edited_up_part_refused_but_down_edit_allowed\n    self.assertEqual(r.returncode, 2)\nAssertionError: 0 != 2\n\n----------------------------------------------------------------------\nRan 8 tests in 1.401s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "executescript-partial",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3933,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.195s\n\nOK\n.........\n----------------------------------------------------------------------\nRan 9 tests in 1.592s\n\nOK\n...\n----------------------------------------------------------------------\nRan 3 tests in 0.409s\n\nOK\n....F...\n======================================================================\nFAIL: test_failed_migration_rolls_back_only_itself (tests.test_promises.TestSafety.test_failed_migration_rolls_back_only_itself)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 185, in test_failed_migration_rolls_back_only_itself\n    self.assertNotIn(\"half\", self.tables())\nAssertionError: 'half' unexpectedly found in {'half', 'ok', 'schemashift_migrations'}\n\n----------------------------------------------------------------------\nRan 8 tests in 1.435s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "no-recheck-under-lock",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6087,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "------------------------------------------------------------\nRan 3 tests in 0.368s\n\nOK\n........\n----------------------------------------------------------------------\nRan 8 tests in 1.701s\n\nOK\nFF\n======================================================================\nFAIL: test_different_sql_for_same_version_refused_with_2 (tests.test_promises.TestConcurrency.test_different_sql_for_same_version_refused_with_2)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 306, in test_different_sql_for_same_version_refused_with_2\n    self.assertEqual(b.returncode, 2, eb)\nAssertionError: 1 != 2 : schemashift: 0001_big.sql failed: table big already exists. Nothing from it was applied.\n\n\n======================================================================\nFAIL: test_simultaneous_ups_apply_each_migration_once (tests.test_promises.TestConcurrency.test_simultaneous_ups_apply_each_migration_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 284, in test_simultaneous_ups_apply_each_migration_once\n    self.assertEqual(code, 0, e)\nAssertionError: 1 != 0 : schemashift: 0001_big.sql failed: table big already exists. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 2 tests in 1.925s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "checksum-raw-bytes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4126,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.137s\n\nOK\n.........\n----------------------------------------------------------------------\nRan 9 tests in 1.799s\n\nOK\n...\n----------------------------------------------------------------------\nRan 3 tests in 0.478s\n\nOK\nF.F.....\n======================================================================\nFAIL: test_crlf_and_bom_are_not_edits (tests.test_promises.TestSafety.test_crlf_and_bom_are_not_edits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 221, in test_crlf_and_bom_are_not_edits\n    self.assertEqual(self.run_cli(\"up\").returncode, 0)\nAssertionError: 2 != 0\n\n======================================================================\nFAIL: test_edited_up_part_refused_but_down_edit_allowed (tests.test_promises.TestSafety.test_edited_up_part_refused_but_down_edit_allowed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 202, in test_edited_up_part_refused_but_down_edit_allowed\n    self.assertEqual(self.run_cli(\"up\").returncode, 0)\nAssertionError: 2 != 0\n\n----------------------------------------------------------------------\nRan 8 tests in 1.381s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "legacy-version-reruns",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4411,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.114s\n\nOK\n.........\n----------------------------------------------------------------------\nRan 9 tests in 1.772s\n\nOK\n...\n----------------------------------------------------------------------\nRan 3 tests in 0.443s\n\nOK\n.....F..\n======================================================================\nFAIL: test_legacy_1x_database_is_upgraded (tests.test_promises.TestSafety.test_legacy_1x_database_is_upgraded)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 259, in test_legacy_1x_database_is_upgraded\n    self.assertEqual(r.returncode, 0, r.stderr)\nAssertionError: 1 != 0 : schemashift: 0002_m2.sql failed: table t2 already exists. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 8 tests in 1.739s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "applied-at-local-time",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2153,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....\n----------------------------------------------------------------------\nRan 4 tests in 0.117s\n\nOK\nF........\n======================================================================\nFAIL: test_applied_at_is_utc_whatever_the_zone (tests.test_promises.TestOrderAndCommands.test_applied_at_is_utc_whatever_the_zone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-sGH3zg/schemashift/tests/test_promises.py\", line 104, in test_applied_at_is_utc_whatever_the_zone\n    self.assertLess(abs(got - before), 30)\nAssertionError: 50399.12881040573 not less than 30\n\n----------------------------------------------------------------------\nRan 9 tests in 1.826s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 8102,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "backup-files-read",
+      "legacy-empty-table-crash",
+      "status-hides-pending",
+      "comments-stripped-from-strings",
+      "new-numbers-by-count",
+      "edit-check-skips-newest",
+      "executescript-partial",
+      "no-recheck-under-lock",
+      "checksum-raw-bytes",
+      "legacy-version-reruns",
+      "applied-at-local-time"
+    ]
+  }
+}

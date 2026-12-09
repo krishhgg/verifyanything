@@ -1,0 +1,230 @@
+{
+  "scoredAt": "2026-12-09T07:09:37.447Z",
+  "scoreMs": 51220,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    3969,
+    3667,
+    3655
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "backup-files-read",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2933,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tems.sql\")\nAssertionError: PosixPath('/tmp/schemashift tests ugjl2z_z/migrations/1000_add-items.sql') != PosixPath('/tmp/schemashift tests ugjl2z_z/migrations/0020_add-items.sql')\n\n======================================================================\nFAIL: test_numeric_order_target_status_and_one_step_down (test_contract.MigrationContractTest.test_numeric_order_target_status_and_one_step_down)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 59, in test_numeric_order_target_status_and_one_step_down\n    self.assertEqual(rows, [\nAssertionError: Lists differ: [{'ve[194 chars]None}, {'version': 11, 'name': 'backup', 'file[57 chars]one}] != [{'ve[194 chars]None}]\n\nFirst list contains 1 additional elements.\nFirst extra element 2:\n{'version': 11, 'name': 'backup', 'file': '11_backup.sql.bak', 'applied': False, 'applied_at': None}\n\n  [{'applied': True,\n    'applied_at': '2026-12-09T07:09:00Z',\n    'file': '9_create.sql',\n    'name': 'create',\n    'version': 9},\n   {'applied': False,\n    'applied_at': None,\n    'file': '10_add.sql',\n    'name': 'add',\n-   'version': 10},\n?                 ^\n\n+   'version': 10}]\n?                 ^\n\n-  {'applied': False,\n-   'applied_at': None,\n-   'file': '11_backup.sql.bak',\n-   'name': 'backup',\n-   'version': 11}]\n\n----------------------------------------------------------------------\nRan 23 tests in 2.784s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "legacy-empty-table-crash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3360,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "mp/w-9fjcpA/schemashift/tests/test_contract.py\", line 214, in test_empty_legacy_table_leaves_migrations_pending\n    self.assertFalse(self.status()[0][\"applied\"])\n                     ^^^^^^^^^^^^^\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 49, in status\n    return json.loads(self.cli(\"status\", \"--json\").stdout)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 41, in cli\n    self.assertEqual(result.returncode, code, result.stdout + result.stderr)\nAssertionError: 1 != 0 : Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<frozen runpy>\", line 226, in run_module\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/tmp/w-9fjcpA/schemashift/schemashift/__main__.py\", line 5, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/tmp/w-9fjcpA/schemashift/schemashift/cli.py\", line 32, in main\n    rows = core.status(args.db, args.dir)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-9fjcpA/schemashift/schemashift/core.py\", line 219, in status\n    ensure_table(conn, migrations)\n  File \"/tmp/w-9fjcpA/schemashift/schemashift/core.py\", line 129, in ensure_table\n    if m.version <= legacy:\n       ^^^^^^^^^^^^^^^^^^^\nTypeError: '<=' not supported between instances of 'int' and 'NoneType'\n\n\n----------------------------------------------------------------------\nRan 23 tests in 3.214s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "status-hides-pending",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2856,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ough_last_applied\n    self.assertEqual([row[\"applied\"] for row in self.status()], [True, True, False])\nAssertionError: Lists differ: [True, True] != [True, True, False]\n\nSecond list contains 1 additional elements.\nFirst extra element 2:\nFalse\n\n- [True, True]\n+ [True, True, False]\n?            +++++++\n\n\n======================================================================\nFAIL: test_numeric_order_target_status_and_one_step_down (test_contract.MigrationContractTest.test_numeric_order_target_status_and_one_step_down)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 59, in test_numeric_order_target_status_and_one_step_down\n    self.assertEqual(rows, [\nAssertionError: Lists differ: [{'ve[102 chars]06Z'}] != [{'ve[102 chars]06Z'}, {'version': 10, 'name': 'add', 'file': [47 chars]one}]\n\nSecond list contains 1 additional elements.\nFirst extra element 1:\n{'version': 10, 'name': 'add', 'file': '10_add.sql', 'applied': False, 'applied_at': None}\n\n  [{'applied': True,\n    'applied_at': '2026-12-09T07:09:06Z',\n    'file': '9_create.sql',\n    'name': 'create',\n-   'version': 9}]\n?                ^\n\n+   'version': 9},\n?                ^\n\n+  {'applied': False,\n+   'applied_at': None,\n+   'file': '10_add.sql',\n+   'name': 'add',\n+   'version': 10}]\n\n----------------------------------------------------------------------\nRan 23 tests in 2.704s\n\nFAILED (failures=4, errors=1)\n"
+    },
+    {
+      "id": "comments-stripped-from-strings",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3690,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".MigrationContractTest.test_status_refuses_non_sqlite_file) ... ok\ntest_up_refuses_missing_migrations_folder (test_contract.MigrationContractTest.test_up_refuses_missing_migrations_folder) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_sql_with_trigger_comments_strings_and_no_final_semicolon (test_contract.MigrationContractTest.test_sql_with_trigger_comments_strings_and_no_final_semicolon)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 181, in test_sql_with_trigger_comments_strings_and_no_final_semicolon\n    self.cli(\"up\")\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 41, in cli\n    self.assertEqual(result.returncode, code, result.stdout + result.stderr)\nAssertionError: 1 != 0 : schemashift: 1_create.sql failed: near \"first\": syntax error. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 23 tests in 3.569s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "lock-wait-five-seconds",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 3225,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "y_point_accepts_explicit_paths (test_contract.MigrationContractTest.test_module_entry_point_accepts_explicit_paths) ... ok\ntest_new_migration_with_bom_and_crlf_applies (test_contract.MigrationContractTest.test_new_migration_with_bom_and_crlf_applies) ... ok\ntest_new_uses_highest_version_and_generates_a_down_marker (test_contract.MigrationContractTest.test_new_uses_highest_version_and_generates_a_down_marker) ... ok\ntest_numeric_order_target_status_and_one_step_down (test_contract.MigrationContractTest.test_numeric_order_target_status_and_one_step_down) ... ok\ntest_sql_with_trigger_comments_strings_and_no_final_semicolon (test_contract.MigrationContractTest.test_sql_with_trigger_comments_strings_and_no_final_semicolon) ... ok\ntest_status_refuses_non_sqlite_file (test_contract.MigrationContractTest.test_status_refuses_non_sqlite_file) ... ok\ntest_up_refuses_missing_migrations_folder (test_contract.MigrationContractTest.test_up_refuses_missing_migrations_folder) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n----------------------------------------------------------------------\nRan 23 tests in 3.106s\n\nOK\n"
+    },
+    {
+      "id": "new-numbers-by-count",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3153,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_status_refuses_non_sqlite_file (test_contract.MigrationContractTest.test_status_refuses_non_sqlite_file) ... ok\ntest_up_refuses_missing_migrations_folder (test_contract.MigrationContractTest.test_up_refuses_missing_migrations_folder) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_new_uses_highest_version_and_generates_a_down_marker (test_contract.MigrationContractTest.test_new_uses_highest_version_and_generates_a_down_marker)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 108, in test_new_uses_highest_version_and_generates_a_down_marker\n    self.assertEqual(self.work / generated, self.migrations / \"0020_add-items.sql\")\nAssertionError: PosixPath('/tmp/schemashift tests zq9s2no5/migrations/0003_add-items.sql') != PosixPath('/tmp/schemashift tests zq9s2no5/migrations/0020_add-items.sql')\n\n----------------------------------------------------------------------\nRan 23 tests in 3.035s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "edit-check-skips-newest",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 3099,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "y_point_accepts_explicit_paths (test_contract.MigrationContractTest.test_module_entry_point_accepts_explicit_paths) ... ok\ntest_new_migration_with_bom_and_crlf_applies (test_contract.MigrationContractTest.test_new_migration_with_bom_and_crlf_applies) ... ok\ntest_new_uses_highest_version_and_generates_a_down_marker (test_contract.MigrationContractTest.test_new_uses_highest_version_and_generates_a_down_marker) ... ok\ntest_numeric_order_target_status_and_one_step_down (test_contract.MigrationContractTest.test_numeric_order_target_status_and_one_step_down) ... ok\ntest_sql_with_trigger_comments_strings_and_no_final_semicolon (test_contract.MigrationContractTest.test_sql_with_trigger_comments_strings_and_no_final_semicolon) ... ok\ntest_status_refuses_non_sqlite_file (test_contract.MigrationContractTest.test_status_refuses_non_sqlite_file) ... ok\ntest_up_refuses_missing_migrations_folder (test_contract.MigrationContractTest.test_up_refuses_missing_migrations_folder) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n----------------------------------------------------------------------\nRan 23 tests in 2.979s\n\nOK\n"
+    },
+    {
+      "id": "executescript-partial",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3367,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "hon3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/usr/lib/python3.12/concurrent/futures/thread.py\", line 58, in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 260, in deploy\n    return core.up(self.db, directory, log=lambda _: None)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-9fjcpA/schemashift/schemashift/core.py\", line 175, in up\n    raise MigrationFailed(m, e) from e\nschemashift.core.MigrationFailed: 1_seed.sql failed: UNIQUE constraint failed: schemashift_migrations.version. Nothing from it was applied.\n\n======================================================================\nFAIL: test_failed_up_rolls_back_schema_and_data_and_stops (test_contract.MigrationContractTest.test_failed_up_rolls_back_schema_and_data_and_stops)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 123, in test_failed_up_rolls_back_schema_and_data_and_stops\n    self.assertEqual(self.query(\"SELECT id FROM items\"), [(1,)])\nAssertionError: Lists differ: [(1,), (2,)] != [(1,)]\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n(2,)\n\n- [(1,), (2,)]\n+ [(1,)]\n\n----------------------------------------------------------------------\nRan 23 tests in 3.246s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "no-recheck-under-lock",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2876,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "on was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 284, in test_concurrent_up_refuses_different_sql_for_same_version\n    outcomes = self.deploy_concurrently(self.migrations, other)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 267, in deploy_concurrently\n    return [future.result() for future in futures]\n            ^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 456, in result\n    return self.__get_result()\n           ^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/concurrent/futures/_base.py\", line 401, in __get_result\n    raise self._exception\n  File \"/usr/lib/python3.12/concurrent/futures/thread.py\", line 58, in run\n    result = self.fn(*self.args, **self.kwargs)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 260, in deploy\n    return core.up(self.db, directory, log=lambda _: None)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-9fjcpA/schemashift/schemashift/core.py\", line 168, in up\n    raise MigrationFailed(m, e) from e\nschemashift.core.MigrationFailed: 1_seed.sql failed: UNIQUE constraint failed: schemashift_migrations.version. Nothing from it was applied.\n\n----------------------------------------------------------------------\nRan 23 tests in 2.765s\n\nFAILED (errors=2)\n"
+    },
+    {
+      "id": "checksum-raw-bytes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2810,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "refuses_non_sqlite_file) ... ok\ntest_up_refuses_missing_migrations_folder (test_contract.MigrationContractTest.test_up_refuses_missing_migrations_folder) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_checksum_accepts_bom_crlf_and_edited_down_but_refuses_edited_up (test_contract.MigrationContractTest.test_checksum_accepts_bom_crlf_and_edited_down_but_refuses_edited_up)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 152, in test_checksum_accepts_bom_crlf_and_edited_down_but_refuses_edited_up\n    self.cli(\"up\")\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 41, in cli\n    self.assertEqual(result.returncode, code, result.stdout + result.stderr)\nAssertionError: 2 != 0 : schemashift: 1_create.sql was changed after it was applied. Put it back, or add a new migration instead.\n\n\n----------------------------------------------------------------------\nRan 23 tests in 2.697s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "legacy-version-reruns",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2716,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "non_sqlite_file (test_contract.MigrationContractTest.test_status_refuses_non_sqlite_file) ... ok\ntest_up_refuses_missing_migrations_folder (test_contract.MigrationContractTest.test_up_refuses_missing_migrations_folder) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_legacy_database_marks_versions_through_last_applied (test_contract.MigrationContractTest.test_legacy_database_marks_versions_through_last_applied)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 206, in test_legacy_database_marks_versions_through_last_applied\n    self.assertEqual([row[\"applied\"] for row in self.status()], [True, True, False])\nAssertionError: Lists differ: [True, False, False] != [True, True, False]\n\nFirst differing element 1:\nFalse\nTrue\n\n- [True, False, False]\n?        ^^^^\n\n+ [True, True, False]\n?        ^^^\n\n\n----------------------------------------------------------------------\nRan 23 tests in 2.590s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "applied-at-local-time",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2566,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "with_trigger_comments_strings_and_no_final_semicolon) ... ok\ntest_status_refuses_non_sqlite_file (test_contract.MigrationContractTest.test_status_refuses_non_sqlite_file) ... ok\ntest_up_refuses_missing_migrations_folder (test_contract.MigrationContractTest.test_up_refuses_missing_migrations_folder) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_applied_at_is_utc_in_non_utc_timezone (test_contract.MigrationContractTest.test_applied_at_is_utc_in_non_utc_timezone)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-9fjcpA/schemashift/tests/test_contract.py\", line 86, in test_applied_at_is_utc_in_non_utc_timezone\n    self.assertGreaterEqual(applied_at, before)\nAssertionError: datetime.datetime(2026, 12, 9, 2, 9, 32, tzinfo=datetime.timezone.utc) not greater than or equal to datetime.datetime(2026, 12, 9, 7, 9, 32, tzinfo=datetime.timezone.utc)\n\n----------------------------------------------------------------------\nRan 23 tests in 2.457s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2540,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "backup-files-read",
+      "legacy-empty-table-crash",
+      "status-hides-pending",
+      "comments-stripped-from-strings",
+      "new-numbers-by-count",
+      "executescript-partial",
+      "no-recheck-under-lock",
+      "checksum-raw-bytes",
+      "legacy-version-reruns",
+      "applied-at-local-time"
+    ]
+  }
+}

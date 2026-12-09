@@ -1,0 +1,4 @@
+test/page.test.js
+test-support/browser.js
+test-support/harness.js
+verify.sh

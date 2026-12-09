@@ -1,0 +1,26 @@
+`./verify.sh` now runs the whole check and exits non-zero on any failure. It passed on every full run after the last fix. I haven't committed anything.
+
+It builds with warnings as errors, then runs the existing unit tests and a new `tests/e2e.rs` with 22 tests. Those tests start the real `kvlog` binary and check each promise in the README over a raw TCP connection, with no new dependencies. A run takes 15 to 35 seconds.
+
+The tests cover:
+- **API:** every endpoint and status code, key and value limits including exactly 512 bytes and exactly 8 MiB, `+` versus `%2B`, and the 411 for chunked uploads. Counters are checked at the `i64` limits.
+- **JSON:** `/keys` and `/export` output is parsed by a strict reader written for the test. It covers quotes, control characters, emoji and keys that look like JSON.
+- **Durability:** acknowledged writes survive `kill -9`, deletes and restarts. A log with its last record cut at every possible byte is dropped and reported on stderr, and the server keeps taking writes. A zeroed tail is dropped too. A flipped byte at any position in earlier records makes kvlog exit 1 and leave the file unchanged.
+- **Compaction:** manual and automatic, including that it waits until stale records outnumber live keys, and that writes made during and after it survive a restart.
+- **Concurrency and process behavior:** stalled clients don't block others, and 640 parallel increments all land. The exit codes 1, 2 and 3 and the `--data` default are checked.
+
+To check the tests catch real breakage, I broke the code in a scratch copy in eight ways and each break failed at least one test:
+- `+` decoded as a space
+- key limit 513
+- value limit off by one
+- lock check removed
+- damaged-middle check removed
+- auto-compaction disabled
+- `incr` wrapping on overflow
+- one JSON escape removed
+
+Two things you may want to know:
+- **Flaky test, fixed:** the end-to-end tests were flaky when run in parallel, failing about 3 runs in 12. My chosen ports overlapped Linux's ephemeral range. That was a problem in the tests, not in kvlog. I moved the ports and made startup retry, and 15 repeated runs were clean.
+- **Garbage tail left untested:** kvlog refuses to start (exit 1) on a tail of arbitrary non-zero garbage bytes at least a record header long. It only drops a zero-filled or genuinely cut-short tail. That fits the README's wording, so I treated it as intended and didn't test it.
+
+I also changed the README's Development section to point at `./verify.sh`.

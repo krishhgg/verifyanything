@@ -1,0 +1,15 @@
+`./verify.sh` is in place at the repo root. It passed on two consecutive runs and takes about 20 seconds. I proved 29 of the 30 breaks; the 30th check, the stray-file test, hasn't been planted yet. Nothing is committed.
+
+The script runs the original unit tests plus four new groups of tests, `commands`, `sql`, `safety` and `concurrency`. They are in `tests/test_promises.py`. Each group is a registered check, and the script exits non-zero if any fails. The tests run `bin/schemashift` as a user would. They cover most of the README's promises:
+- **Ordering and commands:** numeric order, `--to`, `down`, `status` and its JSON, `new`, defaults, and running from any folder.
+- **SQL handling:** semicolons and `--` inside strings, comments and triggers, and stray files in the migrations folder.
+- **Safety:** rollback of a failed migration, edit detection, CRLF and BOM files, the exit-2 refusals, and the upgrade from 1.x.
+- **Concurrency:** two `up` runs at once apply each migration once, and a second run with different SQL for the same version exits 2.
+
+Each promise has a test, and for 29 of the 30 breaks I planted the break in the code and watched the check fail. `.verify/PROMISES.md` lists them. I also added `AGENTS.md` and a `CLAUDE.md` that points to it, and ran `va report --close`, so the evidence report is at `.verify/runs/20261209-092859-2c66/REPORT.md`.
+
+- **Concurrency test fixed:** my first "different SQL" test passed even with that code disabled, because the second run was exiting 2 on a different check. I rewrote it so the second run reaches the lock, then re-proved it.
+- **Scratch-copy warning:** `va` called this checkout a scratch copy because it sits under `/tmp` with no git remote. It says the proofs may not reach the real repo's `.verify/checks.json`. Re-run `va can-fail` from the real checkout if you want them recorded there.
+- **Not verified:** the 30-second lock wait, `VACUUM` inside a migration, Python versions other than the local one, and the wording of error messages. These are also listed in `.verify/PROMISES.md` and the report.
+
+You may want to run `va checks sync <id>` for each check after you commit. I didn't run `va drift`.

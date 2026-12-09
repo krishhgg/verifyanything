@@ -1,0 +1,5 @@
+Run [./verify.sh](/tmp/w-qR9Qb6/cronlite/verify.sh) from the repo root. It runs all 21 tests, reports failures by name, and exits non-zero if any test fails.
+
+The suite checks cron syntax, daylight-saving transitions, CLI exit codes, concurrent jobs, overlap prevention, timeouts, shutdown, restart catch-up, state locking, and log capture and rotation. It uses Python’s standard library and system time-zone data.
+
+All 21 tests passed. In temporary copies, I deliberately broke day matching, output truncation, and restart opt-out. Each regression triggered its corresponding test and made `verify.sh` exit with status 1.

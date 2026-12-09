@@ -1,0 +1,12 @@
+.agents/skills/verify-schemashift/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/38.json
+.verify/checks.json
+AGENTS.md
+verification/cli_contract.py
+verification/concurrent_deploys.py
+verification/quoted_identifier_repro.py
+verification/sql_reference.py
+verify.sh

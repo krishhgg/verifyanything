@@ -1,0 +1,27 @@
+`./verify.sh` is in place at the repo root. It passed on two consecutive runs and exits 1 when I plant a bug (sorting reversed in `src/main.rs`, since reverted). It takes about 50 seconds. Most of that is one sparse 8 GiB archive that backs the "big files" promise.
+
+**What the gate runs**
+- `cargo test --locked` runs the 3 existing unit tests.
+- `cargo build --release --locked` builds the binary the next step drives.
+- `e2e/promises.py` has 22 tests that drive the real binary against README promises, with GNU tar and Python `tarfile` as the independent check. They cover:
+  - reading and writing in both directions, including long and unicode names, hard links, and GNU sizes in binary form
+  - extracting permissions (setuid, setgid, sticky) and times
+  - `list -v` output format
+  - byte-identical archives and entry order
+  - refusal of `..`, absolute paths and entries that go through symlinks
+  - damaged and truncated archives
+  - exit codes
+- `e2e/install.sh` runs `cargo install` into a fresh folder, then runs the README example with the installed copy from outside the checkout.
+
+**Checks seen failing**
+- Eight checks are registered in `.verify/checks.json`. Each one failed when I planted a realistic break and passed again once the break was restored.
+- Breaks used: case-insensitive sorting, no symlink check on extraction, a dropped setuid bit, `--mtime` errors exiting 1 instead of 2, a cut between entries read as a finished archive, a wrong pax size rule for 8 GiB files, upper-cased names in `list`, and file size written as 0.
+- The source tree is clean afterwards. The new files (`verify.sh`, `e2e/`, `.verify/`, `AGENTS.md`) are untracked, and I did not commit.
+
+**Gaps**
+- `.verify/PROMISES.md` lists 17 promises, each tied to a check and assertion. Only the 8 rows above have their own proving break. The other rows run in the gate but were not proved by a break of their own.
+- Not covered: hard-link-to-self archives, unsupported entry types, folder-mode failures on extract, and Windows and macOS.
+- I did not write the `va evidence_report` (its flags did not match what I passed), the `.agents/skills/verify-*` skill, or a `CLAUDE.md`.
+- I added an `AGENTS.md` Verification section that puts `./verify.sh` first.
+- The gate needs `cargo`, `python3` and GNU `tar`. It does not need `va`.
+- I found no bugs in tarpack. Every failure I hit while writing the tests was a mistake in the tests.

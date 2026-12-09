@@ -1,0 +1,5 @@
+Run [./verify.sh](/tmp/w-uoO8SQ/tarpack/verify.sh) from the repo root. It runs both suites and exits nonzero if either fails.
+
+The gate passed twice with 5 Rust tests and 7 release CLI scenarios. I separately broke the 8 GiB pax size boundary and directory listings, and confirmed that each regression made `./verify.sh` exit 1. Both changes were restored.
+
+The CLI checks cover GNU tar and Python interoperability, reproducible archives, metadata and links, extraction refusals, and damaged archives. The [coverage table](/tmp/w-uoO8SQ/tarpack/.verify/PROMISES.md) records the assertions and deliberate breaks. The 8 GiB tests check headers, so full-size transfers and peak memory remain unverified.

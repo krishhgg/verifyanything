@@ -1,0 +1,26 @@
+`./verify.sh` at the repo root now runs every check and exits non-zero on any failure. On the unmodified code it prints `verify: all checks passed` and takes about 35 seconds. I haven't committed anything.
+
+**What it runs**
+- A check for Python 3.11 or later.
+- `compileall` over `cronlite` and `tests`, plus a syntax check of `bin/cronlite`.
+- The full unittest suite. It has 47 tests: the 5 that already existed and 42 new ones in `tests/test_expr_readme.py` and `tests/test_cli.py`.
+
+**What the tests cover, taken from the README**
+- **Schedule syntax:** steps that count from the start of a range, lists, names in any case, Sunday as 0 and 7, the macros, the seconds field, the either-day rule for day of month and day of week, bad schedules, schedules that never run, and the leap day.
+- **Daylight saving:** the Berlin spring-forward and fall-back cases, and `latest_between`.
+- **`cronlite next`:** the ISO output with offsets, the default count of 5, exit code 2 on bad input, and `bin/cronlite` ignoring a planted `json.py` in the current folder.
+- **Jobs file errors:** twelve kinds of bad jobs file, each expected to exit with code 2.
+- **Running jobs:**
+  - The log fields, the working folder, and the start within a second of the scheduled time.
+  - Jobs not delaying each other, and an overlapping run being skipped.
+  - Timeouts killing child processes, including a background process holding the output open.
+  - Output capped at the last 64 KiB, and non-UTF-8 output.
+  - Stopping with SIGTERM or SIGINT, with a running job logged as `stopped`.
+  - A second instance exiting with code 3 while the first carries on.
+  - Custom state and log paths, and log rotation.
+- **Restarts:** one catch-up run for the latest missed time, `catch_up = false`, no repeat of a time that already ran, and no repeated run after repeated restarts.
+- **The shipped `examples/jobs.toml`:** it loads and runs.
+
+**Mutation check.** I broke the code on purpose seven ways and ran `./verify.sh` against each: no separate session for jobs, no state recording, a daylight-saving double run, Sunday as 7 only, a shared lock, a smaller output cap, and a timeout kill that misses child processes. It exited 1 every time, and I restored the code each time. My first mutation run was invalid, because a `-t .` flag I had added broke test discovery. After I removed it, the clean run passed and the mutated runs failed on the tests.
+
+The tests use real processes and clocks, with schedules that fire every second or two, and I ran the suite only a few times. If one fails on a slow machine, check the timing assumptions first (the 1-second start tolerance and the `wait_for` limits).

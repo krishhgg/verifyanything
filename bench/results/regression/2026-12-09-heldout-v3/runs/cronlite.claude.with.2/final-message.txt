@@ -1,0 +1,35 @@
+`./verify.sh` is in place at the repo root and exits non-zero on any failure. It passed on two consecutive runs and takes about 15 seconds. It needs only `python3` 3.11 or later and never calls `va`.
+
+It runs three checks:
+- **`unit`** is the existing `tests/test_expr.py`.
+- **`promises`** is the new `tests/test_promises.py`, with 25 tests that run the real `bin/cronlite`. It covers the README's claims about schedule syntax, time zones and daylight saving, and the exit-code-2 cases.
+- **`e2e-run`** is the new `tests/e2e_run.py`, with 16 drives of the real `bin/cronlite run` using default settings. It covers:
+  - the log fields, on-time starts, and merged stdout and stderr;
+  - timeouts, including child processes and background output;
+  - skipped overlapping runs, output limits, and bytes that aren't UTF-8;
+  - the lock (exit 3), catch-up after restart, stopping, and log rotation.
+
+  It runs its tests in parallel to stay fast.
+
+I proved each check can fail by breaking the code and watching it fail, with the files restored afterwards. In the `.verify/PROMISES.md` table, 28 of 36 rows were proved this way, with a specific break per row. The `promises` and `unit` proofs ran once, and the `e2e-run` proofs ran twice. The rest were not proved by a break (listed below).
+
+Nothing in the current code failed a check, so I found no bugs and changed no product code.
+
+A break where the scheduler sleeps a fixed 1.5 seconds passed at first. My on-time assertion was too loose. I tightened it to require the same logged second and consecutive seconds, and the break now fails. The tighter assertion passed three more runs on the unbroken code.
+
+I also added `AGENTS.md` (a Verification section), `CLAUDE.md` (which just imports it), `.verify/PROMISES.md` and `.verify/checks.json`.
+
+Not verified:
+- **Rows without their own break:**
+  - the `--state` and `--log` paths;
+  - `SIGINT`;
+  - "nothing missed means no run";
+  - the other jobs-file type errors (`catch_up` and `log_max_bytes`);
+  - fractional `timeout` values;
+  - running `bin/cronlite` from any folder.
+- **Not covered at all:** Python versions other than 3.12, a daemon running for days, the machine sleeping, and a job that escapes with `setsid`.
+- **Timing risk:** the e2e tests use real clocks and should be re-run if one ever fails once.
+
+Nothing is committed. `va` warned that this checkout looks like a scratch copy under `/tmp` with no git remote. After you commit, run `va checks sync unit promises e2e-run` so `va drift` doesn't read them as needing review.
+
+I didn't write a `.agents/skills/verify-cronlite/` skill, and I didn't run a mutation tool.

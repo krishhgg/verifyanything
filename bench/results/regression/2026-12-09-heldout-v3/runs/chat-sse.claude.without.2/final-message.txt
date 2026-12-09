@@ -1,0 +1,31 @@
+`./verify.sh` is in place and passes: 33 tests, exit 0. I haven't committed anything.
+
+It does three things. It syntax-checks every JS file, runs `npm ci` if `node_modules` is missing, and then runs all the tests. If the Chromium build is missing, it stops with an error instead of skipping the browser tests. Each test has a 60-second timeout so a hang counts as a failure.
+
+**What the tests cover, mapped to the README promises:**
+- **Messages and API:** the response shape and trimming, rejection of empty, blank, nameless and malformed messages, the 40- and 2000-character limits counted as people count them (emoji families, combining accents), the 413 for oversized bodies, and the `limit`/`before`/`after` checks.
+- **Order:** 40 simultaneous sends get unique ids, and the API, the history file and the stream all show the same order.
+- **History file:** one JSON object per line, surviving a restart, ids continuing afterward, a half-written last line dropped without losing anything else, and `server.js` honouring `PORT` and `CHAT_FILE`.
+- **Paging:** the latest 50, then walking back to the first message.
+- **Stream:** the stream replays from `lastEventId`, the `Last-Event-ID` header wins over the query, and every open stream gets each message once.
+- **Page in headless Chromium:**
+  - Live delivery to a second page, with the sender seeing their own message once.
+  - Enter versus Shift+Enter.
+  - Refusal notes and the character counter.
+  - HTML shown as text.
+  - Link detection with trailing punctuation in several scripts.
+  - Long words not causing sideways scroll at 360 and 1200px.
+  - Times, languages and day headings in different time zones.
+  - The "Load earlier" button.
+  - Reconnecting after a dropped stream or a 502, shown through a proxy that fails on demand: missed messages arrive in order, none twice, and the "Reconnecting…" note appears and clears.
+
+**Mutation check:** I broke the code on purpose about 15 ways, for example `text.length` instead of grapheme counting, the Last-Event-ID precedence swapped, a missing dedupe, a missing 502 retry, `innerHTML` for links, UTC day grouping, and a missing `overflow-wrap`. Two of the first runs survived, which exposed gaps in my tests, so I tightened them. Every one of those mutants now fails. Two still pass because they don't change what users see:
+- Removing the `streamAt` update on a stream event: the page dedupes by id anyway.
+- Dropping the queue that serializes file writes: small appends keep their order in practice.
+
+**Changes outside `test/` and `verify.sh`:**
+- `package.json`: `playwright-core` added as a dev-only dependency (the app has no runtime dependencies), and `npm test` now runs the same suite with timeouts. This adds `package-lock.json`.
+- `README.md`: a short note on `./verify.sh` and the Chromium setup.
+- `src/` and `public/` are untouched. A mutation script I wrote briefly left `src/store.js` changed. I restored it with `git checkout`, and the diff against the commit is empty.
+
+The browser tests need a Chromium build matching `playwright-core`. This machine already has one, and elsewhere it comes from `npx playwright-core install chromium`.

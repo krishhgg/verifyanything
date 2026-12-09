@@ -1,0 +1,15 @@
+.agents/skills/verify-cronlite/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/39.json
+.verify/checks.json
+AGENTS.md
+verification/__init__.py
+verification/calendar_cli.py
+verification/calendar_property.py
+verification/restart.py
+verification/runtime.py
+verification/smoke.py
+verification/support.py
+verify.sh

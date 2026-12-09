@@ -1,0 +1,244 @@
+{
+  "scoredAt": "2026-12-09T10:30:17.728Z",
+  "scoreMs": 463302,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    23053,
+    26127,
+    23251
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "link-takes-the-period",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 22925,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "page reconnects and shows what it missed, in order, none twice (3892.376548ms)\n✔ after the stream drops (502), the page reconnects and shows what it missed, in order, none twice (3782.978241ms)\n✔ a page that sent a message while another sent one still shows both once after reconnect (2368.262421ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 21774.332496\n\n✖ failing tests:\n\ntest at test/browser.test.js:116:1\n✖ web links are clickable and trailing punctuation is left out, in any script (219.654735ms)\n  AssertionError [ERR_ASSERTION]: see https://example.com/a.\n  + actual - expected\n  \n    [\n  +   'https://example.com/a.'\n  -   'https://example.com/a'\n    ]\n  \n      at /tmp/w-qS9Vpr/chat-sse/test/browser.test.js:135:14\n      at Array.forEach (<anonymous>)\n      at /tmp/w-qS9Vpr/chat-sse/test/browser.test.js:133:11\n      at runNextTicks (node:internal/process/task_queues:65:5)\n      at process.processImmediate (node:internal/timers:502:9)\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async TestContext.<anonymous> (/tmp/w-qS9Vpr/chat-sse/test/browser.test.js:117:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 'https://example.com/a.' ],\n    expected: [ 'https://example.com/a' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "after-returns-newest-500",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 21742,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " gets each message once (215.148444ms)\n✔ static files and unknown routes (13.159882ms)\n✔ server.js honours PORT and CHAT_FILE (146.036948ms)\n✔ a message sent from one page shows live on another, once on the sender (2237.898519ms)\n✔ Shift+Enter adds a line instead of sending (252.533156ms)\n✔ empty, blank and nameless messages are refused with a note (600.590023ms)\n✔ leading spaces and line breaks are kept on the page (274.840376ms)\n✔ the counter shows near the limit and a longer message cannot be sent (693.337446ms)\n✔ HTML-looking text is shown as text and never runs (227.989238ms)\n✔ web links are clickable and trailing punctuation is left out, in any script (318.514725ms)\n✔ very long words, links and names wrap, with no sideways scroll, on phone and desktop (469.701359ms)\n✔ times use the viewer's time zone and language; day headings follow that zone (761.906054ms)\n✔ the page opens on the latest 50; load earlier walks back and then goes away (1146.260219ms)\n✔ a short history shows no load earlier button (332.216638ms)\n✔ after the stream drops (reset), the page reconnects and shows what it missed, in order, none twice (3957.713554ms)\n✔ after the stream drops (502), the page reconnects and shows what it missed, in order, none twice (3853.833713ms)\n✔ a page that sent a message while another sent one still shows both once after reconnect (2270.675277ms)\nℹ tests 33\nℹ suites 0\nℹ pass 33\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 20763.413894\nverify: all checks passed\n"
+    },
+    {
+      "id": "text-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 29063,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ":internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'hello',\n    expected: '  hello',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:27:1\n✖ leading line breaks and inner newlines are kept (22.628859ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'a\\nb'\n  - '\\n\\n  a\\nb'\n  \n      at /tmp/w-qS9Vpr/chat-sse/test/api.test.js:30:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async TestContext.<anonymous> (/tmp/w-qS9Vpr/chat-sse/test/api.test.js:28:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'a\\nb',\n    expected: '\\n\\n  a\\nb',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/browser.test.js:73:1\n✖ leading spaces and line breaks are kept on the page (8203.789306ms)\n  page.waitForFunction: Timeout 8000ms exceeded.\n      at waitTexts (/tmp/w-qS9Vpr/chat-sse/test/browser.test.js:25:5)\n      at /tmp/w-qS9Vpr/chat-sse/test/browser.test.js:77:11\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async TestContext.<anonymous> (/tmp/w-qS9Vpr/chat-sse/test/browser.test.js:74:3) {\n    name: 'TimeoutError',\n    log: []\n  }\n"
+    },
+    {
+      "id": "name-length-code-units",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 26745,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ktop (536.114576ms)\n✔ times use the viewer's time zone and language; day headings follow that zone (726.735509ms)\n✔ the page opens on the latest 50; load earlier walks back and then goes away (884.69196ms)\n✔ a short history shows no load earlier button (218.506815ms)\n✔ after the stream drops (reset), the page reconnects and shows what it missed, in order, none twice (3822.071039ms)\n✔ after the stream drops (502), the page reconnects and shows what it missed, in order, none twice (3735.880745ms)\n✔ a page that sent a message while another sent one still shows both once after reconnect (2397.323776ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 25713.249854\n\n✖ failing tests:\n\ntest at test/api.test.js:68:1\n✖ name limit is 40 characters as people count them (16.66071ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-qS9Vpr/chat-sse/test/api.test.js:73:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async TestContext.<anonymous> (/tmp/w-qS9Vpr/chat-sse/test/api.test.js:69:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "stream-starts-at-connect",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 26303,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "TML-looking text is shown as text and never runs (230.428293ms)\n✔ web links are clickable and trailing punctuation is left out, in any script (281.308871ms)\n✔ very long words, links and names wrap, with no sideways scroll, on phone and desktop (409.024781ms)\n✔ times use the viewer's time zone and language; day headings follow that zone (675.739574ms)\n✔ the page opens on the latest 50; load earlier walks back and then goes away (689.300191ms)\n✔ a short history shows no load earlier button (218.324156ms)\n✔ after the stream drops (reset), the page reconnects and shows what it missed, in order, none twice (3792.693072ms)\n✖ after the stream drops (502), the page reconnects and shows what it missed, in order, none twice (9270.738291ms)\n✔ a page that sent a message while another sent one still shows both once after reconnect (2341.486605ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 25184.33936\n\n✖ failing tests:\n\ntest at test/browser.test.js:267:3\n✖ after the stream drops (502), the page reconnects and shows what it missed, in order, none twice (9270.738291ms)\n  page.waitForFunction: Timeout 8000ms exceeded.\n      at waitTexts (/tmp/w-qS9Vpr/chat-sse/test/browser.test.js:25:5)\n      at /tmp/w-qS9Vpr/chat-sse/test/browser.test.js:283:15\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async TestContext.<anonymous> (/tmp/w-qS9Vpr/chat-sse/test/browser.test.js:268:5) {\n    name: 'TimeoutError',\n    log: []\n  }\n"
+    },
+    {
+      "id": "day-headings-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20742,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ort history shows no load earlier button (209.589089ms)\n✔ after the stream drops (reset), the page reconnects and shows what it missed, in order, none twice (3809.921985ms)\n✔ after the stream drops (502), the page reconnects and shows what it missed, in order, none twice (3804.685102ms)\n✔ a page that sent a message while another sent one still shows both once after reconnect (2239.327458ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 19694.537679\n\n✖ failing tests:\n\ntest at test/browser.test.js:156:1\n✖ times use the viewer's time zone and language; day headings follow that zone (463.548706ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^(?=.*Thu)(?=.*\\b16\\b)(?=.*Jan)/. Input:\n  \n  'Yesterday'\n  \n      at withApp.file.file (/tmp/w-qS9Vpr/chat-sse/test/browser.test.js:184:14)\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async withApp.keep (/tmp/w-qS9Vpr/chat-sse/test/browser.test.js:168:5)\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async TestContext.<anonymous> (/tmp/w-qS9Vpr/chat-sse/test/browser.test.js:157:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'Yesterday',\n    expected: /^(?=.*Thu)(?=.*\\b16\\b)(?=.*Jan)/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clock-forced-24h",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 22076,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " back and then goes away (656.925908ms)\n✔ a short history shows no load earlier button (155.140323ms)\n✔ after the stream drops (reset), the page reconnects and shows what it missed, in order, none twice (3762.623235ms)\n✔ after the stream drops (502), the page reconnects and shows what it missed, in order, none twice (3742.332354ms)\n✔ a page that sent a message while another sent one still shows both once after reconnect (2302.8857ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 20810.462703\n\n✖ failing tests:\n\ntest at test/browser.test.js:156:1\n✖ times use the viewer's time zone and language; day headings follow that zone (450.944443ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^0?8:30\\s?AM$/. Input:\n  \n  '08:30'\n  \n      at withApp.file.file (/tmp/w-qS9Vpr/chat-sse/test/browser.test.js:181:14)\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async withApp.keep (/tmp/w-qS9Vpr/chat-sse/test/browser.test.js:168:5)\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async TestContext.<anonymous> (/tmp/w-qS9Vpr/chat-sse/test/browser.test.js:157:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '08:30',\n    expected: /^0?8:30\\s?AM$/,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "replay-capped-at-500",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 21621,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "am gets each message once (216.735761ms)\n✔ static files and unknown routes (17.327016ms)\n✔ server.js honours PORT and CHAT_FILE (158.710767ms)\n✔ a message sent from one page shows live on another, once on the sender (2186.113073ms)\n✔ Shift+Enter adds a line instead of sending (301.269242ms)\n✔ empty, blank and nameless messages are refused with a note (593.34915ms)\n✔ leading spaces and line breaks are kept on the page (203.124355ms)\n✔ the counter shows near the limit and a longer message cannot be sent (628.083508ms)\n✔ HTML-looking text is shown as text and never runs (210.567906ms)\n✔ web links are clickable and trailing punctuation is left out, in any script (281.346491ms)\n✔ very long words, links and names wrap, with no sideways scroll, on phone and desktop (419.097529ms)\n✔ times use the viewer's time zone and language; day headings follow that zone (741.015481ms)\n✔ the page opens on the latest 50; load earlier walks back and then goes away (790.471572ms)\n✔ a short history shows no load earlier button (185.367293ms)\n✔ after the stream drops (reset), the page reconnects and shows what it missed, in order, none twice (3758.903515ms)\n✔ after the stream drops (502), the page reconnects and shows what it missed, in order, none twice (3894.072074ms)\n✔ a page that sent a message while another sent one still shows both once after reconnect (2383.569698ms)\nℹ tests 33\nℹ suites 0\nℹ pass 33\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 20397.131728\nverify: all checks passed\n"
+    },
+    {
+      "id": "crash-tail-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21216,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "45.046492ms)\n✔ very long words, links and names wrap, with no sideways scroll, on phone and desktop (391.954389ms)\n✔ times use the viewer's time zone and language; day headings follow that zone (624.515182ms)\n✔ the page opens on the latest 50; load earlier walks back and then goes away (803.464694ms)\n✔ a short history shows no load earlier button (201.318231ms)\n✔ after the stream drops (reset), the page reconnects and shows what it missed, in order, none twice (3826.494474ms)\n✔ after the stream drops (502), the page reconnects and shows what it missed, in order, none twice (3842.167191ms)\n✔ a page that sent a message while another sent one still shows both once after reconnect (2401.889442ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 20004.859757\n\n✖ failing tests:\n\ntest at test/api.test.js:141:1\n✖ a message cut off by a crash is lost and nothing else (24.203475ms)\n  SyntaxError: Expected ',' or '}' after property value in JSON at position 37 (line 1 column 38)\n      at JSON.parse (<anonymous>)\n      at /tmp/w-qS9Vpr/chat-sse/test/api.test.js:151:76\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async TestContext.<anonymous> (/tmp/w-qS9Vpr/chat-sse/test/api.test.js:142:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "code-points-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21009,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "characters as people count them (22.744594ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-qS9Vpr/chat-sse/test/api.test.js:73:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async TestContext.<anonymous> (/tmp/w-qS9Vpr/chat-sse/test/api.test.js:69:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/api.test.js:81:1\n✖ text limit is 2000 characters as people count them (24.970336ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-qS9Vpr/chat-sse/test/api.test.js:86:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async TestContext.<anonymous> (/tmp/w-qS9Vpr/chat-sse/test/api.test.js:82:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "own-send-moves-reconnect-point",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 20310,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eam gets each message once (212.295921ms)\n✔ static files and unknown routes (23.771639ms)\n✔ server.js honours PORT and CHAT_FILE (131.328067ms)\n✔ a message sent from one page shows live on another, once on the sender (2100.073335ms)\n✔ Shift+Enter adds a line instead of sending (280.825645ms)\n✔ empty, blank and nameless messages are refused with a note (563.656695ms)\n✔ leading spaces and line breaks are kept on the page (210.220857ms)\n✔ the counter shows near the limit and a longer message cannot be sent (634.083868ms)\n✔ HTML-looking text is shown as text and never runs (180.256983ms)\n✔ web links are clickable and trailing punctuation is left out, in any script (253.190919ms)\n✔ very long words, links and names wrap, with no sideways scroll, on phone and desktop (407.349682ms)\n✔ times use the viewer's time zone and language; day headings follow that zone (710.49708ms)\n✔ the page opens on the latest 50; load earlier walks back and then goes away (854.057965ms)\n✔ a short history shows no load earlier button (245.394864ms)\n✔ after the stream drops (reset), the page reconnects and shows what it missed, in order, none twice (3850.252805ms)\n✔ after the stream drops (502), the page reconnects and shows what it missed, in order, none twice (3835.486645ms)\n✔ a page that sent a message while another sent one still shows both once after reconnect (2285.978986ms)\nℹ tests 33\nℹ suites 0\nℹ pass 33\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 19352.64704\nverify: all checks passed\n"
+    },
+    {
+      "id": "load-earlier-stuck",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 30728,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ent (724.869059ms)\n✔ HTML-looking text is shown as text and never runs (357.717747ms)\n✔ web links are clickable and trailing punctuation is left out, in any script (363.311448ms)\n✔ very long words, links and names wrap, with no sideways scroll, on phone and desktop (538.77164ms)\n✔ times use the viewer's time zone and language; day headings follow that zone (685.777359ms)\n✖ the page opens on the latest 50; load earlier walks back and then goes away (8494.935933ms)\n✔ a short history shows no load earlier button (320.812272ms)\n✔ after the stream drops (reset), the page reconnects and shows what it missed, in order, none twice (3990.10483ms)\n✔ after the stream drops (502), the page reconnects and shows what it missed, in order, none twice (4084.833734ms)\n✔ a page that sent a message while another sent one still shows both once after reconnect (2382.032671ms)\nℹ tests 33\nℹ suites 0\nℹ pass 32\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 29599.36956\n\n✖ failing tests:\n\ntest at test/browser.test.js:196:1\n✖ the page opens on the latest 50; load earlier walks back and then goes away (8494.935933ms)\n  page.waitForFunction: Timeout 8000ms exceeded.\n      at waitTexts (/tmp/w-qS9Vpr/chat-sse/test/browser.test.js:25:5)\n      at /tmp/w-qS9Vpr/chat-sse/test/browser.test.js:203:11\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async TestContext.<anonymous> (/tmp/w-qS9Vpr/chat-sse/test/browser.test.js:197:3) {\n    name: 'TimeoutError',\n    log: []\n  }\n"
+    },
+    {
+      "id": "same-moment-same-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 81831,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " load earlier walks back and then goes away (992.804241ms)\n✖ a short history shows no load earlier button (60001.23957ms)\n✔ after the stream drops (reset), the page reconnects and shows what it missed, in order, none twice (3906.632909ms)\n✔ after the stream drops (502), the page reconnects and shows what it missed, in order, none twice (3759.573436ms)\n✔ a page that sent a message while another sent one still shows both once after reconnect (2278.616153ms)\nℹ tests 33\nℹ suites 0\nℹ pass 31\nℹ fail 1\nℹ cancelled 1\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 80547.539993\n\n✖ failing tests:\n\ntest at test/api.test.js:105:1\n✖ simultaneous sends get unique ids and the same order everywhere (152.853859ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 40\n  \n      at /tmp/w-qS9Vpr/chat-sse/test/api.test.js:111:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-qS9Vpr/chat-sse/test/helpers.js:14:5)\n      at async TestContext.<anonymous> (/tmp/w-qS9Vpr/chat-sse/test/api.test.js:106:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 40,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/browser.test.js:212:1\n✖ a short history shows no load earlier button (60001.23957ms)\n  'test timed out after 60000ms'\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 22822,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "link-takes-the-period",
+      "text-trimmed",
+      "name-length-code-units",
+      "stream-starts-at-connect",
+      "day-headings-utc",
+      "clock-forced-24h",
+      "crash-tail-kept",
+      "code-points-counted",
+      "load-earlier-stuck",
+      "same-moment-same-id"
+    ]
+  }
+}

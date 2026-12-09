@@ -1,0 +1,49 @@
+`./verify.sh` now runs the unit tests and a real run of `bin/cronlite run`. It passed twice in a row and exits non-zero on any failure. It needs only Python 3.11 or later and takes about 15 seconds. Nothing is committed, and no product code changed.
+
+**What the gate runs**
+- **`unit`:** the existing `tests/test_expr.py` plus a new `tests/test_promises.py` with 18 tests, one per README promise about schedules, daylight saving, bad input and exit codes. They call the real `bin/cronlite`.
+- **`e2e`:** the new `e2e/drive.py` starts `bin/cronlite run` from another folder with default state and log files, in five scenarios. It checks:
+  - jobs start within a second of their time;
+  - a job runs in the jobs file's folder;
+  - a run's output is logged;
+  - jobs use the file's `timezone`;
+  - a timeout kills the job's child processes;
+  - overlapping runs are skipped;
+  - a second instance exits with code 3;
+  - restart catch-up works;
+  - the log rotates;
+  - SIGTERM logs running jobs as `stopped`.
+
+**Seen failing:** both checks are registered with `va`, and each was proved against a planted break.
+- **`unit`:** 7 breaks caught.
+- **`e2e`:** 10 breaks caught, run twice each.
+- **Restored:** the repo files were put back after each proof.
+
+The breaks, as one example each:
+- step counted from 0 instead of the range start;
+- 7 no longer meaning Sunday;
+- either-or day matching changed to both;
+- the skipped daylight-saving time treated as existing;
+- 30 February accepted;
+- `timeout = 0` accepted;
+- timeout kills only the shell;
+- shared lock instead of exclusive;
+- `catch_up` ignored;
+- state never recorded;
+- log never rotates;
+- output limit removed;
+- overlap not skipped;
+- bad bytes dropped;
+- jobs file `timezone` ignored.
+
+**Promise table:** `.verify/PROMISES.md` has 23 rows. 15 are tied to the assertion that covers them and a break that failed it. Six rows have an assertion but no break of their own: the repeated daylight-saving time, field syntax, macros and seconds, the start-within-a-second and output capture, and stdout and stderr together. Two rows are not covered:
+- a job that moves itself into its own session with `setsid` escaping the timeout kill;
+- SIGKILL after 5 seconds for a job that ignores SIGTERM.
+
+**Not verified**
+- No property tests, determinism checks or formal models. The scheduler's thread races (stop during start, concurrent log writes) are unchecked.
+- The e2e checks depend on timing, so they could flake on a slow CI machine. They were stable across the proof runs.
+- No package install drive. The repo has no packaging, only `bin/cronlite`.
+- The repo is in a temp directory with no git remote, so `va` warned the proofs may not reach a real checkout's `.verify/checks.json`. Re-run `va checks sync unit` and `va checks sync e2e` after you commit.
+
+**Files added:** `verify.sh`, `e2e/drive.py`, `tests/test_promises.py`, `.verify/` (registry and promise table), `AGENTS.md` and a `CLAUDE.md` that imports it. I wrote no verify skill and generated no evidence report.

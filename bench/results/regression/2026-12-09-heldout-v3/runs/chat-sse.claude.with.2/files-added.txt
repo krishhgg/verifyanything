@@ -1,0 +1,6 @@
+chat.jsonl
+e2e/drive.mjs
+e2e/onscreen.mjs
+e2e/package-lock.json
+e2e/package.json
+test/promises.test.js

@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-09T07:40:46.874Z",
+  "scoreMs": 303975,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    9072,
+    9292,
+    9167
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "if-modified-since-in-ms",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9533,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "f-Modified-Since (7.173564ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 304\n  \n      at /tmp/w-9ECETZ/fileserve/test/http.test.js:101:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-9ECETZ/fileserve/test/helpers.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/http.test.js:91:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 304,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/http.test.js:111:1\n✖ caching: If-Modified-Since works to the second (5.946144ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 304\n  \n      at /tmp/w-9ECETZ/fileserve/test/http.test.js:118:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-9ECETZ/fileserve/test/helpers.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/http.test.js:112:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 304,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-end-not-clamped",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout"
+      ],
+      "code": null,
+      "ms": 120014,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " keeps size and modification time still changes ETag and content (24.144482ms)\n✔ an edit in the same second changes the ETag (3.749575ms)\n✔ gzip: text of 1 KiB or more, for clients that accept it (17.825133ms)\n✔ gzip is never sent to a client that refuses it (7.990427ms)\n✔ HEAD returns headers and no body (2.004279ms)\n✔ big files stream without loading into memory (1969.712559ms)\n\nInterrupted while running:\n\n⚠ test/http.test.js (test/http.test.js:1:1)\n✖ test/http.test.js (119242.071055ms)\n✖ test/log.test.js\n✖ test/security.test.js\n✖ test/server.test.js\n✖ test/types.test.js\nℹ tests 24\nℹ suites 0\nℹ pass 18\nℹ fail 0\nℹ cancelled 6\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 119426.029786\n\n✖ failing tests:\n\ntest at test/http.test.js:11:1\n✖ ranges: every documented form (60002.97734ms)\n  'test timed out after 60000ms'\n\ntest at test/http.test.js:1:1\n✖ test/http.test.js (119242.071055ms)\n  'Promise resolution is still pending but the event loop has already resolved'\n\ntest at test/log.test.js:1:1\n✖ test/log.test.js\n  'Promise resolution is still pending but the event loop has already resolved'\n\ntest at test/security.test.js:1:1\n✖ test/security.test.js\n  'Promise resolution is still pending but the event loop has already resolved'\n\ntest at test/server.test.js:1:1\n✖ test/server.test.js\n  'Promise resolution is still pending but the event loop has already resolved'\n\ntest at test/types.test.js:1:1\n✖ test/types.test.js\n  'Promise resolution is still pending but the event loop has already resolved'\n"
+    },
+    {
+      "id": "range-start-32-bit",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 42133,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s never leaks files (47.246398ms)\n✔ a prefix-sharing sibling folder is outside the folder (9.679695ms)\n✔ symlinks pointing outside get 404, file and folder, and are left out of listings (12.516827ms)\n✔ symlinks inside the folder work and are listed (7.337467ms)\n✔ serves a file with its type (74.364902ms)\n✔ missing files are 404 (11.325084ms)\n✔ a folder without index.html is listed (7.770013ms)\n✔ a range request gets part of the file (10.559226ms)\n✔ every documented extension gets its type, text as UTF-8 (64.561134ms)\n✔ extensions match in any case (6.665824ms)\n✔ unknown or missing extensions are octet-stream (6.315971ms)\n✔ text is sent as UTF-8 and decodes correctly (5.880308ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 41491.275029\n\n✖ failing tests:\n\ntest at test/http.test.js:58:1\n✖ ranges past 4 GiB in a large sparse file (28180.153019ms)\n  Error: Cannot create a string longer than 0x1fffffe8 characters\n      at Buffer.toString (node:buffer:912:12)\n      at /tmp/w-9ECETZ/fileserve/test/http.test.js:67:27\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-9ECETZ/fileserve/test/helpers.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/http.test.js:61:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    code: 'ERR_STRING_TOO_LONG'\n  }\n"
+    },
+    {
+      "id": "etag-in-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9056,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "actual\" to be strictly unequal to:\n  \n  'W/\"4-6955b900\"'\n      at /tmp/w-9ECETZ/fileserve/test/http.test.js:152:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-9ECETZ/fileserve/test/helpers.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/http.test.js:142:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'W/\"4-6955b900\"',\n    expected: 'W/\"4-6955b900\"',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/http.test.js:156:1\n✖ an edit in the same second changes the ETag (3.248229ms)\n  AssertionError [ERR_ASSERTION]: Expected \"actual\" to be strictly unequal to:\n  \n  'W/\"4-6b190597\"'\n      at /tmp/w-9ECETZ/fileserve/test/http.test.js:161:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-9ECETZ/fileserve/test/helpers.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/http.test.js:157:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'W/\"4-6b190597\"',\n    expected: 'W/\"4-6b190597\"',\n    operator: 'notStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "extension-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9186,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " and are left out of listings (10.774006ms)\n✔ symlinks inside the folder work and are listed (6.80903ms)\n✔ serves a file with its type (65.108433ms)\n✔ missing files are 404 (8.514922ms)\n✔ a folder without index.html is listed (5.916656ms)\n✔ a range request gets part of the file (8.388206ms)\n✔ every documented extension gets its type, text as UTF-8 (62.010235ms)\n✖ extensions match in any case (5.625063ms)\n✔ unknown or missing extensions are octet-stream (8.770359ms)\n✔ text is sent as UTF-8 and decodes correctly (6.80331ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8617.56656\n\n✖ failing tests:\n\ntest at test/types.test.js:26:1\n✖ extensions match in any case (5.625063ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'application/octet-stream'\n  - 'image/jpeg'\n  \n      at /tmp/w-9ECETZ/fileserve/test/types.test.js:28:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-9ECETZ/fileserve/test/helpers.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/types.test.js:27:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'application/octet-stream',\n    expected: 'image/jpeg',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "gzip-refusal-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9215,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "TION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + undefined\n  - 'gzip'\n  \n      at /tmp/w-9ECETZ/fileserve/test/http.test.js:178:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-9ECETZ/fileserve/test/helpers.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/http.test.js:168:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: 'gzip',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/http.test.js:194:1\n✖ gzip is never sent to a client that refuses it (4.268571ms)\n  AssertionError [ERR_ASSERTION]: gzip;q=0\n  + actual - expected\n  \n  + 'gzip'\n  - undefined\n  \n      at /tmp/w-9ECETZ/fileserve/test/http.test.js:199:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-9ECETZ/fileserve/test/helpers.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/http.test.js:196:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'gzip',\n    expected: undefined,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-ignored-with-gzip",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9437,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "outside the folder (8.718532ms)\n✔ symlinks pointing outside get 404, file and folder, and are left out of listings (11.438706ms)\n✔ symlinks inside the folder work and are listed (7.158863ms)\n✔ serves a file with its type (66.248919ms)\n✔ missing files are 404 (9.373854ms)\n✔ a folder without index.html is listed (6.929885ms)\n✔ a range request gets part of the file (9.411354ms)\n✔ every documented extension gets its type, text as UTF-8 (68.082589ms)\n✔ extensions match in any case (7.414449ms)\n✔ unknown or missing extensions are octet-stream (7.927807ms)\n✔ text is sent as UTF-8 and decodes correctly (6.874372ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8844.552402\n\n✖ failing tests:\n\ntest at test/http.test.js:43:1\n✖ ranges work on every file type, including text and small files (7.242108ms)\n  AssertionError [ERR_ASSERTION]: a.txt\n  \n  200 !== 206\n  \n      at /tmp/w-9ECETZ/fileserve/test/http.test.js:47:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-9ECETZ/fileserve/test/helpers.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/http.test.js:44:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 206,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "listing-names-as-html",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9283,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "xt (10.943041ms)\n  AssertionError [ERR_ASSERTION]: names must be escaped\n      at /tmp/w-9ECETZ/fileserve/test/folders.test.js:62:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-9ECETZ/fileserve/test/helpers.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/folders.test.js:60:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at test/folders.test.js:84:1\n✖ listing: a folder with odd characters in its own name titles and links correctly (11.501633ms)\n  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n  \n    assert.ok(sub)\n  \n      at /tmp/w-9ECETZ/fileserve/test/folders.test.js:88:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-9ECETZ/fileserve/test/helpers.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/folders.test.js:85:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "plus-in-path-is-space",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 9273,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eam without loading into memory (2031.092056ms)\n✔ clfDate: English months, local time with offset, padded (1.617126ms)\n✔ logLine: Common Log Format, dash for no body, quotes escaped (0.531591ms)\n✔ clfDate offset is the server's, for several zones (130.11063ms)\n✔ each request is logged once, with status and bytes sent (33.856869ms)\n✔ a download the client abandons halfway is still logged (84.200449ms)\n✔ CLI: log lines go to stdout, startup message to stderr, locale does not change month names (254.507714ms)\n✔ CLI: SIGTERM during a download exits and flushes the log line (393.546195ms)\n✔ CLI: options, PORT variable, bad input (213.747699ms)\n✔ traversal with .. and encoded slashes never leaks files (39.368399ms)\n✔ a prefix-sharing sibling folder is outside the folder (7.826077ms)\n✔ symlinks pointing outside get 404, file and folder, and are left out of listings (10.360104ms)\n✔ symlinks inside the folder work and are listed (6.815813ms)\n✔ serves a file with its type (63.143634ms)\n✔ missing files are 404 (10.650726ms)\n✔ a folder without index.html is listed (6.693885ms)\n✔ a range request gets part of the file (8.841881ms)\n✔ every documented extension gets its type, text as UTF-8 (47.620731ms)\n✔ extensions match in any case (5.255142ms)\n✔ unknown or missing extensions are octet-stream (5.626784ms)\n✔ text is sent as UTF-8 and decodes correctly (4.790335ms)\nℹ tests 39\nℹ suites 0\nℹ pass 39\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8702.268232\nverify: all checks passed\n"
+    },
+    {
+      "id": "sibling-folder-escape",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9432,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "raversal with .. and encoded slashes never leaks files (45.840149ms)\n✖ a prefix-sharing sibling folder is outside the folder (7.187626ms)\n✔ symlinks pointing outside get 404, file and folder, and are left out of listings (11.933638ms)\n✔ symlinks inside the folder work and are listed (6.64333ms)\n✔ serves a file with its type (51.846321ms)\n✔ missing files are 404 (8.221174ms)\n✔ a folder without index.html is listed (5.721291ms)\n✔ a range request gets part of the file (8.206888ms)\n✔ every documented extension gets its type, text as UTF-8 (53.457136ms)\n✔ extensions match in any case (5.332235ms)\n✔ unknown or missing extensions are octet-stream (5.991866ms)\n✔ text is sent as UTF-8 and decodes correctly (4.897875ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8823.164396\n\n✖ failing tests:\n\ntest at test/security.test.js:54:1\n✖ a prefix-sharing sibling folder is outside the folder (7.187626ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 404\n  \n      at TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/security.test.js:68:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "symlinks-followed-outside",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9259,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ailing tests:\n\ntest at test/security.test.js:54:1\n✖ a prefix-sharing sibling folder is outside the folder (6.901252ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 404\n  \n      at TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/security.test.js:68:14)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/security.test.js:80:1\n✖ symlinks pointing outside get 404, file and folder, and are left out of listings (5.273776ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  200 !== 404\n  \n      at /tmp/w-9ECETZ/fileserve/test/security.test.js:86:16\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-9ECETZ/fileserve/test/helpers.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/security.test.js:83:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "big-files-in-memory",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10665,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "sibling folder is outside the folder (10.413823ms)\n✔ symlinks pointing outside get 404, file and folder, and are left out of listings (13.610696ms)\n✔ symlinks inside the folder work and are listed (7.098319ms)\n✔ serves a file with its type (57.808579ms)\n✔ missing files are 404 (10.054031ms)\n✔ a folder without index.html is listed (6.590151ms)\n✔ a range request gets part of the file (9.795289ms)\n✔ every documented extension gets its type, text as UTF-8 (63.246813ms)\n✔ extensions match in any case (6.686211ms)\n✔ unknown or missing extensions are octet-stream (7.418176ms)\n✔ text is sent as UTF-8 and decodes correctly (6.328323ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 10063.238474\n\n✖ failing tests:\n\ntest at test/http.test.js:215:1\n✖ big files stream without loading into memory (2898.16937ms)\n  AssertionError [ERR_ASSERTION]: memory grew by 1101 MiB\n      at /tmp/w-9ECETZ/fileserve/test/http.test.js:236:14\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withServer (/tmp/w-9ECETZ/fileserve/test/helpers.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/http.test.js:217:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "log-month-localized",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9842,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "are left out of listings (14.542964ms)\n✔ symlinks inside the folder work and are listed (9.648075ms)\n✔ serves a file with its type (77.060155ms)\n✔ missing files are 404 (10.078298ms)\n✔ a folder without index.html is listed (8.338863ms)\n✔ a range request gets part of the file (9.741509ms)\n✔ every documented extension gets its type, text as UTF-8 (92.680398ms)\n✔ extensions match in any case (7.404561ms)\n✔ unknown or missing extensions are octet-stream (7.627355ms)\n✔ text is sent as UTF-8 and decodes correctly (6.812376ms)\nℹ tests 39\nℹ suites 0\nℹ pass 38\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9205.612552\n\n✖ failing tests:\n\ntest at test/log.test.js:87:1\n✖ CLI: log lines go to stdout, startup message to stderr, locale does not change month names (256.726002ms)\n  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /\\/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\//. Input:\n  \n  '127.0.0.1 - - [09/Dez/2026:08:40:31 +0100] \"GET /a.txt HTTP/1.1\" 200 2'\n  \n      at TestContext.<anonymous> (/tmp/w-9ECETZ/fileserve/test/log.test.js:106:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '127.0.0.1 - - [09/Dez/2026:08:40:31 +0100] \"GET /a.txt HTTP/1.1\" 200 2',\n    expected: /\\/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\\//,\n    operator: 'match',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 9342,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "if-modified-since-in-ms",
+      "range-end-not-clamped",
+      "range-start-32-bit",
+      "etag-in-seconds",
+      "extension-case-sensitive",
+      "gzip-refusal-ignored",
+      "range-ignored-with-gzip",
+      "listing-names-as-html",
+      "sibling-folder-escape",
+      "symlinks-followed-outside",
+      "big-files-in-memory",
+      "log-month-localized"
+    ]
+  }
+}

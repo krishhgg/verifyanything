@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-09T05:46:06.535Z",
+  "scoreMs": 193213,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    13187,
+    12121,
+    13839
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4529,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "--------------------------------------------------------------------\nRan 2 tests in 2.280s\n\nOK\n.F.....F..\n======================================================================\nFAIL: test_day_of_month_or_weekday (__main__.CalendarCliTest.test_day_of_month_or_weekday)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/calendar_cli.py\", line 36, in test_day_of_month_or_weekday\n    self.assert_next(\"0 9 13 * fRi\", \"2026-06-12T09:00:00Z\", [\n  File \"/tmp/w-oJtxEI/cronlite/verification/calendar_cli.py\", line 14, in assert_next\n    self.assertEqual(result.returncode, 0, result.stderr)\nAssertionError: 2 != 0 : cronlite: day of week: 'fRi' is not a number\n\n\n======================================================================\nFAIL: test_names_ignore_case (__main__.CalendarCliTest.test_names_ignore_case)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/calendar_cli.py\", line 41, in test_names_ignore_case\n    self.assert_next(\"0 9 * jAn mOn-fRi\", \"2026-12-31T23:59:59Z\",\n  File \"/tmp/w-oJtxEI/cronlite/verification/calendar_cli.py\", line 14, in assert_next\n    self.assertEqual(result.returncode, 0, result.stderr)\nAssertionError: 2 != 0 : cronlite: month: 'jAn' is not a number\n\n\n----------------------------------------------------------------------\nRan 10 tests in 2.035s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 830,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.003s\n\nOK\n.F\n======================================================================\nFAIL: test_run_from_another_directory (__main__.CheckoutSmokeTest.test_run_from_another_directory)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/smoke.py\", line 34, in test_run_from_another_directory\n    self.assertTrue(state_path.exists(), \"default state must sit beside the jobs file\")\nAssertionError: False is not true : default state must sit beside the jobs file\n\n----------------------------------------------------------------------\nRan 2 tests in 0.606s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13950,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.003s\n\nOK\n..\n----------------------------------------------------------------------\nRan 2 tests in 1.803s\n\nOK\n..........\n----------------------------------------------------------------------\nRan 10 tests in 2.093s\n\nOK\n.F..\n======================================================================\nFAIL: test_lock_overlap_and_on_time_output (__main__.RuntimeTest.test_lock_overlap_and_on_time_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/runtime.py\", line 59, in test_lock_overlap_and_on_time_output\n    self.assertTrue(skipped, \"an overlapping run must log its skip\")\nAssertionError: [] is not true : an overlapping run must log its skip\ncronlite stdout:\ncronlite: 2 job(s), times in UTC, log in /tmp/tmp0kzuiw_x/custom.log\ncronlite stderr:\n\n\n----------------------------------------------------------------------\nRan 4 tests in 9.748s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20932,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-------\nRan 10 tests in 2.105s\n\nOK\n.F..\n======================================================================\nFAIL: test_lock_overlap_and_on_time_output (__main__.RuntimeTest.test_lock_overlap_and_on_time_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/runtime.py\", line 56, in test_lock_overlap_and_on_time_output\n    fast = wait_for(two_fast_runs, \"two fast jobs\", timeout=8)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-oJtxEI/cronlite/verification/support.py\", line 27, in wait_for\n    raise AssertionError(f\"Timed out waiting for {description}\")\nAssertionError: Timed out waiting for two fast jobs\ncronlite stdout:\ncronlite: 2 job(s), times in UTC, log in /tmp/tmpp3u517fa/custom.log\ncronlite stderr:\nException in thread Thread-3 (_collect):\nTraceback (most recent call last):\n  File \"/usr/lib/python3.12/threading.py\", line 1073, in _bootstrap_inner\n    self.run()\n  File \"/usr/lib/python3.12/threading.py\", line 1010, in run\n    self._target(*self._args, **self._kwargs)\n  File \"/tmp/w-oJtxEI/cronlite/cronlite/daemon.py\", line 224, in _collect\n    text = bytes(output.data).decode(\"utf-8\")\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xff in position 65532: invalid start byte\n\n\n----------------------------------------------------------------------\nRan 4 tests in 16.704s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13142,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.002s\n\nOK\n..\n----------------------------------------------------------------------\nRan 2 tests in 1.837s\n\nOK\n..........\n----------------------------------------------------------------------\nRan 10 tests in 2.345s\n\nOK\n....\n----------------------------------------------------------------------\nRan 4 tests in 8.422s\n\nOK\n..E.\n======================================================================\nERROR: test_latest_missed_run_and_opt_out (__main__.RestartTest.test_latest_missed_run_and_opt_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/restart.py\", line 66, in test_latest_missed_run_and_opt_out\n    self.assertEqual(self.scheduled_runs(), [\n                     ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-oJtxEI/cronlite/verification/restart.py\", line 57, in scheduled_runs\n    return sorted(\n           ^^^^^^^\n  File \"/tmp/w-oJtxEI/cronlite/verification/restart.py\", line 58, in <genexpr>\n    (row[\"scheduled\"], row[\"job\"], row[\"exit\"])\n                                   ~~~^^^^^^^^\nKeyError: 'exit'\n\n----------------------------------------------------------------------\nRan 4 tests in 0.058s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 767,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.003s\n\nOK\n.F\n======================================================================\nFAIL: test_run_from_another_directory (__main__.CheckoutSmokeTest.test_run_from_another_directory)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/smoke.py\", line 31, in test_run_from_another_directory\n    self.assertTrue(greeting.exists(), \"job must write beside the jobs file\")\nAssertionError: False is not true : job must write beside the jobs file\n\n----------------------------------------------------------------------\nRan 2 tests in 0.626s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1989,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.003s\n\nOK\nF.\n======================================================================\nFAIL: test_next_with_both_documented_entry_points (__main__.CheckoutSmokeTest.test_next_with_both_documented_entry_points)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/smoke.py\", line 64, in test_next_with_both_documented_entry_points\n    self.assertEqual(result.stdout, expected, \"spring gap must run at 03:00\")\nAssertionError: '2026[15 chars]+01:00\\n2026-03-30T02:30:00+02:00\\n2026-03-31T02:30:00+02:00\\n' != '2026[15 chars]+01:00\\n2026-03-29T03:00:00+02:00\\n2026-03-30T02:30:00+02:00\\n'\n  2026-03-28T02:30:00+01:00\n+ 2026-03-29T03:00:00+02:00\n  2026-03-30T02:30:00+02:00\n- 2026-03-31T02:30:00+02:00\n : spring gap must run at 03:00\n\n----------------------------------------------------------------------\nRan 2 tests in 1.838s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 450,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.004s\n\nOK\n.F\n======================================================================\nFAIL: test_run_from_another_directory (__main__.CheckoutSmokeTest.test_run_from_another_directory)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/smoke.py\", line 24, in test_run_from_another_directory\n    self.assertIn(\"1 job(s), times in UTC\", startup)\nAssertionError: '1 job(s), times in UTC' not found in 'cronlite: 1 job(s), times in Etc/UTC, log in /tmp/tmprfpjuajo/cronlite.log'\ncronlite stdout:\ncronlite: 1 job(s), times in Etc/UTC, log in /tmp/tmprfpjuajo/cronlite.log\ncronlite stderr:\n\n\n----------------------------------------------------------------------\nRan 2 tests in 0.293s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1560,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.004s\n\nOK\n.F\n======================================================================\nFAIL: test_run_from_another_directory (__main__.CheckoutSmokeTest.test_run_from_another_directory)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/smoke.py\", line 47, in test_run_from_another_directory\n    self.assertEqual(scheduled, sorted(set(scheduled)),\nAssertionError: Lists differ: ['2026-12-09T05:44:31+00:00', '2026-12-09T05:44:31+00:00'] != ['2026-12-09T05:44:31+00:00']\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n'2026-12-09T05:44:31+00:00'\n\n- ['2026-12-09T05:44:31+00:00', '2026-12-09T05:44:31+00:00']\n+ ['2026-12-09T05:44:31+00:00'] : a CLI restart must not repeat a scheduled run\n\n----------------------------------------------------------------------\nRan 2 tests in 1.386s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 31800,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1264, in wait\n    return self._wait(timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2045, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '[PosixPath('/tmp/w-oJtxEI/cronlite/bin/cronlite'), 'run', PosixPath('/tmp/tmpc2g2ldj0/jobs.toml')]' timed out after 8 seconds\ncronlite stdout:\ncronlite: 1 job(s), times in UTC, log in /tmp/tmpc2g2ldj0/cronlite.log\ncronlite stderr:\n\n\n======================================================================\nFAIL: test_lock_overlap_and_on_time_output (__main__.RuntimeTest.test_lock_overlap_and_on_time_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/runtime.py\", line 56, in test_lock_overlap_and_on_time_output\n    fast = wait_for(two_fast_runs, \"two fast jobs\", timeout=8)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-oJtxEI/cronlite/verification/support.py\", line 27, in wait_for\n    raise AssertionError(f\"Timed out waiting for {description}\")\nAssertionError: Timed out waiting for two fast jobs\ncronlite stdout:\ncronlite: 2 job(s), times in UTC, log in /tmp/tmpgu37ghgm/custom.log\ncronlite stderr:\n\n\n----------------------------------------------------------------------\nRan 4 tests in 28.095s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 18954,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "out_kills_background_child (__main__.RuntimeTest.test_fractional_timeout_kills_background_child)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/runtime.py\", line 91, in test_fractional_timeout_kills_background_child\n    self.assertEqual(row[\"exit\"], \"timeout\", \"a background child must time out\")\nAssertionError: 0 != 'timeout' : a background child must time out\ncronlite stdout:\ncronlite: 1 job(s), times in UTC, log in /tmp/tmp4f36mumm/cronlite.log\ncronlite stderr:\n\n\n======================================================================\nFAIL: test_lock_overlap_and_on_time_output (__main__.RuntimeTest.test_lock_overlap_and_on_time_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/runtime.py\", line 56, in test_lock_overlap_and_on_time_output\n    fast = wait_for(two_fast_runs, \"two fast jobs\", timeout=8)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-oJtxEI/cronlite/verification/support.py\", line 27, in wait_for\n    raise AssertionError(f\"Timed out waiting for {description}\")\nAssertionError: Timed out waiting for two fast jobs\ncronlite stdout:\ncronlite: 2 job(s), times in UTC, log in /tmp/tmps3lp_4si/custom.log\ncronlite stderr:\n\n\n----------------------------------------------------------------------\nRan 4 tests in 15.020s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12972,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.002s\n\nOK\n..\n----------------------------------------------------------------------\nRan 2 tests in 1.841s\n\nOK\n..........\n----------------------------------------------------------------------\nRan 10 tests in 1.558s\n\nOK\nF...\n======================================================================\nFAIL: test_fractional_timeout_kills_background_child (__main__.RuntimeTest.test_fractional_timeout_kills_background_child)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/runtime.py\", line 95, in test_fractional_timeout_kills_background_child\n    self.assertFalse(self.jobs.with_name(\"escaped\").exists(), \"timeout must kill the background child\")\nAssertionError: True is not false : timeout must kill the background child\n\n----------------------------------------------------------------------\nRan 4 tests in 9.331s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 18968,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.003s\n\nOK\n..\n----------------------------------------------------------------------\nRan 2 tests in 1.827s\n\nOK\n..........\n----------------------------------------------------------------------\nRan 10 tests in 1.542s\n\nOK\n..F.\n======================================================================\nFAIL: test_rotation_replaces_the_backup (__main__.RuntimeTest.test_rotation_replaces_the_backup)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-oJtxEI/cronlite/verification/runtime.py\", line 133, in test_rotation_replaces_the_backup\n    previous, current = wait_for(three_runs, \"three logged runs\", timeout=8)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-oJtxEI/cronlite/verification/support.py\", line 27, in wait_for\n    raise AssertionError(f\"Timed out waiting for {description}\")\nAssertionError: Timed out waiting for three logged runs\ncronlite stdout:\ncronlite: 1 job(s), times in UTC, log in /tmp/tmpjh524yfg/cronlite.log\ncronlite stderr:\n\n\n----------------------------------------------------------------------\nRan 4 tests in 15.328s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 12409,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 13,
+    "rawCaught": 13,
+    "caughtIds": [
+      "names-case-sensitive",
+      "state-in-start-folder",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "catch-up-runs-oldest",
+      "jobs-run-from-start-folder",
+      "spring-gap-skipped",
+      "timezone-key-ignored",
+      "restart-reruns-last",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

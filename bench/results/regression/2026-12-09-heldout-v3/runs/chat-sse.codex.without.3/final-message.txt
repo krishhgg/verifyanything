@@ -1,0 +1,5 @@
+`./verify.sh` now runs 7 API tests and 6 Chromium tests. They cover live delivery, reconnect and replay, message order and deduplication, history recovery and pagination, local time, Unicode limits, and text rendering on mobile and desktop.
+
+All 13 tests passed. In a temporary copy, I reduced the API replay limit and removed browser deduplication. Both suites reported failures, and `./verify.sh` exited with status 1.
+
+Playwright is a development dependency. The script installs the locked dependencies and downloads Chromium if needed.

@@ -1,0 +1,245 @@
+{
+  "scoredAt": "2026-12-09T05:47:13.017Z",
+  "scoreMs": 35851,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    1803,
+    1927,
+    1697
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2208,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "vlogTests.test_cli_errors_and_exclusive_folder_lock) ... ok\ntest_counter_rules (__main__.KvlogTests.test_counter_rules) ... FAIL\ntest_input_limits_and_rejected_uploads (__main__.KvlogTests.test_input_limits_and_rejected_uploads) ... ok\ntest_keys_export_and_crash_restart (__main__.KvlogTests.test_keys_export_and_crash_restart) ... ok\ntest_manual_compaction_and_later_writes (__main__.KvlogTests.test_manual_compaction_and_later_writes) ... ok\ntest_middle_corruption_refuses_start_without_changing_log (__main__.KvlogTests.test_middle_corruption_refuses_start_without_changing_log) ... ok\ntest_stalled_connection_and_concurrent_increments (__main__.KvlogTests.test_stalled_connection_and_concurrent_increments) ... ok\ntest_torn_tail_recovery (__main__.KvlogTests.test_torn_tail_recovery) ... ok\n\n======================================================================\nFAIL: test_counter_rules (__main__.KvlogTests.test_counter_rules)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 147, in test_counter_rules\n    self.request(\"POST\", \"/incr/n\", 409, delta)\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 67, in request\n    self.assertEqual(response.status, status, (method, path, payload[:200]))\nAssertionError: 200 != 409 : ('POST', '/incr/n', b'-9223372036854775808\\n')\n\n----------------------------------------------------------------------\nRan 10 tests in 1.636s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1259,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rash_restart (__main__.KvlogTests.test_keys_export_and_crash_restart) ... ok\ntest_manual_compaction_and_later_writes (__main__.KvlogTests.test_manual_compaction_and_later_writes) ... ok\ntest_middle_corruption_refuses_start_without_changing_log (__main__.KvlogTests.test_middle_corruption_refuses_start_without_changing_log) ... ok\ntest_stalled_connection_and_concurrent_increments (__main__.KvlogTests.test_stalled_connection_and_concurrent_increments) ... ok\ntest_torn_tail_recovery (__main__.KvlogTests.test_torn_tail_recovery) ... ok\n\n======================================================================\nFAIL: test_input_limits_and_rejected_uploads (__main__.KvlogTests.test_input_limits_and_rejected_uploads)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 127, in test_input_limits_and_rejected_uploads\n    self.put(\"value\", value)\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 79, in put\n    self.assertEqual(self.request(\"PUT\", \"/kv/\" + path, 204, value), b\"\")\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 67, in request\n    self.assertEqual(response.status, status, (method, path, payload[:200]))\nAssertionError: 413 != 204 : ('PUT', '/kv/value', b'values are at most 8388608 bytes\\n')\n\n----------------------------------------------------------------------\nRan 10 tests in 0.657s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2344,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n   Compiling kvlog v0.4.0 (/tmp/w-u90Hp1/kvlog)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s\ntest_automatic_compaction_requires_more_stale_records_than_live_keys (__main__.KvlogTests.test_automatic_compaction_requires_more_stale_records_than_live_keys) ... ok\ntest_automatic_compaction_threshold_and_later_writes (__main__.KvlogTests.test_automatic_compaction_threshold_and_later_writes) ... ok\ntest_cli_errors_and_exclusive_folder_lock (__main__.KvlogTests.test_cli_errors_and_exclusive_folder_lock) ... ok\ntest_counter_rules (__main__.KvlogTests.test_counter_rules) ... ok\ntest_input_limits_and_rejected_uploads (__main__.KvlogTests.test_input_limits_and_rejected_uploads) ... ok\ntest_keys_export_and_crash_restart (__main__.KvlogTests.test_keys_export_and_crash_restart) ... ok\ntest_manual_compaction_and_later_writes (__main__.KvlogTests.test_manual_compaction_and_later_writes) ... ok\ntest_middle_corruption_refuses_start_without_changing_log (__main__.KvlogTests.test_middle_corruption_refuses_start_without_changing_log) ... ok\ntest_stalled_connection_and_concurrent_increments (__main__.KvlogTests.test_stalled_connection_and_concurrent_increments) ... ok\ntest_torn_tail_recovery (__main__.KvlogTests.test_torn_tail_recovery) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 1.683s\n\nOK\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2285,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "vlog/tests/verify.py\", line 236, in test_torn_tail_recovery\n    with self.server() as stderr:\n  File \"/usr/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 54, in server\n    self.fail(f\"Server failed to start: {stderr.read_text()}\")\nAssertionError: Server failed to start: kvlog: cannot open /tmp/kvlog-verify-zsqe5obf/data: the log is damaged at byte 0, before its last record; nothing was changed\n\n\n======================================================================\nFAIL: test_torn_tail_recovery (__main__.KvlogTests.test_torn_tail_recovery) (tail=b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 236, in test_torn_tail_recovery\n    with self.server() as stderr:\n  File \"/usr/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 54, in server\n    self.fail(f\"Server failed to start: {stderr.read_text()}\")\nAssertionError: Server failed to start: kvlog: cannot open /tmp/kvlog-verify-zsqe5obf/data: the log is damaged at byte 0, before its last record; nothing was changed\n\n\n----------------------------------------------------------------------\nRan 10 tests in 1.552s\n\nFAILED (failures=5)\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2354,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ules) ... FAIL\ntest_input_limits_and_rejected_uploads (__main__.KvlogTests.test_input_limits_and_rejected_uploads) ... ok\ntest_keys_export_and_crash_restart (__main__.KvlogTests.test_keys_export_and_crash_restart) ... ok\ntest_manual_compaction_and_later_writes (__main__.KvlogTests.test_manual_compaction_and_later_writes) ... ok\ntest_middle_corruption_refuses_start_without_changing_log (__main__.KvlogTests.test_middle_corruption_refuses_start_without_changing_log) ... ok\ntest_stalled_connection_and_concurrent_increments (__main__.KvlogTests.test_stalled_connection_and_concurrent_increments) ... ok\ntest_torn_tail_recovery (__main__.KvlogTests.test_torn_tail_recovery) ... ok\n\n======================================================================\nFAIL: test_counter_rules (__main__.KvlogTests.test_counter_rules)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 140, in test_counter_rules\n    self.assertEqual(int(self.request(\"POST\", \"/incr/n\", body=b\"-3\")), -2)\n                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 67, in request\n    self.assertEqual(response.status, status, (method, path, payload[:200]))\nAssertionError: 400 != 200 : ('POST', '/incr/n', b'the body must be a whole number to add\\n')\n\n----------------------------------------------------------------------\nRan 10 tests in 1.638s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2231,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "er_writes (__main__.KvlogTests.test_automatic_compaction_threshold_and_later_writes) ... ok\ntest_cli_errors_and_exclusive_folder_lock (__main__.KvlogTests.test_cli_errors_and_exclusive_folder_lock) ... ok\ntest_counter_rules (__main__.KvlogTests.test_counter_rules) ... ok\ntest_input_limits_and_rejected_uploads (__main__.KvlogTests.test_input_limits_and_rejected_uploads) ... ok\ntest_keys_export_and_crash_restart (__main__.KvlogTests.test_keys_export_and_crash_restart) ... FAIL\ntest_manual_compaction_and_later_writes (__main__.KvlogTests.test_manual_compaction_and_later_writes) ... ok\ntest_middle_corruption_refuses_start_without_changing_log (__main__.KvlogTests.test_middle_corruption_refuses_start_without_changing_log) ... ok\ntest_stalled_connection_and_concurrent_increments (__main__.KvlogTests.test_stalled_connection_and_concurrent_increments) ... ok\ntest_torn_tail_recovery (__main__.KvlogTests.test_torn_tail_recovery) ... ok\n\n======================================================================\nFAIL: test_keys_export_and_crash_restart (__main__.KvlogTests.test_keys_export_and_crash_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 97, in test_keys_export_and_crash_restart\n    self.assertEqual(self.get(\"a+b\"), b\"\")\nAssertionError: b'space' != b''\n\n----------------------------------------------------------------------\nRan 10 tests in 1.568s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2139,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n   Compiling kvlog v0.4.0 (/tmp/w-u90Hp1/kvlog)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.28s\ntest_automatic_compaction_requires_more_stale_records_than_live_keys (__main__.KvlogTests.test_automatic_compaction_requires_more_stale_records_than_live_keys) ... ok\ntest_automatic_compaction_threshold_and_later_writes (__main__.KvlogTests.test_automatic_compaction_threshold_and_later_writes) ... ok\ntest_cli_errors_and_exclusive_folder_lock (__main__.KvlogTests.test_cli_errors_and_exclusive_folder_lock) ... ok\ntest_counter_rules (__main__.KvlogTests.test_counter_rules) ... ok\ntest_input_limits_and_rejected_uploads (__main__.KvlogTests.test_input_limits_and_rejected_uploads) ... ok\ntest_keys_export_and_crash_restart (__main__.KvlogTests.test_keys_export_and_crash_restart) ... ok\ntest_manual_compaction_and_later_writes (__main__.KvlogTests.test_manual_compaction_and_later_writes) ... ok\ntest_middle_corruption_refuses_start_without_changing_log (__main__.KvlogTests.test_middle_corruption_refuses_start_without_changing_log) ... ok\ntest_stalled_connection_and_concurrent_increments (__main__.KvlogTests.test_stalled_connection_and_concurrent_increments) ... ok\ntest_torn_tail_recovery (__main__.KvlogTests.test_torn_tail_recovery) ... ok\n\n----------------------------------------------------------------------\nRan 10 tests in 1.513s\n\nOK\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2201,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "=\nFAIL: test_automatic_compaction_threshold_and_later_writes (__main__.KvlogTests.test_automatic_compaction_threshold_and_later_writes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 214, in test_automatic_compaction_threshold_and_later_writes\n    self.assertEqual(int(self.get(\"n\")), 1001)\nAssertionError: 1000 != 1001\n\n======================================================================\nFAIL: test_keys_export_and_crash_restart (__main__.KvlogTests.test_keys_export_and_crash_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 113, in test_keys_export_and_crash_restart\n    self.assertEqual(self.get(\"overwritten\"), b\"new\")\nAssertionError: b'old' != b'new'\n\n======================================================================\nFAIL: test_stalled_connection_and_concurrent_increments (__main__.KvlogTests.test_stalled_connection_and_concurrent_increments)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 172, in test_stalled_connection_and_concurrent_increments\n    self.assertEqual(int(self.get(\"concurrent\")), count)\nAssertionError: 1 != 160\n\n----------------------------------------------------------------------\nRan 10 tests in 1.631s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2469,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ests.test_torn_tail_recovery) ... ok\n\n======================================================================\nFAIL: test_automatic_compaction_threshold_and_later_writes (__main__.KvlogTests.test_automatic_compaction_threshold_and_later_writes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 214, in test_automatic_compaction_threshold_and_later_writes\n    self.assertEqual(int(self.get(\"n\")), 1001)\nAssertionError: 1000 != 1001\n\n======================================================================\nFAIL: test_manual_compaction_and_later_writes (__main__.KvlogTests.test_manual_compaction_and_later_writes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 193, in test_manual_compaction_and_later_writes\n    self.assertEqual(self.get(\"later\"), b\"after compact\")\n                     ^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 82, in get\n    return self.request(\"GET\", \"/kv/\" + path)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 67, in request\n    self.assertEqual(response.status, status, (method, path, payload[:200]))\nAssertionError: 404 != 200 : ('GET', '/kv/later', b'no such key\\n')\n\n----------------------------------------------------------------------\nRan 10 tests in 1.770s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2167,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 236, in test_torn_tail_recovery\n    with self.server() as stderr:\n  File \"/usr/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 54, in server\n    self.fail(f\"Server failed to start: {stderr.read_text()}\")\nAssertionError: Server failed to start: kvlog: cannot open /tmp/kvlog-verify-2vc2ptkd/data: damaged log at byte 21\n\n\n======================================================================\nFAIL: test_torn_tail_recovery (__main__.KvlogTests.test_torn_tail_recovery) (tail=b'\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00')\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 236, in test_torn_tail_recovery\n    with self.server() as stderr:\n  File \"/usr/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 54, in server\n    self.fail(f\"Server failed to start: {stderr.read_text()}\")\nAssertionError: Server failed to start: kvlog: cannot open /tmp/kvlog-verify-2vc2ptkd/data: damaged log at byte 21\n\n\n----------------------------------------------------------------------\nRan 10 tests in 1.550s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2175,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "oncurrent_increments (__main__.KvlogTests.test_stalled_connection_and_concurrent_increments) ... ok\ntest_torn_tail_recovery (__main__.KvlogTests.test_torn_tail_recovery) ... ok\n\n======================================================================\nERROR: test_keys_export_and_crash_restart (__main__.KvlogTests.test_keys_export_and_crash_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 99, in test_keys_export_and_crash_restart\n    self.assertEqual(self.keys(), [\"a b\", \"a+b\", special, \"overwritten\"])\n                     ^^^^^^^^^^^\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 76, in keys\n    return json.loads(self.request(\"GET\", \"/keys\" + query))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 353, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ^^^^^^^^^^^^^^^^^^^^^^\njson.decoder.JSONDecodeError: Invalid control character at: line 1 column 24 (char 23)\n\n----------------------------------------------------------------------\nRan 10 tests in 1.585s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1210,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9%C3%A9', b'keys are 1 to 512 bytes\\n')\n\n======================================================================\nFAIL: test_keys_export_and_crash_restart (__main__.KvlogTests.test_keys_export_and_crash_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 99, in test_keys_export_and_crash_restart\n    self.assertEqual(self.keys(), [\"a b\", \"a+b\", special, \"overwritten\"])\nAssertionError: Lists differ: ['a b', 'a+b', 'cafÃ©/\"\\\\\\n\\t\\x00ð\\x9f\\x98\\x80', 'overwritten'] != ['a b', 'a+b', 'café/\"\\\\\\n\\t\\x00😀', 'overwritten']\n\nFirst differing element 2:\n'cafÃ©/\"\\\\\\n\\t\\x00ð\\x9f\\x98\\x80'\n'café/\"\\\\\\n\\t\\x00😀'\n\n- ['a b', 'a+b', 'cafÃ©/\"\\\\\\n\\t\\x00ð\\x9f\\x98\\x80', 'overwritten']\n?                    ^^            ^^^^^^^^^^^^^\n\n+ ['a b', 'a+b', 'café/\"\\\\\\n\\t\\x00😀', 'overwritten']\n?                    ^            ^\n\n\n----------------------------------------------------------------------\nRan 10 tests in 0.638s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2430,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tion_refuses_start_without_changing_log (__main__.KvlogTests.test_middle_corruption_refuses_start_without_changing_log) ... ok\ntest_stalled_connection_and_concurrent_increments (__main__.KvlogTests.test_stalled_connection_and_concurrent_increments) ... ok\ntest_torn_tail_recovery (__main__.KvlogTests.test_torn_tail_recovery) ... ok\n\n======================================================================\nFAIL: test_automatic_compaction_requires_more_stale_records_than_live_keys (__main__.KvlogTests.test_automatic_compaction_requires_more_stale_records_than_live_keys)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 224, in test_automatic_compaction_requires_more_stale_records_than_live_keys\n    self.assertEqual(self.stats()[\"stale_records\"], 0)\nAssertionError: 1001 != 0\n\n======================================================================\nFAIL: test_automatic_compaction_threshold_and_later_writes (__main__.KvlogTests.test_automatic_compaction_threshold_and_later_writes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-u90Hp1/kvlog/tests/verify.py\", line 207, in test_automatic_compaction_threshold_and_later_writes\n    self.assertEqual(after[\"stale_records\"], 0)\nAssertionError: 1000 != 0\n\n----------------------------------------------------------------------\nRan 10 tests in 1.802s\n\nFAILED (failures=2)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2185,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "key-length-one-byte",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}

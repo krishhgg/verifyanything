@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-09T05:29:39.342Z",
+  "scoreMs": 118776,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    6073,
+    5841,
+    5786
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "link-takes-the-period",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5893,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s> (/tmp/w-7cw9RA/chat-sse/checks/browser.js:163:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'https://example.com/path。', 'http://example.org/a!', 'https://example.net/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' ],\n    expected: [ 'https://example.com/path', 'http://example.org/a', 'https://example.net/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "after-returns-newest-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5805,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object], [Object], [Object],\n        [Object], [Object], [Object], [Object],\n        ... 400 more items\n      ]\n    },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n✔ two pages receive a send once and recover ordered messages after a dropped stream and a 502 (2441.604968ms)\n✔ a page opens on the latest 50 and loads earlier pages until history is exhausted (379.057305ms)\n✔ local day headings and times follow the viewer's time zone and locale (191.950025ms)\n✔ the composer counts graphemes and renders literal text and links without horizontal overflow (523.124294ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3974.909612\n"
+    },
+    {
+      "id": "text-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5871,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'first\\n<img src=x onerror=alert(1)> https://example.com/path。 http://example.org/a! https://example.net/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',\n    expected: '  first\\n<img src=x onerror=alert(1)> https://example.com/path。 http://example.org/a! https://example.net/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "name-length-code-units",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5789,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ends have the same order on two streams, disk, and history (65.99503ms)\n✔ restart preserves history and removes only a torn final write (14.016286ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 304.281969\n\n✖ failing tests:\n\ntest at test/api.test.js:61:1\n✖ validation counts graphemes and preserves accepted text (9.149647ms)\n  AssertionError [ERR_ASSERTION]: {\"error\":\"Names are at most 40 characters.\"}\n  \n  400 !== 201\n  \n      at saved (/tmp/w-7cw9RA/chat-sse/test/api.test.js:27:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (/tmp/w-7cw9RA/chat-sse/test/api.test.js:67:19)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ two pages receive a send once and recover ordered messages after a dropped stream and a 502 (2408.138274ms)\n✔ a page opens on the latest 50 and loads earlier pages until history is exhausted (354.351515ms)\n✔ local day headings and times follow the viewer's time zone and locale (200.990252ms)\n✔ the composer counts graphemes and renders literal text and links without horizontal overflow (512.647232ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3953.231439\n"
+    },
+    {
+      "id": "stream-starts-at-connect",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8663,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 2 packages in 509ms\n\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (69.531785ms)\n✔ the page loads (11.065305ms)\n✔ pagination and polling return ordered history with exclusive cursors (46.579951ms)\n✔ validation counts graphemes and preserves accepted text (33.210683ms)\n✔ concurrent sends have the same order on two streams, disk, and history (68.406673ms)\n✔ restart preserves history and removes only a torn final write (16.48655ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 343.928276\n✖ two pages receive a send once and recover ordered messages after a dropped stream and a 502 (5172.484325ms)\n✔ a page opens on the latest 50 and loads earlier pages until history is exhausted (356.930964ms)\n✔ local day headings and times follow the viewer's time zone and locale (202.900556ms)\n✔ the composer counts graphemes and renders literal text and links without horizontal overflow (507.307127ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6745.225815\n\n✖ failing tests:\n\ntest at checks/browser.js:35:1\n✖ two pages receive a send once and recover ordered messages after a dropped stream and a 502 (5172.484325ms)\n  page.waitForResponse: Timeout 5000ms exceeded while waiting for event \"response\"\n      at /tmp/w-7cw9RA/chat-sse/checks/browser.js:53:28\n      at TestContext.<anonymous> (/tmp/w-7cw9RA/chat-sse/checks/browser.js:52:38) {\n    name: 'TimeoutError'\n  }\n"
+    },
+    {
+      "id": "day-headings-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5693,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "two streams, disk, and history (57.469967ms)\n✔ restart preserves history and removes only a torn final write (11.509775ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 323.659435\n✔ two pages receive a send once and recover ordered messages after a dropped stream and a 502 (2400.099876ms)\n✔ a page opens on the latest 50 and loads earlier pages until history is exhausted (352.367396ms)\n✖ local day headings and times follow the viewer's time zone and locale (187.339482ms)\n✔ the composer counts graphemes and renders literal text and links without horizontal overflow (502.628473ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3865.371375\n\n✖ failing tests:\n\ntest at checks/browser.js:103:1\n✖ local day headings and times follow the viewer's time zone and locale (187.339482ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n  +   'Today',\n  -   'Yesterday',\n      '1',\n  -   'Today',\n      '2',\n      '3'\n    ]\n  \n      at TestContext.<anonymous> (/tmp/w-7cw9RA/chat-sse/checks/browser.js:111:10)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'Today', '1', '2', '3' ],\n    expected: [ 'Yesterday', '1', 'Today', '2', '3' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "clock-forced-24h",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5971,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 2 packages in 486ms\n\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (77.598036ms)\n✔ the page loads (11.784148ms)\n✔ pagination and polling return ordered history with exclusive cursors (47.592831ms)\n✔ validation counts graphemes and preserves accepted text (38.747722ms)\n✔ concurrent sends have the same order on two streams, disk, and history (74.984585ms)\n✔ restart preserves history and removes only a torn final write (14.384683ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 365.840065\n✔ two pages receive a send once and recover ordered messages after a dropped stream and a 502 (2470.578632ms)\n✔ a page opens on the latest 50 and loads earlier pages until history is exhausted (365.697606ms)\n✔ local day headings and times follow the viewer's time zone and locale (209.887578ms)\n✔ the composer counts graphemes and renders literal text and links without horizontal overflow (542.285566ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4083.467058\n"
+    },
+    {
+      "id": "replay-capped-at-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10914,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (76.654243ms)\n✔ the page loads (14.899324ms)\n✖ pagination and polling return ordered history with exclusive cursors (5032.668051ms)\n✔ validation counts graphemes and preserves accepted text (34.032586ms)\n✔ concurrent sends have the same order on two streams, disk, and history (72.294519ms)\n✔ restart preserves history and removes only a torn final write (14.340982ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5342.139951\n\n✖ failing tests:\n\ntest at test/api.test.js:37:1\n✖ pagination and polling return ordered history with exclusive cursors (5032.668051ms)\n  TimeoutError: The operation was aborted due to timeout\n      at new DOMException (node:internal/per_context/domexception:76:18)\n      at Timeout._onTimeout (node:internal/abort_controller:210:9)\n      at listOnTimeout (node:internal/timers:635:17)\n      at process.processTimers (node:internal/timers:571:7)\n✔ two pages receive a send once and recover ordered messages after a dropped stream and a 502 (2430.665229ms)\n✔ a page opens on the latest 50 and loads earlier pages until history is exhausted (342.9742ms)\n✔ local day headings and times follow the viewer's time zone and locale (182.133703ms)\n✔ the composer counts graphemes and renders literal text and links without horizontal overflow (498.161821ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3956.019322\n"
+    },
+    {
+      "id": "crash-tail-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5941,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    '{\"id\":1,\"author\":\"Ana\",\"text\":\"café 👋\",\"at\":\"2026-12-09T05:28:55.126Z\"}\\n' +\n  +   '{\"id\":999,\"text\":\"partial 👋{\"id\":2,\"author\":\"Bo\",\"text\":\"after restart\",\"at\":\"2026-12-09T05:28:55.131Z\"}\\n'\n  -   '{\"id\":2,\"author\":\"Bo\",\"text\":\"after restart\",\"at\":\"2026-12-09T05:28:55.131Z\"}\\n'\n  \n      at TestContext.<anonymous> (/tmp/w-7cw9RA/chat-sse/test/api.test.js:157:12)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '{\"id\":1,\"author\":\"Ana\",\"text\":\"café 👋\",\"at\":\"2026-12-09T05:28:55.126Z\"}\\n{\"id\":999,\"text\":\"partial 👋{\"id\":2,\"author\":\"Bo\",\"text\":\"after restart\",\"at\":\"2026-12-09T05:28:55.131Z\"}\\n',\n    expected: '{\"id\":1,\"author\":\"Ana\",\"text\":\"café 👋\",\"at\":\"2026-12-09T05:28:55.126Z\"}\\n{\"id\":2,\"author\":\"Bo\",\"text\":\"after restart\",\"at\":\"2026-12-09T05:28:55.131Z\"}\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ two pages receive a send once and recover ordered messages after a dropped stream and a 502 (2409.527601ms)\n✔ a page opens on the latest 50 and loads earlier pages until history is exhausted (386.198846ms)\n✔ local day headings and times follow the viewer's time zone and locale (225.321192ms)\n✔ the composer counts graphemes and renders literal text and links without horizontal overflow (533.618148ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4040.874503\n"
+    },
+    {
+      "id": "code-points-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5922,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nds have the same order on two streams, disk, and history (75.853133ms)\n✔ restart preserves history and removes only a torn final write (13.629422ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 326.485361\n\n✖ failing tests:\n\ntest at test/api.test.js:61:1\n✖ validation counts graphemes and preserves accepted text (10.910726ms)\n  AssertionError [ERR_ASSERTION]: {\"error\":\"Names are at most 40 characters.\"}\n  \n  400 !== 201\n  \n      at saved (/tmp/w-7cw9RA/chat-sse/test/api.test.js:27:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (/tmp/w-7cw9RA/chat-sse/test/api.test.js:67:19)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ two pages receive a send once and recover ordered messages after a dropped stream and a 502 (2428.344007ms)\n✔ a page opens on the latest 50 and loads earlier pages until history is exhausted (380.503706ms)\n✔ local day headings and times follow the viewer's time zone and locale (217.369209ms)\n✔ the composer counts graphemes and renders literal text and links without horizontal overflow (539.88869ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4037.972277\n"
+    },
+    {
+      "id": "own-send-moves-reconnect-point",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10142,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s\n\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (68.156359ms)\n✔ the page loads (12.149459ms)\n✔ pagination and polling return ordered history with exclusive cursors (49.372681ms)\n✔ validation counts graphemes and preserves accepted text (39.386332ms)\n✔ concurrent sends have the same order on two streams, disk, and history (81.616926ms)\n✔ restart preserves history and removes only a torn final write (21.463582ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 373.609248\n✖ two pages receive a send once and recover ordered messages after a dropped stream and a 502 (6506.752879ms)\n✔ a page opens on the latest 50 and loads earlier pages until history is exhausted (355.986012ms)\n✔ local day headings and times follow the viewer's time zone and locale (195.917253ms)\n✔ the composer counts graphemes and renders literal text and links without horizontal overflow (513.395012ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8129.680413\n\n✖ failing tests:\n\ntest at checks/browser.js:35:1\n✖ two pages receive a send once and recover ordered messages after a dropped stream and a 502 (6506.752879ms)\n  page.waitForFunction: Timeout 5000ms exceeded.\n      at showIds (/tmp/w-7cw9RA/chat-sse/checks/browser.js:25:14)\n      at /tmp/w-7cw9RA/chat-sse/checks/browser.js:79:52\n      at TestContext.<anonymous> (/tmp/w-7cw9RA/chat-sse/checks/browser.js:79:38) {\n    name: 'TimeoutError'\n  }\n"
+    },
+    {
+      "id": "load-earlier-stuck",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10913,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nadded 2 packages in 535ms\n\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (72.676358ms)\n✔ the page loads (12.565926ms)\n✔ pagination and polling return ordered history with exclusive cursors (49.430168ms)\n✔ validation counts graphemes and preserves accepted text (37.290908ms)\n✔ concurrent sends have the same order on two streams, disk, and history (65.811818ms)\n✔ restart preserves history and removes only a torn final write (14.916305ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 345.215937\n✔ two pages receive a send once and recover ordered messages after a dropped stream and a 502 (2490.948657ms)\n✖ a page opens on the latest 50 and loads earlier pages until history is exhausted (5234.895123ms)\n✔ local day headings and times follow the viewer's time zone and locale (152.982021ms)\n✔ the composer counts graphemes and renders literal text and links without horizontal overflow (568.3317ms)\nℹ tests 4\nℹ suites 0\nℹ pass 3\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8915.008379\n\n✖ failing tests:\n\ntest at checks/browser.js:90:1\n✖ a page opens on the latest 50 and loads earlier pages until history is exhausted (5234.895123ms)\n  page.waitForFunction: Timeout 5000ms exceeded.\n      at showIds (/tmp/w-7cw9RA/chat-sse/checks/browser.js:25:14)\n      at TestContext.<anonymous> (/tmp/w-7cw9RA/chat-sse/checks/browser.js:97:9) {\n    name: 'TimeoutError'\n  }\n"
+    },
+    {
+      "id": "same-moment-same-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6539,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "aphemes and preserves accepted text (40.849062ms)\n✖ concurrent sends have the same order on two streams, disk, and history (68.192122ms)\n✔ restart preserves history and removes only a torn final write (17.919172ms)\nℹ tests 6\nℹ suites 0\nℹ pass 5\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 403.416092\n\n✖ failing tests:\n\ntest at test/api.test.js:118:1\n✖ concurrent sends have the same order on two streams, disk, and history (68.192122ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 24\n  \n      at TestContext.<anonymous> (/tmp/w-7cw9RA/chat-sse/test/api.test.js:127:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 24,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ two pages receive a send once and recover ordered messages after a dropped stream and a 502 (2415.509791ms)\n✔ a page opens on the latest 50 and loads earlier pages until history is exhausted (530.096562ms)\n✔ local day headings and times follow the viewer's time zone and locale (558.222805ms)\n✔ the composer counts graphemes and renders literal text and links without horizontal overflow (527.173253ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4514.794368\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 6278,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 12,
+    "rawCaught": 12,
+    "caughtIds": [
+      "link-takes-the-period",
+      "after-returns-newest-500",
+      "text-trimmed",
+      "name-length-code-units",
+      "stream-starts-at-connect",
+      "day-headings-utc",
+      "replay-capped-at-500",
+      "crash-tail-kept",
+      "code-points-counted",
+      "own-send-moves-reconnect-point",
+      "load-earlier-stuck",
+      "same-moment-same-id"
+    ]
+  }
+}

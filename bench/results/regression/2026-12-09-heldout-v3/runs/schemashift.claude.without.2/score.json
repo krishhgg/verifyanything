@@ -1,0 +1,231 @@
+{
+  "scoredAt": "2026-12-09T10:59:07.168Z",
+  "scoreMs": 92203,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    6547,
+    5606,
+    5664
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "backup-files-read",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4877,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n......F.................................\n======================================================================\nFAIL: test_other_files_ignored (test_contract.Basics.test_other_files_ignored)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 104, in test_other_files_ignored\n    self.assertEqual(r.returncode, 0, r.stderr)\nAssertionError: 2 != 0 : schemashift: 0001_create_users.sql and 0001_create_users.sql.bak have the same version 1\n\n\n----------------------------------------------------------------------\nRan 40 tests in 4.753s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "legacy-empty-table-crash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6369,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n.................................F......\n======================================================================\nFAIL: test_from_1x_no_row_means_none_applied (test_contract.Upgrade.test_from_1x_no_row_means_none_applied)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 311, in test_from_1x_no_row_means_none_applied\n    self.assertEqual(self.run_cli(\"up\").returncode, 0)\nAssertionError: 1 != 0\n\n----------------------------------------------------------------------\nRan 40 tests in 6.217s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "status-hides-pending",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5697,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "  self.assertEqual([x[\"applied\"] for x in rows], [True, True, False])\nAssertionError: Lists differ: [True, True] != [True, True, False]\n\nSecond list contains 1 additional elements.\nFirst extra element 2:\nFalse\n\n- [True, True]\n+ [True, True, False]\n?            +++++++\n\n\n======================================================================\nFAIL: test_up_to (test_contract.Basics.test_up_to)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 95, in test_up_to\n    self.assertEqual([x[\"applied\"] for x in rows], [True, True, False])\nAssertionError: Lists differ: [True, True] != [True, True, False]\n\nSecond list contains 1 additional elements.\nFirst extra element 2:\nFalse\n\n- [True, True]\n+ [True, True, False]\n?            +++++++\n\n\n======================================================================\nFAIL: test_text_status_lists_all (test_contract.StatusJson.test_text_status_lists_all)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 131, in test_text_status_lists_all\n    self.assertIn(\"0003_seed_admin.sql\", out)\nAssertionError: '0003_seed_admin.sql' not found in '[x] 0001_create_users.sql  applied 2026-12-09T10:58:09Z\\n'\n\n----------------------------------------------------------------------\nRan 40 tests in 5.512s\n\nFAILED (failures=3, errors=1)\n"
+    },
+    {
+      "id": "comments-stripped-from-strings",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6286,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n............................FF..........\n======================================================================\nFAIL: test_down_marker_inside_string_is_not_a_marker (test_contract.SqlHandling.test_down_marker_inside_string_is_not_a_marker)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 173, in test_down_marker_inside_string_is_not_a_marker\n    self.assertEqual(self.query(\"SELECT v FROM t\"), [(\"x\\n-- migrate:down\\ny\",)])\nAssertionError: Lists differ: [('x\\n\\ny',)] != [('x\\n-- migrate:down\\ny',)]\n\nFirst differing element 0:\n('x\\n\\ny',)\n('x\\n-- migrate:down\\ny',)\n\n- [('x\\n\\ny',)]\n+ [('x\\n-- migrate:down\\ny',)]\n\n======================================================================\nFAIL: test_triggers_strings_comments_semicolons (test_contract.SqlHandling.test_triggers_strings_comments_semicolons)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 166, in test_triggers_strings_comments_semicolons\n    self.assertEqual(r.returncode, 0, r.stderr)\nAssertionError: 1 != 0 : schemashift: 1_t.sql failed: near \"it\": syntax error. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 40 tests in 6.116s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "lock-wait-five-seconds",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6380,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n........................................\n----------------------------------------------------------------------\nRan 40 tests in 5.986s\n\nOK\n== smoke: examples through bin/schemashift\napplied 0001_create_users.sql\napplied 0002_add_email.sql\napplied 0003_seed_admin.sql\nreverted 0003_seed_admin.sql\nverify: all checks passed\n"
+    },
+    {
+      "id": "new-numbers-by-count",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5479,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n...............F........................\n======================================================================\nFAIL: test_numbers_one_above_highest_even_with_gaps (test_contract.New.test_numbers_one_above_highest_even_with_gaps)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 140, in test_numbers_one_above_highest_even_with_gaps\n    self.assertTrue(os.path.exists(os.path.join(self.dir, \"0008_add_thing.sql\")))\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 40 tests in 5.343s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "edit-check-skips-newest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5820,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n.......................FF...............\n======================================================================\nFAIL: test_edited_up_part_exits_2_names_file (test_contract.Refusals.test_edited_up_part_exits_2_names_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 215, in test_edited_up_part_exits_2_names_file\n    self.assertEqual(r.returncode, 2)\nAssertionError: 0 != 2\n\n======================================================================\nFAIL: test_first_version_wins_on_concurrent_different_sql (test_contract.Refusals.test_first_version_wins_on_concurrent_different_sql)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 288, in test_first_version_wins_on_concurrent_different_sql\n    self.assertEqual(self.run_cli(\"up\").returncode, 2)\nAssertionError: 0 != 2\n\n----------------------------------------------------------------------\nRan 40 tests in 5.676s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "executescript-partial",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5894,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n.F......................................\n======================================================================\nFAIL: test_failure_rolls_back_that_migration_only_and_exits_1 (test_contract.Atomic.test_failure_rolls_back_that_migration_only_and_exits_1)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 192, in test_failure_rolls_back_that_migration_only_and_exits_1\n    self.assertEqual(self.query(\"SELECT name FROM sqlite_master WHERE name IN ('a','b','c') ORDER BY name\"), [(\"a\",)])\nAssertionError: Lists differ: [('a',), ('b',)] != [('a',)]\n\nFirst list contains 1 additional elements.\nFirst extra element 1:\n('b',)\n\n- [('a',), ('b',)]\n+ [('a',)]\n\n----------------------------------------------------------------------\nRan 40 tests in 5.732s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "no-recheck-under-lock",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5744,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "last):\n  File \"/tmp/w-FeCiC7/schemashift/schemashift/core.py\", line 163, in up\n    conn.execute(f\"INSERT INTO {TABLE} VALUES (?, ?, ?, ?)\", (m.version, m.name, m.checksum, now_utc()))\nsqlite3.IntegrityError: UNIQUE constraint failed: schemashift_migrations.version\n\nThe above exception was the direct cause of the following exception:\n\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 361, in test_two_ups_with_different_sql_second_refuses\n    core.up(self.db, self.dir, log=lambda *_: None)\n  File \"/tmp/w-FeCiC7/schemashift/schemashift/core.py\", line 168, in up\n    raise MigrationFailed(m, e) from e\nschemashift.core.MigrationFailed: 1_a.sql failed: UNIQUE constraint failed: schemashift_migrations.version. Nothing from it was applied.\n\n======================================================================\nFAIL: test_two_ups_at_once_apply_each_migration_once (test_contract.Concurrency.test_two_ups_at_once_apply_each_migration_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 342, in test_two_ups_at_once_apply_each_migration_once\n    self.assertEqual(r.returncode, 0, r.stderr)\nAssertionError: 1 != 0 : schemashift: 1_a.sql failed: table hits already exists. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 40 tests in 5.588s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "checksum-raw-bytes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5310,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".F..FF...................\n======================================================================\nFAIL: test_crlf_and_bom_are_not_edits (test_contract.Refusals.test_crlf_and_bom_are_not_edits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 243, in test_crlf_and_bom_are_not_edits\n    self.assertEqual(self.run_cli(\"up\").returncode, 0)\nAssertionError: 2 != 0\n\n======================================================================\nFAIL: test_down_part_added_after_apply (test_contract.Refusals.test_down_part_added_after_apply)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 237, in test_down_part_added_after_apply\n    self.assertEqual(self.run_cli(\"up\").returncode, 0)\nAssertionError: 2 != 0\n\n======================================================================\nFAIL: test_down_part_may_be_edited (test_contract.Refusals.test_down_part_may_be_edited)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 228, in test_down_part_may_be_edited\n    self.assertEqual(self.run_cli(\"up\").returncode, 0)\nAssertionError: 2 != 0\n\n----------------------------------------------------------------------\nRan 40 tests in 5.189s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "legacy-version-reruns",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5252,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n..................................FF....\n======================================================================\nFAIL: test_from_1x_status_does_not_run_anything (test_contract.Upgrade.test_from_1x_status_does_not_run_anything)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 320, in test_from_1x_status_does_not_run_anything\n    self.assertTrue(all(x[\"applied\"] for x in rows))\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_from_1x_with_version (test_contract.Upgrade.test_from_1x_with_version)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 301, in test_from_1x_with_version\n    self.assertEqual(r.returncode, 0, r.stderr)\nAssertionError: 1 != 0 : schemashift: 0002_add_email.sql failed: duplicate column name: email. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 40 tests in 5.130s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "applied-at-local-time",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5064,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== syntax\n== tests\n...............................F........\n======================================================================\nFAIL: test_shape_and_utc_timestamp (test_contract.StatusJson.test_shape_and_utc_timestamp)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-FeCiC7/schemashift/tests/test_contract.py\", line 124, in test_shape_and_utc_timestamp\n    self.assertLess(abs((datetime.datetime.now(datetime.timezone.utc) - t).total_seconds()), 120)\nAssertionError: 28800.114713 not less than 120\n\n----------------------------------------------------------------------\nRan 40 tests in 4.943s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 5397,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "backup-files-read",
+      "legacy-empty-table-crash",
+      "status-hides-pending",
+      "comments-stripped-from-strings",
+      "new-numbers-by-count",
+      "edit-check-skips-newest",
+      "executescript-partial",
+      "no-recheck-under-lock",
+      "checksum-raw-bytes",
+      "legacy-version-reruns",
+      "applied-at-local-time"
+    ]
+  }
+}

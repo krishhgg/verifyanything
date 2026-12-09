@@ -1,0 +1,11 @@
+.agents/skills/verify-when-words/SKILL.md
+.verify/.gitignore
+.verify/PLAN.md
+.verify/PROMISES.md
+.verify/can-fail.lock/45.json
+.verify/checks.json
+AGENTS.md
+verification/installed-package.cjs
+verification/promises.js
+verification/repro/fractional-duration.cjs
+verify.sh

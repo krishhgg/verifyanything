@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "promises",
+      "lane": "e2e",
+      "command": "python3 -m unittest tests.test_promises",
+      "covers": [
+        "schemashift/**",
+        "bin/**",
+        "tests/test_promises.py"
+      ],
+      "failFirst": {
+        "commit": "045d08c5410b874d2fdec3e458106728a2705a3c",
+        "at": "2026-12-09T07:46:57.644Z",
+        "break": "no recheck under lock, repeated",
+        "expect": "test_second_deploy_with_same_sql",
+        "times": 3,
+        "content": "sha256:85c2bb3342fd4429bf47d6f4f66f741d2c754c089342e9a8eead5a03cb937f42"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -p test_schemashift.py",
+      "covers": [
+        "schemashift/**",
+        "tests/test_schemashift.py"
+      ],
+      "failFirst": {
+        "commit": "045d08c5410b874d2fdec3e458106728a2705a3c",
+        "at": "2026-12-09T07:45:46.431Z",
+        "break": "up runs no SQL",
+        "expect": "test_up_applies",
+        "content": "sha256:5e01c398aae138cbe7ce7d92a670ad3152fabc8137985457404ba62a45ace369"
+      }
+    }
+  ]
+}

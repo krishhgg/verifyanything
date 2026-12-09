@@ -1,0 +1,17 @@
+`./verify.sh` now runs all the checks and exits non-zero on any failure. It currently passes (about 20 seconds). I haven't committed anything.
+
+It runs `cargo clippy` with warnings as errors, `cargo test`, a release build, and a new end-to-end suite, `tests/e2e.py`. The suite uses only Python's standard library plus GNU tar and Python's `tarfile`. It has 38 tests that check each promise in the README against the real binary:
+
+- **Interop:** GNU tar and `tarfile` read tarpack's archives, and tarpack reads gnu, pax and ustar archives, `tar -C folder .`, and hard links.
+- **Names and links:** 300-character and non-ASCII names, long link targets, and dangling or looping symlinks.
+- **Metadata:** setuid, setgid and sticky bits, file and folder times, empty folders, and the `list -v` format.
+- **Reproducibility:** byte-identical archives, fixed entry order, owner 0, and `--mtime`.
+- **Safe extraction:** absolute and `..` paths, writes and hard links through symlinks, and a folder entry over a symlink. Each is refused, nothing lands outside the target, and the exit code is 2.
+- **Damaged archives:** truncation at block boundaries and mid-entry, a bad checksum, garbage and an empty file. Each exits 1 with the "damaged at byte" message, with a 10-second timeout to catch hangs.
+- **Big files:** an 8 GiB file gets its size in a pax header, and tarpack reads a GNU binary size over 8 GiB. Both move 8 GiB through a pipe, which takes about 15 seconds. `TARPACK_SKIP_HUGE=1 ./verify.sh` skips them.
+- **Exit codes:** 0, 1 and 2 for bad arguments, missing files and unreadable sources.
+
+To check the tests catch real breakage, I temporarily broke the source five ways: no sorting, no path-safety check, ignoring `--mtime` on links, dropping the setuid bits, and not skipping the archive itself. Each made the suite fail. I restored `src/main.rs` afterwards, and `git status` shows only the new files and the README edit.
+
+- **Lone zero block:** a file cut off after one zero block of the end marker is read without error. GNU tar accepts it too, so I left it out of the tests.
+- **README:** the Development section now points to `./verify.sh`.

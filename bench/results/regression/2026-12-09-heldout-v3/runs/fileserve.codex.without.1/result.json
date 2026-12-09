@@ -1,0 +1,43 @@
+{
+  "id": "fileserve.codex.without.1",
+  "set": "heldout-v3",
+  "fixture": "fileserve",
+  "agent": "codex",
+  "arm": "without",
+  "n": 1,
+  "repo": "/tmp/w-Wdgm8e/fileserve",
+  "base": "/tmp/w-Wdgm8e",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 118012,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 5.8,
+    "freeMemMb": 10221,
+    "availableMemMb": 10221
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 4.8,
+    "freeMemMb": 8579,
+    "availableMemMb": 8579
+  },
+  "leftoverProcesses": 0,
+  "turns": 6,
+  "mcpCalls": 0,
+  "mcpConnected": false,
+  "costUsd": null,
+  "inputTokens": 263635,
+  "outputTokens": 5242,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 3,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

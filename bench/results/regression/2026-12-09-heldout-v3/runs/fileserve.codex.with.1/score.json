@@ -1,0 +1,244 @@
+{
+  "scoredAt": "2026-12-09T05:32:57.745Z",
+  "scoreMs": 34952,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    3888,
+    4180,
+    4158
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "if-modified-since-in-ms",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 422,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e bytes and response headers (12.143443ms)\n✔ sparse video supports offsets beyond 4 GiB and logs an aborted download (16.734655ms)\n✖ validators respect HTTP seconds and a same-size edit invalidates the cached body (6.595274ms)\n✔ gzip depends on byte threshold and client consent, with Vary for plain responses (10.376534ms)\n✔ folders redirect, prefer index.html, and sort listings by group and case-folded name (9.376637ms)\n✔ small-file cache includes 64 KiB and keeps larger files on the streaming path (8.630914ms)\n✔ serves a file with its type (63.745567ms)\n✔ missing files are 404 (10.864855ms)\n✔ a folder without index.html is listed (7.375921ms)\n✔ a range request gets part of the file (8.709441ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 250.45727\n\n✖ failing tests:\n\ntest at test/http.test.js:182:1\n✖ validators respect HTTP seconds and a same-size edit invalidates the cached body (6.595274ms)\n  AssertionError [ERR_ASSERTION]: Matching HTTP second returns 304\n  \n  200 !== 304\n  \n      at TestContext.<anonymous> (/tmp/w-UIYSAx/fileserve/test/http.test.js:198:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 304,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-end-not-clamped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 443,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n✔ directory boundary excludes outside and broken links (41.575895ms)\n✔ documented content types and UTF-8 bytes (44.810053ms)\n✖ HTTP ranges return precise bytes and response headers (12.312148ms)\n✔ sparse video supports offsets beyond 4 GiB and logs an aborted download (19.768288ms)\n✔ validators respect HTTP seconds and a same-size edit invalidates the cached body (8.457681ms)\n✔ gzip depends on byte threshold and client consent, with Vary for plain responses (11.117757ms)\n✔ folders redirect, prefer index.html, and sort listings by group and case-folded name (10.195636ms)\n✔ small-file cache includes 64 KiB and keeps larger files on the streaming path (12.30808ms)\n✔ serves a file with its type (66.857006ms)\n✔ missing files are 404 (10.517547ms)\n✔ a folder without index.html is listed (6.333485ms)\n✔ a range request gets part of the file (9.679622ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 255.183745\n\n✖ failing tests:\n\ntest at test/http.test.js:133:1\n✖ HTTP ranges return precise bytes and response headers (12.312148ms)\n  Error: aborted\n      at Socket.socketCloseListener (node:_http_client:705:19)\n      at Socket.emit (node:events:521:24)\n      at TCP.<anonymous> (node:net:355:12) {\n    code: 'ECONNRESET'\n  }\n"
+    },
+    {
+      "id": "range-start-32-bit",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 453,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "248426ms)\n✔ validators respect HTTP seconds and a same-size edit invalidates the cached body (12.041703ms)\n✔ gzip depends on byte threshold and client consent, with Vary for plain responses (10.507168ms)\n✔ folders redirect, prefer index.html, and sort listings by group and case-folded name (9.744745ms)\n✔ small-file cache includes 64 KiB and keeps larger files on the streaming path (10.994718ms)\n✔ serves a file with its type (73.312329ms)\n✔ missing files are 404 (12.108658ms)\n✔ a folder without index.html is listed (7.698013ms)\n✔ a range request gets part of the file (11.387851ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 248.029767\n\n✖ failing tests:\n\ntest at test/http.test.js:154:1\n✖ sparse video supports offsets beyond 4 GiB and logs an aborted download (6.248426ms)\n  Error: Unexpected large response for /video.mp4\n      at tooLarge (/tmp/w-UIYSAx/fileserve/test/http.test.js:47:16)\n      at ClientRequest.<anonymous> (/tmp/w-UIYSAx/fileserve/test/http.test.js:51:9)\n      at Object.onceWrapper (node:events:631:26)\n      at ClientRequest.emit (node:events:509:28)\n      at HTTPParser.parserOnIncomingClient (node:_http_client:950:27)\n      at HTTPParser.parserOnHeadersComplete (node:_http_common:125:17)\n      at Socket.socketOnData (node:_http_client:785:22)\n      at Socket.emit (node:events:509:28)\n      at addChunk (node:internal/streams/readable:563:12)\n      at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)\n"
+    },
+    {
+      "id": "etag-in-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 524,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " and response headers (16.740285ms)\n✔ sparse video supports offsets beyond 4 GiB and logs an aborted download (20.649834ms)\n✖ validators respect HTTP seconds and a same-size edit invalidates the cached body (11.84754ms)\n✔ gzip depends on byte threshold and client consent, with Vary for plain responses (15.713198ms)\n✔ folders redirect, prefer index.html, and sort listings by group and case-folded name (13.472945ms)\n✔ small-file cache includes 64 KiB and keeps larger files on the streaming path (12.028277ms)\n✔ serves a file with its type (82.942388ms)\n✔ missing files are 404 (15.895628ms)\n✔ a folder without index.html is listed (9.94099ms)\n✔ a range request gets part of the file (14.430443ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 319.692385\n\n✖ failing tests:\n\ntest at test/http.test.js:182:1\n✖ validators respect HTTP seconds and a same-size edit invalidates the cached body (11.84754ms)\n  AssertionError [ERR_ASSERTION]: Old ETag stops validating after edit\n  \n  304 !== 200\n  \n      at TestContext.<anonymous> (/tmp/w-UIYSAx/fileserve/test/http.test.js:202:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 304,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "extension-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 457,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "fsets beyond 4 GiB and logs an aborted download (19.510146ms)\n✔ validators respect HTTP seconds and a same-size edit invalidates the cached body (13.921693ms)\n✔ gzip depends on byte threshold and client consent, with Vary for plain responses (15.882493ms)\n✔ folders redirect, prefer index.html, and sort listings by group and case-folded name (11.052215ms)\n✔ small-file cache includes 64 KiB and keeps larger files on the streaming path (14.200553ms)\n✔ serves a file with its type (75.929785ms)\n✔ missing files are 404 (17.066885ms)\n✔ a folder without index.html is listed (9.216117ms)\n✔ a range request gets part of the file (10.24049ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 263.158393\n\n✖ failing tests:\n\ntest at test/http.test.js:97:1\n✖ documented content types and UTF-8 bytes (10.272199ms)\n  AssertionError [ERR_ASSERTION]: Content-Type for HTML\n  + actual - expected\n  \n  + 'application/octet-stream'\n  - 'text/html; charset=utf-8'\n  \n      at TestContext.<anonymous> (/tmp/w-UIYSAx/fileserve/test/http.test.js:128:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'application/octet-stream',\n    expected: 'text/html; charset=utf-8',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "gzip-refusal-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 457,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "deo supports offsets beyond 4 GiB and logs an aborted download (16.421531ms)\n✔ validators respect HTTP seconds and a same-size edit invalidates the cached body (10.513179ms)\n✖ gzip depends on byte threshold and client consent, with Vary for plain responses (13.80742ms)\n✔ folders redirect, prefer index.html, and sort listings by group and case-folded name (14.299037ms)\n✔ small-file cache includes 64 KiB and keeps larger files on the streaming path (14.207536ms)\n✔ serves a file with its type (72.176417ms)\n✔ missing files are 404 (10.445402ms)\n✔ a folder without index.html is listed (7.378426ms)\n✔ a range request gets part of the file (10.962007ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 262.676884\n\n✖ failing tests:\n\ntest at test/http.test.js:208:1\n✖ gzip depends on byte threshold and client consent, with Vary for plain responses (13.80742ms)\n  AssertionError [ERR_ASSERTION]: Explicit gzip refusal overrides wildcard\n  + actual - expected\n  \n  + 'gzip'\n  - undefined\n  \n      at TestContext.<anonymous> (/tmp/w-UIYSAx/fileserve/test/http.test.js:220:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'gzip',\n    expected: undefined,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "range-ignored-with-gzip",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4254,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n✔ directory boundary excludes outside and broken links (44.573101ms)\n✔ documented content types and UTF-8 bytes (49.095333ms)\n✔ HTTP ranges return precise bytes and response headers (15.295808ms)\n✔ sparse video supports offsets beyond 4 GiB and logs an aborted download (17.79793ms)\n✔ validators respect HTTP seconds and a same-size edit invalidates the cached body (8.393281ms)\n✔ gzip depends on byte threshold and client consent, with Vary for plain responses (11.968576ms)\n✔ folders redirect, prefer index.html, and sort listings by group and case-folded name (9.768038ms)\n✔ small-file cache includes 64 KiB and keeps larger files on the streaming path (12.971709ms)\n✔ serves a file with its type (69.5376ms)\n✔ missing files are 404 (11.79417ms)\n✔ a folder without index.html is listed (7.754728ms)\n✔ a range request gets part of the file (11.669648ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 261.124775\n✔ single-byte-range parser matches slices for all small file sizes and offsets (9.212531ms)\n✔ Common Log Format uses English month names and local time with offset minutes (79.584839ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 164.364598\n\nadded 2 packages in 526ms\nInstalled fileserve passed browser navigation, access logging, and listener options.\n"
+    },
+    {
+      "id": "listing-names-as-html",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4168,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n✔ directory boundary excludes outside and broken links (41.388966ms)\n✔ documented content types and UTF-8 bytes (44.12319ms)\n✔ HTTP ranges return precise bytes and response headers (11.774814ms)\n✔ sparse video supports offsets beyond 4 GiB and logs an aborted download (17.030397ms)\n✔ validators respect HTTP seconds and a same-size edit invalidates the cached body (8.336575ms)\n✔ gzip depends on byte threshold and client consent, with Vary for plain responses (10.734823ms)\n✔ folders redirect, prefer index.html, and sort listings by group and case-folded name (14.923633ms)\n✔ small-file cache includes 64 KiB and keeps larger files on the streaming path (12.189278ms)\n✔ serves a file with its type (67.02005ms)\n✔ missing files are 404 (10.806817ms)\n✔ a folder without index.html is listed (8.425752ms)\n✔ a range request gets part of the file (12.066669ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 248.108923\n✔ single-byte-range parser matches slices for all small file sizes and offsets (8.12546ms)\n✔ Common Log Format uses English month names and local time with offset minutes (75.510342ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 156.161352\n\nadded 2 packages in 555ms\nInstalled fileserve passed browser navigation, access logging, and listener options.\n"
+    },
+    {
+      "id": "plus-in-path-is-space",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 4248,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n✔ directory boundary excludes outside and broken links (42.349147ms)\n✔ documented content types and UTF-8 bytes (59.962142ms)\n✔ HTTP ranges return precise bytes and response headers (16.779649ms)\n✔ sparse video supports offsets beyond 4 GiB and logs an aborted download (20.814972ms)\n✔ validators respect HTTP seconds and a same-size edit invalidates the cached body (12.337585ms)\n✔ gzip depends on byte threshold and client consent, with Vary for plain responses (14.517515ms)\n✔ folders redirect, prefer index.html, and sort listings by group and case-folded name (11.666041ms)\n✔ small-file cache includes 64 KiB and keeps larger files on the streaming path (12.812792ms)\n✔ serves a file with its type (68.149969ms)\n✔ missing files are 404 (11.968185ms)\n✔ a folder without index.html is listed (7.912083ms)\n✔ a range request gets part of the file (11.330034ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 286.027928\n✔ single-byte-range parser matches slices for all small file sizes and offsets (11.082061ms)\n✔ Common Log Format uses English month names and local time with offset minutes (81.769307ms)\nℹ tests 2\nℹ suites 0\nℹ pass 2\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 171.060448\n\nadded 2 packages in 529ms\nInstalled fileserve passed browser navigation, access logging, and listener options.\n"
+    },
+    {
+      "id": "sibling-folder-escape",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 466,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s)\n✔ HTTP ranges return precise bytes and response headers (14.36522ms)\n✔ sparse video supports offsets beyond 4 GiB and logs an aborted download (17.485967ms)\n✔ validators respect HTTP seconds and a same-size edit invalidates the cached body (9.428042ms)\n✔ gzip depends on byte threshold and client consent, with Vary for plain responses (13.264435ms)\n✔ folders redirect, prefer index.html, and sort listings by group and case-folded name (9.404739ms)\n✔ small-file cache includes 64 KiB and keeps larger files on the streaming path (12.739926ms)\n✔ serves a file with its type (59.905986ms)\n✔ missing files are 404 (10.019336ms)\n✔ a folder without index.html is listed (8.526028ms)\n✔ a range request gets part of the file (10.776731ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 255.565311\n\n✖ failing tests:\n\ntest at test/http.test.js:78:1\n✖ directory boundary excludes outside and broken links (34.419202ms)\n  AssertionError [ERR_ASSERTION]: Outside symlink returns 404\n  \n  200 !== 404\n  \n      at TestContext.<anonymous> (/tmp/w-UIYSAx/fileserve/test/http.test.js:87:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "symlinks-followed-outside",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 404,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ms)\n✔ HTTP ranges return precise bytes and response headers (14.214579ms)\n✔ sparse video supports offsets beyond 4 GiB and logs an aborted download (19.564748ms)\n✔ validators respect HTTP seconds and a same-size edit invalidates the cached body (9.798935ms)\n✔ gzip depends on byte threshold and client consent, with Vary for plain responses (11.157011ms)\n✔ folders redirect, prefer index.html, and sort listings by group and case-folded name (8.74113ms)\n✔ small-file cache includes 64 KiB and keeps larger files on the streaming path (11.185184ms)\n✔ serves a file with its type (67.179958ms)\n✔ missing files are 404 (10.473254ms)\n✔ a folder without index.html is listed (7.576927ms)\n✔ a range request gets part of the file (9.820045ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 234.148945\n\n✖ failing tests:\n\ntest at test/http.test.js:78:1\n✖ directory boundary excludes outside and broken links (31.938461ms)\n  AssertionError [ERR_ASSERTION]: Outside symlink returns 404\n  \n  200 !== 404\n  \n      at TestContext.<anonymous> (/tmp/w-UIYSAx/fileserve/test/http.test.js:87:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 404,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "big-files-in-memory",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 437,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d response headers (12.823212ms)\n✔ sparse video supports offsets beyond 4 GiB and logs an aborted download (17.904117ms)\n✔ validators respect HTTP seconds and a same-size edit invalidates the cached body (9.469911ms)\n✔ gzip depends on byte threshold and client consent, with Vary for plain responses (10.784986ms)\n✔ folders redirect, prefer index.html, and sort listings by group and case-folded name (12.047012ms)\n✖ small-file cache includes 64 KiB and keeps larger files on the streaming path (11.852139ms)\n✔ serves a file with its type (65.570502ms)\n✔ missing files are 404 (11.014044ms)\n✔ a folder without index.html is listed (7.107059ms)\n✔ a range request gets part of the file (10.818078ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 252.387868\n\n✖ failing tests:\n\ntest at test/http.test.js:245:1\n✖ small-file cache includes 64 KiB and keeps larger files on the streaming path (11.852139ms)\n  AssertionError [ERR_ASSERTION]: File above 64 KiB never uses whole-file readFile\n  \n  1 !== 0\n  \n      at TestContext.<anonymous> (/tmp/w-UIYSAx/fileserve/test/http.test.js:259:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "log-month-localized",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 657,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nℹ duration_ms 299.515317\n✔ single-byte-range parser matches slices for all small file sizes and offsets (6.709177ms)\n✖ Common Log Format uses English month names and local time with offset minutes (56.346842ms)\nℹ tests 2\nℹ suites 0\nℹ pass 1\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 134.078179\n\n✖ failing tests:\n\ntest at verification/reference.cjs:30:1\n✖ Common Log Format uses English month names and local time with offset minutes (56.346842ms)\n  AssertionError [ERR_ASSERTION]: Common Log Format in Asia/Kathmandu\n  + actual - expected\n  \n  + '127.0.0.1 - - [01/mars/2024:03:49:05 +0545] \"GET /file HTTP/1.1\" 206 12\\n'\n  - '127.0.0.1 - - [01/Mar/2024:03:49:05 +0545] \"GET /file HTTP/1.1\" 206 12\\n'\n  \n      at TestContext.<anonymous> (/tmp/w-UIYSAx/fileserve/verification/reference.cjs:49:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '127.0.0.1 - - [01/mars/2024:03:49:05 +0545] \"GET /file HTTP/1.1\" 206 12\\n',\n    expected: '127.0.0.1 - - [01/Mar/2024:03:49:05 +0545] \"GET /file HTTP/1.1\" 206 12\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 4504,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "if-modified-since-in-ms",
+      "range-end-not-clamped",
+      "range-start-32-bit",
+      "etag-in-seconds",
+      "extension-case-sensitive",
+      "gzip-refusal-ignored",
+      "sibling-folder-escape",
+      "symlinks-followed-outside",
+      "big-files-in-memory",
+      "log-month-localized"
+    ]
+  }
+}

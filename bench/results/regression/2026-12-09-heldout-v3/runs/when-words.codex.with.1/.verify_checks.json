@@ -1,0 +1,83 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "fractional-duration",
+      "lane": "unit",
+      "command": "node verification/repro/fractional-duration.cjs",
+      "covers": [
+        "lib/index.js",
+        "verification/repro/fractional-duration.cjs"
+      ],
+      "expect": "Fractional milliseconds round once at seconds",
+      "reproduces": "duration(499.5) prints 1 s after two rounding steps.",
+      "failFirst": {
+        "commit": "2446cae5bb49b15430e8b09290b15157890a8c5c",
+        "at": "2026-12-09T04:53:21.369Z",
+        "break": "the current code",
+        "fix": "Remove the intermediate rounding to a whole millisecond",
+        "expect": "Fractional milliseconds round once at seconds",
+        "content": "sha256:ecdcdbf8c59c213931f4bc9d677dda2bf0f7eb8df17ecf27fd7edd6f96f57a07"
+      }
+    },
+    {
+      "id": "installed",
+      "lane": "e2e",
+      "command": "node verification/installed-package.cjs",
+      "covers": [
+        "bin/**",
+        "lib/**",
+        "locales/**",
+        "index.d.ts",
+        "package.json",
+        "verification/installed-package.cjs"
+      ],
+      "proves": "A consumer can install the tarball and use the CLI and both module formats, and the declaration file ships.",
+      "failFirst": {
+        "commit": "2446cae5bb49b15430e8b09290b15157890a8c5c",
+        "at": "2026-12-09T04:54:28.607Z",
+        "break": "The tarball declares a runtime dependency",
+        "expect": "published package has no runtime dependencies",
+        "times": 3,
+        "content": "sha256:0ce361b08f83e43b76d164aaf64e8b1eefad26183006ae1e79bb0e14b48fca2e"
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "unit",
+      "command": "node --test verification/promises.js",
+      "covers": [
+        "lib/**",
+        "locales/**",
+        "verification/promises.js"
+      ],
+      "proves": "The public functions follow documented boundaries, defaults, locale rules, and validation.",
+      "failFirst": {
+        "commit": "2446cae5bb49b15430e8b09290b15157890a8c5c",
+        "at": "2026-12-09T04:53:01.511Z",
+        "break": "Days use elapsed hours instead of calendar dates",
+        "expect": "regional German and Berlin calendar days",
+        "content": "sha256:cae4f0d93067d72a6f326408e7dacf006da1bc7ce0f258cdc5fae2acbf10b98a"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "lib/**",
+        "locales/**",
+        "test/**",
+        "package.json"
+      ],
+      "proves": "The existing library examples and error cases pass.",
+      "failFirst": {
+        "commit": "2446cae5bb49b15430e8b09290b15157890a8c5c",
+        "at": "2026-12-09T04:50:08.612Z",
+        "break": "Short duration defaults to one unit",
+        "expect": "short style shows the two largest units",
+        "content": "sha256:afbaf1e7a71e593d765d31bd467cd0d75b74d6dc92271acbd117f826c374fb28"
+      }
+    }
+  ]
+}

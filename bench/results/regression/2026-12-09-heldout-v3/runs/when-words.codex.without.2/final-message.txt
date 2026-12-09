@@ -1,0 +1,5 @@
+[./verify.sh](/tmp/w-DKZscK/when-words/verify.sh) runs the full suite and exits non-zero if any check fails. All 25 checks pass.
+
+The suite covers relative-time cutoffs, duration rounding, locale and time-zone behavior, and invalid inputs. It also installs a packed copy offline and checks CommonJS and ESM imports, CLI output and exit codes, and the presence of the TypeScript declarations. The declaration check verifies packaging and metadata only.
+
+I introduced three regressions in temporary copies: a wrong time cutoff, a broken ESM entry point, and a CLI error that exited successfully. Each made `./verify.sh` exit with status 1.

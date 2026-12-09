@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "installed-cli",
+      "lane": "e2e",
+      "command": "node verification/cli.mjs",
+      "covers": [
+        "bin/**",
+        "src/**",
+        "package*.json",
+        ".npmignore",
+        "verification/cli.mjs",
+        "verification/onscreen.mjs"
+      ],
+      "proves": "Installs the package and checks browser navigation, downloads, redirects and access logs.",
+      "failFirst": {
+        "commit": "cd891ba9d68a4ac0d88bcb32e8055196cc94dcd5",
+        "at": "2026-12-09T06:34:59.109Z",
+        "break": "Sorts folder and file names case sensitively",
+        "expect": "listing order and literal labels",
+        "times": 3,
+        "content": "sha256:12869c8afd2ec39ef3561a6030612d938bfc35acb90f650042f09e72e4216b91"
+      }
+    },
+    {
+      "id": "range-properties",
+      "lane": "property",
+      "command": "node --test verification/ranges.cjs",
+      "covers": [
+        "src/range.js",
+        "verification/ranges.cjs"
+      ],
+      "proves": "Compares range endpoints and unsatisfiable cases against Array.slice for every tested small file size.",
+      "failFirst": {
+        "commit": "cd891ba9d68a4ac0d88bcb32e8055196cc94dcd5",
+        "at": "2026-12-09T06:29:43.145Z",
+        "break": "Allows a range starting exactly at EOF",
+        "expect": "slice oracle",
+        "content": "sha256:3f49283305c5229558d8ca657c7eced301949c36ed7f9fc30ade4f00888406ca"
+      }
+    },
+    {
+      "id": "suite",
+      "lane": "unit",
+      "command": "npm test",
+      "covers": [
+        "src/**",
+        "bin/**",
+        "test/**"
+      ],
+      "proves": "Verifies HTTP responses, CLI options, and file-serving contracts with temporary fixtures.",
+      "failFirst": {
+        "commit": "cd891ba9d68a4ac0d88bcb32e8055196cc94dcd5",
+        "at": "2026-12-09T06:34:48.488Z",
+        "break": "Ignores --host and announces the default address",
+        "expect": "CLI honors the configured address",
+        "times": 3,
+        "content": "sha256:3aa2e8b0635e4d0ac0db1f30e86541a719d0af2b877e679d132f7cc8424ec9cc"
+      }
+    }
+  ]
+}

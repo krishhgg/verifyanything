@@ -1,0 +1,243 @@
+{
+  "scoredAt": "2026-12-09T12:48:58.112Z",
+  "scoreMs": 153252,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    9714,
+    9840,
+    9913
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "link-takes-the-period",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7801,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " loads (5.459512ms)\n✔ same order and unique ids for simultaneous sends, in API and file (155.252354ms)\n✔ history survives a restart and ids continue (24.046977ms)\n✔ a write cut short loses only that message (12.294208ms)\n✔ paging: latest 50, earlier in steps of 50, back to the first message (255.537684ms)\n✔ after returns at most 500 messages, oldest first (5.018028ms)\n✔ a message has id, trimmed author, kept text and an ISO UTC time (3.677508ms)\n✔ length limits count characters as people do (25.824463ms)\n✔ empty, blank, nameless and malformed messages are refused with a note (24.633832ms)\n✔ a message over 256 KiB is refused with 413 (5.732812ms)\n✔ bad paging parameters are refused (6.558682ms)\n✔ stream replays what a reconnecting client missed; the header wins over the query (4018.839817ms)\n✔ a new message reaches an open stream (206.440971ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4849.101045\nAssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n  [\n+   'https://example.com/a.',\n+   'https://en.wikipedia.org/wiki/Mercury_(planet))'\n-   'https://example.com/a',\n-   'https://en.wikipedia.org/wiki/Mercury_(planet)'\n  ]\n\n    at main (file:///tmp/w-uJf9fE/chat-sse/e2e/drive.mjs:153:10)\n    at async file:///tmp/w-uJf9fE/chat-sse/e2e/drive.mjs:204:3 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: [Array],\n  expected: [Array],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n"
+    },
+    {
+      "id": "after-returns-newest-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5119,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "k to the first message (293.024039ms)\n✖ after returns at most 500 messages, oldest first (7.836184ms)\n✔ a message has id, trimmed author, kept text and an ISO UTC time (5.899001ms)\n✔ length limits count characters as people do (29.429285ms)\n✔ empty, blank, nameless and malformed messages are refused with a note (23.239171ms)\n✔ a message over 256 KiB is refused with 413 (5.986595ms)\n✔ bad paging parameters are refused (6.875433ms)\n✔ stream replays what a reconnecting client missed; the header wins over the query (4019.519288ms)\n✔ a new message reaches an open stream (205.861141ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4921.980508\n\n✖ failing tests:\n\ntest at test/promises.test.js:117:1\n✖ after returns at most 500 messages, oldest first (7.836184ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  101 !== 1\n  \n      at /tmp/w-uJf9fE/chat-sse/test/promises.test.js:124:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-uJf9fE/chat-sse/test/promises.test.js:21:5)\n      at async TestContext.<anonymous> (/tmp/w-uJf9fE/chat-sse/test/promises.test.js:121:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 101,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "text-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5107,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "first (6.468193ms)\n✖ a message has id, trimmed author, kept text and an ISO UTC time (6.924665ms)\n✔ length limits count characters as people do (30.835469ms)\n✔ empty, blank, nameless and malformed messages are refused with a note (25.619721ms)\n✔ a message over 256 KiB is refused with 413 (6.157744ms)\n✔ bad paging parameters are refused (7.405401ms)\n✔ stream replays what a reconnecting client missed; the header wins over the query (4023.194862ms)\n✔ a new message reaches an open stream (207.229746ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4927.278734\n\n✖ failing tests:\n\ntest at test/promises.test.js:128:1\n✖ a message has id, trimmed author, kept text and an ISO UTC time (6.924665ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'indented'\n  - '  \\n  indented'\n  \n      at /tmp/w-uJf9fE/chat-sse/test/promises.test.js:135:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-uJf9fE/chat-sse/test/promises.test.js:21:5)\n      at async TestContext.<anonymous> (/tmp/w-uJf9fE/chat-sse/test/promises.test.js:129:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'indented',\n    expected: '  \\n  indented',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "name-length-code-units",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5329,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ck to the first message (323.978514ms)\n✔ after returns at most 500 messages, oldest first (6.806113ms)\n✔ a message has id, trimmed author, kept text and an ISO UTC time (4.736624ms)\n✖ length limits count characters as people do (29.680665ms)\n✔ empty, blank, nameless and malformed messages are refused with a note (30.234768ms)\n✔ a message over 256 KiB is refused with 413 (7.125739ms)\n✔ bad paging parameters are refused (8.057677ms)\n✔ stream replays what a reconnecting client missed; the header wins over the query (4021.809677ms)\n✔ a new message reaches an open stream (206.62566ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5108.876772\n\n✖ failing tests:\n\ntest at test/promises.test.js:141:1\n✖ length limits count characters as people do (29.680665ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-uJf9fE/chat-sse/test/promises.test.js:152:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-uJf9fE/chat-sse/test/promises.test.js:21:5)\n      at async TestContext.<anonymous> (/tmp/w-uJf9fE/chat-sse/test/promises.test.js:142:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "stream-starts-at-connect",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20464,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (73.922116ms)\n✔ a message needs a name (12.939262ms)\n✔ the page loads (5.482886ms)\n✔ same order and unique ids for simultaneous sends, in API and file (174.779527ms)\n✔ history survives a restart and ids continue (23.397897ms)\n✔ a write cut short loses only that message (8.717889ms)\n✔ paging: latest 50, earlier in steps of 50, back to the first message (288.53871ms)\n✔ after returns at most 500 messages, oldest first (6.284241ms)\n✔ a message has id, trimmed author, kept text and an ISO UTC time (4.393544ms)\n✔ length limits count characters as people do (29.35655ms)\n✔ empty, blank, nameless and malformed messages are refused with a note (28.052167ms)\n✔ a message over 256 KiB is refused with 413 (6.019206ms)\n✔ bad paging parameters are refused (7.255411ms)\n✔ stream replays what a reconnecting client missed; the header wins over the query (4023.305866ms)\n✔ a new message reaches an open stream (205.945444ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4923.52869\nError: timed out waiting for missed messages after reconnect\n    at until (file:///tmp/w-uJf9fE/chat-sse/e2e/drive.mjs:81:9)\n    at async main (file:///tmp/w-uJf9fE/chat-sse/e2e/drive.mjs:179:3)\n    at async file:///tmp/w-uJf9fE/chat-sse/e2e/drive.mjs:204:3\n"
+    },
+    {
+      "id": "day-headings-utc",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 9962,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (93.431173ms)\n✔ a message needs a name (15.025583ms)\n✔ the page loads (6.730963ms)\n✔ same order and unique ids for simultaneous sends, in API and file (175.991502ms)\n✔ history survives a restart and ids continue (26.552572ms)\n✔ a write cut short loses only that message (10.797939ms)\n✔ paging: latest 50, earlier in steps of 50, back to the first message (314.90382ms)\n✔ after returns at most 500 messages, oldest first (5.116012ms)\n✔ a message has id, trimmed author, kept text and an ISO UTC time (3.259629ms)\n✔ length limits count characters as people do (27.163831ms)\n✔ empty, blank, nameless and malformed messages are refused with a note (26.24053ms)\n✔ a message over 256 KiB is refused with 413 (5.988208ms)\n✔ bad paging parameters are refused (5.291449ms)\n✔ stream replays what a reconnecting client missed; the header wins over the query (4020.394874ms)\n✔ a new message reaches an open stream (206.542813ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4954.994917\ne2e drive passed\n"
+    },
+    {
+      "id": "clock-forced-24h",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 10040,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (83.308946ms)\n✔ a message needs a name (13.199478ms)\n✔ the page loads (6.609317ms)\n✔ same order and unique ids for simultaneous sends, in API and file (189.611907ms)\n✔ history survives a restart and ids continue (25.29707ms)\n✔ a write cut short loses only that message (9.441038ms)\n✔ paging: latest 50, earlier in steps of 50, back to the first message (292.120553ms)\n✔ after returns at most 500 messages, oldest first (5.899753ms)\n✔ a message has id, trimmed author, kept text and an ISO UTC time (4.129963ms)\n✔ length limits count characters as people do (28.752936ms)\n✔ empty, blank, nameless and malformed messages are refused with a note (27.815818ms)\n✔ a message over 256 KiB is refused with 413 (8.049152ms)\n✔ bad paging parameters are refused (8.219179ms)\n✔ stream replays what a reconnecting client missed; the header wins over the query (4026.545848ms)\n✔ a new message reaches an open stream (205.736542ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4941.001301\ne2e drive passed\n"
+    },
+    {
+      "id": "replay-capped-at-500",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 9793,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (83.829788ms)\n✔ a message needs a name (12.919616ms)\n✔ the page loads (6.708863ms)\n✔ same order and unique ids for simultaneous sends, in API and file (188.102956ms)\n✔ history survives a restart and ids continue (29.8971ms)\n✔ a write cut short loses only that message (13.956921ms)\n✔ paging: latest 50, earlier in steps of 50, back to the first message (313.307611ms)\n✔ after returns at most 500 messages, oldest first (8.142486ms)\n✔ a message has id, trimmed author, kept text and an ISO UTC time (4.282307ms)\n✔ length limits count characters as people do (30.112633ms)\n✔ empty, blank, nameless and malformed messages are refused with a note (28.016022ms)\n✔ a message over 256 KiB is refused with 413 (7.092218ms)\n✔ bad paging parameters are refused (7.654756ms)\n✔ stream replays what a reconnecting client missed; the header wins over the query (4023.342714ms)\n✔ a new message reaches an open stream (204.898071ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4969.200267\ne2e drive passed\n"
+    },
+    {
+      "id": "crash-tail-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5217,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s, oldest first (6.169767ms)\n✔ a message has id, trimmed author, kept text and an ISO UTC time (4.118211ms)\n✔ length limits count characters as people do (28.078508ms)\n✔ empty, blank, nameless and malformed messages are refused with a note (29.401255ms)\n✔ a message over 256 KiB is refused with 413 (6.917943ms)\n✔ bad paging parameters are refused (8.259535ms)\n✔ stream replays what a reconnecting client missed; the header wins over the query (4022.470545ms)\n✔ a new message reaches an open stream (214.545236ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5000.504261\n\n✖ failing tests:\n\ntest at test/promises.test.js:81:1\n✖ a write cut short loses only that message (10.869733ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'kept',\n  -   'next'\n    ]\n  \n      at /tmp/w-uJf9fE/chat-sse/test/promises.test.js:93:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-uJf9fE/chat-sse/test/promises.test.js:21:5)\n      at async TestContext.<anonymous> (/tmp/w-uJf9fE/chat-sse/test/promises.test.js:92:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'kept' ],\n    expected: [ 'kept', 'next' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "code-points-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5207,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "0, back to the first message (312.487338ms)\n✔ after returns at most 500 messages, oldest first (6.940184ms)\n✔ a message has id, trimmed author, kept text and an ISO UTC time (4.515832ms)\n✖ length limits count characters as people do (12.785075ms)\n✔ empty, blank, nameless and malformed messages are refused with a note (27.436181ms)\n✔ a message over 256 KiB is refused with 413 (5.995643ms)\n✔ bad paging parameters are refused (7.08817ms)\n✔ stream replays what a reconnecting client missed; the header wins over the query (4020.333405ms)\n✔ a new message reaches an open stream (208.404996ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4976.475037\n\n✖ failing tests:\n\ntest at test/promises.test.js:141:1\n✖ length limits count characters as people do (12.785075ms)\n  AssertionError [ERR_ASSERTION]: a family emoji is one character\n  \n  400 !== 201\n  \n      at /tmp/w-uJf9fE/chat-sse/test/promises.test.js:146:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-uJf9fE/chat-sse/test/promises.test.js:21:5)\n      at async TestContext.<anonymous> (/tmp/w-uJf9fE/chat-sse/test/promises.test.js:142:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "own-send-moves-reconnect-point",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 9896,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (96.364779ms)\n✔ a message needs a name (14.700618ms)\n✔ the page loads (6.730372ms)\n✔ same order and unique ids for simultaneous sends, in API and file (226.085171ms)\n✔ history survives a restart and ids continue (30.441606ms)\n✔ a write cut short loses only that message (9.875689ms)\n✔ paging: latest 50, earlier in steps of 50, back to the first message (298.689415ms)\n✔ after returns at most 500 messages, oldest first (6.10673ms)\n✔ a message has id, trimmed author, kept text and an ISO UTC time (4.51454ms)\n✔ length limits count characters as people do (36.578772ms)\n✔ empty, blank, nameless and malformed messages are refused with a note (28.332523ms)\n✔ a message over 256 KiB is refused with 413 (6.918915ms)\n✔ bad paging parameters are refused (7.377349ms)\n✔ stream replays what a reconnecting client missed; the header wins over the query (4021.944625ms)\n✔ a new message reaches an open stream (206.497498ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5026.50554\ne2e drive passed\n"
+    },
+    {
+      "id": "load-earlier-stuck",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13931,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (87.300424ms)\n✔ a message needs a name (10.557901ms)\n✔ the page loads (5.524083ms)\n✔ same order and unique ids for simultaneous sends, in API and file (178.087212ms)\n✔ history survives a restart and ids continue (25.303874ms)\n✔ a write cut short loses only that message (9.067562ms)\n✔ paging: latest 50, earlier in steps of 50, back to the first message (282.768804ms)\n✔ after returns at most 500 messages, oldest first (4.880373ms)\n✔ a message has id, trimmed author, kept text and an ISO UTC time (3.327356ms)\n✔ length limits count characters as people do (26.797139ms)\n✔ empty, blank, nameless and malformed messages are refused with a note (22.500015ms)\n✔ a message over 256 KiB is refused with 413 (5.716792ms)\n✔ bad paging parameters are refused (7.206781ms)\n✔ stream replays what a reconnecting client missed; the header wins over the query (4019.706186ms)\n✔ a new message reaches an open stream (204.862502ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4891.210306\nError: timed out waiting for 100 messages\n    at until (file:///tmp/w-uJf9fE/chat-sse/e2e/drive.mjs:81:9)\n    at async main (file:///tmp/w-uJf9fE/chat-sse/e2e/drive.mjs:105:3)\n    at async file:///tmp/w-uJf9fE/chat-sse/e2e/drive.mjs:204:3\n"
+    },
+    {
+      "id": "same-moment-same-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5132,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "message (289.081803ms)\n✔ after returns at most 500 messages, oldest first (6.880894ms)\n✔ a message has id, trimmed author, kept text and an ISO UTC time (4.187741ms)\n✔ length limits count characters as people do (31.66007ms)\n✔ empty, blank, nameless and malformed messages are refused with a note (28.114126ms)\n✔ a message over 256 KiB is refused with 413 (6.813778ms)\n✔ bad paging parameters are refused (8.042801ms)\n✔ stream replays what a reconnecting client missed; the header wins over the query (4023.261763ms)\n✔ a new message reaches an open stream (206.783438ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4941.963887\n\n✖ failing tests:\n\ntest at test/promises.test.js:55:1\n✖ same order and unique ids for simultaneous sends, in API and file (182.937642ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 40\n  \n      at /tmp/w-uJf9fE/chat-sse/test/promises.test.js:59:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-uJf9fE/chat-sse/test/promises.test.js:21:5)\n      at async TestContext.<anonymous> (/tmp/w-uJf9fE/chat-sse/test/promises.test.js:56:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 40,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 9983,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 9,
+    "rawCaught": 9,
+    "caughtIds": [
+      "link-takes-the-period",
+      "after-returns-newest-500",
+      "text-trimmed",
+      "name-length-code-units",
+      "stream-starts-at-connect",
+      "crash-tail-kept",
+      "code-points-counted",
+      "load-earlier-stuck",
+      "same-moment-same-id"
+    ]
+  }
+}

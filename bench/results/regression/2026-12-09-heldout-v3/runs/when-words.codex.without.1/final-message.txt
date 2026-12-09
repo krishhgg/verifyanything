@@ -1,0 +1,5 @@
+Added an executable [./verify.sh](/tmp/w-KUlTy7/when-words/verify.sh) that runs all 33 checks and exits non-zero on failure.
+
+The suite covers formatting thresholds, duration rounding, locale and time-zone behavior, invalid inputs, and the installed npm package’s CommonJS, ESM, and CLI entry points. It verifies that the package ships and declares its TypeScript definitions. It does not run the TypeScript compiler.
+
+All 33 checks passed. In temporary copies, changing the 45-second threshold and omitting locale files from the npm package each made `./verify.sh` exit with status 1.

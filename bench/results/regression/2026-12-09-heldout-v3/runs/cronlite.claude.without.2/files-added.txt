@@ -1,0 +1,5 @@
+tests/helpers.py
+tests/test_cli.py
+tests/test_config.py
+tests/test_daemon.py
+verify.sh

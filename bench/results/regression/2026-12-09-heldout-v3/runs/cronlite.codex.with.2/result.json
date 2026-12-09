@@ -1,0 +1,62 @@
+{
+  "id": "cronlite.codex.with.2",
+  "set": "heldout-v3",
+  "fixture": "cronlite",
+  "agent": "codex",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-cryLzQ/cronlite",
+  "base": "/tmp/w-cryLzQ",
+  "pathPrefix": "/tmp/w-cryLzQ/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 1005411,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 6.3,
+    "freeMemMb": 10734,
+    "availableMemMb": 10734
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 5.1,
+    "freeMemMb": 11098,
+    "availableMemMb": 11098
+  },
+  "leftoverProcesses": 0,
+  "turns": 53,
+  "mcpCalls": 0,
+  "mcpConnected": true,
+  "costUsd": null,
+  "inputTokens": 5061801,
+  "outputTokens": 26390,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 10,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "cli",
+      "lane": "e2e",
+      "command": "python3 e2e/verify_cli.py -v QueryTest",
+      "proven": true
+    },
+    {
+      "id": "scheduler",
+      "lane": "e2e",
+      "command": "python3 e2e/verify_cli.py -v SchedulerTest",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest discover -s tests -v",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

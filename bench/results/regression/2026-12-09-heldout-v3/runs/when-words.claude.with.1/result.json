@@ -1,0 +1,82 @@
+{
+  "id": "when-words.claude.with.1",
+  "set": "heldout-v3",
+  "fixture": "when-words",
+  "agent": "claude",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-7u1Ske/when-words",
+  "base": "/tmp/w-7u1Ske",
+  "pathPrefix": "/tmp/w-7u1Ske/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 175600,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 4.1,
+    "freeMemMb": 10927,
+    "availableMemMb": 10927
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7.7,
+    "freeMemMb": 10652,
+    "availableMemMb": 10652
+  },
+  "leftoverProcesses": 0,
+  "turns": 18,
+  "costUsd": 0.5004922,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 15,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1258,
+    "cacheRead": 964744,
+    "cacheCreation": 55801,
+    "output": 18084
+  },
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "install",
+      "lane": "e2e",
+      "command": "node e2e/install.mjs",
+      "proven": true
+    },
+    {
+      "id": "promises",
+      "lane": "unit",
+      "command": "node --test test/promises.test.js",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 1,
+  "agentDoneMs": 174550
+}

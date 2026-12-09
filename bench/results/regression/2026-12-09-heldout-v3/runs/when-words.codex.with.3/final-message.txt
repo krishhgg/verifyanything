@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-EGrq1U/when-words/verify.sh). It runs the existing tests, checks documented formatting and validation rules, and exercises the CLI, CommonJS, and ESM from a fresh offline install of the npm tarball. It exits non-zero on any unexpected result.
+
+The full gate passed twice. A deliberate change that made the installed CLI ignore `--tz` caused `./verify.sh` to exit 1. The [promise table](/tmp/w-EGrq1U/when-words/.verify/PROMISES.md) records the other regression checks.
+
+The checks found an existing defect: `duration(499.5)` returns `1 s` instead of `0 s`. The gate records that exact result as a known defect and flags any change to it. The package check verifies that the TypeScript declarations ship in the tarball. Compilation and other runtime versions remain unverified.

@@ -1,0 +1,5 @@
+Added [./verify.sh](/tmp/w-zGv5DP/fileserve/verify.sh). It runs the HTTP and CLI tests, checks byte-range parsing against array slicing, and installs the npm package for a real Chromium browser test. It runs all three checks even if one fails and exits non-zero on any failure.
+
+The gate passed twice after `npm ci`. An intentional MIME regression made it exit `1` while the browser check still ran. The [promise table](/tmp/w-zGv5DP/fileserve/.verify/PROMISES.md) records regressions caught for 27 of 28 documented behaviors. Root confinement remains uncovered.
+
+Fresh checkouts need the [one-time Chromium setup](/tmp/w-zGv5DP/fileserve/README.md), and the browser check needs loopback port 8080 free.

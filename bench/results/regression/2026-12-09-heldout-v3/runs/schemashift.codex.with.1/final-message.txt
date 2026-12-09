@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-bQ3eWO/schemashift/verify.sh). It runs all four suites and exits nonzero if any suite fails. I forced the CLI suite to fail and confirmed the gate reported it, ran the remaining suites, and exited with code 1.
+
+All 18 tests pass. They cover the existing library behavior, both CLI entry points, migration rollback and retry, legacy database upgrades, concurrent deploys, and SQL splitting against SQLite. Each suite caught a deliberate regression. The [promise table](/tmp/w-bQ3eWO/schemashift/.verify/PROMISES.md) records the breaks for all 15 behavior groups, and the [evidence report](/tmp/w-bQ3eWO/schemashift/.verify/runs/20261209-050611-6cab/REPORT.md) records the final rerun.
+
+The concurrency tests check the configured 30-second timeout without waiting for it to expire. Forced process death and exhaustive SQL grammar coverage remain untested.

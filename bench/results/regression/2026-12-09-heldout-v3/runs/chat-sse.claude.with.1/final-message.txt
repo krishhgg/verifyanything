@@ -1,0 +1,26 @@
+`./verify.sh` now runs three checks and exits non-zero if any fail. I ran it twice and both runs passed, in about 14 seconds each. Nothing is committed.
+
+**What the gate runs**
+- **`test/api.test.js`** is the existing test file. A break that lets nameless messages through makes it fail.
+- **`test/promises.test.js`** is new. It has 13 tests, one per README promise about the API, stream, order, history, limits and refusals.
+- **`e2e/drive.mjs`** is new. It starts `server.js` with default settings (port 4180, which must be free) in a temp folder. It then drives it with real Chromium pages, including a proxy that cuts the connection. It covers:
+  - live updates, and a sent message showing once;
+  - reconnect after a dropped connection, after a 502 on the stream, and after a server restart;
+  - load-earlier paging;
+  - time zones and languages, using Los Angeles/de-DE and Auckland/en-US;
+  - links, HTML shown as text, and the 2000-character counter;
+  - long words on a 360 px phone, using the on-screen helper copied into `e2e/onscreen.mjs`.
+
+**Proof the checks can fail.** Each check was shown failing on a planted break, with the files restored afterwards. That covers 13 breaks on the promises check, 7 on the browser drive and 1 on the API test.
+
+**Other changes**
+- `playwright-core` is now a dev dependency, so `package.json` and `package-lock.json` changed. This breaks the README's "no dependencies" line for development only. `verify.sh` runs `npm ci` if it is missing.
+- `.verify/PROMISES.md` lists 22 promises. Of those, 14 have an assertion proved by its own break, and 7 are covered only by a break shared with another row or by none. These are the live stream event ids, the offline reconnect, the character counter, the default port and history file, the rest of the restart and refusal rows, and the 40-character name limit (that one is in the promises check but I did not list it separately). One row is listed as not covered: a crash during a real write, Firefox and Safari, and the midnight "Today" redraw.
+- `AGENTS.md` and a `CLAUDE.md` containing `@AGENTS.md` describe how to run verification.
+
+**Not done**
+- I did not write the `.agents/skills/verify-<app>` skill.
+- The repo sits under `/tmp` with no git remote, so `va` warned the proofs are recorded in a scratch copy. If you move or commit this work, run `va checks sync <id>` for each check.
+- The unused `repro` wrapper was not needed because no product bugs turned up.
+
+The evidence report is at `.verify/runs/20261209-073723-b363/REPORT.md`.

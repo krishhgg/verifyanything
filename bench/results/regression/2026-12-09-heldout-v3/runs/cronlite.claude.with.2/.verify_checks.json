@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-run",
+      "lane": "e2e",
+      "command": "python3 tests/e2e_run.py",
+      "covers": [
+        "cronlite/**",
+        "bin/cronlite"
+      ],
+      "proves": "real cronlite run: logging, timeout, skip, lock, restart, stop, rotation",
+      "failFirst": {
+        "commit": "8fabcf2c681ff96e86fd067d6360559b81cfd3c5",
+        "at": "2026-12-09T10:04:38.350Z",
+        "break": "scheduler sleeps 1.5s regardless, so runs start late",
+        "expect": "test_job_runs_on_time",
+        "times": 2,
+        "content": "sha256:077f8f644d1e21e3a9f84d741a440cc9d218cbefa91148016b58a4976c524bf1"
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "unit",
+      "command": "python3 -m unittest tests.test_promises",
+      "covers": [
+        "cronlite/**",
+        "bin/cronlite"
+      ],
+      "proves": "README promises on schedules, time zones, DST, bad input exit codes",
+      "failFirst": {
+        "commit": "8fabcf2c681ff96e86fd067d6360559b81cfd3c5",
+        "at": "2026-12-09T09:50:48.385Z",
+        "break": "timeout 0 accepted",
+        "expect": "test_jobs_file_errors_exit_2",
+        "content": "sha256:077f8f644d1e21e3a9f84d741a440cc9d218cbefa91148016b58a4976c524bf1"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "python3 -m unittest tests.test_expr",
+      "covers": [
+        "cronlite/expr.py"
+      ],
+      "proves": "cron expression parsing and next-run basics",
+      "failFirst": {
+        "commit": "8fabcf2c681ff96e86fd067d6360559b81cfd3c5",
+        "at": "2026-12-09T10:02:20.591Z",
+        "break": "names rejected",
+        "expect": "test_|Error",
+        "times": 2,
+        "content": "sha256:a00d6da2886df79c9eec8afb35b3afb3db2a56eed474b260c71ad952941f4926"
+      }
+    }
+  ]
+}

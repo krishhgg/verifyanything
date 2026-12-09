@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-ecj636/schemashift/verify.sh) at the repo root. It runs the full test suite, prints each test by name, and exits non-zero on any failure. It uses Python’s standard library and requires no extra dependencies.
+
+The 20 tests cover both CLI entry points, migration ordering and rollback, concurrent deploys, checksum validation, legacy upgrades, and documented exit codes.
+
+All 20 tests passed. In a temporary copy, changing migration order from numeric to filename order made the ordering test fail and `verify.sh` exit with code 1.

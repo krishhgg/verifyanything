@@ -1,0 +1,32 @@
+`./verify.sh` is in place and passes, twice in a row, in about 25 seconds. It exits non-zero on any failure. Nothing is committed.
+
+**What it runs**
+- `cargo test` runs the existing unit tests.
+- `e2e/test_kvlog.py` starts the real release binary and tests it over HTTP. It has 29 tests in 7 groups, one group per area of the README: basics, incr, listing, durability, compaction, concurrency and process.
+- It uses only the Python standard library. The README's `curl` quickstart is one of the tests.
+- It needs `cargo` and `python3`.
+
+**Proof the checks can fail**
+- I broke the code in 30 realistic ways, and each time the matching check failed for the right reason, then the code was restored and the check passed again.
+- The breaks included off-by-one limits, `+` decoded as a space, an increment that wraps, a lock that is split in two, a damaged log tail left in place, and damage in the middle of the log treated as a cut-short write.
+- They also included compaction that writes to the old file or drops a key, thresholds off by one, no folder lock, wrong exit code, wrong defaults, and connections served one at a time.
+- My first compaction test missed a compaction that drops the first key. I fixed the test and re-proved it.
+- Nothing in the product source changed.
+
+**What the checks found:** no product bugs. Every README promise I tested held on the current code.
+
+**Not verified**
+- Power loss. Killing the process with `kill -9` cannot lose data that is already in the page cache, so removing `sync_data` would go unnoticed. The `--host` option is only tried with `127.0.0.1`.
+- The exit-code check (`test_exit_codes`) and the `kill -9` durability test pass, but I did not break the code to prove either one can fail.
+- The default-port half of the defaults test skips itself if port 7070 is busy on the machine.
+- The increment race is only caught when the race window is wide. My break added a 300 µs gap, so a real race of nanoseconds could slip past.
+- I did not write the `.agents/skills/verify-<app>` skill, and I did not close the evidence report.
+
+**Files added**
+- `verify.sh`
+- `e2e/test_kvlog.py`
+- `.verify/PROMISES.md` (19 promises, 17 with an assertion and the break that proved it, 2 listed as not covered)
+- `.verify/checks.json` (8 registered checks)
+- `AGENTS.md` with the repo's verification rules, and `CLAUDE.md` containing `@AGENTS.md`
+
+After you commit, run `va checks sync <id>` for each check so it doesn't read as needing review. `.verify/can-fail.lock` and `.verify/runs/` are scratch files and probably shouldn't be committed.

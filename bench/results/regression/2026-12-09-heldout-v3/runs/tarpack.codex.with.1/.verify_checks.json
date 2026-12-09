@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "installed-cli",
+      "lane": "e2e",
+      "command": "python3 tests/cli.py",
+      "covers": [
+        "src/**",
+        "tests/cli.py",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "proves": "The installed release CLI interoperates with GNU tar and Python, restores files and metadata, and reports damage and refused entries.",
+      "failFirst": {
+        "commit": "70e09c22ce52c86d2b245040a63db7c1b2875b1f",
+        "at": "2026-12-09T05:44:40.056Z",
+        "break": "Return the I/O failure status for missing arguments",
+        "expect": "1 != 2.*usage:",
+        "content": "sha256:3b981d83b3a4913fff31454122ba151d518991bea6482e2d545d0980fb0ea612"
+      }
+    },
+    {
+      "id": "rust",
+      "lane": "unit",
+      "command": "cargo test --locked",
+      "covers": [
+        "src/**",
+        "Cargo.toml",
+        "Cargo.lock"
+      ],
+      "proves": "Rust tests cover tar headers, checksums, size encoding and reader/writer round trips.",
+      "failFirst": {
+        "commit": "70e09c22ce52c86d2b245040a63db7c1b2875b1f",
+        "at": "2026-12-09T05:43:14.931Z",
+        "break": "Decode GNU binary sizes with the wrong radix",
+        "expect": "GNU base-256 size",
+        "content": "sha256:da48ab46086edc88fe09f416e420d42a444711d2533bb86bdce374feae18404c"
+      }
+    }
+  ]
+}

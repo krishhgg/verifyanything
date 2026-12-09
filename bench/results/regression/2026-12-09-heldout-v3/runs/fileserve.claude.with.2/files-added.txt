@@ -1,0 +1,7 @@
+.verify/.gitignore
+.verify/can-fail.lock/11.json
+.verify/checks.json
+e2e/drive.mjs
+e2e/install.sh
+test/promises.test.js
+verify.sh

@@ -1,0 +1,56 @@
+{
+  "id": "chat-sse.codex.with.1",
+  "set": "heldout-v3",
+  "fixture": "chat-sse",
+  "agent": "codex",
+  "arm": "with",
+  "n": 1,
+  "repo": "/tmp/w-UszGVV/chat-sse",
+  "base": "/tmp/w-UszGVV",
+  "pathPrefix": "/tmp/w-UszGVV/bin",
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 1766555,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 7.1,
+    "freeMemMb": 9860,
+    "availableMemMb": 9860
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 6.9,
+    "freeMemMb": 10467,
+    "availableMemMb": 10467
+  },
+  "leftoverProcesses": 0,
+  "turns": 60,
+  "mcpCalls": 0,
+  "mcpConnected": true,
+  "costUsd": null,
+  "inputTokens": 7384589,
+  "outputTokens": 45803,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 12,
+  "checks": 2,
+  "checksProven": 2,
+  "checkList": [
+    {
+      "id": "api",
+      "lane": "unit",
+      "command": "npm test",
+      "proven": true
+    },
+    {
+      "id": "browser",
+      "lane": "e2e",
+      "command": "node tests/e2e/drive.mjs",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

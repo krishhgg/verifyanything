@@ -1,0 +1,11 @@
+test/bigfiles.test.js
+test/caching.test.js
+test/cli.test.js
+test/compression.test.js
+test/folders.test.js
+test/helpers.js
+test/log.test.js
+test/ranges.test.js
+test/security.test.js
+test/types.test.js
+verify.sh

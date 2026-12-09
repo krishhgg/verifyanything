@@ -1,0 +1,242 @@
+{
+  "scoredAt": "2026-12-09T06:48:33.094Z",
+  "scoreMs": 47138,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    2372,
+    2408,
+    2473
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "if-modified-since-in-ms",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2141,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ")\n✔ a 64 KiB file is read once across repeated requests (5.628928ms)\n✔ gzip negotiation uses the byte threshold and varies by encoding (10.10762ms)\n✔ CLF date uses local time, English month and fractional UTC offset (34.116285ms)\n✔ serves a file with its type (62.061371ms)\n✔ missing files are 404 (9.413015ms)\n✔ a folder without index.html is listed (7.063664ms)\n✔ a range request gets part of the file (8.85283ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 433.377243\n\n✖ failing tests:\n\ntest at test/contracts.test.js:149:1\n✖ validators and cached content reflect edits with preserved mtime (6.370149ms)\n  AssertionError [ERR_ASSERTION]: If-Modified-Since compares whole seconds\n  \n  200 !== 304\n  \n      at TestContext.<anonymous> (/tmp/w-zGv5DP/fileserve/test/contracts.test.js:161:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 200,\n    expected: 304,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ closed and open ranges agree with slicing across small file sizes (13.627775ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.568746\n\nadded 1 package in 224ms\nInstalled fileserve passed the browser download, folder, and access log checks.\n"
+    },
+    {
+      "id": "range-end-not-clamped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7255,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5277.598711\n\n✖ failing tests:\n\ntest at test/contracts.test.js:90:1\n✖ single byte ranges return exact bytes and headers (5011.535752ms)\n  Error: aborted\n      at Socket.socketCloseListener (node:_http_client:705:19)\n      at Socket.emit (node:events:521:24)\n      at TCP.<anonymous> (node:net:355:12) {\n    code: 'ECONNRESET'\n  }\n✖ closed and open ranges agree with slicing across small file sizes (3.185841ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 76.089535\n\n✖ failing tests:\n\ntest at verification/ranges.cjs:6:1\n✖ closed and open ranges agree with slicing across small file sizes (3.185841ms)\n  AssertionError [ERR_ASSERTION]: slice oracle for bytes=0-1 on 1 bytes\n  + actual - expected\n  \n    {\n  +   end: 1,\n  -   end: 0,\n      start: 0\n    }\n  \n      at TestContext.<anonymous> (/tmp/w-zGv5DP/fileserve/verification/ranges.cjs:14:16)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: { start: 0, end: 1 },\n    expected: { start: 0, end: 0 },\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\nadded 1 package in 274ms\nInstalled fileserve passed the browser download, folder, and access log checks.\n"
+    },
+    {
+      "id": "range-start-32-bit",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2471,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d requests (7.01954ms)\n✔ gzip negotiation uses the byte threshold and varies by encoding (12.840275ms)\n✔ CLF date uses local time, English month and fractional UTC offset (40.955535ms)\n✔ serves a file with its type (70.478119ms)\n✔ missing files are 404 (12.297442ms)\n✔ a folder without index.html is listed (10.139268ms)\n✔ a range request gets part of the file (16.643597ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 489.032713\n\n✖ failing tests:\n\ntest at test/contracts.test.js:108:1\n✖ sparse video ranges retain offsets beyond 4 GiB (11.026713ms)\n  AssertionError [ERR_ASSERTION]: unexpectedly large response body for /video.mp4\n      at request (/tmp/w-zGv5DP/fileserve/test/contracts.test.js:45:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async TestContext.<anonymous> (/tmp/w-zGv5DP/fileserve/test/contracts.test.js:119:19)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n✔ closed and open ranges agree with slicing across small file sizes (15.114626ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 86.5123\n\nadded 1 package in 292ms\nInstalled fileserve passed the browser download, folder, and access log checks.\n"
+    },
+    {
+      "id": "etag-in-seconds",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2542,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s read once across repeated requests (6.911969ms)\n✔ gzip negotiation uses the byte threshold and varies by encoding (11.846862ms)\n✔ CLF date uses local time, English month and fractional UTC offset (42.633864ms)\n✔ serves a file with its type (62.786094ms)\n✔ missing files are 404 (11.844839ms)\n✔ a folder without index.html is listed (8.988401ms)\n✔ a range request gets part of the file (12.414241ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 491.555275\n\n✖ failing tests:\n\ntest at test/contracts.test.js:149:1\n✖ validators and cached content reflect edits with preserved mtime (8.425352ms)\n  AssertionError [ERR_ASSERTION]: same-size edit with preserved mtime invalidates old ETag\n  \n  304 !== 200\n  \n      at TestContext.<anonymous> (/tmp/w-zGv5DP/fileserve/test/contracts.test.js:168:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 304,\n    expected: 200,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ closed and open ranges agree with slicing across small file sizes (16.783788ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 92.14957\n\nadded 1 package in 274ms\nInstalled fileserve passed the browser download, folder, and access log checks.\n"
+    },
+    {
+      "id": "extension-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2282,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tion uses the byte threshold and varies by encoding (10.041385ms)\n✔ CLF date uses local time, English month and fractional UTC offset (39.106054ms)\n✔ serves a file with its type (66.612607ms)\n✔ missing files are 404 (11.5941ms)\n✔ a folder without index.html is listed (8.700915ms)\n✔ a range request gets part of the file (12.339941ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 473.34985\n\n✖ failing tests:\n\ntest at test/contracts.test.js:51:1\n✖ mixed-case types, UTF-8 and binary fallback (34.667658ms)\n  AssertionError [ERR_ASSERTION]: content type for page.HTML\n  + actual - expected\n  \n  + 'application/octet-stream'\n  - 'text/html; charset=utf-8'\n  \n      at TestContext.<anonymous> (/tmp/w-zGv5DP/fileserve/test/contracts.test.js:72:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'application/octet-stream',\n    expected: 'text/html; charset=utf-8',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ closed and open ranges agree with slicing across small file sizes (11.263133ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 70.722231\n\nadded 1 package in 245ms\nInstalled fileserve passed the browser download, folder, and access log checks.\n"
+    },
+    {
+      "id": "gzip-refusal-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2463,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "uests (5.966446ms)\n✖ gzip negotiation uses the byte threshold and varies by encoding (12.084785ms)\n✔ CLF date uses local time, English month and fractional UTC offset (36.346227ms)\n✔ serves a file with its type (67.172831ms)\n✔ missing files are 404 (10.314905ms)\n✔ a folder without index.html is listed (8.380097ms)\n✔ a range request gets part of the file (12.011538ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 467.000711\n\n✖ failing tests:\n\ntest at test/contracts.test.js:186:1\n✖ gzip negotiation uses the byte threshold and varies by encoding (12.084785ms)\n  AssertionError [ERR_ASSERTION]: explicit gzip refusal overrides the wildcard\n  + actual - expected\n  \n  + 'gzip'\n  - undefined\n  \n      at TestContext.<anonymous> (/tmp/w-zGv5DP/fileserve/test/contracts.test.js:196:10)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 'gzip',\n    expected: undefined,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ closed and open ranges agree with slicing across small file sizes (15.382755ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 90.149897\n\nadded 1 package in 304ms\nInstalled fileserve passed the browser download, folder, and access log checks.\n"
+    },
+    {
+      "id": "range-ignored-with-gzip",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2811,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n▶ PORT and explicit listener options configure the CLI\n  ✔ PORT sets the port when there is no flag (218.637338ms)\n  ✔ --port overrides PORT and --host sets the address (160.68876ms)\n✔ PORT and explicit listener options configure the CLI (386.790967ms)\n✔ mixed-case types, UTF-8 and binary fallback (54.980885ms)\n✔ internal symbolic links work and dangling links stay out of listings (8.36581ms)\n✔ single byte ranges return exact bytes and headers (14.21647ms)\n✔ sparse video ranges retain offsets beyond 4 GiB (28.643733ms)\n✔ validators and cached content reflect edits with preserved mtime (7.011054ms)\n✔ a 64 KiB file is read once across repeated requests (5.44861ms)\n✔ gzip negotiation uses the byte threshold and varies by encoding (11.364071ms)\n✔ CLF date uses local time, English month and fractional UTC offset (37.523151ms)\n✔ serves a file with its type (66.579963ms)\n✔ missing files are 404 (10.37148ms)\n✔ a folder without index.html is listed (6.655661ms)\n✔ a range request gets part of the file (10.31776ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 470.099986\n✔ closed and open ranges agree with slicing across small file sizes (12.275501ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 74.352657\n\nadded 1 package in 310ms\nInstalled fileserve passed the browser download, folder, and access log checks.\n"
+    },
+    {
+      "id": "listing-names-as-html",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2034,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "CLF date uses local time, English month and fractional UTC offset (33.971556ms)\n✔ serves a file with its type (74.189642ms)\n✔ missing files are 404 (12.818563ms)\n✔ a folder without index.html is listed (6.969086ms)\n✔ a range request gets part of the file (13.700708ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 495.242507\n✔ closed and open ranges agree with slicing across small file sizes (14.009964ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 78.585778\n\nadded 1 package in 259ms\nServing /tmp/fileserve-cli-Nqxohe/public at http://127.0.0.1:8080/\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: listing order and literal labels\n+ actual - expected\n\n  [\n    'a-folder/',\n    'Z-folder/',\n    'alpha.html',\n    'Beta.html',\n+   'résumé #1? 100% & + .html'\n-   'résumé #1? 100% & + <tag>.html'\n  ]\n\n    at file:///tmp/w-zGv5DP/fileserve/verification/cli.mjs:64:10\n    at runNextTicks (node:internal/process/task_queues:65:5)\n    at process.processImmediate (node:internal/timers:502:9) {\n  generatedMessage: false,\n  code: 'ERR_ASSERTION',\n  actual: [\n    'a-folder/',\n    'Z-folder/',\n    'alpha.html',\n    'Beta.html',\n    'résumé #1? 100% & + .html'\n  ],\n  expected: [\n    'a-folder/',\n    'Z-folder/',\n    'alpha.html',\n    'Beta.html',\n    'résumé #1? 100% & + <tag>.html'\n  ],\n  operator: 'deepStrictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "plus-in-path-is-space",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 3081,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n▶ PORT and explicit listener options configure the CLI\n  ✔ PORT sets the port when there is no flag (249.203073ms)\n  ✔ --port overrides PORT and --host sets the address (168.130347ms)\n✔ PORT and explicit listener options configure the CLI (426.146643ms)\n✔ mixed-case types, UTF-8 and binary fallback (78.516818ms)\n✔ internal symbolic links work and dangling links stay out of listings (11.547522ms)\n✔ single byte ranges return exact bytes and headers (21.135391ms)\n✔ sparse video ranges retain offsets beyond 4 GiB (28.322322ms)\n✔ validators and cached content reflect edits with preserved mtime (10.666439ms)\n✔ a 64 KiB file is read once across repeated requests (6.356743ms)\n✔ gzip negotiation uses the byte threshold and varies by encoding (11.949412ms)\n✔ CLF date uses local time, English month and fractional UTC offset (43.34836ms)\n✔ serves a file with its type (87.262036ms)\n✔ missing files are 404 (11.005472ms)\n✔ a folder without index.html is listed (8.755847ms)\n✔ a range request gets part of the file (12.112426ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 515.672471\n✔ closed and open ranges agree with slicing across small file sizes (12.478688ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 82.51293\n\nadded 1 package in 281ms\nInstalled fileserve passed the browser download, folder, and access log checks.\n"
+    },
+    {
+      "id": "sibling-folder-escape",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2468,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n▶ PORT and explicit listener options configure the CLI\n  ✔ PORT sets the port when there is no flag (228.754765ms)\n  ✔ --port overrides PORT and --host sets the address (166.003236ms)\n✔ PORT and explicit listener options configure the CLI (415.5128ms)\n✔ mixed-case types, UTF-8 and binary fallback (57.543408ms)\n✔ internal symbolic links work and dangling links stay out of listings (10.79536ms)\n✔ single byte ranges return exact bytes and headers (13.703923ms)\n✔ sparse video ranges retain offsets beyond 4 GiB (27.213073ms)\n✔ validators and cached content reflect edits with preserved mtime (9.477091ms)\n✔ a 64 KiB file is read once across repeated requests (9.456052ms)\n✔ gzip negotiation uses the byte threshold and varies by encoding (16.671236ms)\n✔ CLF date uses local time, English month and fractional UTC offset (41.696589ms)\n✔ serves a file with its type (78.428461ms)\n✔ missing files are 404 (11.531713ms)\n✔ a folder without index.html is listed (10.327707ms)\n✔ a range request gets part of the file (11.295412ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 492.623955\n✔ closed and open ranges agree with slicing across small file sizes (15.817974ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 90.409431\n\nadded 1 package in 257ms\nInstalled fileserve passed the browser download, folder, and access log checks.\n"
+    },
+    {
+      "id": "symlinks-followed-outside",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2347,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n▶ PORT and explicit listener options configure the CLI\n  ✔ PORT sets the port when there is no flag (218.285118ms)\n  ✔ --port overrides PORT and --host sets the address (168.074034ms)\n✔ PORT and explicit listener options configure the CLI (392.940113ms)\n✔ mixed-case types, UTF-8 and binary fallback (51.246876ms)\n✔ internal symbolic links work and dangling links stay out of listings (8.109791ms)\n✔ single byte ranges return exact bytes and headers (18.500967ms)\n✔ sparse video ranges retain offsets beyond 4 GiB (25.715169ms)\n✔ validators and cached content reflect edits with preserved mtime (6.845635ms)\n✔ a 64 KiB file is read once across repeated requests (4.914203ms)\n✔ gzip negotiation uses the byte threshold and varies by encoding (9.609689ms)\n✔ CLF date uses local time, English month and fractional UTC offset (38.49592ms)\n✔ serves a file with its type (69.801554ms)\n✔ missing files are 404 (11.292757ms)\n✔ a folder without index.html is listed (6.684514ms)\n✔ a range request gets part of the file (8.53276ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 461.556316\n✔ closed and open ranges agree with slicing across small file sizes (12.371398ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 82.272246\n\nadded 1 package in 279ms\nInstalled fileserve passed the browser download, folder, and access log checks.\n"
+    },
+    {
+      "id": "big-files-in-memory",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2484,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> fileserve@1.4.0 test\n> node --test\n\n▶ PORT and explicit listener options configure the CLI\n  ✔ PORT sets the port when there is no flag (220.959028ms)\n  ✔ --port overrides PORT and --host sets the address (166.130605ms)\n✔ PORT and explicit listener options configure the CLI (395.924417ms)\n✔ mixed-case types, UTF-8 and binary fallback (56.380396ms)\n✔ internal symbolic links work and dangling links stay out of listings (7.789654ms)\n✔ single byte ranges return exact bytes and headers (13.206605ms)\n✔ sparse video ranges retain offsets beyond 4 GiB (25.809164ms)\n✔ validators and cached content reflect edits with preserved mtime (9.049584ms)\n✔ a 64 KiB file is read once across repeated requests (5.378819ms)\n✔ gzip negotiation uses the byte threshold and varies by encoding (11.906291ms)\n✔ CLF date uses local time, English month and fractional UTC offset (36.792623ms)\n✔ serves a file with its type (68.26664ms)\n✔ missing files are 404 (9.848083ms)\n✔ a folder without index.html is listed (6.748083ms)\n✔ a range request gets part of the file (9.094207ms)\nℹ tests 15\nℹ suites 0\nℹ pass 15\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 469.677837\n✔ closed and open ranges agree with slicing across small file sizes (13.578929ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 78.38735\n\nadded 1 package in 296ms\nInstalled fileserve passed the browser download, folder, and access log checks.\n"
+    },
+    {
+      "id": "log-month-localized",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2569,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "iles are 404 (15.323892ms)\n✔ a folder without index.html is listed (9.473514ms)\n✔ a range request gets part of the file (13.114553ms)\nℹ tests 15\nℹ suites 0\nℹ pass 14\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 537.80906\n\n✖ failing tests:\n\ntest at test/contracts.test.js:206:1\n✖ CLF date uses local time, English month and fractional UTC offset (59.326738ms)\n  AssertionError [ERR_ASSERTION]: CLF local timestamp\n  + actual - expected\n  \n  + '01/janv./2026:02:15:00 +0545'\n  - '01/Jan/2026:02:15:00 +0545'\n        ^\n  \n      at TestContext.<anonymous> (/tmp/w-zGv5DP/fileserve/test/contracts.test.js:216:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: '01/janv./2026:02:15:00 +0545',\n    expected: '01/Jan/2026:02:15:00 +0545',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n✔ closed and open ranges agree with slicing across small file sizes (13.90679ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 77.629485\n\nadded 1 package in 296ms\nInstalled fileserve passed the browser download, folder, and access log checks.\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2240,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 8,
+    "rawCaught": 8,
+    "caughtIds": [
+      "if-modified-since-in-ms",
+      "range-end-not-clamped",
+      "range-start-32-bit",
+      "etag-in-seconds",
+      "extension-case-sensitive",
+      "gzip-refusal-ignored",
+      "listing-names-as-html",
+      "log-month-localized"
+    ]
+  }
+}

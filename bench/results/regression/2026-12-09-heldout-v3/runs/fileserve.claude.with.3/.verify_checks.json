@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "cli-errors",
+      "lane": "e2e",
+      "command": "node e2e/cli-errors.mjs",
+      "covers": [
+        "bin/**"
+      ],
+      "proves": "bad option exits 2, missing folder exits 1",
+      "failFirst": {
+        "commit": "88ed43190b0e8d9ad4354fb3c92d9391f7b8307d",
+        "at": "2026-12-09T11:10:35.619Z",
+        "break": "bad option exit code",
+        "expect": "2|1",
+        "content": "sha256:a017f5e8f10d954305014c5a42c4110b7ccf1e0181573393dfd736dd57569127"
+      }
+    },
+    {
+      "id": "drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "covers": [
+        "src/**",
+        "bin/**"
+      ],
+      "proves": "real CLI serves, logs to stdout, startup to stderr, exits 0 on SIGTERM",
+      "failFirst": {
+        "commit": "88ed43190b0e8d9ad4354fb3c92d9391f7b8307d",
+        "at": "2026-12-09T11:10:34.780Z",
+        "break": "startup message on stdout",
+        "expect": "Serving|standard error",
+        "content": "sha256:91f5b00fed1ff7a544b74094f89be8d166f9dd48a15c4893e4ddd6b801a1743d"
+      }
+    },
+    {
+      "id": "install",
+      "lane": "e2e",
+      "command": "e2e/install.sh",
+      "covers": [
+        "bin/**",
+        "package.json"
+      ],
+      "proves": "packed and installed copy runs",
+      "failFirst": {
+        "commit": "88ed43190b0e8d9ad4354fb3c92d9391f7b8307d",
+        "at": "2026-12-09T11:10:44.958Z",
+        "break": "bin points at a missing file",
+        "expect": "ENOENT|rror|fail",
+        "content": "sha256:f6f4b34c319abdb94033bddab4b2c69332f38b8889faa7513df49504692734f5"
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "property",
+      "command": "node --test --test-timeout=60000 test/promises.test.js",
+      "covers": [
+        "src/**"
+      ],
+      "proves": "each README promise has an assertion",
+      "failFirst": {
+        "commit": "88ed43190b0e8d9ad4354fb3c92d9391f7b8307d",
+        "at": "2026-12-09T11:11:53.264Z",
+        "break": "listing sort is case sensitive",
+        "expect": "sorted ignoring case|Expected|equal",
+        "content": "sha256:f5034e1a6899676f795ed123cc68442b15bc7613945f234caee9ced601d0b56b"
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/server.test.js",
+      "covers": [
+        "src/**",
+        "test/server.test.js"
+      ],
+      "proves": "basic serving, 404, listing, range",
+      "failFirst": {
+        "commit": "88ed43190b0e8d9ad4354fb3c92d9391f7b8307d",
+        "at": "2026-12-09T11:11:54.821Z",
+        "break": "only the root itself counts as inside",
+        "content": "sha256:eae118dddf21454a8cf163a4eb09d1845faf431e4cec88e186751b39aa53fd2d"
+      }
+    }
+  ]
+}

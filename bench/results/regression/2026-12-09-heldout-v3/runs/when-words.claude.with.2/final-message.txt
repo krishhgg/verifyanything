@@ -1,0 +1,24 @@
+`./verify.sh` now runs the whole gate. It passes on the current code, passed twice in a row, and exits non-zero if any check fails. Nothing is committed.
+
+The gate has three checks:
+- **`npm test`** runs the existing tests.
+- **`test/promises.test.js`** is new. It has one assertion per README promise (26 tests). It covers:
+  - the thresholds in the relative-time table, and the Berlin time-zone example
+  - input types and error types
+  - how `duration` rounds
+  - locale fallback and Polish plurals
+  - the command-line examples and exit code 2
+  - `import` and `require`
+- **`e2e/install.sh`** packs the package and installs it into a fresh folder. From outside the checkout it runs `require`, `import`, the installed `when-words` command, and a bad-date exit-code check. It also checks that every runtime file shipped.
+
+I saw the checks fail on deliberately broken code, using `va can-fail`, which restores the files afterwards. I proved 14 breaks: the "just now" threshold, the week boundary, week flooring, the same-day rule, time-zone handling, the zone cache leaking between calls, locale fallback, Polish plurals, nonexistent days, `duration` rounding, the CLI exit code, the ESM default export, negative durations, and `locales` missing from the package. Every one failed its check.
+
+The current code broke none of the README's promises, so there are no known bugs to report.
+
+I added `.verify/PROMISES.md`, which lists each promise with its assertion and the break that proved it. It also adds `AGENTS.md` (a Verification section) and `CLAUDE.md` (it just points at `AGENTS.md`). The three checks are registered in `.verify/checks.json`.
+
+What isn't verified:
+- **Types:** `index.d.ts` is never compiled, so a mismatch between the types and the code would not fail.
+- **No separate break:** a few promises have assertions but no break of their own. These are the machine time zone, the unknown-zone `RangeError`, dropping zero units, and negative CLI timestamps.
+- **Missing lanes:** I didn't add determinism, property or formal checks.
+- **Scratch copy:** `va` warned that this repo looks like a scratch copy (it's under the temp directory and has no remote). The proofs are recorded in `.verify/checks.json` here, but I can't say they carry over to your real repo. If you commit this and use `va drift` later, run `va checks sync <id>` for each of the three checks.

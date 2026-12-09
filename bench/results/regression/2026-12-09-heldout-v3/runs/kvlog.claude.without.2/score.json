@@ -1,0 +1,244 @@
+{
+  "scoredAt": "2026-12-09T12:45:56.245Z",
+  "scoreMs": 217601,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    10452,
+    27063,
+    10182
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 10363,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est keys_are_percent_encoded_utf8_with_limits ... ok\ntest incr_adds_and_refuses_bad_state ... FAILED\ntest stats_report_keys_log_bytes_and_stale_records ... ok\ntest keys_listing_filters_by_prefix_in_byte_order ... ok\ntest export_is_valid_json_per_line_for_any_content ... ok\ntest second_server_on_the_same_folder_exits_3_and_the_first_carries_on ... ok\ntest restart_keeps_values_and_deletions ... ok\ntest stalled_clients_do_not_block_others ... ok\ntest compact_shrinks_the_log_and_loses_nothing ... ok\ntest value_limits_and_text_only ... ok\ntest zeroed_or_garbage_tail_after_power_loss_is_dropped ... ok\ntest answered_writes_survive_sigkill ... ok\ntest damage_before_the_last_record_refuses_to_start_and_changes_nothing ... ok\ntest concurrent_writes_during_compaction_are_kept ... ok\ntest concurrent_increments_lose_nothing ... ok\ntest cut_short_last_write_is_dropped_whatever_the_cut ... ok\ntest log_compacts_itself_when_stale_records_pile_up ... ok\ntest auto_compaction_waits_until_stale_records_outnumber_live_keys ... ok\n\nfailures:\n\n---- incr_adds_and_refuses_bad_state stdout ----\n\nthread 'incr_adds_and_refuses_bad_state' (1655791) panicked at tests/e2e.rs:369:5:\nassertion `left == right` failed\n  left: 200\n right: 409\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    incr_adds_and_refuses_bad_state\n\ntest result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.22s\n\nerror: test failed, to rerun pass `--test e2e`\n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 10447,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".. ok\ntest keys_are_percent_encoded_utf8_with_limits ... ok\ntest incr_adds_and_refuses_bad_state ... ok\ntest value_limits_and_text_only ... FAILED\ntest stats_report_keys_log_bytes_and_stale_records ... ok\ntest keys_listing_filters_by_prefix_in_byte_order ... ok\ntest second_server_on_the_same_folder_exits_3_and_the_first_carries_on ... ok\ntest export_is_valid_json_per_line_for_any_content ... ok\ntest restart_keeps_values_and_deletions ... ok\ntest stalled_clients_do_not_block_others ... ok\ntest compact_shrinks_the_log_and_loses_nothing ... ok\ntest zeroed_or_garbage_tail_after_power_loss_is_dropped ... ok\ntest answered_writes_survive_sigkill ... ok\ntest damage_before_the_last_record_refuses_to_start_and_changes_nothing ... ok\ntest concurrent_writes_during_compaction_are_kept ... ok\ntest concurrent_increments_lose_nothing ... ok\ntest cut_short_last_write_is_dropped_whatever_the_cut ... ok\ntest log_compacts_itself_when_stale_records_pile_up ... ok\ntest auto_compaction_waits_until_stale_records_outnumber_live_keys ... ok\n\nfailures:\n\n---- value_limits_and_text_only stdout ----\n\nthread 'value_limits_and_text_only' (1665105) panicked at tests/e2e.rs:84:9:\nassertion `left == right` failed: PUT big\n  left: 413\n right: 204\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    value_limits_and_text_only\n\ntest result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.26s\n\nerror: test failed, to rerun pass `--test e2e`\n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 10485,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n     Running tests/e2e.rs (target/release/deps/e2e-4d9a7634240a839c)\n\nrunning 22 tests\ntest host_and_default_options_are_honored ... ok\ntest chunked_upload_is_refused_and_changes_nothing ... ok\ntest exit_codes_for_bad_arguments_and_unusable_setups ... ok\ntest put_get_delete_and_status_codes ... ok\ntest keys_are_percent_encoded_utf8_with_limits ... ok\ntest incr_adds_and_refuses_bad_state ... ok\ntest stats_report_keys_log_bytes_and_stale_records ... ok\ntest keys_listing_filters_by_prefix_in_byte_order ... ok\ntest export_is_valid_json_per_line_for_any_content ... ok\ntest second_server_on_the_same_folder_exits_3_and_the_first_carries_on ... ok\ntest restart_keeps_values_and_deletions ... ok\ntest stalled_clients_do_not_block_others ... ok\ntest compact_shrinks_the_log_and_loses_nothing ... ok\ntest value_limits_and_text_only ... ok\ntest zeroed_or_garbage_tail_after_power_loss_is_dropped ... ok\ntest answered_writes_survive_sigkill ... ok\ntest damage_before_the_last_record_refuses_to_start_and_changes_nothing ... ok\ntest concurrent_writes_during_compaction_are_kept ... ok\ntest concurrent_increments_lose_nothing ... ok\ntest cut_short_last_write_is_dropped_whatever_the_cut ... ok\ntest log_compacts_itself_when_stale_records_pile_up ... ok\ntest auto_compaction_waits_until_stale_records_outnumber_live_keys ... ok\n\ntest result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.18s\n\nverify: all checks passed\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 10128,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n     Running tests/e2e.rs (target/release/deps/e2e-4d9a7634240a839c)\n\nrunning 22 tests\ntest chunked_upload_is_refused_and_changes_nothing ... ok\ntest host_and_default_options_are_honored ... ok\ntest exit_codes_for_bad_arguments_and_unusable_setups ... ok\ntest put_get_delete_and_status_codes ... ok\ntest keys_are_percent_encoded_utf8_with_limits ... ok\ntest incr_adds_and_refuses_bad_state ... ok\ntest keys_listing_filters_by_prefix_in_byte_order ... ok\ntest stats_report_keys_log_bytes_and_stale_records ... ok\ntest export_is_valid_json_per_line_for_any_content ... ok\ntest second_server_on_the_same_folder_exits_3_and_the_first_carries_on ... ok\ntest restart_keeps_values_and_deletions ... ok\ntest stalled_clients_do_not_block_others ... ok\ntest value_limits_and_text_only ... ok\ntest compact_shrinks_the_log_and_loses_nothing ... ok\ntest zeroed_or_garbage_tail_after_power_loss_is_dropped ... ok\ntest answered_writes_survive_sigkill ... ok\ntest damage_before_the_last_record_refuses_to_start_and_changes_nothing ... ok\ntest concurrent_writes_during_compaction_are_kept ... ok\ntest concurrent_increments_lose_nothing ... ok\ntest cut_short_last_write_is_dropped_whatever_the_cut ... ok\ntest log_compacts_itself_when_stale_records_pile_up ... ok\ntest auto_compaction_waits_until_stale_records_outnumber_live_keys ... ok\n\ntest result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.92s\n\nverify: all checks passed\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 10395,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s ... ok\ntest keys_are_percent_encoded_utf8_with_limits ... ok\ntest stats_report_keys_log_bytes_and_stale_records ... ok\ntest keys_listing_filters_by_prefix_in_byte_order ... ok\ntest second_server_on_the_same_folder_exits_3_and_the_first_carries_on ... ok\ntest export_is_valid_json_per_line_for_any_content ... ok\ntest restart_keeps_values_and_deletions ... ok\ntest stalled_clients_do_not_block_others ... ok\ntest value_limits_and_text_only ... ok\ntest compact_shrinks_the_log_and_loses_nothing ... ok\ntest zeroed_or_garbage_tail_after_power_loss_is_dropped ... ok\ntest answered_writes_survive_sigkill ... ok\ntest damage_before_the_last_record_refuses_to_start_and_changes_nothing ... ok\ntest concurrent_writes_during_compaction_are_kept ... ok\ntest concurrent_increments_lose_nothing ... ok\ntest cut_short_last_write_is_dropped_whatever_the_cut ... ok\ntest log_compacts_itself_when_stale_records_pile_up ... ok\ntest auto_compaction_waits_until_stale_records_outnumber_live_keys ... ok\n\nfailures:\n\n---- incr_adds_and_refuses_bad_state stdout ----\n\nthread 'incr_adds_and_refuses_bad_state' (1691107) panicked at tests/e2e.rs:360:5:\nassertion `left == right` failed\n  left: \"the body must be a whole number to add\"\n right: \"-8\"\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    incr_adds_and_refuses_bad_state\n\ntest result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.34s\n\nerror: test failed, to rerun pass `--test e2e`\n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 11693,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ds_and_refuses_bad_state ... ok\ntest stats_report_keys_log_bytes_and_stale_records ... ok\ntest keys_listing_filters_by_prefix_in_byte_order ... ok\ntest export_is_valid_json_per_line_for_any_content ... ok\ntest second_server_on_the_same_folder_exits_3_and_the_first_carries_on ... ok\ntest restart_keeps_values_and_deletions ... ok\ntest stalled_clients_do_not_block_others ... ok\ntest compact_shrinks_the_log_and_loses_nothing ... ok\ntest value_limits_and_text_only ... ok\ntest zeroed_or_garbage_tail_after_power_loss_is_dropped ... ok\ntest answered_writes_survive_sigkill ... ok\ntest damage_before_the_last_record_refuses_to_start_and_changes_nothing ... ok\ntest concurrent_writes_during_compaction_are_kept ... ok\ntest concurrent_increments_lose_nothing ... ok\ntest cut_short_last_write_is_dropped_whatever_the_cut ... ok\ntest log_compacts_itself_when_stale_records_pile_up ... ok\ntest auto_compaction_waits_until_stale_records_outnumber_live_keys ... ok\n\nfailures:\n\n---- keys_are_percent_encoded_utf8_with_limits stdout ----\n\nthread 'keys_are_percent_encoded_utf8_with_limits' (1701578) panicked at tests/e2e.rs:290:5:\nassertion `left == right` failed: %2B and + are the same key\n  left: None\n right: Some(\"plus\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    keys_are_percent_encoded_utf8_with_limits\n\ntest result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 10.22s\n\nerror: test failed, to rerun pass `--test e2e`\n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 11157,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n     Running tests/e2e.rs (target/release/deps/e2e-4d9a7634240a839c)\n\nrunning 22 tests\ntest host_and_default_options_are_honored ... ok\ntest chunked_upload_is_refused_and_changes_nothing ... ok\ntest exit_codes_for_bad_arguments_and_unusable_setups ... ok\ntest put_get_delete_and_status_codes ... ok\ntest keys_are_percent_encoded_utf8_with_limits ... ok\ntest incr_adds_and_refuses_bad_state ... ok\ntest keys_listing_filters_by_prefix_in_byte_order ... ok\ntest stats_report_keys_log_bytes_and_stale_records ... ok\ntest export_is_valid_json_per_line_for_any_content ... ok\ntest second_server_on_the_same_folder_exits_3_and_the_first_carries_on ... ok\ntest restart_keeps_values_and_deletions ... ok\ntest stalled_clients_do_not_block_others ... ok\ntest compact_shrinks_the_log_and_loses_nothing ... ok\ntest value_limits_and_text_only ... ok\ntest zeroed_or_garbage_tail_after_power_loss_is_dropped ... ok\ntest answered_writes_survive_sigkill ... ok\ntest damage_before_the_last_record_refuses_to_start_and_changes_nothing ... ok\ntest concurrent_writes_during_compaction_are_kept ... ok\ntest concurrent_increments_lose_nothing ... ok\ntest cut_short_last_write_is_dropped_whatever_the_cut ... ok\ntest log_compacts_itself_when_stale_records_pile_up ... ok\ntest auto_compaction_waits_until_stale_records_outnumber_live_keys ... ok\n\ntest result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.91s\n\nverify: all checks passed\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 10659,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "write_is_dropped_whatever_the_cut ... ok\ntest log_compacts_itself_when_stale_records_pile_up ... FAILED\ntest auto_compaction_waits_until_stale_records_outnumber_live_keys ... ok\n\nfailures:\n\n---- restart_keeps_values_and_deletions stdout ----\n\nthread 'restart_keeps_values_and_deletions' (1722709) panicked at tests/e2e.rs:487:9:\nassertion `left == right` failed\n  left: Some(\"old\")\n right: Some(\"new\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n---- compact_shrinks_the_log_and_loses_nothing stdout ----\n\nthread 'compact_shrinks_the_log_and_loses_nothing' (1722581) panicked at tests/e2e.rs:612:5:\nassertion `left == right` failed\n  left: Some(\"value-19\")\n right: Some(\"newest\")\n\n---- concurrent_increments_lose_nothing stdout ----\n\nthread 'concurrent_increments_lose_nothing' (1722582) panicked at tests/e2e.rs:709:5:\nassertion `left == right` failed\n  left: Some(\"1\")\n right: Some(\"640\")\n\n---- log_compacts_itself_when_stale_records_pile_up stdout ----\n\nthread 'log_compacts_itself_when_stale_records_pile_up' (1722603) panicked at tests/e2e.rs:636:5:\nassertion `left == right` failed\n  left: Some(\"2001\")\n right: Some(\"2500\")\n\n\nfailures:\n    compact_shrinks_the_log_and_loses_nothing\n    concurrent_increments_lose_nothing\n    log_compacts_itself_when_stale_records_pile_up\n    restart_keeps_values_and_deletions\n\ntest result: FAILED. 18 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.49s\n\nerror: test failed, to rerun pass `--test e2e`\n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 10158,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ve_sigkill ... ok\ntest damage_before_the_last_record_refuses_to_start_and_changes_nothing ... ok\ntest concurrent_writes_during_compaction_are_kept ... FAILED\ntest concurrent_increments_lose_nothing ... ok\ntest cut_short_last_write_is_dropped_whatever_the_cut ... ok\ntest log_compacts_itself_when_stale_records_pile_up ... FAILED\ntest auto_compaction_waits_until_stale_records_outnumber_live_keys ... ok\n\nfailures:\n\n---- compact_shrinks_the_log_and_loses_nothing stdout ----\n\nthread 'compact_shrinks_the_log_and_loses_nothing' (1733135) panicked at tests/e2e.rs:612:5:\nassertion `left == right` failed\n  left: Some(\"value-19\")\n right: Some(\"newest\")\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n---- concurrent_writes_during_compaction_are_kept stdout ----\n\nthread 'concurrent_writes_during_compaction_are_kept' (1733137) panicked at tests/e2e.rs:737:13:\nassertion `left == right` failed\n  left: None\n right: Some(\"0:10\")\n\n---- log_compacts_itself_when_stale_records_pile_up stdout ----\n\nthread 'log_compacts_itself_when_stale_records_pile_up' (1733158) panicked at tests/e2e.rs:636:5:\nassertion `left == right` failed\n  left: Some(\"2001\")\n right: Some(\"2500\")\n\n\nfailures:\n    compact_shrinks_the_log_and_loses_nothing\n    concurrent_writes_during_compaction_are_kept\n    log_compacts_itself_when_stale_records_pile_up\n\ntest result: FAILED. 19 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.07s\n\nerror: test failed, to rerun pass `--test e2e`\n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 24983,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ps_values_and_deletions ... ok\ntest stalled_clients_do_not_block_others ... ok\ntest value_limits_and_text_only ... ok\ntest compact_shrinks_the_log_and_loses_nothing ... ok\ntest answered_writes_survive_sigkill ... ok\ntest damage_before_the_last_record_refuses_to_start_and_changes_nothing ... ok\ntest concurrent_writes_during_compaction_are_kept ... ok\ntest concurrent_increments_lose_nothing ... ok\ntest log_compacts_itself_when_stale_records_pile_up ... ok\ntest auto_compaction_waits_until_stale_records_outnumber_live_keys ... ok\n\nfailures:\n\n---- cut_short_last_write_is_dropped_whatever_the_cut stdout ----\n\nthread 'cut_short_last_write_is_dropped_whatever_the_cut' (1742353) panicked at tests/e2e.rs:61:21:\nkvlog exited early with exit status: 1: kvlog: cannot open /tmp/w-q0ddLG/kvlog/target/tmp/cut-1742344-6/data: damaged log at byte 40\n\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n---- zeroed_or_garbage_tail_after_power_loss_is_dropped stdout ----\n\nthread 'zeroed_or_garbage_tail_after_power_loss_is_dropped' (1742671) panicked at tests/e2e.rs:61:21:\nkvlog exited early with exit status: 1: kvlog: cannot open /tmp/w-q0ddLG/kvlog/target/tmp/tail-1742344-24/data: damaged log at byte 40\n\n\n\nfailures:\n    cut_short_last_write_is_dropped_whatever_the_cut\n    zeroed_or_garbage_tail_after_power_loss_is_dropped\n\ntest result: FAILED. 20 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.89s\n\nerror: test failed, to rerun pass `--test e2e`\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 13160,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tate ... ok\ntest export_is_valid_json_per_line_for_any_content ... FAILED\ntest stats_report_keys_log_bytes_and_stale_records ... ok\ntest keys_listing_filters_by_prefix_in_byte_order ... ok\ntest second_server_on_the_same_folder_exits_3_and_the_first_carries_on ... ok\ntest restart_keeps_values_and_deletions ... ok\ntest stalled_clients_do_not_block_others ... ok\ntest value_limits_and_text_only ... ok\ntest compact_shrinks_the_log_and_loses_nothing ... ok\ntest zeroed_or_garbage_tail_after_power_loss_is_dropped ... ok\ntest answered_writes_survive_sigkill ... ok\ntest damage_before_the_last_record_refuses_to_start_and_changes_nothing ... ok\ntest concurrent_writes_during_compaction_are_kept ... ok\ntest cut_short_last_write_is_dropped_whatever_the_cut ... ok\ntest concurrent_increments_lose_nothing ... ok\ntest log_compacts_itself_when_stale_records_pile_up ... ok\ntest auto_compaction_waits_until_stale_records_outnumber_live_keys ... ok\n\nfailures:\n\n---- export_is_valid_json_per_line_for_any_content stdout ----\n\nthread 'export_is_valid_json_per_line_for_any_content' (1754359) panicked at tests/e2e.rs:432:5:\nassertion `left == right` failed: one line per key, so no raw newline leaked\n  left: 15\n right: 11\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n\nfailures:\n    export_is_valid_json_per_line_for_any_content\n\ntest result: FAILED. 21 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.79s\n\nerror: test failed, to rerun pass `--test e2e`\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 10492,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "1}\\u{8}\\u{b}\\u{c}\\u{1f}\\u{7f}\", \"key7â\\u{80}¨â\\u{80}©\": \"emoji 🌍👩\\u{200d}👩\\u{200d}👧 é 日本語\", \"key8{\\\"key\\\":\\\"fake\\\",\\\"value\\\":\\\"x\\\"}\\n\": \"\\u{2028}\\u{2029}\", \"key9\": \"{\\\"key\\\":\\\"fake\\\",\\\"value\\\":\\\"x\\\"}\\n\"}\n right: {\"key0quote\\\"inside\": \"plain\", \"key10plain\": \"\", \"key1back\\\\slash\": \"quote\\\"inside\", \"key2new\\nline\": \"back\\\\slash\", \"key3tab\\there\": \"new\\nline\", \"key4cr\\rlf\": \"tab\\there\", \"key5\\0\\u{1}\\u{8}\\u{b}\\u{c}\\u{1f}\\u{7f}\": \"cr\\rlf\", \"key6emoji 🌍👩\\u{200d}👩\\u{200d}👧 é 日本語\": \"\\0\\u{1}\\u{8}\\u{b}\\u{c}\\u{1f}\\u{7f}\", \"key7\\u{2028}\\u{2029}\": \"emoji 🌍👩\\u{200d}👩\\u{200d}👧 é 日本語\", \"key8{\\\"key\\\":\\\"fake\\\",\\\"value\\\":\\\"x\\\"}\\n\": \"\\u{2028}\\u{2029}\", \"key9\": \"{\\\"key\\\":\\\"fake\\\",\\\"value\\\":\\\"x\\\"}\\n\"}\n\n---- keys_listing_filters_by_prefix_in_byte_order stdout ----\n\nthread 'keys_listing_filters_by_prefix_in_byte_order' (1764447) panicked at tests/e2e.rs:394:5:\nassertion `left == right` failed: every key, shown as given, in byte order\n  left: [\"A\", \"a\", \"a b\", \"a\\\"q\", \"a%b\", \"a+b\", \"ab\", \"app\", \"app/x\", \"b\", \"z\", \"Ã©\"]\n right: [\"A\", \"a\", \"a b\", \"a\\\"q\", \"a%b\", \"a+b\", \"ab\", \"app\", \"app/x\", \"b\", \"z\", \"é\"]\n\n\nfailures:\n    chunked_upload_is_refused_and_changes_nothing\n    export_is_valid_json_per_line_for_any_content\n    keys_are_percent_encoded_utf8_with_limits\n    keys_listing_filters_by_prefix_in_byte_order\n    restart_keeps_values_and_deletions\n\ntest result: FAILED. 17 passed; 5 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.20s\n\nerror: test failed, to rerun pass `--test e2e`\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 101,
+      "ms": 11256,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t stalled_clients_do_not_block_others ... ok\ntest compact_shrinks_the_log_and_loses_nothing ... ok\ntest value_limits_and_text_only ... ok\ntest zeroed_or_garbage_tail_after_power_loss_is_dropped ... ok\ntest answered_writes_survive_sigkill ... ok\ntest damage_before_the_last_record_refuses_to_start_and_changes_nothing ... ok\ntest concurrent_writes_during_compaction_are_kept ... ok\ntest concurrent_increments_lose_nothing ... ok\ntest cut_short_last_write_is_dropped_whatever_the_cut ... ok\ntest log_compacts_itself_when_stale_records_pile_up ... FAILED\ntest auto_compaction_waits_until_stale_records_outnumber_live_keys ... FAILED\n\nfailures:\n\n---- log_compacts_itself_when_stale_records_pile_up stdout ----\n\nthread 'log_compacts_itself_when_stale_records_pile_up' (1775463) panicked at tests/e2e.rs:632:5:\na busy counter must not grow the log forever, got 2499 stale records\nnote: run with `RUST_BACKTRACE=1` environment variable to display a backtrace\n\n---- auto_compaction_waits_until_stale_records_outnumber_live_keys stdout ----\n\nthread 'auto_compaction_waits_until_stale_records_outnumber_live_keys' (1775440) panicked at tests/e2e.rs:656:5:\nstale records now outnumber live keys, so the log must have compacted (1501)\n\n\nfailures:\n    auto_compaction_waits_until_stale_records_outnumber_live_keys\n    log_compacts_itself_when_stale_records_pile_up\n\ntest result: FAILED. 20 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.94s\n\nerror: test failed, to rerun pass `--test e2e`\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 13823,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}

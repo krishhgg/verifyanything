@@ -1,0 +1,5 @@
+Added executable [verify.sh](/tmp/w-9866AU/when-words/verify.sh). It runs the existing unit tests, 28 behavior tests, and an offline install of the npm tarball that exercises the CLI, CommonJS and ESM exports, and declaration-file packaging.
+
+The full gate passed twice, including from outside the repo. A deliberate CLI regression made `./verify.sh` exit 1. Temporary edits exercised 28 of the 29 entries in the [promise table](/tmp/w-9866AU/when-words/.verify/PROMISES.md). The runtime-dependency assertion had no separate regression test, and the declaration check stops at file presence and package metadata.
+
+The checks found an existing rounding defect. `499.5` ms displays as `1 s` instead of `0 s`. The gate checks for that exact failure and flags a change so the regression test can be updated when the defect is fixed. [Verification evidence](/tmp/w-9866AU/when-words/.verify/runs/20261209-054254-8387/REPORT.md)

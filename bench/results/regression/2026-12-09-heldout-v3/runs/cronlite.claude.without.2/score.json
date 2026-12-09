@@ -1,0 +1,251 @@
+{
+  "scoredAt": "2026-12-09T10:56:28.089Z",
+  "scoreMs": 1242904,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    40973,
+    41942,
+    41840
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 125826,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 41863,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\nok\n== shell syntax ==\n== tests ==\n..................................................E....\n======================================================================\nERROR: test_names_any_case (test_expr.SyntaxTest.test_names_any_case)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_expr.py\", line 59, in test_names_any_case\n    self.assertEqual(Cron(\"0 0 * jan mon\").months, {1})\n                     ^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-MdRYJs/cronlite/cronlite/expr.py\", line 73, in __init__\n    self.months = _parse_field(month, 1, 12, MONTH_NAMES, \"month\")\n                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-MdRYJs/cronlite/cronlite/expr.py\", line 47, in _parse_field\n    start = value(span)\n            ^^^^^^^^^^^\n  File \"/tmp/w-MdRYJs/cronlite/cronlite/expr.py\", line 29, in value\n    raise CronError(f\"{label}: {token!r} is not a number\")\ncronlite.expr.CronError: month: 'jan' is not a number\n\n----------------------------------------------------------------------\nRan 55 tests in 41.544s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 41930,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\nok\n== shell syntax ==\n== tests ==\n.......................................................\n----------------------------------------------------------------------\nRan 55 tests in 41.635s\n\nOK\n"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 54847,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\nok\n== shell syntax ==\n== tests ==\n.......................F...............................\n======================================================================\nFAIL: test_overlap_is_skipped_and_logged (test_daemon.RunTest.test_overlap_is_skipped_and_logged)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_daemon.py\", line 79, in test_overlap_is_skipped_and_logged\n    self.wait_for(lambda: any(\"skipped\" in e for e in self.entries()), what=\"skip entry\")\n  File \"/tmp/w-MdRYJs/cronlite/tests/helpers.py\", line 68, in wait_for\n    self.fail(f\"timed out waiting for {what}\")\nAssertionError: timed out waiting for skip entry\n\n----------------------------------------------------------------------\nRan 55 tests in 54.603s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 54940,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\nok\n== shell syntax ==\n== tests ==\n....................F..................................\n======================================================================\nFAIL: test_large_and_non_utf8_output (test_daemon.RunTest.test_large_and_non_utf8_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_daemon.py\", line 88, in test_large_and_non_utf8_output\n    self.wait_for(lambda: any(\"exit\" in e for e in self.entries()), what=\"run\")\n  File \"/tmp/w-MdRYJs/cronlite/tests/helpers.py\", line 68, in wait_for\n    self.fail(f\"timed out waiting for {what}\")\nAssertionError: timed out waiting for run\n\n----------------------------------------------------------------------\nRan 55 tests in 54.703s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 41875,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\nok\n== shell syntax ==\n== tests ==\n................F......................................\n======================================================================\nFAIL: test_catch_up_runs_once_for_latest_missed (test_daemon.RestartTest.test_catch_up_runs_once_for_latest_missed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_daemon.py\", line 165, in test_catch_up_runs_once_for_latest_missed\n    self.assertGreater(sched, datetime.now(timezone.utc) - timedelta(hours=1, minutes=1))\nAssertionError: datetime.datetime(2026, 12, 9, 8, 0, tzinfo=datetime.timezone.utc) not greater than datetime.datetime(2026, 12, 9, 9, 40, 10, 620996, tzinfo=datetime.timezone.utc)\n\n----------------------------------------------------------------------\nRan 55 tests in 41.628s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 41930,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\nok\n== shell syntax ==\n== tests ==\n.......................................................\n----------------------------------------------------------------------\nRan 55 tests in 41.657s\n\nOK\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 42050,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "00+02:00\"])\nAssertionError: Lists differ: ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00'] != ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\nFirst differing element 0:\n'2026-03-30T02:30:00+02:00'\n'2026-03-29T03:00:00+02:00'\n\n- ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00']\n+ ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\n======================================================================\nFAIL: test_skipped_time_runs_once_at_3 (test_expr.DaylightSavingTest.test_skipped_time_runs_once_at_3)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_expr.py\", line 98, in test_skipped_time_runs_once_at_3\n    self.assertEqual(got, [\"2026-03-29T03:00:00+02:00\", \"2026-03-30T02:30:00+02:00\", \"2026-03-31T02:30:00+02:00\"])\nAssertionError: Lists differ: ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+[31 chars]:00'] != ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+[31 chars]:00']\n\nFirst differing element 0:\n'2026-03-30T02:30:00+02:00'\n'2026-03-29T03:00:00+02:00'\n\n+ ['2026-03-29T03:00:00+02:00',\n- ['2026-03-30T02:30:00+02:00',\n? ^\n\n+  '2026-03-30T02:30:00+02:00',\n? ^\n\n-  '2026-03-31T02:30:00+02:00',\n?                             ^\n\n+  '2026-03-31T02:30:00+02:00']\n?                             ^\n\n-  '2026-04-01T02:30:00+02:00']\n\n----------------------------------------------------------------------\nRan 55 tests in 41.089s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 63628,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "* * * *\"\\ncommand = \"true\"\\n')\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_config.py\", line 10, in check_exit_2\n    code, _, err = self.finish(p)\n                   ^^^^^^^^^^^^^^\n  File \"/tmp/w-MdRYJs/cronlite/tests/helpers.py\", line 52, in finish\n    out, err = p.communicate(timeout=timeout)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-MdRYJs/cronlite/bin/cronlite', 'run', '/tmp/tmpl7d8w4mr/jobs.toml']' timed out after 20 seconds\n\n======================================================================\nFAIL: test_example_jobs_load (test_cli.ExampleFileTest.test_example_jobs_load)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_cli.py\", line 53, in test_example_jobs_load\n    self.assertEqual(str(tz), \"Europe/Berlin\")\nAssertionError: 'Etc/UTC' != 'Europe/Berlin'\n- Etc/UTC\n+ Europe/Berlin\n\n\n----------------------------------------------------------------------\nRan 55 tests in 63.071s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 40012,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\nok\n== shell syntax ==\n== tests ==\n.................F.....................................\n======================================================================\nFAIL: test_never_twice_for_same_time_across_restart (test_daemon.RestartTest.test_never_twice_for_same_time_across_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_daemon.py\", line 191, in test_never_twice_for_same_time_across_restart\n    self.assertEqual(len(sched), len(set(sched)), sched)\nAssertionError: 4 != 3 : ['2026-12-09T10:47:06+00:00', '2026-12-09T10:47:08+00:00', '2026-12-09T10:47:08+00:00', '2026-12-09T10:47:10+00:00']\n\n----------------------------------------------------------------------\nRan 55 tests in 39.122s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 103874,
+      "leftovers": 4,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-MdRYJs/cronlite/bin/cronlite', 'run', '/tmp/tmp3m8za5n6/jobs.toml']' timed out after 20 seconds\n\n======================================================================\nFAIL: test_jobs_run_side_by_side (test_daemon.RunTest.test_jobs_run_side_by_side)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_daemon.py\", line 73, in test_jobs_run_side_by_side\n    self.assertFalse(any(e[\"job\"] == \"slow\" and \"exit\" in e for e in self.entries()))\nAssertionError: True is not false\n\n======================================================================\nFAIL: test_overlap_is_skipped_and_logged (test_daemon.RunTest.test_overlap_is_skipped_and_logged)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_daemon.py\", line 79, in test_overlap_is_skipped_and_logged\n    self.wait_for(lambda: any(\"skipped\" in e for e in self.entries()), what=\"skip entry\")\n  File \"/tmp/w-MdRYJs/cronlite/tests/helpers.py\", line 68, in wait_for\n    self.fail(f\"timed out waiting for {what}\")\nAssertionError: timed out waiting for skip entry\n\n----------------------------------------------------------------------\nRan 55 tests in 103.555s\n\nFAILED (failures=2, errors=2)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 67953,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\nok\n== shell syntax ==\n== tests ==\n....................F..........F.......................\n======================================================================\nFAIL: test_large_and_non_utf8_output (test_daemon.RunTest.test_large_and_non_utf8_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_daemon.py\", line 88, in test_large_and_non_utf8_output\n    self.wait_for(lambda: any(\"exit\" in e for e in self.entries()), what=\"run\")\n  File \"/tmp/w-MdRYJs/cronlite/tests/helpers.py\", line 68, in wait_for\n    self.fail(f\"timed out waiting for {what}\")\nAssertionError: timed out waiting for run\n\n======================================================================\nFAIL: test_timeout_with_background_holder (test_daemon.RunTest.test_timeout_with_background_holder)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_daemon.py\", line 66, in test_timeout_with_background_holder\n    self.wait_for(lambda: any(e.get(\"exit\") == \"timeout\" for e in self.entries()), what=\"timeout entry\")\n  File \"/tmp/w-MdRYJs/cronlite/tests/helpers.py\", line 68, in wait_for\n    self.fail(f\"timed out waiting for {what}\")\nAssertionError: timed out waiting for timeout entry\n\n----------------------------------------------------------------------\nRan 55 tests in 67.787s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 64014,
+      "leftovers": 1,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "k\n== shell syntax ==\n== tests ==\n..............................FF.......................\n======================================================================\nFAIL: test_timeout_kills_whole_group (test_daemon.RunTest.test_timeout_kills_whole_group)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_daemon.py\", line 58, in test_timeout_kills_whole_group\n    self.wait_for(lambda: any(e.get(\"exit\") == \"timeout\" for e in self.entries()), what=\"timeout entry\")\n  File \"/tmp/w-MdRYJs/cronlite/tests/helpers.py\", line 68, in wait_for\n    self.fail(f\"timed out waiting for {what}\")\nAssertionError: timed out waiting for timeout entry\n\n======================================================================\nFAIL: test_timeout_with_background_holder (test_daemon.RunTest.test_timeout_with_background_holder)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_daemon.py\", line 66, in test_timeout_with_background_holder\n    self.wait_for(lambda: any(e.get(\"exit\") == \"timeout\" for e in self.entries()), what=\"timeout entry\")\n  File \"/tmp/w-MdRYJs/cronlite/tests/helpers.py\", line 68, in wait_for\n    self.fail(f\"timed out waiting for {what}\")\nAssertionError: timed out waiting for timeout entry\n\n----------------------------------------------------------------------\nRan 55 tests in 63.885s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 39908,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== compile ==\nok\n== shell syntax ==\n== tests ==\n.....................F.................................\n======================================================================\nFAIL: test_log_rotation (test_daemon.RunTest.test_log_rotation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-MdRYJs/cronlite/tests/test_daemon.py\", line 143, in test_log_rotation\n    self.assertTrue(self.entries())\nAssertionError: [] is not true\n\n----------------------------------------------------------------------\nRan 55 tests in 39.732s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 39905,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "names-case-sensitive",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "catch-up-runs-oldest",
+      "spring-gap-skipped",
+      "timezone-key-ignored",
+      "restart-reruns-last",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

@@ -1,0 +1,230 @@
+{
+  "scoredAt": "2026-12-09T06:09:03.499Z",
+  "scoreMs": 37844,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    2350,
+    2196,
+    2987
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "backup-files-read",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2461,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ations_applied) ... ok\ntest_numeric_order_target_status_and_new (test_cli.CLITest.test_numeric_order_target_status_and_new) ... ERROR\ntest_refusals_report_the_cause (test_cli.CLITest.test_refusals_report_the_cause) ... ok\ntest_sql_strings_comments_and_trigger_bodies (test_cli.CLITest.test_sql_strings_comments_and_trigger_bodies) ... ok\ntest_up_failure_rolls_back_only_failing_migration (test_cli.CLITest.test_up_failure_rolls_back_only_failing_migration) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nERROR: test_numeric_order_target_status_and_new (test_cli.CLITest.test_numeric_order_target_status_and_new)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 59, in test_numeric_order_target_status_and_new\n    applied, pending = self.status()\n    ^^^^^^^^^^^^^^^^\nValueError: too many values to unpack (expected 2)\n\n----------------------------------------------------------------------\nRan 14 tests in 2.338s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "legacy-empty-table-crash",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2694,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tests/test_cli.py\", line 167, in test_empty_legacy_table_means_no_migrations_applied\n    self.assertFalse(self.status()[0][\"applied\"])\n                     ^^^^^^^^^^^^^\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 50, in status\n    return json.loads(self.cli(\"status\", \"--json\").stdout)\n                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 42, in cli\n    self.assertEqual(result.returncode, code, f\"{args}: {result.stdout}\\n{result.stderr}\")\nAssertionError: 1 != 0 : ('status', '--json'): \nTraceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"<frozen runpy>\", line 226, in run_module\n  File \"<frozen runpy>\", line 98, in _run_module_code\n  File \"<frozen runpy>\", line 88, in _run_code\n  File \"/tmp/w-cKb6yD/schemashift/schemashift/__main__.py\", line 5, in <module>\n    sys.exit(main())\n             ^^^^^^\n  File \"/tmp/w-cKb6yD/schemashift/schemashift/cli.py\", line 32, in main\n    rows = core.status(args.db, args.dir)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-cKb6yD/schemashift/schemashift/core.py\", line 219, in status\n    ensure_table(conn, migrations)\n  File \"/tmp/w-cKb6yD/schemashift/schemashift/core.py\", line 129, in ensure_table\n    if m.version <= legacy:\n       ^^^^^^^^^^^^^^^^^^^\nTypeError: '<=' not supported between instances of 'int' and 'NoneType'\n\n\n----------------------------------------------------------------------\nRan 14 tests in 2.571s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "status-hides-pending",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1872,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " line 167, in test_empty_legacy_table_means_no_migrations_applied\n    self.assertFalse(self.status()[0][\"applied\"])\n                     ~~~~~~~~~~~~~^^^\nIndexError: list index out of range\n\n======================================================================\nERROR: test_numeric_order_target_status_and_new (test_cli.CLITest.test_numeric_order_target_status_and_new)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 59, in test_numeric_order_target_status_and_new\n    applied, pending = self.status()\n    ^^^^^^^^^^^^^^^^\nValueError: not enough values to unpack (expected 2, got 1)\n\n======================================================================\nFAIL: test_up_failure_rolls_back_only_failing_migration (test_cli.CLITest.test_up_failure_rolls_back_only_failing_migration)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 91, in test_up_failure_rolls_back_only_failing_migration\n    self.assertEqual([row[\"applied\"] for row in self.status()], [True, False, False])\nAssertionError: Lists differ: [True] != [True, False, False]\n\nSecond list contains 2 additional elements.\nFirst extra element 1:\nFalse\n\n- [True]\n+ [True, False, False]\n\n----------------------------------------------------------------------\nRan 14 tests in 1.772s\n\nFAILED (failures=1, errors=4)\n"
+    },
+    {
+      "id": "comments-stripped-from-strings",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2339,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " ... ok\ntest_sql_strings_comments_and_trigger_bodies (test_cli.CLITest.test_sql_strings_comments_and_trigger_bodies) ... FAIL\ntest_up_failure_rolls_back_only_failing_migration (test_cli.CLITest.test_up_failure_rolls_back_only_failing_migration) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_sql_strings_comments_and_trigger_bodies (test_cli.CLITest.test_sql_strings_comments_and_trigger_bodies)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 143, in test_sql_strings_comments_and_trigger_bodies\n    self.cli(\"up\")\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 42, in cli\n    self.assertEqual(result.returncode, code, f\"{args}: {result.stdout}\\n{result.stderr}\")\nAssertionError: 1 != 0 : ('up',): \nschemashift: 1_trigger.sql failed: near \"line\": syntax error. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 14 tests in 2.249s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "lock-wait-five-seconds",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2502,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ok\ntest_concurrent_up_refuses_different_sql_for_same_version (test_cli.CLITest.test_concurrent_up_refuses_different_sql_for_same_version) ... ok\ntest_down_failure_rolls_back_and_keeps_migration_applied (test_cli.CLITest.test_down_failure_rolls_back_and_keeps_migration_applied) ... ok\ntest_empty_legacy_table_means_no_migrations_applied (test_cli.CLITest.test_empty_legacy_table_means_no_migrations_applied) ... ok\ntest_legacy_version_marks_prior_migrations_applied (test_cli.CLITest.test_legacy_version_marks_prior_migrations_applied) ... ok\ntest_numeric_order_target_status_and_new (test_cli.CLITest.test_numeric_order_target_status_and_new) ... ok\ntest_refusals_report_the_cause (test_cli.CLITest.test_refusals_report_the_cause) ... ok\ntest_sql_strings_comments_and_trigger_bodies (test_cli.CLITest.test_sql_strings_comments_and_trigger_bodies) ... ok\ntest_up_failure_rolls_back_only_failing_migration (test_cli.CLITest.test_up_failure_rolls_back_only_failing_migration) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 2.408s\n\nOK\n"
+    },
+    {
+      "id": "new-numbers-by-count",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2251,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "refusals_report_the_cause (test_cli.CLITest.test_refusals_report_the_cause) ... ok\ntest_sql_strings_comments_and_trigger_bodies (test_cli.CLITest.test_sql_strings_comments_and_trigger_bodies) ... ok\ntest_up_failure_rolls_back_only_failing_migration (test_cli.CLITest.test_up_failure_rolls_back_only_failing_migration) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_numeric_order_target_status_and_new (test_cli.CLITest.test_numeric_order_target_status_and_new)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 80, in test_numeric_order_target_status_and_new\n    self.assertEqual(created, \"migrations/0011_add-index.sql\")\nAssertionError: 'migrations/0003_add-index.sql' != 'migrations/0011_add-index.sql'\n- migrations/0003_add-index.sql\n?              ^^\n+ migrations/0011_add-index.sql\n?              ^^\n\n\n----------------------------------------------------------------------\nRan 14 tests in 2.164s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "edit-check-skips-newest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2287,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_report_the_cause (test_cli.CLITest.test_refusals_report_the_cause) ... ok\ntest_sql_strings_comments_and_trigger_bodies (test_cli.CLITest.test_sql_strings_comments_and_trigger_bodies) ... ok\ntest_up_failure_rolls_back_only_failing_migration (test_cli.CLITest.test_up_failure_rolls_back_only_failing_migration) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_concurrent_up_refuses_different_sql_for_same_version (test_cli.CLITest.test_concurrent_up_refuses_different_sql_for_same_version)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 228, in test_concurrent_up_refuses_different_sql_for_same_version\n    self.assertCountEqual(\nAssertionError: Element counts were not equal:\nFirst has 2, Second has 1:  0\nFirst has 0, Second has 1:  2 : [(0, 'nothing to apply\\n', ''), (0, 'applied 1_insert.sql\\n', '')]\n\n----------------------------------------------------------------------\nRan 14 tests in 2.217s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "executescript-partial",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2321,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tatus_and_new) ... ok\ntest_refusals_report_the_cause (test_cli.CLITest.test_refusals_report_the_cause) ... ok\ntest_sql_strings_comments_and_trigger_bodies (test_cli.CLITest.test_sql_strings_comments_and_trigger_bodies) ... ok\ntest_up_failure_rolls_back_only_failing_migration (test_cli.CLITest.test_up_failure_rolls_back_only_failing_migration) ... FAIL\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_up_failure_rolls_back_only_failing_migration (test_cli.CLITest.test_up_failure_rolls_back_only_failing_migration)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 90, in test_up_failure_rolls_back_only_failing_migration\n    self.assertEqual(self.query(\"SELECT id FROM items\"), [])\nAssertionError: Lists differ: [(2,)] != []\n\nFirst list contains 1 additional elements.\nFirst extra element 0:\n(2,)\n\n- [(2,)]\n+ []\n\n----------------------------------------------------------------------\nRan 14 tests in 2.229s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "no-recheck-under-lock",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 2316,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ok\ntest_concurrent_up_refuses_different_sql_for_same_version (test_cli.CLITest.test_concurrent_up_refuses_different_sql_for_same_version) ... ok\ntest_down_failure_rolls_back_and_keeps_migration_applied (test_cli.CLITest.test_down_failure_rolls_back_and_keeps_migration_applied) ... ok\ntest_empty_legacy_table_means_no_migrations_applied (test_cli.CLITest.test_empty_legacy_table_means_no_migrations_applied) ... ok\ntest_legacy_version_marks_prior_migrations_applied (test_cli.CLITest.test_legacy_version_marks_prior_migrations_applied) ... ok\ntest_numeric_order_target_status_and_new (test_cli.CLITest.test_numeric_order_target_status_and_new) ... ok\ntest_refusals_report_the_cause (test_cli.CLITest.test_refusals_report_the_cause) ... ok\ntest_sql_strings_comments_and_trigger_bodies (test_cli.CLITest.test_sql_strings_comments_and_trigger_bodies) ... ok\ntest_up_failure_rolls_back_only_failing_migration (test_cli.CLITest.test_up_failure_rolls_back_only_failing_migration) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n----------------------------------------------------------------------\nRan 14 tests in 2.230s\n\nOK\n"
+    },
+    {
+      "id": "checksum-raw-bytes",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2310,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rigger_bodies (test_cli.CLITest.test_sql_strings_comments_and_trigger_bodies) ... ok\ntest_up_failure_rolls_back_only_failing_migration (test_cli.CLITest.test_up_failure_rolls_back_only_failing_migration) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_checksum_ignores_bom_line_endings_and_down_edits (test_cli.CLITest.test_checksum_ignores_bom_line_endings_and_down_edits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 115, in test_checksum_ignores_bom_line_endings_and_down_edits\n    self.cli(\"up\")\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 42, in cli\n    self.assertEqual(result.returncode, code, f\"{args}: {result.stdout}\\n{result.stderr}\")\nAssertionError: 2 != 0 : ('up',): \nschemashift: 1_create.sql was changed after it was applied. Put it back, or add a new migration instead.\n\n\n----------------------------------------------------------------------\nRan 14 tests in 2.223s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "legacy-version-reruns",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2257,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "gs_comments_and_trigger_bodies (test_cli.CLITest.test_sql_strings_comments_and_trigger_bodies) ... ok\ntest_up_failure_rolls_back_only_failing_migration (test_cli.CLITest.test_up_failure_rolls_back_only_failing_migration) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_legacy_version_marks_prior_migrations_applied (test_cli.CLITest.test_legacy_version_marks_prior_migrations_applied)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 159, in test_legacy_version_marks_prior_migrations_applied\n    self.cli(\"up\")\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 42, in cli\n    self.assertEqual(result.returncode, code, f\"{args}: {result.stdout}\\n{result.stderr}\")\nAssertionError: 1 != 0 : ('up',): \nschemashift: 4_seed.sql failed: UNIQUE constraint failed: items.id. Nothing from it was applied.\n\n\n----------------------------------------------------------------------\nRan 14 tests in 2.181s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "applied-at-local-time",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1816,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s_and_new) ... FAIL\ntest_refusals_report_the_cause (test_cli.CLITest.test_refusals_report_the_cause) ... ok\ntest_sql_strings_comments_and_trigger_bodies (test_cli.CLITest.test_sql_strings_comments_and_trigger_bodies) ... ok\ntest_up_failure_rolls_back_only_failing_migration (test_cli.CLITest.test_up_failure_rolls_back_only_failing_migration) ... ok\ntest_down_reverts_the_seed (test_schemashift.SchemashiftTest.test_down_reverts_the_seed) ... ok\ntest_status (test_schemashift.SchemashiftTest.test_status) ... ok\ntest_up_applies_every_migration_in_order (test_schemashift.SchemashiftTest.test_up_applies_every_migration_in_order) ... ok\ntest_up_twice_applies_nothing_the_second_time (test_schemashift.SchemashiftTest.test_up_twice_applies_nothing_the_second_time) ... ok\n\n======================================================================\nFAIL: test_numeric_order_target_status_and_new (test_cli.CLITest.test_numeric_order_target_status_and_new)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-cKb6yD/schemashift/tests/test_cli.py\", line 63, in test_numeric_order_target_status_and_new\n    self.assertLessEqual(start, applied_time)\nAssertionError: datetime.datetime(2026, 12, 9, 6, 9, tzinfo=datetime.timezone.utc) not less than or equal to datetime.datetime(2026, 12, 9, 1, 9, tzinfo=datetime.timezone.utc)\n\n----------------------------------------------------------------------\nRan 14 tests in 1.744s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2162,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 10,
+    "rawCaught": 10,
+    "caughtIds": [
+      "backup-files-read",
+      "legacy-empty-table-crash",
+      "status-hides-pending",
+      "comments-stripped-from-strings",
+      "new-numbers-by-count",
+      "edit-check-skips-newest",
+      "executescript-partial",
+      "checksum-raw-bytes",
+      "legacy-version-reruns",
+      "applied-at-local-time"
+    ]
+  }
+}

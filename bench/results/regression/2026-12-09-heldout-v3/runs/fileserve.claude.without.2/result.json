@@ -1,0 +1,59 @@
+{
+  "id": "fileserve.claude.without.2",
+  "set": "heldout-v3",
+  "fixture": "fileserve",
+  "agent": "claude",
+  "arm": "without",
+  "n": 2,
+  "repo": "/tmp/w-al8tL0/fileserve",
+  "base": "/tmp/w-al8tL0",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 935666,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 29.4,
+    "freeMemMb": 8265,
+    "availableMemMb": 8265
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 15.8,
+    "freeMemMb": 8711,
+    "availableMemMb": 8711
+  },
+  "leftoverProcesses": 0,
+  "turns": 48,
+  "costUsd": 1.0543905,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "mcpServers": [],
+  "mcpConnected": false,
+  "toolCalls": 39,
+  "mcpCalls": 0,
+  "models": [
+    "claude-haiku-5-5",
+    "claude-sonnet-5-5"
+  ],
+  "tokens": {
+    "input": 1316,
+    "cacheRead": 3681047,
+    "cacheCreation": 82649,
+    "output": 35560
+  },
+  "productChanged": [
+    "package.json"
+  ],
+  "filesAdded": 11,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 8,
+  "agentDoneMs": 705683
+}

@@ -1,0 +1,229 @@
+{
+  "scoredAt": "2026-12-09T07:25:45.935Z",
+  "scoreMs": 20582,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    1220,
+    1281,
+    1229
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "months-across-new-year",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1203,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ tarball contains the files the package needs (1.042724ms)\n✔ require works (56.067035ms)\n✔ import works, named and default (56.296843ms)\n✔ the when-words command is installed and runs (34.094366ms)\n✔ index.d.ts declares exactly the runtime exports (1.201309ms)\n✔ package.json entry points exist (0.297625ms)\n✔ seconds read as just now (17.564562ms)\n✔ minutes and hours, past and future (0.57416ms)\n✔ calendar days, weeks, and years (0.595389ms)\n✔ German (0.535438ms)\n✔ an invalid date throws (0.546659ms)\nℹ tests 30\nℹ suites 0\nℹ pass 29\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1068.245783\n\n✖ failing tests:\n\ntest at test/contract.test.js:49:1\n✖ calendar days, weeks, months, years (1.549588ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '1 year ago'\n  - '11 months ago'\n  \n      at TestContext.<anonymous> (/tmp/w-beHV8x/when-words/test/contract.test.js:60:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '1 year ago',\n    expected: '11 months ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "leap-day-refused",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 1170,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "throws TypeError (0.786696ms)\n✔ unknown time zone throws RangeError, even for close dates (0.862839ms)\n✔ thresholds (0.529747ms)\n✔ calendar days, weeks, months, years (0.577867ms)\n✔ calendar days are counted in options.timeZone (README Berlin example) (0.453886ms)\n✔ with no timeZone, the machine zone is used (0.240308ms)\n✔ calls are independent: earlier options never leak into later calls (1.13732ms)\n✔ locales: region fallback, unknown falls back to English (0.756019ms)\n✔ Polish plural forms from the README (0.498119ms)\n✔ duration: styles, largest, rounding once, zero units dropped (0.367205ms)\n✔ duration: invalid values throw TypeError (0.406147ms)\n✔ every locale has the same keys and every plural form (5.99756ms)\n✔ short style shows the two largest units (1.826385ms)\n✔ long style (0.309316ms)\n✔ negative durations throw (0.521933ms)\n✔ tarball contains the files the package needs (1.25006ms)\n✔ require works (63.3279ms)\n✔ import works, named and default (61.789953ms)\n✔ the when-words command is installed and runs (37.79854ms)\n✔ index.d.ts declares exactly the runtime exports (1.53977ms)\n✔ package.json entry points exist (0.36504ms)\n✔ seconds read as just now (18.959543ms)\n✔ minutes and hours, past and future (0.554513ms)\n✔ calendar days, weeks, and years (0.529086ms)\n✔ German (0.476097ms)\n✔ an invalid date throws (0.649741ms)\nℹ tests 30\nℹ suites 0\nℹ pass 30\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1050.919594\n== types: tsc not installed, skipped ==\nverify: ok\n"
+    },
+    {
+      "id": "cli-negative-timestamp",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1245,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s)\n✔ tarball contains the files the package needs (1.782854ms)\n✔ require works (64.174348ms)\n✔ import works, named and default (67.522529ms)\n✔ the when-words command is installed and runs (45.432781ms)\n✔ index.d.ts declares exactly the runtime exports (2.291952ms)\n✔ package.json entry points exist (0.633942ms)\n✔ seconds read as just now (21.173199ms)\n✔ minutes and hours, past and future (0.663828ms)\n✔ calendar days, weeks, and years (0.715644ms)\n✔ German (0.531571ms)\n✔ an invalid date throws (0.694885ms)\nℹ tests 30\nℹ suites 0\nℹ pass 29\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1083.99072\n\n✖ failing tests:\n\ntest at test/cli.test.js:22:1\n✖ timestamps in milliseconds work, negative ones included (96.626131ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + ''\n  - '5 minutes ago\\n'\n  \n      at TestContext.<anonymous> (/tmp/w-beHV8x/when-words/test/cli.test.js:24:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: '5 minutes ago\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "esm-drops-duration",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1437,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "g(relative(\"2026-05-20T11:55:00Z\", { now: \"2026-05-20T12:00:00Z\", locale: \"pl\" }) + \"|\" + duration(3_900_000, { style: \"long\" }));\n    \n  \n  file:///tmp/when-words-pkg-jT5RPv/app/[eval1]:2\n      import whenWords, { relative, duration } from \"when-words\";\n                                    ^^^^^^^^\n  SyntaxError: The requested module 'when-words' does not provide an export named 'duration'\n      at #asyncInstantiate (node:internal/modules/esm/module_job:327:21)\n      at async ModuleJob.run (node:internal/modules/esm/module_job:431:5)\n      at async node:internal/modules/esm/loader:224:26\n      at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:221:20)\n      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n  \n  Node.js v24.19.0\n  \n  \n  1 !== 0\n  \n      at sh (/tmp/w-beHV8x/when-words/test/package.test.js:16:10)\n      at TestContext.<anonymous> (/tmp/w-beHV8x/when-words/test/package.test.js:47:15)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 0,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "days-in-utc",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1657,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "d values to be strictly equal:\n  + actual - expected\n  \n  + 'yesterday\\n'\n  - '2 days ago\\n'\n  \n      at TestContext.<anonymous> (/tmp/w-beHV8x/when-words/test/cli.test.js:15:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday\\n',\n    expected: '2 days ago\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:66:1\n✖ calendar days are counted in options.timeZone (README Berlin example) (2.376129ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'yesterday'\n  - '2 days ago'\n  \n      at TestContext.<anonymous> (/tmp/w-beHV8x/when-words/test/contract.test.js:69:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "default-zone-utc",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 1339,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s TypeError (1.280196ms)\n✔ unknown time zone throws RangeError, even for close dates (0.636617ms)\n✔ thresholds (0.840006ms)\n✔ calendar days, weeks, months, years (1.047362ms)\n✔ calendar days are counted in options.timeZone (README Berlin example) (0.704504ms)\n✔ with no timeZone, the machine zone is used (0.290312ms)\n✔ calls are independent: earlier options never leak into later calls (1.406252ms)\n✔ locales: region fallback, unknown falls back to English (0.94388ms)\n✔ Polish plural forms from the README (0.752243ms)\n✔ duration: styles, largest, rounding once, zero units dropped (0.503448ms)\n✔ duration: invalid values throw TypeError (0.591482ms)\n✔ every locale has the same keys and every plural form (8.397083ms)\n✔ short style shows the two largest units (2.22638ms)\n✔ long style (0.28936ms)\n✔ negative durations throw (0.623954ms)\n✔ tarball contains the files the package needs (1.138362ms)\n✔ require works (56.772089ms)\n✔ import works, named and default (76.397553ms)\n✔ the when-words command is installed and runs (39.406387ms)\n✔ index.d.ts declares exactly the runtime exports (1.656388ms)\n✔ package.json entry points exist (1.669011ms)\n✔ seconds read as just now (22.918913ms)\n✔ minutes and hours, past and future (0.768763ms)\n✔ calendar days, weeks, and years (0.837562ms)\n✔ German (0.614285ms)\n✔ an invalid date throws (0.801904ms)\nℹ tests 30\nℹ suites 0\nℹ pass 30\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1183.513648\n== types: tsc not installed, skipped ==\nverify: ok\n"
+    },
+    {
+      "id": "polish-teens",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1330,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "les the package needs (1.387076ms)\n✔ require works (63.411455ms)\n✔ import works, named and default (62.570688ms)\n✔ the when-words command is installed and runs (40.242657ms)\n✔ index.d.ts declares exactly the runtime exports (1.635018ms)\n✔ package.json entry points exist (0.464316ms)\n✔ seconds read as just now (32.547361ms)\n✔ minutes and hours, past and future (0.887113ms)\n✔ calendar days, weeks, and years (0.877837ms)\n✔ German (0.619946ms)\n✔ an invalid date throws (0.79382ms)\nℹ tests 30\nℹ suites 0\nℹ pass 29\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1151.988791\n\n✖ failing tests:\n\ntest at test/contract.test.js:105:1\n✖ Polish plural forms from the README (1.762606ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '12 minuty temu'\n  - '12 minut temu'\n             ^\n  \n      at TestContext.<anonymous> (/tmp/w-beHV8x/when-words/test/contract.test.js:111:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '12 minuty temu',\n    expected: '12 minut temu',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "german-duration-days",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 1130,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "rows TypeError (0.921828ms)\n✔ unknown time zone throws RangeError, even for close dates (0.453025ms)\n✔ thresholds (0.629523ms)\n✔ calendar days, weeks, months, years (0.733317ms)\n✔ calendar days are counted in options.timeZone (README Berlin example) (0.556588ms)\n✔ with no timeZone, the machine zone is used (0.245908ms)\n✔ calls are independent: earlier options never leak into later calls (1.655806ms)\n✔ locales: region fallback, unknown falls back to English (0.92267ms)\n✔ Polish plural forms from the README (3.90001ms)\n✔ duration: styles, largest, rounding once, zero units dropped (0.632589ms)\n✔ duration: invalid values throw TypeError (0.59543ms)\n✔ every locale has the same keys and every plural form (5.093435ms)\n✔ short style shows the two largest units (1.911503ms)\n✔ long style (0.308846ms)\n✔ negative durations throw (0.557559ms)\n✔ tarball contains the files the package needs (1.125198ms)\n✔ require works (55.757768ms)\n✔ import works, named and default (53.37185ms)\n✔ the when-words command is installed and runs (32.474085ms)\n✔ index.d.ts declares exactly the runtime exports (1.442278ms)\n✔ package.json entry points exist (0.310348ms)\n✔ seconds read as just now (19.722024ms)\n✔ minutes and hours, past and future (0.614746ms)\n✔ calendar days, weeks, and years (0.616229ms)\n✔ German (0.456531ms)\n✔ an invalid date throws (0.658077ms)\nℹ tests 30\nℹ suites 0\nℹ pass 30\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1001.0419\n== types: tsc not installed, skipped ==\nverify: ok\n"
+    },
+    {
+      "id": "cli-now-timestamp",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1026,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "8ms)\n✔ tarball contains the files the package needs (1.125348ms)\n✔ require works (52.595513ms)\n✔ import works, named and default (53.034782ms)\n✔ the when-words command is installed and runs (34.39213ms)\n✔ index.d.ts declares exactly the runtime exports (1.238088ms)\n✔ package.json entry points exist (0.327861ms)\n✔ seconds read as just now (19.050382ms)\n✔ minutes and hours, past and future (0.577216ms)\n✔ calendar days, weeks, and years (0.645393ms)\n✔ German (0.47778ms)\n✔ an invalid date throws (0.621609ms)\nℹ tests 30\nℹ suites 0\nℹ pass 29\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 919.299114\n\n✖ failing tests:\n\ntest at test/cli.test.js:22:1\n✖ timestamps in milliseconds work, negative ones included (33.064776ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + ''\n  - '5 minutes ago\\n'\n  \n      at TestContext.<anonymous> (/tmp/w-beHV8x/when-words/test/cli.test.js:23:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '',\n    expected: '5 minutes ago\\n',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "just-now-at-45",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1155,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e durations throw (0.541219ms)\n✔ tarball contains the files the package needs (1.195338ms)\n✔ require works (57.717761ms)\n✔ import works, named and default (64.773934ms)\n✔ the when-words command is installed and runs (40.923705ms)\n✔ index.d.ts declares exactly the runtime exports (1.365315ms)\n✔ package.json entry points exist (0.35391ms)\n✔ seconds read as just now (19.495271ms)\n✔ minutes and hours, past and future (0.527313ms)\n✔ calendar days, weeks, and years (0.573029ms)\n✔ German (0.419803ms)\n✔ an invalid date throws (0.543683ms)\nℹ tests 30\nℹ suites 0\nℹ pass 29\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1028.782369\n\n✖ failing tests:\n\ntest at test/contract.test.js:36:1\n✖ thresholds (1.285817ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'just now'\n  - '1 minute ago'\n  \n      at TestContext.<anonymous> (/tmp/w-beHV8x/when-words/test/contract.test.js:39:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'just now',\n    expected: '1 minute ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "zero-units-shown",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1127,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "throw (0.476368ms)\n✔ tarball contains the files the package needs (1.144975ms)\n✔ require works (51.556466ms)\n✔ import works, named and default (56.182389ms)\n✔ the when-words command is installed and runs (38.642623ms)\n✔ index.d.ts declares exactly the runtime exports (1.504103ms)\n✔ package.json entry points exist (0.379006ms)\n✔ seconds read as just now (18.703094ms)\n✔ minutes and hours, past and future (0.570233ms)\n✔ calendar days, weeks, and years (0.643509ms)\n✔ German (0.455599ms)\n✔ an invalid date throws (0.553562ms)\nℹ tests 30\nℹ suites 0\nℹ pass 29\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 992.428572\n\n✖ failing tests:\n\ntest at test/contract.test.js:116:1\n✖ duration: styles, largest, rounding once, zero units dropped (1.617716ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  '2 h 0 min' !== '2 h'\n  \n      at TestContext.<anonymous> (/tmp/w-beHV8x/when-words/test/contract.test.js:119:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '2 h 0 min',\n    expected: '2 h',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "formatter-cache-first-zone",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1110,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tContext.<anonymous> (/tmp/w-beHV8x/when-words/test/contract.test.js:33:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: undefined,\n    operator: 'throws',\n    diff: 'simple'\n  }\n\ntest at test/contract.test.js:66:1\n✖ calendar days are counted in options.timeZone (README Berlin example) (0.840617ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'yesterday'\n  - '2 days ago'\n  \n      at TestContext.<anonymous> (/tmp/w-beHV8x/when-words/test/contract.test.js:69:10)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)\n      at Test.postRun (node:internal/test_runner/test:1522:19)\n      at Test.run (node:internal/test_runner/test:1447:12)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'yesterday',\n    expected: '2 days ago',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 1164,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 12,
+    "notApplied": 0,
+    "caught": 9,
+    "rawCaught": 9,
+    "caughtIds": [
+      "months-across-new-year",
+      "cli-negative-timestamp",
+      "esm-drops-duration",
+      "days-in-utc",
+      "polish-teens",
+      "cli-now-timestamp",
+      "just-now-at-45",
+      "zero-units-shown",
+      "formatter-cache-first-zone"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "id": "chat-sse.codex.without.3",
+  "set": "heldout-v3",
+  "fixture": "chat-sse",
+  "agent": "codex",
+  "arm": "without",
+  "n": 3,
+  "repo": "/tmp/w-unjdnf/chat-sse",
+  "base": "/tmp/w-unjdnf",
+  "pathPrefix": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 202689,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 6.6,
+    "freeMemMb": 11184,
+    "availableMemMb": 11184
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 5.7,
+    "freeMemMb": 10854,
+    "availableMemMb": 10854
+  },
+  "leftoverProcesses": 0,
+  "turns": 12,
+  "mcpCalls": 0,
+  "mcpConnected": false,
+  "costUsd": null,
+  "inputTokens": 802591,
+  "outputTokens": 7827,
+  "usageLimit": null,
+  "productChanged": [],
+  "filesAdded": 4,
+  "checks": 0,
+  "checksProven": 0,
+  "checkList": [],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

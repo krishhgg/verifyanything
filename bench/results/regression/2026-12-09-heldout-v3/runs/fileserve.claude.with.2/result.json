@@ -1,0 +1,78 @@
+{
+  "id": "fileserve.claude.with.2",
+  "set": "heldout-v3",
+  "fixture": "fileserve",
+  "agent": "claude",
+  "arm": "with",
+  "n": 2,
+  "repo": "/tmp/w-X79x0d/fileserve",
+  "base": "/tmp/w-X79x0d",
+  "pathPrefix": "/tmp/w-X79x0d/bin",
+  "exitCode": 143,
+  "timedOut": true,
+  "wallMs": 1905589,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 16.1,
+    "freeMemMb": 8694,
+    "availableMemMb": 8695
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 43.7,
+    "freeMemMb": 9960,
+    "availableMemMb": 9960
+  },
+  "leftoverProcesses": 4,
+  "turns": null,
+  "costUsd": null,
+  "isError": true,
+  "subtype": "no-result",
+  "usageLimit": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 10,
+  "mcpCalls": 0,
+  "productChanged": [],
+  "filesAdded": 7,
+  "checks": 4,
+  "checksProven": 1,
+  "checkList": [
+    {
+      "id": "drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "proven": false
+    },
+    {
+      "id": "install",
+      "lane": "e2e",
+      "command": "bash e2e/install.sh",
+      "proven": false
+    },
+    {
+      "id": "promises",
+      "lane": "property",
+      "command": "env TZ=Asia/Kolkata node --test test/promises.test.js",
+      "proven": true
+    },
+    {
+      "id": "suite",
+      "lane": "unit",
+      "command": "node --test test/server.test.js",
+      "proven": false
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false,
+  "resultCount": 0,
+  "agentDoneMs": null
+}

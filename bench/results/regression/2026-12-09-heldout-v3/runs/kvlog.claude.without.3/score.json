@@ -1,0 +1,253 @@
+{
+  "scoredAt": "2026-12-09T13:01:34.389Z",
+  "scoreMs": 712428,
+  "portConflict": false,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    32858,
+    45573,
+    42651
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "timeoutMs": 136719,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 37836,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== cargo build (warnings are errors)\n    Finished `release` profile [optimized] target(s) in 0.02s\n== cargo test\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n== end-to-end tests against the release binary\n.....F..........................\n======================================================================\nFAIL: test_incr (__main__.Api.test_incr)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 203, in test_incr\n    self.assertEqual(s.req(\"POST\", \"/incr/big\", \"1\")[0], 409)\nAssertionError: 200 != 409\n\n----------------------------------------------------------------------\nRan 32 tests in 37.504s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 20316,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== cargo build (warnings are errors)\n    Finished `release` profile [optimized] target(s) in 0.01s\n== cargo test\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n== end-to-end tests against the release binary\n..............F.................\n======================================================================\nFAIL: test_value_limits (__main__.Api.test_value_limits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 165, in test_value_limits\n    self.assertEqual(s.req(\"PUT\", \"/kv/big\", big)[0], 204)\nAssertionError: 413 != 204\n\n----------------------------------------------------------------------\nRan 32 tests in 20.147s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 27334,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== cargo build (warnings are errors)\n   Compiling kvlog v0.4.0 (/tmp/w-CBpNzg/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.92s\n== cargo test\n   Compiling kvlog v0.4.0 (/tmp/w-CBpNzg/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n== end-to-end tests against the release binary\n................................\n----------------------------------------------------------------------\nRan 32 tests in 25.848s\n\nOK\nverify: all checks passed\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 38812,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "====\nFAIL: test_torn_tail_at_every_cut_point (__main__.Durability.test_torn_tail_at_every_cut_point) (cut=61)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 356, in test_torn_tail_at_every_cut_point\n    self.assertEqual(os.path.getsize(self.log), len(good) + len(_rec(b\"new\", b\"w\")))\nAssertionError: 77 != 80\n\n======================================================================\nFAIL: test_torn_tail_at_every_cut_point (__main__.Durability.test_torn_tail_at_every_cut_point) (cut=62)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 356, in test_torn_tail_at_every_cut_point\n    self.assertEqual(os.path.getsize(self.log), len(good) + len(_rec(b\"new\", b\"w\")))\nAssertionError: 77 != 80\n\n======================================================================\nFAIL: test_torn_tail_at_every_cut_point (__main__.Durability.test_torn_tail_at_every_cut_point) (cut=63)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 356, in test_torn_tail_at_every_cut_point\n    self.assertEqual(os.path.getsize(self.log), len(good) + len(_rec(b\"new\", b\"w\")))\nAssertionError: 77 != 80\n\n----------------------------------------------------------------------\nRan 32 tests in 38.345s\n\nFAILED (failures=64)\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 20606,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== cargo build (warnings are errors)\n    Finished `release` profile [optimized] target(s) in 0.02s\n== cargo test\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n== end-to-end tests against the release binary\n.....F..........................\n======================================================================\nFAIL: test_incr (__main__.Api.test_incr)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 200, in test_incr\n    self.assertEqual(s.req(\"POST\", \"/incr/n\", \"-10\"), (200, b\"-4\\n\"))\nAssertionError: Tuples differ: (400, b'the body must be a whole number to add\\n') != (200, b'-4\\n')\n\nFirst differing element 0:\n400\n200\n\n- (400, b'the body must be a whole number to add\\n')\n+ (200, b'-4\\n')\n\n----------------------------------------------------------------------\nRan 32 tests in 20.368s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20260,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== cargo build (warnings are errors)\n   Compiling kvlog v0.4.0 (/tmp/w-CBpNzg/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.74s\n== cargo test\n   Compiling kvlog v0.4.0 (/tmp/w-CBpNzg/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\n== end-to-end tests against the release binary\n............F...................\n======================================================================\nFAIL: test_unicode_and_special_keys (__main__.Api.test_unicode_and_special_keys)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 142, in test_unicode_and_special_keys\n    self.assertEqual(s.get(\"a b\")[0], 404)\nAssertionError: 200 != 404\n\n----------------------------------------------------------------------\nRan 32 tests in 19.145s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 20023,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== cargo build (warnings are errors)\n   Compiling kvlog v0.4.0 (/tmp/w-CBpNzg/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.63s\n== cargo test\n   Compiling kvlog v0.4.0 (/tmp/w-CBpNzg/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n== end-to-end tests against the release binary\n................................\n----------------------------------------------------------------------\nRan 32 tests in 19.031s\n\nOK\nverify: all checks passed\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 34438,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "thing\n    self.assertEqual(s.get(\"c\"), (200, str(threads * per).encode()))\nAssertionError: Tuples differ: (200, b'1') != (200, b'960')\n\nFirst differing element 1:\nb'1'\nb'960'\n\n- (200, b'1')\n?         ^\n\n+ (200, b'960')\n?         ^^^\n\n\n======================================================================\nFAIL: test_auto_compaction (__main__.Durability.test_auto_compaction)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 423, in test_auto_compaction\n    self.assertEqual(s.get(\"counter\"), (200, b\"1499\"))\nAssertionError: Tuples differ: (200, b'1000') != (200, b'1499')\n\nFirst differing element 1:\nb'1000'\nb'1499'\n\n- (200, b'1000')\n?          ^^^\n\n+ (200, b'1499')\n?          ^^^\n\n\n======================================================================\nFAIL: test_restart_keeps_latest_values_and_deletes (__main__.Durability.test_restart_keeps_latest_values_and_deletes)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 328, in test_restart_keeps_latest_values_and_deletes\n    self.assertEqual(s.get(\"a\"), (200, b\"2\"))\nAssertionError: Tuples differ: (200, b'1') != (200, b'2')\n\nFirst differing element 1:\nb'1'\nb'2'\n\n- (200, b'1')\n?         ^\n\n+ (200, b'2')\n?         ^\n\n\n----------------------------------------------------------------------\nRan 32 tests in 33.327s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21673,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 293, in test_stats_and_compact\n    self.assertEqual(s.get(\"after\"), (200, b\"w\"))\nAssertionError: Tuples differ: (404, b'no such key\\n') != (200, b'w')\n\nFirst differing element 0:\n404\n200\n\n- (404, b'no such key\\n')\n+ (200, b'w')\n\n======================================================================\nFAIL: test_concurrent_writes_and_compaction_lose_nothing (__main__.Concurrency.test_concurrent_writes_and_compaction_lose_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 531, in test_concurrent_writes_and_compaction_lose_nothing\n    self.assertEqual(s.stats()[\"keys\"], 8 * 80)\nAssertionError: 119 != 640\n\n======================================================================\nFAIL: test_auto_compaction (__main__.Durability.test_auto_compaction)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 423, in test_auto_compaction\n    self.assertEqual(s.get(\"counter\"), (200, b\"1499\"))\nAssertionError: Tuples differ: (200, b'1000') != (200, b'1499')\n\nFirst differing element 1:\nb'1000'\nb'1499'\n\n- (200, b'1000')\n?          ^^^\n\n+ (200, b'1499')\n?          ^^^\n\n\n----------------------------------------------------------------------\nRan 32 tests in 20.404s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19865,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "vlog-e2e-nn62pu70/data: damaged log at byte 69\n\n\n======================================================================\nERROR: test_zero_filled_tail_is_dropped (__main__.Durability.test_zero_filled_tail_is_dropped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 383, in test_zero_filled_tail_is_dropped\n    s = self.server()\n        ^^^^^^^^^^^^^\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 105, in server\n    return s.start()\n           ^^^^^^^^^\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 44, in start\n    raise RuntimeError(\"kvlog exited early with %s: %s\" % (self.proc.returncode, self.proc.stderr.read().decode()))\nRuntimeError: kvlog exited early with 1: kvlog: cannot open /tmp/kvlog-e2e-c23r9rp2/data: damaged log at byte 15\n\n\n======================================================================\nFAIL: test_torn_tail_is_reported_on_stderr (__main__.Durability.test_torn_tail_is_reported_on_stderr)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 375, in test_torn_tail_is_reported_on_stderr\n    self.assertIn(\"dropped\", err)\nAssertionError: 'dropped' not found in 'kvlog: cannot open /tmp/kvlog-e2e-l2ksgt67/data: damaged log at byte 15\\n'\n\n----------------------------------------------------------------------\nRan 32 tests in 18.601s\n\nFAILED (failures=1, errors=67)\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 21314,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n== end-to-end tests against the release binary\n...E............................\n======================================================================\nERROR: test_export_is_valid_json_lines (__main__.Api.test_export_is_valid_json_lines)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 257, in test_export_is_valid_json_lines\n    obj = json.loads(line)\n          ^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 353, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ^^^^^^^^^^^^^^^^^^^^^^\njson.decoder.JSONDecodeError: Invalid control character at: line 1 column 23 (char 22)\n\n----------------------------------------------------------------------\nRan 32 tests in 19.888s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 25241,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_main__.Api.test_keys_prefix)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 228, in test_keys_prefix\n    self.assertEqual(s.keys(), everything)\nAssertionError: Lists differ: ['A', 'a b', 'a+b', 'a1', 'a2', 'ab', 'b', 'Ã\\x9f', 'Ã©'] != ['A', 'a b', 'a+b', 'a1', 'a2', 'ab', 'b', 'ß', 'é']\n\nFirst differing element 7:\n'Ã\\x9f'\n'ß'\n\n- ['A', 'a b', 'a+b', 'a1', 'a2', 'ab', 'b', 'Ã\\x9f', 'Ã©']\n?                                             ^^^^^    ^^\n\n+ ['A', 'a b', 'a+b', 'a1', 'a2', 'ab', 'b', 'ß', 'é']\n?                                             ^    ^\n\n\n======================================================================\nFAIL: test_unicode_and_special_keys (__main__.Api.test_unicode_and_special_keys)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 146, in test_unicode_and_special_keys\n    self.assertEqual(s.keys(), sorted([\"café\", \"a+b\", \"a/b\", \"q?x&y=1%\"], key=lambda k: k.encode()))\nAssertionError: Lists differ: ['a+b', 'a/b', 'cafÃ©', 'q?x&y=1%'] != ['a+b', 'a/b', 'café', 'q?x&y=1%']\n\nFirst differing element 2:\n'cafÃ©'\n'café'\n\n- ['a+b', 'a/b', 'cafÃ©', 'q?x&y=1%']\n?                    ^^\n\n+ ['a+b', 'a/b', 'café', 'q?x&y=1%']\n?                    ^\n\n\n----------------------------------------------------------------------\nRan 32 tests in 24.079s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 22240,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "== cargo build (warnings are errors)\n   Compiling kvlog v0.4.0 (/tmp/w-CBpNzg/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.74s\n== cargo test\n   Compiling kvlog v0.4.0 (/tmp/w-CBpNzg/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n== end-to-end tests against the release binary\n...................F............\n======================================================================\nFAIL: test_auto_compaction (__main__.Durability.test_auto_compaction)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-CBpNzg/kvlog/tests/e2e.py\", line 417, in test_auto_compaction\n    self.assertLess(st[\"stale_records\"], 1000, st)\nAssertionError: 1499 not less than 1000 : {'keys': 1, 'log_bytes': 34890, 'stale_records': 1499}\n\n----------------------------------------------------------------------\nRan 32 tests in 21.092s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 39074,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "notApplied": 0,
+    "caught": 11,
+    "rawCaught": 11,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "key-length-one-byte",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}
