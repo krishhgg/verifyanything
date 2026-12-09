@@ -104,7 +104,7 @@ Proof
   va can-fail --check id --against main [--keep glob]...   bug fix: the new test fails on the base code (tracked files only)
       [--describe text]    what the break does, in plain words; the proof record and the report show it
       [--name text] [--timeout seconds]
-      [--expect regex]     the broken output must match it, or the verdict is wrong-reason
+      [--expect regex]     the broken output must match it, and the check's own expect too, or the verdict is wrong-reason
       [--times n]          run each side n times; runs that disagree make the verdict flaky
       -- <command> in place of --check runs a command that is not registered.
       --all replaces every match of --find instead of requiring exactly one.

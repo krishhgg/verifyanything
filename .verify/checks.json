@@ -364,6 +364,24 @@
       }
     },
     {
+      "id": "can-fail-expect",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-expect.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-expect.test.ts"
+      ],
+      "expect": "AssertionError: expected",
+      "failFirst": {
+        "commit": "3a1c9cfa105d226fe49b61bac37a23368a398189",
+        "at": "2026-12-09T08:26:25.244Z",
+        "break": "the run's expect replaces the check's",
+        "expect": "AssertionError: expected",
+        "content": "sha256:9e0d54001bd674229a86a02ad4b96ef06377383d5792fdaaeb1296156e733a54",
+        "command": "npx vitest run test/canfail-expect.test.ts"
+      }
+    },
+    {
       "id": "can-fail-force-stale-folder",
       "lane": "unit",
       "command": "npx vitest run test/canfail-stale-lock.test.ts -t 'lock folder'",

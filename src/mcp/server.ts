@@ -452,7 +452,7 @@ export function createServer(): McpServer {
         againstRef: z.string().optional(),
         keep: z.array(z.string()).optional().describe("globs kept at current content with againstRef; defaults to test paths and dependency and test-runner files such as package.json, lockfiles, and vitest or pytest config. .verify/ always stays as it is"),
         timeoutSeconds: z.number().int().positive().max(MAX_TIMEOUT_SECONDS).optional(),
-        expect: z.string().optional().describe("regular expression every broken run's output must match, so the check fails for the reason it claims; defaults to the check's expect"),
+        expect: z.string().optional().describe("regular expression every broken run's output must match, so the check fails for the reason it claims. A check's own expect always applies: this one can only add to it, and the proof is recorded for the check's expect"),
         times: z.number().int().min(1).max(50).optional().describe("run each side this many times (default 1); use 3 or more for e2e checks"),
       },
     },
