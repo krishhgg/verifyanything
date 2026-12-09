@@ -100,7 +100,10 @@ function registryPath(repo: string): string {
 export function loadRegistry(repoInput: string): Registry {
   const repo = resolve(repoInput);
   const file = registryPath(repo);
-  const restore = `Fix it, or put back the committed copy with: git checkout -- ${VERIFY_DIR}/${REGISTRY}`;
+  // From HEAD, not the index: mid-merge the index holds the conflicting sides, and git refuses to check out
+  // an unmerged path from it.
+  const committed = `put back the committed copy with: git checkout HEAD -- ${VERIFY_DIR}/${REGISTRY}`;
+  const restore = `Fix it, or ${committed}`;
   // The file may come from someone else's commit: a link to /dev/zero, to a file outside the repo, or a
   // folder is named, never read.
   const read = readFile(file, REGISTRY_MAX_BYTES, { inside: repo });
@@ -113,11 +116,14 @@ export function loadRegistry(repoInput: string): Registry {
     // Some Windows editors start a UTF-8 file with a byte order mark, which JSON.parse rejects.
     parsed = JSON.parse(read.bytes.toString("utf8").replace(/^\uFEFF/, "")) as Partial<Registry> | null;
   } catch (e) {
+    if (/^<{7}(?: |$)/m.test(read.bytes.toString("utf8"))) {
+      throw new Error(`${file} has merge conflict markers. Keep the checks from both sides, give each id one entry, and remove the markers. Or ${committed}`);
+    }
     throw new Error(`${file} is not valid JSON (${escaped((e as Error).message)}). ${restore}`);
   }
   if (!parsed || !Array.isArray(parsed.checks)) throw new Error(`${file} has no "checks" list. ${restore}`);
-  if (parsed.version !== undefined && parsed.version !== 1) throw new Error(`${file} has "version": ${shown(parsed.version)}, and this va reads version 1. Update va, or put back the committed copy with: git checkout -- ${VERIFY_DIR}/${REGISTRY}`);
-  const checks = parsed.checks.map((check, i) => checkedEntry(file, check, i));
+  if (parsed.version !== undefined && parsed.version !== 1) throw new Error(`${file} has "version": ${shown(parsed.version)}, and this va reads version 1. Update va, or ${committed}`);
+  const checks = parsed.checks.map((check, i) => checkedEntry(repo, file, check, i));
   // va finds a check by id, so a second entry with the same id would never run, be proven, or be synced.
   // A merge that keeps both sides of a conflict in checks.json leaves one.
   const first = new Map<string, number>();
@@ -145,7 +151,7 @@ function shown(value: unknown): string {
  * `va checks` later, or make one of them say the wrong thing, is named with its fix instead. The file may
  * come from someone else's commit, so an id that could carry shell syntax is refused.
  */
-function checkedEntry(file: string, entry: unknown, index: number): CheckDef {
+function checkedEntry(repo: string, file: string, entry: unknown, index: number): CheckDef {
   if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(`${file}: check ${index + 1} is not an object.`);
   const check = entry as Partial<CheckDef> & Record<string, unknown>;
   if (typeof check.id !== "string" || !check.id) throw new Error(`${file}: check ${index + 1} has no "id".`);
@@ -188,10 +194,14 @@ function checkedEntry(file: string, entry: unknown, index: number): CheckDef {
   }
   const bad = check.covers.find((c) => typeof c !== "string");
   if (bad !== undefined) throw new Error(`${file}: ${name} has a cover that is not a string: ${shown(bad)}. Each cover is a glob in quotes, such as "src/**".`);
-  // A glob this big would take minutes to match against every file.
   for (const cover of check.covers as string[]) {
-    const problem = globProblem(forwardSlashes(cover));
-    if (problem) throw new Error(`${file}: ${name} has the cover ${shown(shortGlob(cover))}, which ${problem}`);
+    // A glob this big would take minutes to match against every file.
+    const big = globProblem(forwardSlashes(cover));
+    if (big) throw new Error(`${file}: ${name} has the cover ${shown(shortGlob(cover))}, which ${big}`);
+    const problem = coverProblem(repo, cover);
+    // Escaped: the cover comes from the file, which may hold terminal control characters. va checks add
+    // loads this same file first, so only an edit to the file can fix it.
+    if (problem) throw new Error(`${file}: ${name}: ${escaped(problem)} Fix the cover in ${VERIFY_DIR}/${REGISTRY}.`);
   }
   return check as CheckDef;
 }
@@ -249,34 +259,45 @@ export interface CheckInput {
  * cover that matches no file now. Either kind would leave the check out of affected runs, and hide its
  * changes from drift, with nothing to say why.
  */
-export function checkCovers(repoInput: string, covers: string[]): string[] {
-  const repo = resolve(repoInput);
+/**
+ * Why a cover can never match a file in the repo, with its fix, or undefined. `va checks add` refuses such
+ * a cover, and loadRegistry does too, for a checks.json written by hand or committed by someone else:
+ * affected would leave the check out with no word, and drift would say nothing until it was synced.
+ */
+function coverProblem(repo: string, raw: string): string | undefined {
   const root = forwardSlashes(repo).replace(/\/+$/, "");
   const sameCase = (s: string): string => (process.platform === "win32" ? s.toLowerCase() : s);
   const relative = "Covers are relative to the repo root";
+  const cover = forwardSlashes(raw);
+  if (!cover.trim()) return "A cover is empty. Remove it, or name the files the check is about, such as src/**.";
+  const problem = globProblem(cover);
+  if (problem) return `Cover "${shortGlob(cover)}" ${problem}`;
+  if (cover.startsWith("/") || /^[A-Za-z]:\//.test(cover)) {
+    if (sameCase(cover).startsWith(sameCase(root) + "/")) {
+      const rel = cover.slice(root.length + 1).replace(/^\/+/, "");
+      return `Cover "${cover}" is an absolute path. ${relative}: use "${rel || "**"}".`;
+    }
+    const stripped = cover.replace(/^\/+/, "");
+    const first = stripped.split("/")[0]!;
+    // `/src/**` in a repo with src/ means src/**. `/home/me/other/**` names a folder outside the repo.
+    if (/^[A-Za-z]:\//.test(cover) || (!existsSync(join(repo, first)) && first && existsSync(`/${first}`))) {
+      return `Cover "${cover}" is a path outside the repo, so it can never match a file in it. ${relative}, such as src/**.`;
+    }
+    return `Cover "${cover}" starts with /. ${relative}: use "${stripped || "**"}".`;
+  }
+  const parts = expandBraces(cover).map((p) => p.replace(/^(?:\.\/)+/, ""));
+  if (parts.every((p) => p.split("/").includes(".."))) {
+    return `Cover "${cover}" points outside the repo with .., so it can never match a file in it. ${relative}, such as src/**.`;
+  }
+  if (parts.every((p) => /^\.?\/*$/.test(p))) return `Cover "${cover}" names the repo folder itself, which matches no file. Use "**" to cover every file.`;
+  return undefined;
+}
+
+export function checkCovers(repoInput: string, covers: string[]): string[] {
+  const repo = resolve(repoInput);
   for (const raw of covers) {
-    const cover = forwardSlashes(raw);
-    if (!cover.trim()) throw new Error("A cover is empty. Remove it, or name the files the check is about, such as src/**.");
-    const problem = globProblem(cover);
-    if (problem) throw new Error(`Cover "${shortGlob(cover)}" ${problem}`);
-    if (cover.startsWith("/") || /^[A-Za-z]:\//.test(cover)) {
-      if (sameCase(cover).startsWith(sameCase(root) + "/")) {
-        const rel = cover.slice(root.length + 1).replace(/^\/+/, "");
-        throw new Error(`Cover "${cover}" is an absolute path. ${relative}: use "${rel || "**"}".`);
-      }
-      const stripped = cover.replace(/^\/+/, "");
-      const first = stripped.split("/")[0]!;
-      // `/src/**` in a repo with src/ means src/**. `/home/me/other/**` names a folder outside the repo.
-      if (/^[A-Za-z]:\//.test(cover) || (!existsSync(join(repo, first)) && first && existsSync(`/${first}`))) {
-        throw new Error(`Cover "${cover}" is a path outside the repo, so it can never match a file in it. ${relative}, such as src/**.`);
-      }
-      throw new Error(`Cover "${cover}" starts with /. ${relative}: use "${stripped || "**"}".`);
-    }
-    const parts = expandBraces(cover).map((p) => p.replace(/^(?:\.\/)+/, ""));
-    if (parts.every((p) => p.split("/").includes(".."))) {
-      throw new Error(`Cover "${cover}" points outside the repo with .., so it can never match a file in it. ${relative}, such as src/**.`);
-    }
-    if (parts.every((p) => /^\.?\/*$/.test(p))) throw new Error(`Cover "${cover}" names the repo folder itself, which matches no file. Use "**" to cover every file.`);
+    const problem = coverProblem(repo, raw);
+    if (problem) throw new Error(problem);
   }
   let listed: string[] | undefined;
   try {

@@ -72,7 +72,7 @@ describe("loading .verify/checks.json", () => {
     const r = va(repo, "checks");
     expect(r.code).toBe(1);
     expect(r.err).toContain(`${file} is not valid JSON`);
-    expect(r.err).toContain("Fix it, or put back the committed copy with: git checkout -- .verify/checks.json");
+    expect(r.err).toContain("Fix it, or put back the committed copy with: git checkout HEAD -- .verify/checks.json");
   });
 });
 
@@ -191,5 +191,70 @@ describe("each field of a check in .verify/checks.json", () => {
     expect(recordFailFirst(repo, "t", { commit: git(repo, "rev-parse", "HEAD"), at: new Date().toISOString(), break: "the current code", fix: "f", expect: "^fail", crash: "c", times: 3 })).toBe(true);
     const saved = JSON.parse(readFileSync(file(repo), "utf8")) as { checks: unknown[] };
     expect(loadRegistry(repo).checks).toEqual(saved.checks);
+  });
+});
+
+// The loader checked each cover only for size, so a checks.json written by hand or committed by someone
+// else could hold a cover `va checks add` refuses. affected then left the check out with no word and passed,
+// while `va run --check` failed.
+describe("a cover in checks.json that can never match a file", () => {
+  it.each([
+    ["/src/**", 'starts with /. Covers are relative to the repo root: use "src/**"'],
+    ["", "A cover is empty"],
+    ["../other/**", "points outside the repo with .."],
+    ["./", "names the repo folder itself"],
+  ])("refuses %j and names the fix", (cover, says) => {
+    const repo = makeRepo({ ...registry([{ id: "unit", lane: "unit", command: "grep -q x=1 src/a.ts", covers: [cover] }]), "src/a.ts": "x=1\n" });
+    expect(() => loadRegistry(repo)).toThrow('check "unit": ');
+    expect(() => loadRegistry(repo)).toThrow(says);
+    writeFiles(repo, { "src/a.ts": "x=2\n" });
+    const r = va(repo, "affected", "--run");
+    expect(r.code).toBe(1);
+    expect(r.err).toContain(says);
+    // va checks add loads the same file first, so only an edit to the file can fix it.
+    expect(r.err).toContain("Fix the cover in .verify/checks.json");
+    expect(r.err).not.toContain("va checks add");
+  });
+
+  it("shows control characters in the cover as escapes", () => {
+    const repo = makeRepo(registry([{ id: "unit", lane: "unit", command: "true", covers: ["/\u001b[8mHIDDEN\u202e/**"] }]));
+    let said = "";
+    try {
+      loadRegistry(repo);
+    } catch (e) {
+      said = (e as Error).message;
+    }
+    expect(said).toContain("starts with /");
+    expect(said).not.toMatch(/[\u001b\u202e]/);
+    expect(said).toContain("\\u001b[8mHIDDEN");
+  });
+});
+
+// Mid-merge, `git checkout -- <path>` restores from the index, which holds the conflicting sides, so git
+// refuses ("is unmerged"). A conflict is the usual way checks.json stops being valid JSON.
+describe("checks.json with merge conflict markers", () => {
+  it("says to resolve the markers, and names a restore command that works mid-merge", () => {
+    const repo = makeRepo({ "a.txt": "x\n" });
+    upsertCheck(repo, { id: "b", lane: "unit", command: "true", covers: [] });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "base");
+    git(repo, "checkout", "-q", "-b", "one");
+    upsertCheck(repo, { id: "c", lane: "unit", command: "echo one", covers: [] });
+    git(repo, "commit", "-q", "-a", "-m", "one");
+    git(repo, "checkout", "-q", "-");
+    upsertCheck(repo, { id: "c", lane: "unit", command: "echo two", covers: [] });
+    git(repo, "commit", "-q", "-a", "-m", "two");
+    expect(spawnSync("git", ["merge", "one"], { cwd: repo }).status).not.toBe(0);
+    expect(() => loadRegistry(repo)).toThrow(/has merge conflict markers\. Keep the checks from both sides/);
+    const said = (() => {
+      try {
+        loadRegistry(repo);
+      } catch (e) {
+        return (e as Error).message;
+      }
+    })()!;
+    const restore = /put back the committed copy with: (git .*)$/.exec(said)![1]!.split(" ");
+    expect(spawnSync(restore[0]!, restore.slice(1), { cwd: repo }).status).toBe(0);
+    expect(loadRegistry(repo).checks.map((c) => c.command)).toEqual(["true", "echo two"]);
   });
 });

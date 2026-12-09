@@ -3414,6 +3414,23 @@
       }
     },
     {
+      "id": "registry-covers-rules",
+      "lane": "unit",
+      "command": "npx vitest run test/registry-load.test.ts -t 'can never match a file|merge conflict markers'",
+      "covers": [
+        "src/core/checks.ts",
+        "test/registry-load.test.ts"
+      ],
+      "failFirst": {
+        "commit": "45bc37bef5265bf2cb6ceb748535a3d081e34cfd",
+        "at": "2026-12-09T10:48:22.848Z",
+        "break": "edited src/core/checks.ts",
+        "expect": "expected \\[Function\\] to throw an error",
+        "content": "sha256:7064da23e14d215c20a797864d55b337cc47643c48149dba6f1af7a463434a75",
+        "command": "npx vitest run test/registry-load.test.ts -t 'can never match a file|merge conflict markers'"
+      }
+    },
+    {
       "id": "registry-duplicate-ids",
       "lane": "unit",
       "command": "npx vitest run test/registry-load.test.ts -t 'one id'",

@@ -47,7 +47,7 @@ describe.skipIf(!posix)("checks.json", () => {
     const repo = makeRepo({ "a.txt": "x\n" });
     mkdirSync(join(repo, ".verify"));
     symlinkSync("/dev/null", join(repo, ".verify", "checks.json"));
-    expect(() => loadRegistry(repo)).toThrow(/checks\.json links to \/dev\/null, which is not a regular file\. .*git checkout -- \.verify\/checks\.json/);
+    expect(() => loadRegistry(repo)).toThrow(/checks\.json links to \/dev\/null, which is not a regular file\. .*git checkout HEAD -- \.verify\/checks\.json/);
   });
 
   it("that links to /dev/zero stops va checks, drift, and affected at once with that error, and report finishes", () => {
