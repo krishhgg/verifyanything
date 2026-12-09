@@ -66,6 +66,18 @@ describe("a typed declaration of a credential", () => {
     expect(maskSecrets("Received password: r\"c4d1f9a2e7b6\"\nnext")).toBe("Received password: ***\nnext");
   });
 
+  it("masks a value that only starts with a literal or a reference", () => {
+    expect(maskSecrets("password: no escape(abc123secret)")).toBe("password: ***");
+    expect(maskSecrets("token: $PREFIX-abc123secret tail")).toBe("token: ***");
+    expect(maskSecrets("password: none\ntoken: true # set later\n{password: null, user: ada}")).toBe("password: none\ntoken: true # set later\n{password: null, user: ada}");
+  });
+
+  it("masks a shell fragment attached after the quote that closes a string, and reads a doubled quote as part of the string", () => {
+    expect(maskSecrets("export 'DB_PASSWORD=b'abc123secret")).toBe("export 'DB_PASSWORD=***");
+    expect(maskSecrets('field,"password=Some(""Q7abc123SECRET"")",other')).toBe('field,"password=***",other');
+    expect(maskSecrets('curl -H "X-Api-Key: abc123secret" https://api.example.com')).toBe('curl -H "X-Api-Key: ***" https://api.example.com');
+  });
+
   it("still keeps prose and a value a quote closes", () => {
     for (const text of ["Error: invalid token: expired", "failed to refresh token: context deadline exceeded", "Password reset emails are sent. Token: none"]) expect(maskSecrets(text)).toBe(text);
     expect(maskSecrets('{"password":"hunter2","user":"ada"}')).toBe('{"password":"***","user":"ada"}');

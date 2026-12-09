@@ -124,7 +124,7 @@ const SCHEMES = new Set(["bearer", "basic", "token", "digest", "bot", "apikey", 
  * A value that names where a credential comes from, or stands in for one, not the credential: $TOKEN,
  * ${{ secrets.X }}, %PASS%, <token>, ***, Rails' [FILTERED], Terraform's (sensitive value).
  */
-const REFERENCE = /^(?:\$[A-Za-z_][A-Za-z0-9_]*|\$\{[^{}]*\}|\$\([^()]*\)|\$?\{\{[^{}]*\}\}|%[A-Za-z_]+%|<[^<>]*>?|\*+|\[(?:FILTERED|REDACTED|MASKED|HIDDEN)\]|REDACTED|FILTERED|\((?:sensitive|known after apply)\)?)$/;
+const REFERENCE = /^(?:\$[A-Za-z_][A-Za-z0-9_]*|\$\{[^{}]*\}|\$\([^()]*\)|\$?\{\{[^{}]*\}\}|%[A-Za-z_]+%|<[^<>]*>?|\*+|\[(?:FILTERED|REDACTED|MASKED|HIDDEN)\]|REDACTED|FILTERED|\((?:sensitive(?: value)?|known after apply)\)?)$/;
 /** Literals that hold no credential, in JSON, YAML, and code. */
 const LITERAL = /^(?:true|false|null|nil|none|undefined|yes|no|on|off)$/i;
 
@@ -355,9 +355,22 @@ function stringCloseAt(text: string, p: number, q: string, escaped: boolean): nu
     } else if (text[i] === "\\") {
       if (isEol(text[i + 1])) break;
       i++;
-    } else if (text[i] === q) return i;
+    } else if (text[i] === q) {
+      // A doubled quote is a quote inside the string, as CSV, SQL, and YAML write one: "password=Some(""x"")".
+      if (text[i + 1] === q) i++;
+      else return i;
+    }
   }
   return i;
+}
+
+/** Whether a character after a closing quote ends the word: space, the line end, or a closing mark. */
+const closesWord = (c: string | undefined): boolean => isEol(c) || isSpace(c) || ",;)]}>".includes(c!);
+
+/** Whether a reference or a literal at [p, e) is the whole value: only space, a comment, or a closing mark follows it on the line. */
+function wholeValue(text: string, e: number): boolean {
+  AFTER_QUOTED.lastIndex = e;
+  return AFTER_QUOTED.test(text);
 }
 
 /** A quote, a backtick, or a bracket that opens a call or a literal: what a value in code has and a sentence does not. An apostrophe inside a word (don't) is prose. */
@@ -465,7 +478,7 @@ function nameSpans(text: string, spans: Span[]): void {
     if (isEol(c)) continue;
     // A reference (${{ secrets.X }}, (sensitive value), <your token>) runs to its close and names no credential.
     const template = LEADING_REFERENCE.exec(text.slice(p, p + 200));
-    if (template && REFERENCE.test(template[0])) {
+    if (template && REFERENCE.test(template[0]) && wholeValue(text, p + template[0].length)) {
       re.lastIndex = p + template[0].length;
       continue;
     }
@@ -489,9 +502,9 @@ function nameSpans(text: string, spans: Span[]): void {
     // "invalid token: expired" is a sentence. A lone word after name: counts only where it looks like a credential,
     // and only where nothing on the rest of the line looks like code: b'x', new String("x"), Some(x) hold a value.
     if (sep === ":" && !quoted && !structural && (nameWords.length === 1 || phrase) && !declared && !looksLikeCredential(value) && !CODE_AFTER.test(text.slice(p, p + 200).split(/[\r\n]/, 1)[0]!)) continue;
-    // A reference or a literal that is the value ($TOKEN, true, none) names no credential; the rest of the
-    // line is left to the other rules.
-    if (!declared && value && (REFERENCE.test(value) || LITERAL.test(value))) {
+    // A reference or a literal that is the whole value ($TOKEN, true, none) names no credential. One that only
+    // starts the value (no escape(x), $PREFIX-x) does not exempt the rest. In a query string the value ends at &.
+    if (!declared && value && (REFERENCE.test(value) || LITERAL.test(value)) && (list || wholeValue(text, start + value.length))) {
       re.lastIndex = Math.max(start + value.length, p + 1);
       continue;
     }
@@ -502,7 +515,10 @@ function nameSpans(text: string, spans: Span[]): void {
       // closes the string ends the value. Anywhere else the rest of the line goes.
       const open = text[nameStart - 1];
       const inString = !quoted && (open === '"' || open === "'");
-      end = inString ? stringCloseAt(text, start, open!, text[nameStart - 2] === "\\") : restEnd(text, start);
+      const escaped = text[nameStart - 2] === "\\";
+      end = inString ? stringCloseAt(text, start, open!, escaped) : restEnd(text, start);
+      // A fragment attached after the closing quote is the same shell word: 'DB_PASSWORD=b'abc assigns babc.
+      if (inString && !escaped && text[end] === open && !closesWord(text[end + 1])) end = restEnd(text, start);
     }
     addValue(spans, text, start, end);
     re.lastIndex = Math.max(end, p + 1);
