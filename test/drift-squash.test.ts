@@ -118,8 +118,12 @@ describe("drift after a squash merge, for a sync recorded with the covered conte
     git(repo, "commit", "-qam", "cover the readme too");
     expect(driftOf(repo).status).toBe("in-sync");
     collect(repo, lost);
-    // The sync commit is gone, so there is no content to hash the new covers against.
+    // The sync commit is gone. Covers that only narrow are hashed at HEAD, whose files the old hash vouches for.
     upsertCheck(repo, { id: "a", lane: "unit", command: "true", covers: ["src/**"] });
+    expect(loadRegistry(repo).checks[0]!.syncContent).toBeDefined();
+    expect(driftOf(repo).status).toBe("in-sync");
+    // Wider covers name files nothing hashed at the sync, so there is no content to compare them with.
+    upsertCheck(repo, { id: "a", lane: "unit", command: "true", covers: ["src/**", "README.md"] });
     expect(loadRegistry(repo).checks[0]!.syncContent).toBeUndefined();
     expect(driftOf(repo).status).toBe("unknown");
   });

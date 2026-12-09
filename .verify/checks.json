@@ -965,6 +965,26 @@
       "syncContent": "sha256:68cef41b25aa4646ac2e82333462bece8c84bce43dadce38b83e80898c83c400"
     },
     {
+      "id": "covers-squash",
+      "lane": "unit",
+      "command": "npx vitest run test/covers-squash.test.ts",
+      "covers": [
+        "src/core/checks.ts",
+        "test/covers-squash.test.ts"
+      ],
+      "proves": "After a squash merge drops the sync and proof commits, registering a check again with the same covers in another order keeps its sync and proof, covers that only narrow keep both on the current code when the covered files are unchanged, and va checks add warns when new covers drop the sync or leave the proof on older code.",
+      "expect": "AssertionError",
+      "syncCommit": "e07b44f46bf373974ca81078e653a46fc04954f3",
+      "syncContent": "sha256:8fb6d56d77717371d4b8c29a648b5723210452f5b9f96e92e28d13ae94644a96",
+      "failFirst": {
+        "commit": "e07b44f46bf373974ca81078e653a46fc04954f3",
+        "at": "2026-12-09T03:25:34.286Z",
+        "break": "edited src/core/checks.ts",
+        "expect": "AssertionError",
+        "content": "sha256:8fb6d56d77717371d4b8c29a648b5723210452f5b9f96e92e28d13ae94644a96"
+      }
+    },
+    {
       "id": "determinism-times-limit",
       "lane": "unit",
       "command": "npx vitest run test/proof.test.ts test/mcp-cli.test.ts -t 'times past 1000|caps check_determinism'",
