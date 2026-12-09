@@ -575,6 +575,12 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
     }
     // git add records 100755 only when the owner may execute the file; a group or other bit alone gives 100644.
     const mode = diskModes ? (stat.mode & 0o100 ? "100755" : "100644") : (byPath.get(path)?.mode ?? "100644");
+    if (!stat.isFile()) {
+      // A FIFO, socket, or device in place of a tracked file. git hash-object would open it, and a FIFO
+      // blocks until something writes to it, so va would hang with it. git cannot add one either.
+      byPath.set(path, { path, mode, id: UNREADABLE });
+      continue;
+    }
     files.push({ path, mode });
   }
   for (let i = 0; i < files.length; i += 200) {

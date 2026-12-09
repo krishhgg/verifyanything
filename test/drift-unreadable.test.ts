@@ -3,7 +3,7 @@
 // hashes the covered files on disk to tell whether a proof ran on the current code, and one unreadable
 // file used to throw out of that, so va drift, va checks, and the record step of va can-fail exited 1.
 import { spawnSync } from "node:child_process";
-import { chmodSync } from "node:fs";
+import { chmodSync, closeSync, constants, openSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { loadRegistry, verificationDrift } from "../src/core/checks.js";
@@ -62,5 +62,35 @@ describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)("an un
     expect(after.content).toMatch(/^sha256:/);
     // The proof ran with the file there, so it is about the code on disk now.
     expect(verificationDrift(repo).checks[0]!.failFirstOn).toBe("current-code");
+  });
+});
+
+// A FIFO in place of a tracked covered file. git status lists it at once, but git hash-object opens it and
+// waits for a writer, so va drift and va checks hung until killed, and the MCP server with them.
+describe.skipIf(process.platform === "win32")("a FIFO in place of a covered file under a proven check", () => {
+  it("leaves va drift and va checks finishing, and names the file", () => {
+    const repo = makeRepo({ "src/a.ts": "ok\n", "src/b.txt": "y\n" });
+    expect(va(repo, "checks", "add", "unit", "--lane", "unit", "--covers", "src/**", "--sync", "--", "grep", "-qx", "ok", "src/a.ts").code).toBe(0);
+    expect(va(repo, "can-fail", "--check", "unit", "--edit", "src/a.ts", "--find", "ok", "--replace", "bad").code).toBe(0);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "register unit");
+    const fifo = join(repo, "src", "b.txt");
+    rmSync(fifo);
+    expect(spawnSync("mkfifo", [fifo]).status).toBe(0);
+    try {
+      for (const cmd of ["drift", "checks"]) {
+        const r = spawnSync(process.execPath, [CLI, cmd], { cwd: repo, encoding: "utf8", timeout: 20_000, env: { ...process.env, NO_COLOR: "1" } });
+        expect(r.signal, `va ${cmd} did not finish`).toBeNull();
+        expect(r.status, r.stderr).toBe(0);
+        if (cmd === "drift") expect(r.stdout).toContain("Git could not read src/b.txt");
+      }
+    } finally {
+      // A writer that opens the FIFO lets a git still waiting on it go.
+      try {
+        closeSync(openSync(fifo, constants.O_WRONLY | constants.O_NONBLOCK));
+      } catch {
+        // No reader is waiting.
+      }
+    }
   });
 });
