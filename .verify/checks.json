@@ -2050,6 +2050,66 @@
       }
     },
     {
+      "id": "fresh-covers-then",
+      "lane": "unit",
+      "command": "npx vitest run test/report-fresh.test.ts -t 'after the covers drop it'",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/freshness.ts",
+        "test/report-fresh.test.ts"
+      ],
+      "proves": "narrowing a check's covers after it ran does not drop a run output or a note they named from its result, so the result stays stale",
+      "expect": "to be 'Uncommitted files changed",
+      "failFirst": {
+        "commit": "742014ec5e02f9aed8f7acc0be33e599cc3da638",
+        "at": "2026-12-09T14:18:20.615Z",
+        "break": "results are judged by the covers the check has now only",
+        "expect": "to be 'Uncommitted files changed",
+        "content": "sha256:08e0a37295dbbffa9fd41b0c21f359447ea9cd7c88c4f983bde8b757c6746384",
+        "command": "npx vitest run test/report-fresh.test.ts -t 'after the covers drop it'"
+      }
+    },
+    {
+      "id": "fresh-old-fingerprint",
+      "lane": "unit",
+      "command": "npx vitest run test/report-fresh.test.ts -t 'before fingerprint sums'",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/freshness.ts",
+        "test/report-fresh.test.ts"
+      ],
+      "proves": "a result recorded by a va that wrote sha256 fingerprints stays current on the same files after the upgrade, and goes stale when a file changes",
+      "expect": "to have a length of 1 but got 2",
+      "failFirst": {
+        "commit": "adefb29710c9672101bd4a67beeeef1e4b4841e5",
+        "at": "2026-12-09T13:21:40.599Z",
+        "break": "a result with a sha256 fingerprint is compared with the sum",
+        "expect": "to have a length of 1 but got 2",
+        "content": "sha256:379b0af80e580b2edea24d7563dbbf6c87aad649bd04452e2d1d2666d5592f40",
+        "command": "npx vitest run test/report-fresh.test.ts -t 'before fingerprint sums'"
+      }
+    },
+    {
+      "id": "fresh-output-covers",
+      "lane": "unit",
+      "command": "npx vitest run test/report-fresh.test.ts -t 'covers name, even when|named __proto__'",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/freshness.ts",
+        "test/report-fresh.test.ts"
+      ],
+      "proves": "an untracked file the covers name counts even when it changed while the check ran, and an untracked file named __proto__ counts",
+      "expect": "expected undefined to be 'Uncommitted files changed",
+      "failFirst": {
+        "commit": "e69d413bcd236e68137440c9b44c41721dcf40d9",
+        "at": "2026-12-09T13:13:54.481Z",
+        "break": "untracked outputs are left out even when the covers name them, and a file named __proto__ is dropped",
+        "expect": "expected undefined to be 'Uncommitted files changed",
+        "content": "sha256:fc39d9468d734abaf73cab78bca0936bee740fe45d3216a2aec4d9560ecb4783",
+        "command": "npx vitest run test/report-fresh.test.ts -t 'covers name, even when|named __proto__'"
+      }
+    },
+    {
       "id": "fresh-skill-scripts",
       "lane": "unit",
       "command": "npx vitest run test/report-fresh.test.ts -t 'script under a skills folder'",
@@ -2067,6 +2127,26 @@
         "expect": "expected undefined to be 'Uncommitted files changed",
         "content": "sha256:56df8fbc6a6e2e69fe91c5a03f693a82873e1017fc8d83e9166bc5d94f21e5e3",
         "command": "npx vitest run test/report-fresh.test.ts -t 'script under a skills folder'"
+      }
+    },
+    {
+      "id": "fresh-untracked-output",
+      "lane": "unit",
+      "command": "npx vitest run test/report-fresh.test.ts -t 'untracked file that git does not ignore'",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/freshness.ts",
+        "test/report-fresh.test.ts"
+      ],
+      "proves": "a check that writes an untracked file on every run counts as current after it runs, and so do other results in the run, while an untracked file no command wrote still makes results stale and an output counts once added to git",
+      "expect": "to have a length of 1 but got",
+      "failFirst": {
+        "commit": "39f04b209c1dc6488b2c57816620e60d0e1d4a30",
+        "at": "2026-12-09T12:43:30.806Z",
+        "break": "results are judged on every untracked file, outputs included",
+        "expect": "to have a length of 1 but got",
+        "content": "sha256:9efc9e7056560ed63916c8737819b1541b9a8fa1b07164de465956d2d4f9d4aa",
+        "command": "npx vitest run test/report-fresh.test.ts -t 'untracked file that git does not ignore'"
       }
     },
     {
