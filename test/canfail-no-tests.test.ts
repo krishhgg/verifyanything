@@ -22,6 +22,7 @@ describe("ranNoTests", () => {
     ["pytest -k", "=========================== 3 deselected in 0.01s ===========================\n", "=========================== 3 deselected in 0.01s ==========================="],
     ["go test, no test files", "?   \texample.com/f\t[no test files]\n", "?   \texample.com/f\t[no test files]"],
     ["go test -run", "testing: warning: no tests to run\nPASS\nok  \texample.com/f\t0.002s [no tests to run]\n", "ok  \texample.com/f\t0.002s [no tests to run]"],
+    ["go test -cover -run", "ok  \texample.com/review\t0.002s\tcoverage: 0.0% of statements [no tests to run]\n", "ok  \texample.com/review\t0.002s\tcoverage: 0.0% of statements [no tests to run]"],
     ["cargo test", "\nrunning 0 tests\n\ntest result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s\n", "running 0 tests"],
     ["mocha", "\n  0 passing (2ms)\n\n", "0 passing (2ms)"],
     ["node --test", "ℹ tests 0\nℹ suites 0\nℹ pass 0\n", "ℹ tests 0"],
@@ -35,6 +36,7 @@ describe("ranNoTests", () => {
     ["pytest", "================= 1 passed, 2 deselected in 0.01s =================\n"],
     ["cargo with doc tests", "running 3 tests\ntest result: ok. 3 passed\n\n   Doc-tests f\n\nrunning 0 tests\n"],
     ["go test over packages", "ok  \texample.com/f\t0.002s\n?   \texample.com/g\t[no test files]\n"],
+    ["go test -cover", "ok  \texample.com/f\t0.002s\tcoverage: 80.0% of statements\n"],
     ["mocha", "  2 passing (3ms)\n"],
     ["a failure", "AssertionError: expected 1 to be 2\n"],
   ])("finds none when %s ran tests", (_runner, output) => {

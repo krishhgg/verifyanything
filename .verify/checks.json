@@ -487,11 +487,11 @@
       ],
       "expect": "AssertionError: expected",
       "failFirst": {
-        "commit": "3a1c9cfa105d226fe49b61bac37a23368a398189",
-        "at": "2026-12-09T08:30:23.430Z",
-        "break": "can-fail stops looking for runs that ran no tests",
+        "commit": "87d900c7deb20613f118b23fb4c485d15e17beaa",
+        "at": "2026-12-09T09:28:54.201Z",
+        "break": "a go coverage summary hides the no-tests marker",
         "expect": "AssertionError: expected",
-        "content": "sha256:daac6951c94596f15a0f52f44b94b7a757e603fe3b2267fe154c2d79c6487881",
+        "content": "sha256:ef19c0a66ece6425afc2985cca9a3d43ec62c8c0620ef2c506a3a4769863f1df",
         "command": "npx vitest run test/canfail-no-tests.test.ts"
       }
     },

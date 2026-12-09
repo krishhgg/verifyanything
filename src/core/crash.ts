@@ -82,7 +82,7 @@ const RAN_NONE = [
 const RAN_SOME = [
   /^Tests:?\s+.*\b[1-9]\d* (?:passed|failed)\b/,
   /^=*\s*.*\b[1-9]\d* (?:passed|failed|errors?|xfailed|xpassed)\b.* in [\d.]+s\s*=*$/,
-  /^(?:ok|FAIL)\s+\S+\s+(?:[\d.]+s|\(cached\))(?:\s+coverage: .*)?$/,
+  /^(?:ok|FAIL)\s+\S+\s+(?:[\d.]+s|\(cached\))(?:\s+coverage: [^[]*)?$/,
   /^--- (?:PASS|FAIL)\b/,
   /^running [1-9]\d* tests?$/,
   /^[1-9]\d* (?:passing|failing)\b/,
