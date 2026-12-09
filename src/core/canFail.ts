@@ -798,8 +798,9 @@ function restoreSnapshots(repo: string, id: string, snapshots: Snapshot[], phase
         continue;
       }
       // A file that holds the break with another mode than the break wrote was chmodded meanwhile, by someone
-      // or a git switch that flipped only its executable bit: the original bytes go back with that mode.
-      const modeNow = holdsBreak ? fileMode(abs) : undefined;
+      // or a git switch that flipped only its executable bit: the original bytes go back with that mode,
+      // unless the person asked for the original, mode and all.
+      const modeNow = holdsBreak && resolve !== "original" ? fileMode(abs) : undefined;
       writeWhole(abs, bytes, id, modeNow !== undefined && modeNow !== (s.brokenMode ?? s.mode) ? modeNow : s.mode);
       if (hashOf(abs) !== s.sha256) errors.push(`${s.path} did not restore byte for byte`);
       else outcome = "restored";

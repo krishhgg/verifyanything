@@ -3,7 +3,8 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { chmodSync, existsSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { checkCanFail } from "../src/core/canFail.js";
+import { spawnSync } from "node:child_process";
+import { checkCanFail, recoverInterruptedBreak } from "../src/core/canFail.js";
 import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -106,6 +107,27 @@ describe("can-fail with a file edited mid-run", () => {
     expect(res.entry.restored).toBe(true);
     expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("original\n");
     expect(statSync(join(repo, "a.txt")).mode & 0o777).toBe(0o755);
+  });
+
+  // After a killed run, recovery keeps a newer mode, unless the person asks for the original: then the mode goes back too.
+  it.skipIf(process.platform === "win32").each([
+    ["keeps the newer mode", undefined, 0o755],
+    ["puts the original mode back with --original", "original" as const, 0o644],
+  ])("after a killed run and a chmod, recovery %s", (_what, resolve, mode) => {
+    const repo = makeRepo({ "a.txt": "original\n" });
+    chmodSync(join(repo, "a.txt"), 0o644);
+    const cli = join(import.meta.dirname, "..", "dist", "cli.js");
+    const killed = spawnSync(process.execPath, [cli, "can-fail", "--edit", "a.txt", "--find", "original", "--replace", "BROKEN", "--", "node", "-e", "process.exit(1)"], {
+      cwd: repo,
+      env: { ...process.env, VA_FAULT: "broken-pass" },
+    });
+    expect(killed.signal).toBe("SIGKILL");
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("BROKEN\n");
+    chmodSync(join(repo, "a.txt"), 0o755);
+    const r = recoverInterruptedBreak(repo, resolve ? { resolve } : {});
+    expect(r.problems).toEqual([]);
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("original\n");
+    expect(statSync(join(repo, "a.txt")).mode & 0o777).toBe(mode);
   });
 
   // git switch to the ref an --against break puts back, or git stash, makes a file hold the break's own bytes
