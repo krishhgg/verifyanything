@@ -1936,6 +1936,42 @@
       }
     },
     {
+      "id": "mcp-empty-choice",
+      "lane": "unit",
+      "command": "npx vitest run test/mcp-args.test.ts -t 'empty detail or resolve'",
+      "covers": [
+        "src/mcp/server.ts",
+        "test/mcp-args.test.ts"
+      ],
+      "proves": "survey_repo's detail and restore_interrupted_break's resolve take \"\" as left out instead of failing validation, so the recovery tool works from a client that fills left-out strings",
+      "expect": "Input validation error",
+      "failFirst": {
+        "commit": "c240af8bc52f5021483e68efbd052e645949be79",
+        "at": "2026-12-06T11:34:24.044Z",
+        "break": "optional choices validate \"\" as a value, as main's z.enum did",
+        "expect": "Input validation error",
+        "content": "sha256:0891e8b98c4b47935eecd20b7fb8c44a113fd0f1aaf49b29b164cfdff012d1e6"
+      }
+    },
+    {
+      "id": "mcp-empty-update",
+      "lane": "unit",
+      "command": "npx vitest run test/mcp-args.test.ts -t 'register_check keeps'",
+      "covers": [
+        "src/mcp/server.ts",
+        "test/mcp-args.test.ts"
+      ],
+      "proves": "register_check reads an empty description, proves, skill, or syncCommit as left out, so an update from a client that sends \"\" keeps the stored values and the skill stays tied to its check",
+      "expect": "to match object",
+      "failFirst": {
+        "commit": "c240af8bc52f5021483e68efbd052e645949be79",
+        "at": "2026-12-06T11:34:15.423Z",
+        "break": "register_check passes empty strings to upsertCheck as given, as main did",
+        "expect": "to match object",
+        "content": "sha256:0891e8b98c4b47935eecd20b7fb8c44a113fd0f1aaf49b29b164cfdff012d1e6"
+      }
+    },
+    {
       "id": "mcp-error-cap",
       "lane": "unit",
       "command": "npx vitest run test/mcp-result-size.test.ts -t 'keep an error under the limit'",
@@ -1951,6 +1987,25 @@
         "break": "tool errors go out uncapped, as on main",
         "expect": "to be less than or equal to 40000",
         "content": "sha256:aa874f87a352e502659dc97e9cf3ec0a63b11c2ef5f49ee311d738bbbd160c08"
+      }
+    },
+    {
+      "id": "mcp-plan-summary",
+      "lane": "unit",
+      "command": "npx vitest run test/mcp-result-size.test.ts -t 'keep plan_verification short'",
+      "covers": [
+        "src/mcp/server.ts",
+        "src/core/plan.ts",
+        "test/mcp-result-size.test.ts"
+      ],
+      "proves": "plan_verification returns each lane's verdict, why, and first tool plus the rules section in under 4,000 characters, and the whole plan with steps only for detail: full",
+      "expect": "to be less than 4000",
+      "failFirst": {
+        "commit": "c240af8bc52f5021483e68efbd052e645949be79",
+        "at": "2026-12-06T11:34:31.027Z",
+        "break": "plan_verification returns the whole plan every time, as main did",
+        "expect": "to be less than 4000",
+        "content": "sha256:fecfbf6c6c617f0560d6728fdca1f0a717e712bd82abb88e38f87770109ffba6"
       }
     },
     {

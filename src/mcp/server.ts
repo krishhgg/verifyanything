@@ -3,7 +3,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { isAbsolute, join } from "node:path";
 import { z } from "zod";
 import { surveyRepo } from "../core/survey.js";
-import { planVerification, writePlan } from "../core/plan.js";
+import { planVerification, writePlan, type VerificationPlan } from "../core/plan.js";
 import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
 import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "../core/determinism.js";
@@ -57,6 +57,14 @@ const PASS_REPO = "Pass the repository's absolute path as repo.";
  */
 function given(value: string | undefined): string | undefined {
   return value?.trim() ? value : undefined;
+}
+
+/**
+ * An optional choice from `values`. As for an optional string, "" or blank text means left out. It is
+ * read before validation, which would otherwise refuse "" before the tool runs.
+ */
+function optionalChoice<const T extends readonly [string, ...string[]]>(values: T) {
+  return z.preprocess((v) => (typeof v === "string" && !v.trim() ? undefined : v), z.enum(values).optional());
 }
 
 /**
@@ -197,6 +205,30 @@ export function compactSurvey(s: Survey): unknown {
   };
 }
 
+/**
+ * The plan in short, as va plan prints it: each lane's verdict, why, and first tool, the draft rules
+ * section, and where the rest is. The whole plan is about 16,000 characters of JSON, which every later
+ * call would send again.
+ */
+export function compactPlan(plan: VerificationPlan, written?: string): unknown {
+  return {
+    name: plan.name,
+    summary: plan.summary,
+    lanes: plan.lanes.map((l) => ({
+      lane: l.lane,
+      verdict: l.verdict,
+      title: l.title,
+      ...(l.verdict === "skip" ? {} : { why: l.why }),
+      ...(l.verdict !== "skip" && l.tools[0] ? { tool: l.tools[0].setup ? `${l.tools[0].name} (${l.tools[0].setup})` : l.tools[0].name } : {}),
+    })),
+    rulesSection: plan.rulesSection,
+    unknowns: plan.unknowns,
+    next: written
+      ? `Each lane's steps, evidence, tools, and done-when bar are in ${written}. Read a lane there when you start it.`
+      : 'Call again with write: true to save each lane\'s steps, evidence, tools, and done-when bar to .verify/PLAN.md, or with detail: "full" to get them here.',
+  };
+}
+
 const repoArg = z.string().optional().describe("Absolute path to the repository. Without it, the server's working folder is used when that folder is inside a git repository.");
 
 /** The bundled on-screen check, for a prompt to name to an agent that may not have the skill installed. */
@@ -215,7 +247,7 @@ export function createServer(): McpServer {
       title: "Survey a repository",
       description:
         "Read a repository and report what a user touches (web UI, game, API, CLI, desktop, mobile, library), how it runs, what tests and verification already exist, agent rule files, CI commands, and hotspots: files with concurrency/retry/state/money logic (formal candidates), randomness or clock reads (determinism candidates), and pure logic (property-test candidates). Every claim carries the file that backs it; inferred claims are marked.",
-      inputSchema: { repo: repoArg, detail: z.enum(["summary", "full"]).optional().describe("full returns every signal and command") },
+      inputSchema: { repo: repoArg, detail: optionalChoice(["summary", "full"]).describe("full returns every signal and command") },
       annotations: { readOnlyHint: true },
     },
     async ({ repo, detail }) => {
@@ -233,15 +265,15 @@ export function createServer(): McpServer {
     {
       title: "Plan verification lanes",
       description:
-        "Turn a survey into a verification plan: for each lane (rules, e2e, unit, determinism, property, reference, formal, scenario, release) a verdict (present, recommended, optional, skip), why, the files behind it, tool choices, steps, and the done-when bar. Also returns a draft AGENTS.md Verification section. With write: true, saves .verify/PLAN.md and .verify/plan.json in the repo.",
-      inputSchema: { repo: repoArg, write: z.boolean().optional() },
+        "Turn a survey into a verification plan: for each lane (rules, e2e, unit, determinism, property, reference, formal, scenario, release) a verdict (present, recommended, optional, skip), why, and the first tool, plus a draft AGENTS.md Verification section. With write: true, saves the full plan, with each lane's files, tool choices, steps, and done-when bar, to .verify/PLAN.md and .verify/plan.json in the repo. detail: full returns the full plan here, about 16,000 characters.",
+      inputSchema: { repo: repoArg, write: z.boolean().optional(), detail: optionalChoice(["summary", "full"]).describe("full returns every lane's evidence, tools, steps, and done-when bar") },
     },
-    async ({ repo, write }) => {
+    async ({ repo, write, detail }) => {
       try {
         const root = repoOf(repo);
         const plan = planVerification(surveyRepo(root));
-        if (write) writePlan(root, plan);
-        return json(plan);
+        const written = write ? writePlan(root, plan) : undefined;
+        return json(detail === "full" ? plan : compactPlan(plan, written));
       } catch (e) {
         return fail(e);
       }
@@ -288,8 +320,9 @@ export function createServer(): McpServer {
     },
     async (args) => {
       try {
-        const { repo, ...input } = args;
-        return json(upsertCheck(repoOf(repo), input));
+        const { repo, description, proves, skill, syncCommit, ...input } = args;
+        // Empty here means left out, so an update keeps the stored value. expect and reproduces keep "", which clears them.
+        return json(upsertCheck(repoOf(repo), { ...input, description: given(description), proves: given(proves), skill: given(skill), syncCommit: given(syncCommit) }));
       } catch (e) {
         return fail(e);
       }
@@ -446,7 +479,7 @@ export function createServer(): McpServer {
         "If a check_can_fail run was killed mid-break, or could not put a file back, restore the files it changed from its backups. A file that changed while the break was on disk is left as it is and listed in unresolved; checks refuse until you settle it. Ask the person, then call again with resolve: original (put the backup back over it) or keep (keep it as it is now). retry: true means a restore failed; fix the cause and call again. When an error says va cannot see the process behind a lock file or check-run record (another machine, or a container with its own hostname), ask the person whether that process is gone, and only then pass that file as forceStale.",
       inputSchema: {
         repo: repoArg,
-        resolve: z.enum(["original", "keep"]).optional().describe("only for files in unresolved, and only after the person chose"),
+        resolve: optionalChoice(["original", "keep"]).describe("only for files in unresolved, and only after the person chose"),
         forceStale: z.string().optional().describe("a lock file or check-run record an error named, such as .verify/can-fail.lock/3.json; only after the person confirms its process is gone"),
       },
     },
