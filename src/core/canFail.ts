@@ -1958,6 +1958,33 @@ export interface CanFailResult {
 }
 
 /**
+ * Why no proof was recorded when covered files changed during the unbroken run. A file git does not track
+ * is most likely the check's own output, such as a test report, and it changes on every run, so rerunning
+ * never helps: say so, and how to get it out of the covers. The rest changed under someone else's hand.
+ */
+function changedWhileClean(repo: string, changed: string[]): string {
+  let untracked: Set<string>;
+  try {
+    untracked = new Set(untrackedFiles(repo));
+  } catch {
+    untracked = new Set();
+  }
+  const written = changed.filter((f) => untracked.has(f));
+  const edited = changed.filter((f) => !untracked.has(f));
+  const list = (files: string[]) => files.slice(0, 10).join(", ") + (files.length > 10 ? `, and ${files.length - 10} more` : "");
+  const notes: string[] = [];
+  if (written.length) {
+    const it = written.length === 1 ? "it" : "them";
+    notes.push(
+      `${list(written)} changed while the unbroken run ran, and git does not track ${it}, so the check most likely writes ${it} itself. ` +
+        `No proof can be recorded while ${it} ${written.length === 1 ? "is" : "are"} under the covers: add ${it} to .gitignore, or narrow the covers to leave ${it} out, then rerun can-fail.`,
+    );
+  }
+  if (edited.length) notes.push(`${list(edited)} changed while the unbroken run ran, so no proof is recorded. Rerun can-fail once nothing else is editing the covered files.`);
+  return notes.join(" ");
+}
+
+/**
  * `onWait` gets a line while the run waits for check runs to finish. `onStop` gets what a signal during the
  * broken pass did, once the files are put back and before the process exits: the run never returns then.
  */
@@ -2435,7 +2462,7 @@ async function breakAndRun(
   const moved = movedNote(entry.startedIn, wrote.runId);
   if (moved) explanation += ` ${moved}`;
   if (recorded === false) explanation += " The check's command or expect changed, it was switched between a repro check and a regular one, or it was removed, while this ran, so the proof was not recorded. Rerun can-fail on the check as it is now.";
-  if (proven && changedInClean.length) explanation += ` ${changedInClean.slice(0, 10).join(", ")} changed while the unbroken run ran, so no proof is recorded. Rerun can-fail once nothing else is editing the covered files.`;
+  if (proven && changedInClean.length) explanation += ` ${changedWhileClean(repo, changedInClean)}`;
   if (changedLater.length) explanation += ` Covered files changed while this ran (${changedLater.slice(0, 10).join(", ")}). The proof is recorded for the code as it was when the run started, so drift shows it as older code.`;
   if (untracked.length) explanation += ` ${untouched(untracked)}`;
   if (submodules.length) explanation += ` Left as it is: ${submodules.join(", ")} (a submodule${submodules.length === 1 ? "" : "s"}). can-fail does not move submodules.`;
