@@ -86,3 +86,17 @@ describe("a broken file in the current run", () => {
     expect(existsSync(join(dir, file!))).toBe(true);
   });
 });
+
+// A va same comparison can keep 1,000 runs of several commands in one entry, past any small cap. Run files
+// are read only as regular files, which always end, so the cap is the largest text JSON.parse can take.
+describe("a large entry va wrote", () => {
+  it("is read back, not refused for its size", () => {
+    const repo = makeRepo({ "a.txt": "a\n" });
+    recordNote(repo, "note", "big");
+    const run = currentRun(repo);
+    const dir = join(run.dir, "entries");
+    const file = join(dir, readdirSync(dir).find((f) => f.endsWith(".json"))!);
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file, "utf8")), padding: "x".repeat(17 * 1024 * 1024) }));
+    expect(readEntries(run)).toHaveLength(1);
+  });
+});

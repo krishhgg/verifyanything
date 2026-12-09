@@ -6,7 +6,7 @@ import {
   type ExecFileSyncOptionsWithBufferEncoding,
   type ExecFileSyncOptionsWithStringEncoding,
 } from "node:child_process";
-import { accessSync, constants, existsSync, mkdtempSync, realpathSync, rmSync, statSync } from "node:fs";
+import { accessSync, constants, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { isAbsolute, join, posix, win32 } from "node:path";
 
@@ -542,6 +542,43 @@ export function repoFolder(dir: string): string {
   for (let d = from; ; d = p.dirname(d)) {
     if (existsSync(p.join(d, ".git"))) return d;
     if (p.dirname(d) === d) return from;
+  }
+}
+
+/**
+ * Whether the process runs. A zombie does not: it was killed or exited, and its parent has not reaped it, as
+ * under a container's pid 1 that is not an init, or a shell that exec'd another program. It still answers
+ * kill(pid, 0) and keeps its start time, and kill -9 cannot remove it, so counting it as running would hold
+ * a lock until its parent exits. Off Linux va asks ps, never one from inside the repo `dir` belongs to.
+ */
+export function pidAlive(dir: string, pid: number): boolean {
+  try {
+    process.kill(pid, 0);
+  } catch (e) {
+    // EPERM: the process exists but belongs to another user.
+    if ((e as NodeJS.ErrnoException).code !== "EPERM") return false;
+  }
+  return !isZombie(dir, pid);
+}
+
+/** Whether the process is a zombie (state Z) or dead (X). False when va cannot tell. */
+function isZombie(dir: string, pid: number): boolean {
+  if (process.platform === "linux") {
+    try {
+      const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+      // The state is field 3, right after the name in parentheses, which can hold spaces.
+      return /^[ZX]/.test(stat.slice(stat.lastIndexOf(")") + 2));
+    } catch {
+      return false;
+    }
+  }
+  if (process.platform === "win32") return false;
+  const ps = programFile("ps", [repoFolder(dir)]);
+  if (!ps) return false;
+  try {
+    return /^[ZX]/.test(execFileSync(ps, ["-o", "stat=", "-p", String(pid)], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: { ...process.env, LC_ALL: "C" } }).trim());
+  } catch {
+    return false;
   }
 }
 
