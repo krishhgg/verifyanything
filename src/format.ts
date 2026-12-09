@@ -289,7 +289,8 @@ export function formatDoctor(report: DoctorReport): string {
       );
   }
   const missingAgents = r.clients.filter((c) => c.detected && (c.registration !== "ours" || c.commandMissing || c.throughNpx));
-  if (missingAgents.length) out.push("", `Connect your agents with: ${bold("npx verifyanything setup")}`);
+  // Doctor runs in a repo, where npx reads the repo's .npmrc, so the line names the home folder.
+  if (missingAgents.length) out.push("", `Connect your agents: run ${bold("npx verifyanything@latest setup")} from your home folder.`);
   return out.join("\n");
 }
 

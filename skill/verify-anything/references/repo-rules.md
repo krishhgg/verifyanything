@@ -14,7 +14,7 @@ Codex, Cursor, and most agents read `AGENTS.md`. Claude Code reads `CLAUDE.md`; 
 Every PR carries proof that the change works. A PR without evidence is not ready to merge.
 
 - Run everything: `./verify.sh`. It runs every check in `.verify/checks.json`, exits non-zero when any fails, and needs only the project's own tools. Keep it green: a check that finds a real bug becomes a repro check (`va checks add <id> --reproduces "<bug>"`) that `verify.sh` runs through its `repro` wrapper, not a red line.
-- Run only what a change touches: `va affected --run`. It needs `va` (`npm install --global verifyanything`). Without it, run `./verify.sh`.
+- Run only what a change touches: `va affected --run`. It needs `va`: install it from your home folder with `npm install --global verifyanything`. Without `va`, run `./verify.sh`.
 - Tests: `npm test`
 - Drive the app: follow `.agents/skills/verify-smash/SKILL.md` and attach screenshots or GIFs to the PR.
 - The simulation stays deterministic: no `Math.random`, no wall clock, no browser `Math.sin` in `src/sim/`. Randomness comes from the seeded RNG and time from the tick counter.

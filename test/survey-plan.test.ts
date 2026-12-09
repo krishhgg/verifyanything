@@ -229,6 +229,51 @@ describe("plan", () => {
   });
 });
 
+// npx and npm init run in a repo read its .npmrc, which can choose the code that runs. The skill installs
+// tools in their own folder from the public registry with scripts off, and the plan says the same.
+describe("the plan's tool setups", () => {
+  it("name no npx or npm init command for a web app, a mobile app, or an MCP server", () => {
+    const repos = {
+      web: { "package.json": JSON.stringify({ name: "crud", dependencies: { next: "15", "react-dom": "19" }, scripts: { dev: "next dev" } }), "app/page.tsx": "export default function Page() { return <button>Buy</button> }\n" },
+      mobile: { "package.json": JSON.stringify({ name: "phone", dependencies: { expo: "52", "react-native": "0.76" }, scripts: { start: "expo start" } }), "App.tsx": "export default function App() { return null }\n" },
+      mcp: { "package.json": JSON.stringify({ name: "tools", bin: { tools: "server.js" }, dependencies: { "@modelcontextprotocol/sdk": "1" } }), "server.js": "import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';\nnew McpServer({ name: 't', version: '1' });\n" },
+    };
+    const surfaces: string[] = [];
+    for (const files of Object.values(repos)) {
+      const plan = planVerification(surveyRepo(makeRepo(files)));
+      surfaces.push(plan.primarySurface ?? "none");
+      const text = plan.lanes.flatMap((l) => [...l.steps, ...l.tools.flatMap((t) => [t.why, t.setup ?? ""])]).join("\n");
+      expect(text, plan.primarySurface).not.toMatch(/\bnpx\b|\bnpm init\b/);
+    }
+    expect(surfaces).toEqual(["web-ui", "mobile", "mcp"]);
+    const web = planVerification(surveyRepo(makeRepo(repos.web)));
+    expect(web.lanes.find((l) => l.lane === "e2e")!.tools.find((t) => t.name === "Playwright")!.setup).toBe(
+      "npm install --prefix tests/e2e --registry=https://registry.npmjs.org/ --ignore-scripts playwright, then node tests/e2e/node_modules/playwright/cli.js install chromium",
+    );
+  });
+});
+
+// The skill puts ./verify.sh first in AGENTS.md, since it needs no va, and a line that runs va says how
+// to install it. The draft does the same.
+describe("the plan's draft AGENTS.md section", () => {
+  const repo = (extra: Record<string, string> = {}) => makeRepo({ "package.json": JSON.stringify({ name: "x", version: "1.0.0", scripts: { test: "node --test" } }), ...extra });
+
+  it("starts with ./verify.sh when the repo has one", () => {
+    const plan = planVerification(surveyRepo(repo({ "verify.sh": "#!/usr/bin/env bash\nset -euo pipefail\nnpm test\n" })));
+    const bullets = plan.rulesSection.split("\n").filter((l) => l.startsWith("- "));
+    expect(bullets[0]).toBe("- Run everything: `./verify.sh`.");
+    expect(bullets[1]).toMatch(/^- Run only what a change touches: `va affected --run`/);
+    expect(bullets[1]).toMatch(/It needs `va`: install it from your home folder with `npm install --global verifyanything`\. Without `va`, run `\.\/verify\.sh`\.$/);
+  });
+
+  it("says how to install va when there is no verify.sh", () => {
+    const plan = planVerification(surveyRepo(repo()));
+    const bullets = plan.rulesSection.split("\n").filter((l) => l.startsWith("- "));
+    expect(bullets[0]).toMatch(/^- Run the checks: `va affected --run`.*It needs `va`: install it from your home folder with `npm install --global verifyanything`\.$/);
+    expect(plan.rulesSection).not.toContain("verify.sh");
+  });
+});
+
 describe("the unit lane's register step", () => {
   const unitStep = (files: Record<string, string>): string => planVerification(surveyRepo(makeRepo(files))).lanes.find((l) => l.lane === "unit")!.steps[0]!;
   /** The `va checks add` command in the step, wherever it sits. */
