@@ -473,6 +473,24 @@
       }
     },
     {
+      "id": "can-fail-repro-fixed",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-repro.test.ts -t 'looks fixed, and how|base fails for another reason'",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-repro.test.ts"
+      ],
+      "proves": "can-fail --against on a repro check that passes on this code says the bug looks fixed and how to clear reproduces only when the base fails the way the bug does, instead of calling the fix backwards",
+      "expect": "AssertionError|expected",
+      "failFirst": {
+        "commit": "9b76783402030c7b3256afb95c0e0fb81ca8fd37",
+        "at": "2026-12-06T12:30:40.917Z",
+        "break": "product code put back to origin/main (1 file), tests kept as they are now",
+        "expect": "expected 'inverted' to be 'does-not-reproduce'",
+        "content": "sha256:42faf1eb7e6ffab9680c874ced6cc2cb8b8db408bdc7515044b539523ee09957"
+      }
+    },
+    {
       "id": "can-fail-restore-failure",
       "lane": "unit",
       "command": "npx vitest run test/canfail-restore-failure.test.ts",

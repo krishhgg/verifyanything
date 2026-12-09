@@ -1706,12 +1706,14 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
   let reproduces = input.reproduces || undefined;
   let covers: string[] | undefined;
   let registeredExpect: string | undefined;
+  let lane: string | undefined;
   // Before anything is read or written under .verify: a link or a submodule there leads outside the repo.
   ownLockDir(repo);
   if (input.checkId) {
     const check = getCheck(repo, input.checkId);
     covers = check.covers;
     registeredExpect = check.expect;
+    lane = check.lane;
     command = check.command;
     timeoutSeconds ??= check.timeoutSeconds;
     expect ??= check.expect;
@@ -1739,7 +1741,7 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
     }
     // A check that started before the lock was taken would see the break. New ones refuse while the lock is held.
     await waitForCheckRuns(repo, lock.trace, opts.onWait);
-    return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir, { covers, expect: registeredExpect }, opts.onStop);
+    return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir, { covers, expect: registeredExpect, lane }, opts.onStop);
   } finally {
     releaseLock(lock, held.state, held.snapshots);
   }
@@ -1755,7 +1757,7 @@ async function breakAndRun(
   run: ReturnType<typeof currentRun>,
   backupDir: string,
   /** The registered check as checkCanFail read it, for the proof. */
-  check: { covers?: string[]; expect?: string },
+  check: { covers?: string[]; expect?: string; lane?: string },
   onStop?: (message: string) => void,
 ): Promise<CanFailResult> {
   const id = lock.record.id;
@@ -2010,6 +2012,20 @@ async function breakAndRun(
   const repro = input.reproduces;
   const judged = repro ? judge(brokenRuns, cleanRuns, input.expect, timeoutMs / 1000) : judge(cleanRuns, brokenRuns, input.expect, timeoutMs / 1000);
   let verdict = (repro && REPRO_VERDICT[judged.verdict]) || judged.verdict;
+  // With againstRef the other side is the base code, not a candidate fix. A repro check that passes on this
+  // code and fails on the base shows the bug is fixed here: it reproduces nothing now.
+  const fixedHere = Boolean(repro && input.againstRef) && judged.verdict === "inverted" && !judged.clean.result.timedOut;
+  if (fixedHere) verdict = "does-not-reproduce";
+  // The base run must fail the way the bug does before va says the bug was there: a test that uses an API
+  // the base lacks fails there with a TypeError or a load error instead.
+  let baseReason: string | undefined;
+  if (fixedHere) {
+    const re = input.expect ? checkRegExp(input.expect) : undefined;
+    const missed = re ? brokenRuns.find((r) => !re.test(r.output)) : undefined;
+    const crashed = brokenRuns.map((r) => loadCrash(judged.broken.output, r.output)).find(Boolean);
+    if (missed) baseReason = `its output does not match /${input.expect}/${crashed ? `: "${crashed}"` : ""}`;
+    else if (!re && crashed) baseReason = `it crashed before the check could run: "${crashed}"`;
+  }
   // The unbroken side once more, on the restored files, whatever the verdict: a check that builds before it
   // tests wrote its build output from the break, and this run writes it again from the restored source. For
   // a proof it also shows the failure was the break's: a check that fails only because an earlier run left
@@ -2115,11 +2131,21 @@ async function breakAndRun(
     const bug = bare(repro);
     explanations.reproduces = `The check fails on the current code and passes when ${fix}. It reproduces the bug: ${bug}.${all}`;
     explanations["does-not-reproduce"] = `The check passes on the current code, so it does not reproduce the bug (${bug}). Make it fail the way the bug does, or confirm the bug is still there.`;
+    if (fixedHere) {
+      const words = /^[A-Za-z0-9_./:=@%+,\- ]+$/.test(command) ? command : shellWord(command);
+      const clear =
+        input.checkId && check.lane
+          ? `Clear reproduces with va checks add ${input.checkId} --lane ${check.lane} --reproduces "" -- ${words} (register_check with reproduces ""), then rerun this can-fail to prove it as a regular check.`
+          : "Rerun can-fail without reproduces to prove it as a regular check.";
+      explanations["does-not-reproduce"] = baseReason
+        ? `The check passes on the current code, so it does not reproduce the bug (${bug}). It failed when ${fix}, but ${baseReason}, so that run does not show the bug was there. Read broken.tail, the run on ${input.againstRef}. Once you know the bug is fixed, ${clear[0]!.toLowerCase()}${clear.slice(1)}`
+        : `The check passes on the current code and fails when ${fix}, so the bug looks fixed here: ${bug}. A repro check must fail on the current code, so nothing is recorded. ${clear}`;
+    }
     explanations["fix-fails"] = neverFinished
       ? `The check fails on the current code and ${neverFinished} when ${fix}, so the run with the fix never finished. ${finishIt} Read broken.tail, the run with the fix.`
       : `The check fails on the current code and still fails when ${fix}. The fix is incomplete, or the check fails for another reason. Read broken.tail, the run with the fix.`;
     explanations.inverted = neverFinished
-      ? `The check passes on the current code and ${neverFinished} with the fix. ${finishIt}`
+      ? `The check passes on the current code and ${neverFinished} ${input.againstRef ? `when ${fix}` : "with the fix"}. ${finishIt}`
       : "The check passes on the current code and fails with the fix. The check or the fix is backwards.";
     explanations["wrong-reason"] =
       input.expect && !crash?.startsWith("timed out")
