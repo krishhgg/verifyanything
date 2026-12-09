@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import { execProgram, findWindowsProgram, fullWindowsPath, repoFolder, which, windowsShell } from "../core/exec.js";
 import { findServer, hasServers, nodeValue, readJsonConfig, removeServer, setServer, updateServer } from "./jsonEdit.js";
-import { copiesIn, copyBase, copyConfigs, copyFolders, copyState, installCopy, isCopy, isStaleWork, movedAside, namedIn, othersCanChange, othersMessage, planCopy, recordConfig, removeCopy, restoreMovedAside, staleCopyWork, type CopyPlan } from "./copy.js";
+import { copiesIn, copyBase, copyChanged, copyConfigs, copyFolders, copyState, installCopy, isCopy, isStaleWork, movedAside, namedIn, othersCanChange, othersMessage, planCopy, recordConfig, removeCopy, restoreMovedAside, staleCopyWork, type CopyPlan } from "./copy.js";
 
 export type ClientId = "claude-code" | "codex" | "cursor";
 export const CLIENT_IDS: ClientId[] = ["claude-code", "codex", "cursor"];
@@ -867,6 +867,8 @@ export interface ClientStatus {
   skillEdited?: boolean;
   /** The registered command or script, when setup's entry names one that no longer exists. */
   commandMissing?: string;
+  /** The copy of this package setup's entry starts, when its files no longer match what setup copied. */
+  copyChanged?: string;
   /** Setup's entry is there, but turned off, so the agent will not start the server. */
   disabled?: boolean;
   /**
@@ -911,13 +913,27 @@ function missingCommand(def: ClientDef, entry: unknown, ctx: SetupContext): stri
   return undefined;
 }
 
-export function clientStatus(ctx: SetupContext): ClientStatus[] {
+/** The copy setup made that the entry's script is in, when that copy has changed since setup made it. */
+function changedCopy(def: ClientDef, entry: unknown, checked: Map<string, boolean>): string | undefined {
+  const { args } = unwrapCmd(def.format === "json" ? ((entry ?? {}) as { args?: unknown }) : parseTomlEntry(String(entry)));
+  const script = Array.isArray(args) ? args[0] : undefined;
+  if (typeof script !== "string" || !(process.platform === "win32" ? win32.isAbsolute(script) : isAbsolute(script))) return undefined;
+  const dir = dirname(dirname(script));
+  if (!checked.has(dir)) checked.set(dir, copyChanged(dir));
+  return checked.get(dir) ? dir : undefined;
+}
+
+/** Each agent's entry and skill. `checkCopies` also hashes the copy each entry starts, which reads every file in it, so only doctor asks. */
+export function clientStatus(ctx: SetupContext, opts: { checkCopies?: boolean } = {}): ClientStatus[] {
+  // Agents usually start the same copy, so each is hashed once.
+  const checked = new Map<string, boolean>();
   return CLIENTS_LIST().map((def) => {
     const path = def.detectPaths(ctx).find((p) => existsSync(p));
     const bin = ctx.realHome && def.bin ? which(def.bin) : undefined;
     const reg = readRegistration(def, ctx);
     const skillPath = join(def.skillRoot(ctx), SKILL_NAME);
     const skill = skillState(skillPath);
+    const missing = reg.state === "ours" ? missingCommand(def, reg.entry, ctx) : undefined;
     return {
       id: def.id,
       label: def.label,
@@ -930,7 +946,8 @@ export function clientStatus(ctx: SetupContext): ClientStatus[] {
       skill: skill.state,
       skillCurrent: skill.state === "ours" ? skill.current : undefined,
       skillEdited: skill.state === "ours" ? skill.edited : undefined,
-      commandMissing: reg.state === "ours" ? missingCommand(def, reg.entry, ctx) : undefined,
+      commandMissing: reg.state === "ours" ? missing : undefined,
+      copyChanged: opts.checkCopies && reg.state === "ours" && !missing ? changedCopy(def, reg.entry, checked) : undefined,
       disabled: reg.state === "ours" && turnedOff(def, reg.entry) ? true : undefined,
       commandOffSystemPath: reg.state === "ours" ? offSystemPath(def, reg.entry) : undefined,
       throughNpx: reg.state === "ours" && runsNpx(def, reg.entry) ? true : undefined,

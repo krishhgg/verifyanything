@@ -259,13 +259,17 @@ export function formatDoctor(report: DoctorReport): string {
   for (const c of r.clients) {
     const reg = c.commandMissing
       ? yellow(`registered, but ${c.commandMissing} no longer exists`)
-      : c.disabled
+      : c.copyChanged
+        ? yellow(`registered, but the copy it starts at ${c.copyChanged} has changed`)
+        : c.disabled
         ? yellow("registered, but turned off (enabled = false)")
         : c.registration === "ours"
           ? green("registered")
           : c.registration === "none"
             ? dim("not registered")
-            : yellow(c.registration);
+            : c.registration === "foreign"
+              ? yellow("has an entry setup did not write")
+              : yellow(`config ${c.registration}`);
     const skill =
       c.skill === "ours"
         ? c.skillCurrent
@@ -280,6 +284,17 @@ export function formatDoctor(report: DoctorReport): string {
     if (c.commandMissing && /^npx(\.cmd|\.exe)?$/i.test(c.commandMissing))
       out.push(dim(`        npx is not installed. Install Node.js from nodejs.org, which includes npx, then run npx verifyanything@latest setup from your home folder.`));
     else if (c.commandMissing) out.push(dim(`        Run npx verifyanything@latest setup from your home folder to register a command that works.`));
+    else if (c.copyChanged)
+      out.push(dim(`        Files in it were deleted or changed after setup made it, so the server may not start. Run npx verifyanything@latest setup from your home folder. Setup replaces the copy.`));
+    else if (c.registration === "unreadable")
+      out.push(dim(`        Setup cannot read ${c.configPath}: ${c.registrationError ?? "unknown error"}. Fix that file by hand, then run npx verifyanything@latest setup from your home folder.`));
+    else if (c.registration === "uneditable")
+      out.push(dim(`        Setup cannot edit ${c.configPath}: ${c.registrationError ?? "unknown error"}. Fix that file by hand, then run npx verifyanything@latest setup from your home folder.`));
+    else if (c.registration === "foreign")
+      out.push(
+        dim(`        ${c.configPath} has a verifyanything entry that setup did not write, so setup leaves it alone.`),
+        dim(`        To replace it with setup's entry, run npx verifyanything@latest setup --force from your home folder.`),
+      );
     else if (c.disabled) out.push(dim(`        ${c.label} will not start it. Delete enabled = false from [mcp_servers.verifyanything] in ${c.configPath}, then restart ${c.label}.`));
     else if (c.throughNpx)
       out.push(
@@ -292,7 +307,8 @@ export function formatDoctor(report: DoctorReport): string {
         dim(`        To register full paths instead, run npx verifyanything@latest setup from your home folder.`),
       );
   }
-  const missingAgents = r.clients.filter((c) => c.detected && (c.registration !== "ours" || c.commandMissing || c.throughNpx));
+  // Setup cannot fix a config it cannot read or edit, or an entry it did not write; their lines say what does.
+  const missingAgents = r.clients.filter((c) => c.detected && (c.registration === "none" || (c.registration === "ours" && (c.commandMissing || c.copyChanged || c.throughNpx))));
   // Doctor runs in a repo, where npx reads the repo's .npmrc, so the line names the home folder.
   if (missingAgents.length) out.push("", `Connect your agents: run ${bold("npx verifyanything@latest setup")} from your home folder.`);
   return out.join("\n");
