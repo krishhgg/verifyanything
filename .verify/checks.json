@@ -401,6 +401,23 @@
       }
     },
     {
+      "id": "can-fail-mtime",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-mtime.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-mtime.test.ts"
+      ],
+      "expect": "AssertionError: expected",
+      "failFirst": {
+        "commit": "dfa12097c25841da413f4b583fe48ad0086168f2",
+        "at": "2026-12-09T08:19:44.110Z",
+        "break": "a symlink that leads nowhere stops the restore",
+        "expect": "AssertionError: expected",
+        "content": "sha256:2bbd4d500028709d0399aaacd25f778ea0af0f4c1dc85aa6aca82021d45069e5"
+      }
+    },
+    {
       "id": "can-fail-nested-repos",
       "lane": "unit",
       "command": "npx vitest run test/canfail-nested-repos.test.ts -t 'repository inside another'",

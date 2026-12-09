@@ -1,7 +1,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, chmodSync, copyFileSync, type Dirent, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, type Dirent, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
@@ -593,8 +593,31 @@ function tempFor(abs: string, id: string): string {
 }
 
 /**
+ * The mtime for a file written over `abs`: now, or one second past the mtime of what `abs` holds, whichever
+ * is later. Build caches trust mtimes. CPython reuses a .pyc while the source has the same mtime in whole
+ * seconds and the same size, and make rebuilds only what is older than its sources. A break that keeps the
+ * size and lands in the same second as the content it replaces would leave a cache of the old content in
+ * use: the broken run would run the original, or the restored code the break. Never earlier than now, so
+ * make never skips a rebuild. Undefined when nothing is at `abs`. Whole milliseconds rounded up, so the
+ * second the timestamp falls in stays later however the filesystem rounds it.
+ */
+function laterMtime(abs: string): number | undefined {
+  const times: number[] = [];
+  // A symlink's own mtime, and its target's. A symlink that leads nowhere, or to itself, has only its own.
+  for (const read of [lstatSync, statSync]) {
+    try {
+      const st = read(abs, { throwIfNoEntry: false });
+      if (st) times.push(st.mtimeMs);
+    } catch {
+      // ELOOP, or a target va cannot read.
+    }
+  }
+  return times.length ? Math.max(Date.now(), ...times.map((t) => Math.ceil(t) + 1000)) : undefined;
+}
+
+/**
  * Replaces the file, or the symlink, in one rename, so a kill never leaves it half written. A symlink at
- * `abs` is replaced, never followed. `content` undefined deletes it.
+ * `abs` is replaced, never followed. `content` undefined deletes it. A file gets the mtime laterMtime gives.
  */
 function writeWhole(abs: string, content: Body | undefined, id: string, mode?: number): void {
   if (content === undefined) {
@@ -610,6 +633,8 @@ function writeWhole(abs: string, content: Body | undefined, id: string, mode?: n
     // Private until its mode is set, so the bytes of a private file are never readable by others on the way.
     writeFileSync(tmp, content, mode === undefined ? undefined : { mode: 0o600 });
     if (mode !== undefined) chmodSync(tmp, mode);
+    const mtime = laterMtime(abs);
+    if (mtime !== undefined) utimesSync(tmp, new Date(), new Date(mtime));
   }
   step("temp-written");
   renameSync(tmp, abs);
@@ -2420,7 +2445,7 @@ async function breakAndRun(
         ? `The check failed when ${what}, but its output does not match /${input.expect}/, so it did not fail for the reason expected.${crash ? ` The broken run crashed instead: "${crash}".` : ""} Read broken.tail. Pick a break that keeps the code loading and changes its behavior, or correct expect.`
         : `The check failed when ${what}, but the broken run ${stopped}. That shows only that the code stopped loading or finishing, not that the check catches the break, so no proof is recorded. Read broken.tail. Pick a break that keeps the code loading and changes its behavior, or pass expect with the failure the check should report.`,
     flaky: rerun
-      ? `The check passed on the current code and failed when ${what}, then failed again on the restored code. It fails because of something an earlier run left behind, such as a database, a file outside the repo, or a port in use, not because of the break, so no proof is recorded. Make each run start from a clean state, then rerun can-fail.`
+      ? `The check passed on the current code and failed when ${what}, then failed again on the restored code. It fails because of something an earlier run left behind, such as a database, a file outside the repo, a port in use, or build output or a cache the broken run wrote, not because of the break, so no proof is recorded. Make each run start from a clean state, then rerun can-fail.`
       : `The check gave different results on the same code. Unbroken, it passed ${cleanPasses} of ${times} runs; broken, it passed ${brokenPasses} of ${times}. A flaky check proves nothing about a break. Make it deterministic first (va same can show where runs differ), then rerun can-fail.`,
     reproduces: "",
     "does-not-reproduce": "",
@@ -2453,7 +2478,7 @@ async function breakAndRun(
         ? `The check fails on the current code, but its output does not match /${input.expect}/, so it may not fail because of the bug.${crash ? ` It crashed instead: "${crash}".` : ""} Read clean.tail, the run on the current code.`
         : `The check fails on the current code, but the run ${stopped}, so it may not fail because of the bug, and no proof is recorded. Read clean.tail, the run on the current code. Make it fail the way the bug does, or pass expect with that failure.`;
     explanations.flaky = rerun
-      ? `The check failed on the current code and passed when ${fix}, then passed on the restored code too. It depends on something an earlier run left behind, so it proves nothing about the bug, and no proof is recorded. Make each run start from a clean state, then rerun can-fail.`
+      ? `The check failed on the current code and passed when ${fix}, then passed on the restored code too. It depends on something an earlier run left behind, such as build output or a cache the run with the fix wrote, so it proves nothing about the bug, and no proof is recorded. Make each run start from a clean state, then rerun can-fail.`
       : `The check gave different results on the same code. On the current code it passed ${cleanPasses} of ${times} runs; with the fix, ${brokenPasses} of ${times}. A flaky repro proves nothing. Make it deterministic first, then rerun can-fail.`;
   }
   let explanation = explanations[verdict];
