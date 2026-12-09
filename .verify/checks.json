@@ -1283,7 +1283,7 @@
         "src/core/doctor.ts",
         "test/doctor-playwright.test.ts"
       ],
-      "proves": "no doctor remedy tells anyone to run npx or npm init, which read the repo's .npmrc; Playwright and e2e install into tests/e2e from the public registry with scripts off",
+      "proves": "no doctor remedy tells anyone to run npx or npm init, which read the repo's .npmrc; Playwright and e2e install through a new temp folder with scripts off, then into tests/e2e",
       "expect": "to deeply equal \\[\\]",
       "failFirst": {
         "commit": "90b84ca327374ac452433c1e8e481c26c0949905",
@@ -2264,6 +2264,29 @@
       }
     },
     {
+      "id": "install-commands",
+      "lane": "unit",
+      "command": "npx vitest run test/install-commands.test.ts",
+      "covers": [
+        "src/core/installs.ts",
+        "src/core/doctor.ts",
+        "src/core/plan.ts",
+        "skill/verify-anything/references/e2e.md",
+        "skill/verify-anything/references/repo-rules.md",
+        "test/install-commands.test.ts"
+      ],
+      "proves": "every install command doctor, plan, and the skill give, run as printed in a repo whose .npmrc names its own registry and git program and whose .cargo/config.toml aliases kani, runs no repo program, takes no package from the repo's registry, changes nothing in a tests/e2e the repo made or through its links, puts no repo-supplied name in a command, and runs tools that are not the repo's from the home folder; installs into the repo's own dependencies say they read its config",
+      "expect": "repo program ran|the repo's registry served|toContain|not.toContain|arrayContaining",
+      "failFirst": {
+        "commit": "368fdcc61062a15b1ba1bec916af13976c834296",
+        "at": "2026-12-09T09:42:25.997Z",
+        "break": "main's doctor, plan, and skill install commands",
+        "expect": "the repo's git program ran for doctor playwright",
+        "content": "sha256:89af73fe7ae105492a41a12681876254bf682aa9f3433c21faa75174fc7cf8b9",
+        "command": "npx vitest run test/install-commands.test.ts"
+      }
+    },
+    {
       "id": "linear-trim",
       "lane": "unit",
       "command": "npx vitest run test/linear-trim.test.ts",
@@ -2918,7 +2941,7 @@
         "src/core/plan.ts",
         "test/survey-plan.test.ts"
       ],
-      "proves": "the plan's tools for a web app, a mobile app, and an MCP server name no npx or npm init command; each installs into tests/e2e from the public registry with scripts off",
+      "proves": "the plan's tools for a web app, a mobile app, and an MCP server name no npx or npm init command; each installs through a new temp folder with scripts off, then into tests/e2e",
       "expect": "not to match",
       "failFirst": {
         "commit": "c240af8bc52f5021483e68efbd052e645949be79",
@@ -4809,7 +4832,7 @@
         "skill/verify-anything/references/e2e.md",
         "test/skill-browser.test.ts"
       ],
-      "proves": "the browser drive recipe installs Playwright from the public registry with scripts off, and runs its browser installer by path, so a repo's .npmrc cannot choose the code that installs or runs",
+      "proves": "the browser drive recipe installs Playwright in a new temp folder with scripts off and copies it into tests/e2e, and runs its browser installer by path, so no file in the repo can choose the code that installs or runs",
       "expect": "the browser drive recipe",
       "failFirst": {
         "commit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",

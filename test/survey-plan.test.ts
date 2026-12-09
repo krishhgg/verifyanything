@@ -248,7 +248,7 @@ describe("the plan's tool setups", () => {
     expect(surfaces).toEqual(["web-ui", "mobile", "mcp"]);
     const web = planVerification(surveyRepo(makeRepo(repos.web)));
     expect(web.lanes.find((l) => l.lane === "e2e")!.tools.find((t) => t.name === "Playwright")!.setup).toBe(
-      "npm install --prefix tests/e2e --registry=https://registry.npmjs.org/ --ignore-scripts playwright, then node tests/e2e/node_modules/playwright/cli.js install chromium",
+      'T=$(mktemp -d) && npm install --prefix "$T" --ignore-scripts playwright && mkdir -p tests && mkdir tests/e2e && cp -R "$T"/. tests/e2e/, then node tests/e2e/node_modules/playwright/cli.js install chromium',
     );
   });
 });
@@ -263,13 +263,13 @@ describe("the plan's draft AGENTS.md section", () => {
     const bullets = plan.rulesSection.split("\n").filter((l) => l.startsWith("- "));
     expect(bullets[0]).toBe("- Run everything: `./verify.sh`.");
     expect(bullets[1]).toMatch(/^- Run only what a change touches: `va affected --run`/);
-    expect(bullets[1]).toMatch(/It needs `va`: install it from your home folder with `npm install --global verifyanything`\. Without `va`, run `\.\/verify\.sh`\.$/);
+    expect(bullets[1]).toMatch(/It needs `va`: install it from your home folder with `\(cd ~ && npm install --global verifyanything\)`\. Without `va`, run `\.\/verify\.sh`\.$/);
   });
 
   it("says how to install va when there is no verify.sh", () => {
     const plan = planVerification(surveyRepo(repo()));
     const bullets = plan.rulesSection.split("\n").filter((l) => l.startsWith("- "));
-    expect(bullets[0]).toMatch(/^- Run the checks: `va affected --run`.*It needs `va`: install it from your home folder with `npm install --global verifyanything`\.$/);
+    expect(bullets[0]).toMatch(/^- Run the checks: `va affected --run`.*It needs `va`: install it from your home folder with `\(cd ~ && npm install --global verifyanything\)`\.$/);
     expect(plan.rulesSection).not.toContain("verify.sh");
   });
 });
