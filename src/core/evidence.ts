@@ -767,13 +767,14 @@ function changesFingerprint(repo: string, paths: string[]): string | undefined {
 }
 
 /**
- * Notes written for agents to read: AGENTS.md and CLAUDE.md in any folder, the skills under .agents/skills/
- * and .claude/skills/, and the promise table .verify/PROMISES.md. The skill's hand-off writes them after the
- * proofs, so a check's result counts them only when its covers name them (see freshness.ts).
+ * Notes written for agents to read: AGENTS.md and CLAUDE.md in any folder, the Markdown files of the skills
+ * under .agents/skills/ and .claude/skills/, and the promise table .verify/PROMISES.md. The skill's hand-off
+ * writes them after the proofs, so a check's result counts them only when its covers name them (see
+ * freshness.ts). A skill's scripts are code a check may run, so they count like any other file.
  */
 export function isAgentNote(path: string): boolean {
   const name = path.slice(path.lastIndexOf("/") + 1);
-  return name === "AGENTS.md" || name === "CLAUDE.md" || path === `${VERIFY_DIR}/PROMISES.md` || /^\.(?:agents|claude)\/skills\//.test(path);
+  return name === "AGENTS.md" || name === "CLAUDE.md" || path === `${VERIFY_DIR}/PROMISES.md` || (/^\.(?:agents|claude)\/skills\//.test(path) && /\.(?:md|markdown)$/i.test(name));
 }
 
 type Blob = { path: string; mode: string; id: string };

@@ -2,8 +2,8 @@
 //
 // The model keeps whole copies of the files: each result remembers the files it ran on and the check it
 // ran as, and the rule is read straight off those copies. The real side is a git repo driven through va's
-// own functions: edits inside and outside the check's covers, edits to the check's own test file and to
-// notes for agents, commits, squash merges, registering the check again with another command, covers, or
+// own functions: edits inside and outside the check's covers, edits to the check's own test file, to
+// notes for agents, and to a script in a skill folder, commits, squash merges, registering the check again with another command, covers, or
 // expect, runs, fail-first proofs, and closes. After every step, every result in every run must stand
 // where the model says: current or not, and why.
 import { rmSync } from "node:fs";
@@ -48,7 +48,8 @@ interface Model extends Moment {
   runs: { results: Result[]; closed?: Moment }[];
 }
 
-const NOTES = new Set(["AGENTS.md", ".verify/PROMISES.md"]);
+// A skill's Markdown is a note; a script beside it is code a check may run, and counts like any file.
+const NOTES = new Set(["AGENTS.md", ".verify/PROMISES.md", ".agents/skills/x/SKILL.md"]);
 const covered = (path: string, covers: string[]): boolean => covers.some((g) => (g.endsWith("/**") ? path.startsWith(g.slice(0, -2)) : path === g));
 const counts = (path: string, covers: string[]): boolean => !NOTES.has(path) || covered(path, covers);
 function same(a: Files, b: Files, covers: string[]): boolean {
@@ -84,7 +85,7 @@ type Step =
 
 const step: fc.Arbitrary<Step> = fc.oneof(
   { arbitrary: fc.record({ op: fc.constant("edit" as const), path: fc.constantFrom("src/a.txt", "test/t.sh"), value: fc.constantFrom(...VALUES) }), weight: 3 },
-  { arbitrary: fc.record({ op: fc.constant("edit" as const), path: fc.constantFrom("other.txt", "AGENTS.md", ".verify/PROMISES.md"), value: fc.constantFrom<string | null>(null, ...VALUES) }), weight: 3 },
+  { arbitrary: fc.record({ op: fc.constant("edit" as const), path: fc.constantFrom("other.txt", "AGENTS.md", ".verify/PROMISES.md", ".agents/skills/x/SKILL.md", ".agents/skills/x/run.sh"), value: fc.constantFrom<string | null>(null, ...VALUES) }), weight: 3 },
   { arbitrary: fc.constant({ op: "commit" as const }), weight: 2 },
   { arbitrary: fc.constant({ op: "squash" as const }), weight: 1 },
   { arbitrary: fc.record({ op: fc.constant("register" as const), command: fc.constantFrom(...COMMANDS), covers: fc.constantFrom(...COVERS), expect: fc.constantFrom(...EXPECTS) }), weight: 1 },
