@@ -1,12 +1,13 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, chmodSync, copyFileSync, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, type Dirent, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
 import { CommandCancelled, currentCancelSignal, execGit, killRunningCommands, passed, programFile, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
-import { headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
+import { TOOL_DIRS } from "./files.js";
+import { gitTopLevel, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
 import { changedBetween, checkRegExp, coveredFilesNow, getCheck, recordFailFirst, scratchCopyWarning, workingContent } from "./checks.js";
 import { loadCrash } from "./crash.js";
@@ -363,13 +364,13 @@ function who(r: { pid: number; host?: string; startedAt?: string }): string {
 }
 
 /** What to do about a lock file or record held by a process that is running, or that va cannot see. */
-function holderAdvice(rel: string, r: { pid: number; host?: string }, owner: Owner, then: string): string {
+function holderAdvice(rel: string, r: { pid: number; host?: string }, owner: Owner, then: string, restore = "va restore"): string {
   if (owner === "running") return `Wait for it to finish, then ${then}.`;
   const why =
     r.host !== undefined && r.host !== hostname()
       ? `va cannot see processes on ${r.host}, which may be another machine or a container with its own hostname`
       : `pid ${r.pid} is alive on this machine, but va cannot tell whether it is still that run`;
-  return `${why}, so va treats it as still running. If that process is gone, run va restore --force-stale ${shellWord(rel)}, then ${then}. Run it only once you know: it treats the run as stopped and puts its files back.`;
+  return `${why}, so va treats it as still running. If that process is gone, run ${restore} --force-stale ${shellWord(rel)}, then ${then}. Run it only once you know: it treats the run as stopped and puts its files back.`;
 }
 
 interface TraceEvent {
@@ -538,6 +539,53 @@ function safeRepoPath(repo: string, file: string): string {
   if (rel.startsWith("..") || isAbsolute(rel)) throw new Error(`${file} is outside the repository.`);
   if (rel.split(/[\\/]/)[0] === ".git") throw new Error(`Refusing to touch ${file}.`);
   return rel.split("\\").join("/");
+}
+
+/** The folders above a repo-relative path, nearest first, up to the repo root. */
+function foldersAbove(path: string): string[] {
+  const out: string[] = [];
+  for (let d = dirname(path); d !== "." && d !== "/" && d !== ""; d = dirname(d)) out.push(d);
+  return out;
+}
+
+/** The paths among `dirs` that the index holds as submodules: gitlinks, mode 160000, checked out or not. */
+function gitlinks(repo: string, dirs: string[]): Set<string> {
+  const links = new Set<string>();
+  for (let i = 0; i < dirs.length; i += 500) {
+    const out = gitBytes(repo, ["--literal-pathspecs", "ls-files", "-s", "-z", "--", ...dirs.slice(i, i + 500)], "the index").toString("utf8");
+    for (const rec of out.split("\0").filter(Boolean)) if (rec.startsWith("160000 ")) links.add(rec.slice(rec.indexOf("\t") + 1));
+  }
+  return links;
+}
+
+/**
+ * Throws unless every path belongs to this repository. A file in a submodule, in a clone or worktree inside the
+ * repo (a folder above it holds .git), or outside git in a subfolder where va ran on its own (it holds .verify)
+ * belongs to another repository with its own can-fail lock. A break there would be in this lock only, and
+ * check runs in that repository read theirs. specs/can-fail/CanFailRepos.tla models it as CrossRepoBreak.
+ */
+function assertOwnFiles(repo: string, paths: string[]): void {
+  const inGit = isGitRepo(repo);
+  const dirs = [...new Set(paths.flatMap(foldersAbove))];
+  const links = inGit && dirs.length ? gitlinks(repo, dirs) : new Set<string>();
+  const there = (d: string, name: string): boolean => lstatSync(join(repo, d, name), { throwIfNoEntry: false }) !== undefined;
+  for (const path of paths) {
+    if (path.split("/").includes(".git")) throw new Error(`Refusing to touch ${path}: it is inside a .git folder, which belongs to git.`);
+    for (const d of foldersAbove(path)) {
+      const what = links.has(d)
+        ? "a submodule, so it belongs to another git repository"
+        : there(d, ".git")
+          ? "a git repository of its own (it holds .git), such as a nested clone or a worktree"
+          : !inGit && lstatSync(join(repo, d, VERIFY_DIR), { throwIfNoEntry: false })?.isDirectory()
+            ? `a folder with its own ${VERIFY_DIR}, which va treats as a project of its own`
+            : undefined;
+      if (what) {
+        throw new Error(
+          `${path} is inside ${d}, ${what}. That folder keeps its own can-fail lock, so check runs there would not see a break planted from here. Run can-fail there instead, with --repo ${shellWord(d)} (check_can_fail with repo set to it).`,
+        );
+      }
+    }
+  }
 }
 
 /** What a path holds: a file's bytes, or the target of a symlink, which is never followed. */
@@ -974,7 +1022,7 @@ const SUBMODULE = `${VERIFY_DIR} is a git submodule (it has its own .git), so wh
  */
 function refuseLockLinks(repo: string): void {
   // .verify first: the lstat of anything under a linked .verify would follow the link.
-  for (const rel of [VERIFY_DIR, `${VERIFY_DIR}/.git`, `${VERIFY_DIR}/${LOCK}`, `${VERIFY_DIR}/${LOCK}/checks`]) {
+  for (const rel of [VERIFY_DIR, `${VERIFY_DIR}/.git`, `${VERIFY_DIR}/${LOCK}`, `${VERIFY_DIR}/${LOCK}/checks`, `${VERIFY_DIR}/${LOCK}/${NESTED}`]) {
     let st;
     try {
       st = lstatSync(join(repo, rel));
@@ -1182,14 +1230,67 @@ function releaseLock(lock: HeldLock, state: "done" | "failed", snapshots?: Snaps
 
 /**
  * Throws when a check run now could see a can-fail break: a live run holds the lock, or a run that was
- * killed or failed to restore left its break on disk. guardCheckRun calls it once the check run is registered.
+ * killed or failed to restore left its break on disk, in this repo or in a folder above or inside it that
+ * keeps its own lock (relatedRoots). guardCheckRun calls it once the check run is registered.
  * With `register`, for a check about to be registered, a live run throws only while its break is on disk or
  * va restore is putting files back: registering reads the covered files, and runs no check.
  */
 export function assertNoBreakOnDisk(repoInput: string, purpose: "run" | "register" = "run"): void {
   const repo = resolve(repoInput);
+  assertRootClear(repo, repo, purpose);
+  // A check run has registered by now and leaves its pointers; registering a check reads only.
+  for (const other of relatedRoots(repo, purpose === "run")) assertRootClear(repo, other, purpose);
+}
+
+/** How messages name a folder that keeps a can-fail lock, seen from the repo a command runs in. */
+interface Place {
+  root: string;
+  here: boolean;
+  /** "in this repo", or which folder and how it relates to this repo. */
+  where: string;
+  /** A path inside the folder as the person can find it from this repo. */
+  show: (rel: string) => string;
+  /** The command that restores there. */
+  restore: string;
+}
+
+function placeOf(repo: string, root: string): Place {
+  if (root === repo) return { root, here: true, where: "in this repo", show: (rel) => rel, restore: "va restore" };
+  const rel = relative(canonical(repo), root).split("\\").join("/");
+  const inside = rel !== "" && !rel.startsWith("..") && !isAbsolute(rel);
+  const name = inside ? rel : root;
+  return {
+    root,
+    here: false,
+    where: `in ${name}, ${inside ? "a repository inside this one" : "a folder this repo is inside"}, which keeps its own can-fail lock`,
+    show: (p) => `${name}/${p}`,
+    restore: `va restore --repo ${shellWord(name)}`,
+  };
+}
+
+/**
+ * assertNoBreakOnDisk for one folder's lock. `can-fail` is a can-fail run here reading the lock of a folder
+ * above or inside it, which refuses on what a check run refuses on.
+ */
+function assertRootClear(repo: string, root: string, purpose: "run" | "register" | "can-fail"): void {
+  const place = placeOf(repo, root);
+  try {
+    rootClear(place, purpose);
+  } catch (e) {
+    if (place.here || (e as { refusal?: boolean }).refusal) throw e;
+    // A lock va cannot read there: name the folder, since its paths are relative to it.
+    throw new Error(`In ${place.show("").slice(0, -1)}: ${(e as Error).message}`);
+  }
+}
+
+function rootClear(place: Place, purpose: "run" | "register" | "can-fail"): void {
+  const repo = place.root;
   const dir = lockDir(repo);
-  const against = purpose === "register" ? "so registering a check now would read the broken files" : "so this check would run against it";
+  const against =
+    purpose === "register" ? "so registering a check now would read the broken files" : purpose === "can-fail" ? "so this run's checks would run against it" : "so this check would run against it";
+  const refuse = (message: string): never => {
+    throw Object.assign(new Error(message), { refusal: true });
+  };
   ownLockDir(repo);
   let isFile: boolean;
   try {
@@ -1198,13 +1299,15 @@ export function assertNoBreakOnDisk(repoInput: string, purpose: "run" | "registe
     return; // no lock: no can-fail run has touched this repo
   }
   const describe = who;
+  const files = (paths: string[]): string => paths.map(place.show).join(", ");
+  const advice = (rel: string, r: { pid: number; host?: string }, owner: Owner): string => `Its lock is ${place.show(rel)}. ${holderAdvice(rel, r, owner, "rerun", place.restore)}`;
   if (isFile) {
     const legacy = JSON.parse(readFileSync(dir, "utf8")) as LegacyLock;
     trustedSnapshots(repo, legacy.snapshots);
     const owner = legacyOwner(repo, legacy);
     const rel = `${VERIFY_DIR}/${LOCK}`;
-    if (owner !== "gone") throw new Error(`A can-fail run (${describe(legacy)}) has a break on disk in this repo, ${against}. Its lock is ${rel}. ${holderAdvice(rel, legacy, owner, "rerun")}`);
-    throw new Error(`A can-fail run (${describe(legacy)}) was interrupted and may have left its break in ${legacy.snapshots.map((s) => s.path).join(", ")}. Run va restore, then rerun.`);
+    if (owner !== "gone") refuse(`A can-fail run (${describe(legacy)}) has a break on disk ${place.where}, ${against}. ${advice(rel, legacy, owner)}`);
+    refuse(`A can-fail run (${describe(legacy)}) was interrupted and may have left its break in ${files(legacy.snapshots.map((s) => s.path))}. Run ${place.restore}, then rerun.`);
   }
   const holdingBreak = (snapshots: Snapshot[]): string[] =>
     snapshots
@@ -1221,14 +1324,13 @@ export function assertNoBreakOnDisk(repoInput: string, purpose: "run" | "registe
     const owner = lockOwner(repo, r);
     if (owner !== "gone") {
       const rel = `${VERIFY_DIR}/${LOCK}/${gen}.json`;
-      const advice = `Its lock is ${rel}. ${holderAdvice(rel, r, owner, "rerun")}`;
-      if (r.state === "breaking") throw new Error(`A can-fail run (${describe(r)}) has a break on disk in this repo, ${against}. ${advice}`);
-      if (r.id.startsWith("restore-")) throw new Error(`va restore (${describe(r)}) is putting files back in this repo. ${advice}`);
+      if (r.state === "breaking") refuse(`A can-fail run (${describe(r)}) has a break on disk ${place.where}, ${against}. ${advice(rel, r, owner)}`);
+      if (r.id.startsWith("restore-")) refuse(`va restore (${describe(r)}) is putting files back ${place.where}. ${advice(rel, r, owner)}`);
       if (purpose === "register") continue;
-      throw new Error(`A can-fail run (${describe(r)}) is about to plant a break in this repo, so this check could run against it. ${advice}`);
+      refuse(`A can-fail run (${describe(r)}) is about to plant a break ${place.where}, ${against.replace("would run", "could run")}. ${advice(rel, r, owner)}`);
     }
     const left = (r.state === "breaking" || r.state === "failed") && r.snapshots ? holdingBreak(trustedSnapshots(repo, r.snapshots)) : [];
-    if (left.length) throw new Error(`A can-fail run (${describe(r)}) was interrupted and left its break in ${left.join(", ")}. Run va restore, then rerun.`);
+    if (left.length) refuse(`A can-fail run (${describe(r)}) was interrupted and left its break in ${files(left)}. Run ${place.restore}, then rerun.`);
     // A file that is not its original: other bytes, or for a mode-only break, another mode.
     const off = (s: Snapshot): boolean => {
       const abs = join(repo, s.path);
@@ -1237,9 +1339,174 @@ export function assertNoBreakOnDisk(repoInput: string, purpose: "run" | "registe
     };
     const unsettled = (r.state === "breaking" || r.state === "failed") && r.snapshots ? r.snapshots.filter(off).map((s) => s.path) : [];
     if (unsettled.length) {
-      throw new Error(`A can-fail run (${describe(r)}) could not put back ${unsettled.join(", ")}: it changed while the break was on disk, so it may still hold the break. Run va restore to see what it held before the run and choose what to keep, then rerun.`);
+      refuse(`A can-fail run (${describe(r)}) could not put back ${files(unsettled)}: it changed while the break was on disk, so it may still hold the break. Run ${place.restore} to see what it held before the run and choose what to keep, then rerun.`);
     }
   }
+}
+
+/** Folders the walk for repositories inside the repo never enters: tools' output, caches, and git's own folder. */
+const NO_NESTED_ROOTS = new Set([...TOOL_DIRS].filter((d) => d !== "vendor" && d !== "third_party"));
+/** How many folders that walk reads at most, so a repo with a huge tree, or a home folder, stays quick. */
+const NESTED_WALK_LIMIT = 20_000;
+/**
+ * In a lock folder, as empty folders so git never commits them, whatever the repo's ignore rules say:
+ * nested/to/<path>/.va-root for each repository inside it where va ran, which runs there leave, and
+ * nested/walked once the walk for older ones is done.
+ */
+const NESTED = "nested";
+const WALKED = "walked";
+const POINTERS = "to";
+const POINTER = ".va-root";
+
+/** Whether something is at the lock's path. False also when a folder on the way is a file or unreadable. */
+function isLockFolder(path: string): boolean {
+  try {
+    return lstatSync(path, { throwIfNoEntry: false }) !== undefined;
+  } catch {
+    return false; // ENOTDIR: a pointer to a folder that is now a file, or EACCES
+  }
+}
+
+/** Whether va uses the folder as a repo root and keeps a can-fail lock there that it acts on. */
+function isLockRoot(dir: string): boolean {
+  if (!isLockFolder(join(dir, VERIFY_DIR, LOCK))) return false;
+  // A folder inside a git repository is no root of its own: va there uses the repository's top folder.
+  const top = gitTopLevel(dir);
+  if (top !== undefined && canonical(top) !== dir) return false;
+  try {
+    ownLockDir(dir);
+    return true;
+  } catch {
+    return false; // a lock that came with a clone, or a link: va does not act on it there either
+  }
+}
+
+/** The pointers folder of a root's lock, or undefined when it is a link or not a folder. */
+function nestedDir(root: string): string | undefined {
+  const dir = join(lockDir(root), NESTED);
+  try {
+    const st = lstatSync(dir, { throwIfNoEntry: false });
+    return st && !st.isDirectory() ? undefined : dir;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Makes the folders of `parts` under `base`, one at a time, and stops at anything on the way that is not a
+ * plain folder, such as a link: va never writes through one. Returns whether the last folder is there.
+ */
+function makeFolders(base: string, parts: string[]): boolean {
+  let at = base;
+  for (const part of parts) {
+    at = join(at, part);
+    try {
+      const st = lstatSync(at, { throwIfNoEntry: false });
+      if (!st) mkdirSync(at);
+      else if (!st.isDirectory()) return false;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") return false; // made meanwhile by another run: fine
+    }
+  }
+  return true;
+}
+
+/** Leaves a pointer to `inner` in the lock folder of `outer`, a folder above it. Kept for good: never removed. */
+function leavePointer(outer: string, inner: string): void {
+  const rel = relative(outer, inner).split(/[\\/]/).filter(Boolean);
+  // A runs folder above va's own lock: nothing to point at, or a path that does not lead down.
+  if (!rel.length || rel.includes("..") || !existsSync(lockDir(outer))) return;
+  // A folder above that va cannot write to gets no pointer: runs there then find this repo only by their first walk.
+  makeFolders(lockDir(outer), [NESTED, POINTERS, ...rel, POINTER]);
+}
+
+/** The folders the pointers in a root's lock folder name, each inside the root. */
+function pointedTo(root: string): string[] {
+  const dir = nestedDir(root);
+  if (!dir) return [];
+  const out: string[] = [];
+  const visit = (abs: string, rel: string[]): void => {
+    let entries: Dirent[];
+    try {
+      entries = readdirSync(abs, { withFileTypes: true });
+    } catch {
+      return; // none yet, or gone meanwhile
+    }
+    for (const e of entries) {
+      // A link is no folder here, so a pointer never leads through one.
+      if (!e.isDirectory()) continue;
+      if (e.name === POINTER) {
+        if (rel.length) out.push(join(root, ...rel));
+      } else if (rel.length < 64) visit(join(abs, e.name), [...rel, e.name]);
+    }
+  };
+  visit(join(dir, POINTERS), []);
+  return out;
+}
+
+/** The folders under the root that hold a can-fail lock folder, as far as the walk limit reaches. */
+function walkForLocks(root: string): string[] {
+  const out: string[] = [];
+  const queue = [root];
+  for (let i = 0; i < queue.length && i < NESTED_WALK_LIMIT; i++) {
+    const dir = queue[i]!;
+    let entries: Dirent[];
+    try {
+      entries = readdirSync(dir, { withFileTypes: true });
+    } catch {
+      continue; // gone meanwhile, or not readable
+    }
+    for (const e of entries) {
+      if (!e.isDirectory()) continue;
+      if (e.name === VERIFY_DIR) {
+        if (dir !== root && isLockFolder(join(dir, VERIFY_DIR, LOCK))) out.push(dir);
+      } else if (!NO_NESTED_ROOTS.has(e.name)) queue.push(join(dir, e.name));
+    }
+  }
+  return out;
+}
+
+/**
+ * Other folders that keep a can-fail lock, and whose files a run here can read or reach: folders above the
+ * repo, and repositories inside it (a submodule, a clone or worktree, or outside git a subfolder where va ran
+ * on its own). `announce` is for a caller whose own file is written, a lock generation or a check-run record.
+ * It then leaves a pointer to this repo in each lock folder above, so a run there finds it without walking,
+ * and once, when this repo's lock folder has no walked mark yet, walks the folders below for locks from
+ * before, leaves a pointer for each, and writes the mark. Without `announce`, it reads and writes nothing.
+ * Found only after the caller's own file is written, so a run in such a folder that starts later sees that
+ * file. specs/can-fail/CanFailRepos.tla models them as the actions Find, Walk, and Mark.
+ */
+function relatedRoots(repo: string, announce: boolean): string[] {
+  const root = canonical(repo);
+  const found: string[] = [];
+  for (let d = dirname(root); d !== root; d = dirname(d)) {
+    if (isLockRoot(d)) {
+      found.push(d);
+      if (announce) leavePointer(d, root);
+    }
+    if (dirname(d) === d) break;
+  }
+  // The mark before the pointers: a walker writes its pointers before its mark, so pointers read after the
+  // mark include them. Read the other way, a run could miss them and still skip its own walk.
+  const dir = nestedDir(root);
+  const marked = dir !== undefined && existsSync(join(dir, WALKED));
+  const below = new Set(pointedTo(root));
+  step("nested-pointers");
+  if (dir && !marked) {
+    const walked = walkForLocks(root);
+    for (const d of walked) below.add(d);
+    if (announce && existsSync(lockDir(root))) {
+      // The pointers first, then the mark: a run that sees the mark reads them instead of walking.
+      for (const d of walked) leavePointer(root, d);
+      // If it cannot be made, the next run walks again.
+      makeFolders(lockDir(root), [NESTED, WALKED]);
+    }
+  }
+  for (const d of below) {
+    const rel = relative(root, d);
+    if (rel && !rel.startsWith("..") && !isAbsolute(rel) && isLockRoot(d)) found.push(d);
+  }
+  return found;
 }
 
 /**
@@ -1358,31 +1625,33 @@ function liveCheckRuns(repo: string): { record: CheckRunRecord; file: string; ow
 }
 
 /**
- * Waits until no check run is running in the repo. checkCanFail calls it after it takes the lock and before
- * it reads a file, so no check run sees any part of a can-fail run. Throws once a check run outlives its
- * own timeouts, and when the call is cancelled.
+ * Waits until no check run is running in the repo, or in the folders above and inside it that keep their own
+ * lock (`related`). checkCanFail calls it after it takes the lock and before it reads a file, so no check run
+ * sees any part of a can-fail run. Throws once a check run outlives its own timeouts, and when the call is
+ * cancelled.
  */
-async function waitForCheckRuns(repo: string, trace: Trace, onWait?: (message: string) => void): Promise<void> {
+async function waitForCheckRuns(repo: string, related: string[], trace: Trace, onWait?: (message: string) => void): Promise<void> {
   let told = false;
   for (let wait = 25; ; wait = Math.min(wait * 2, 500)) {
-    const live = liveCheckRuns(repo);
+    const live = [repo, ...related].flatMap((root) => liveCheckRuns(root).map((c) => ({ ...c, place: placeOf(repo, root) })));
     if (!live.length) break;
-    const rel = (file: string): string => relative(repo, file).split("\\").join("/");
+    const rel = (c: { file: string; place: Place }): string => c.place.show(relative(c.place.root, c.file).split("\\").join("/"));
+    const inRoot = (c: { file: string; place: Place }): string => relative(c.place.root, c.file).split("\\").join("/");
     const where = (r: CheckRunRecord): string => `pid ${r.pid}${r.host === hostname() ? "" : ` on ${r.host}`}, ${r.what}`;
     const late = live.find((c) => !(Date.parse(c.record.until) > Date.now()));
     if (late) {
       const advice =
         late.owner === "running"
           ? `pid ${late.record.pid} is still running on this machine. Stop it, then rerun can-fail.`
-          : holderAdvice(rel(late.file), late.record, late.owner, "rerun can-fail");
-      throw new Error(`A check run (${where(late.record)}, started ${late.record.startedAt}) is still registered in ${rel(late.file)} after its timeout. ${advice}`);
+          : holderAdvice(inRoot(late), late.record, late.owner, "rerun can-fail", late.place.restore);
+      throw new Error(`A check run (${where(late.record)}, started ${late.record.startedAt}) is still registered in ${rel(late)} after its timeout. ${advice}`);
     }
     if (!told) {
       told = true;
       const unseen = live.filter((c) => c.owner === "unknown");
       onWait?.(
-        `Waiting for a check run to finish before the break: ${live.map((c) => `${where(c.record)} (${rel(c.file)})`).join("; ")}.` +
-          unseen.map((c) => ` ${holderAdvice(rel(c.file), c.record, c.owner, "this run goes on by itself")}`).join(""),
+        `Waiting for a check run to finish before the break: ${live.map((c) => `${where(c.record)} (${rel(c)})`).join("; ")}.` +
+          unseen.map((c) => ` ${holderAdvice(inRoot(c), c.record, c.owner, "this run goes on by itself", c.place.restore)}`).join(""),
       );
     }
     const signal = currentCancelSignal();
@@ -1739,8 +2008,13 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
     if (lock.recovery.unresolved.length) {
       throw new Error(`A can-fail run could not put back ${lock.recovery.unresolved.join(", ")}: ${lock.recovery.problems.join(" ")} Run va restore to choose what to keep, then rerun can-fail.`);
     }
+    // Folders above and inside this repo that keep their own lock, found only now that this run holds its
+    // own: a run or check run there that starts later sees this lock. One that is active there could read this
+    // run's break, or plant its own under this run's checks, so this run refuses.
+    const related = relatedRoots(repo, true);
+    for (const other of related) assertRootClear(repo, other, "can-fail");
     // A check that started before the lock was taken would see the break. New ones refuse while the lock is held.
-    await waitForCheckRuns(repo, lock.trace, opts.onWait);
+    await waitForCheckRuns(repo, related, lock.trace, opts.onWait);
     return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir, { covers, expect: registeredExpect, lane }, opts.onStop);
   } finally {
     releaseLock(lock, held.state, held.snapshots);
@@ -1872,6 +2146,8 @@ async function breakAndRun(
     });
     description ??= `product code put back to ${ref} (${writes.length} file${writes.length === 1 ? "" : "s"}), tests kept as they are now`;
   }
+
+  assertOwnFiles(repo, writes.map((w) => w.path));
 
   // Snapshot everything the break may touch before running anything.
   const snapshots: Snapshot[] = writes.map((w, i) => {

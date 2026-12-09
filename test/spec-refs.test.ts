@@ -7,7 +7,7 @@ import { join } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..");
 const SPEC_DIR = join(ROOT, "specs", "can-fail");
-const SPECS = ["CanFail.tla", "CanFailCore.tla", "CanFailTrace.tla"].map((f) => ({ name: f, text: readFileSync(join(SPEC_DIR, f), "utf8") }));
+const SPECS = ["CanFail.tla", "CanFailCore.tla", "CanFailTrace.tla", "CanFailRepos.tla"].map((f) => ({ name: f, text: readFileSync(join(SPEC_DIR, f), "utf8") }));
 const CODE = readdirSync(join(ROOT, "src", "core"))
   .filter((f) => f.endsWith(".ts"))
   .map((f) => readFileSync(join(ROOT, "src", "core", f), "utf8"))
