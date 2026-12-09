@@ -855,14 +855,15 @@ function frontmatterName(text: string): string | undefined {
 export function linkedMarkdown(readme: string): Set<string> {
   const label = (text: string): string => text.trim().replace(/\s+/g, " ").toLowerCase();
   const definitions = new Map<string, string>();
-  // As in Markdown, a label holds no unescaped bracket.
-  const body = readme.replace(/^ {0,3}\[([^[\]]+)\]:[ \t]*(<[^<>\n]*>|\S+).*$/gm, (_, name: string, target: string) => {
+  // As in Markdown, a label holds no unescaped bracket, and \[ does not open one. Each match then stops at
+  // the next bracket that could open another, so the time stays linear in the map's size.
+  const body = readme.replace(/^ {0,3}\[((?:[^\\[\]]|\\[\s\S])+)\]:[ \t]*(<[^<>\n]*>|\S+).*$/gm, (_, name: string, target: string) => {
     if (!definitions.has(label(name))) definitions.set(label(name), target);
     return "";
   });
-  const targets = [...body.matchAll(/\]\(\s*(<[^<>\n]*>|[^()\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^()\n]*\)))?\s*\)/g)].map((m) => m[1]!);
+  const targets = [...body.matchAll(/\]\(\s*(<[^<>\n]*>|[^()\s]+)(?:\s+(?:"[^"]*"|'[^']*'|\([^()]*\)))?\s*\)/g)].map((m) => m[1]!);
   // [text][name] and [name][] use the second label, or the text when it is empty; [name] alone uses itself.
-  for (const m of body.matchAll(/\[([^[\]]+)\](?:\[([^[\]]*)\]|(?![(:[]))/g)) {
+  for (const m of body.matchAll(/(?<!\\)\[((?:[^\\[\]]|\\[\s\S])+)\](?:\[((?:[^\\[\]]|\\[\s\S])*)\]|(?![(:[]))/g)) {
     const target = definitions.get(label(m[2] || m[1]!));
     if (target) targets.push(target);
   }

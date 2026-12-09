@@ -1491,14 +1491,14 @@
       ],
       "proves": "drift finds a feature map's links in time that grows in proportion to the map's size, for runs of [ and for labels, paths, and titles left open, so a committed features/README.md cannot stall va drift, va checks, or MCP verification_drift; every link form is still found.",
       "expect": "AssertionError",
-      "syncCommit": "e2e8a5c61564756537c80d5f338bee3e3e292d32",
-      "syncContent": "sha256:e190227972aab70ef428cb00dd573610249cffe821d6752fba9dafb51c11035a",
+      "syncCommit": "b9504df23744268aa6cdea6e88836741106f8c23",
+      "syncContent": "sha256:26255d8c1b161b38734b5254c4f4e28b619806622b3c872fa50942dd10baff11",
       "failFirst": {
-        "commit": "e2e8a5c61564756537c80d5f338bee3e3e292d32",
-        "at": "2026-12-06T12:57:54.036Z",
-        "break": "a reference label may run on past the next [ again",
+        "commit": "b9504df23744268aa6cdea6e88836741106f8c23",
+        "at": "2026-12-09T03:26:45.517Z",
+        "break": "edited src/core/checks.ts",
         "expect": "AssertionError",
-        "content": "sha256:e190227972aab70ef428cb00dd573610249cffe821d6752fba9dafb51c11035a"
+        "content": "sha256:26255d8c1b161b38734b5254c4f4e28b619806622b3c872fa50942dd10baff11"
       }
     },
     {
