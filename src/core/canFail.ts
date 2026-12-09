@@ -263,13 +263,39 @@ function sha(buf: Buffer): string {
   return createHash("sha256").update(buf).digest("hex");
 }
 
-function pidAlive(pid: number): boolean {
+/**
+ * Whether the process runs. A zombie does not: it was killed or exited, and its parent has not reaped it, as
+ * under a container's pid 1 that is not an init. It still answers kill(pid, 0) and keeps its start time, and
+ * kill -9 cannot remove it, so counting it as running would hold the lock until its parent exits.
+ */
+function pidAlive(repo: string, pid: number): boolean {
   try {
     process.kill(pid, 0);
-    return true;
   } catch (e) {
     // EPERM: the process exists but belongs to another user.
-    return (e as NodeJS.ErrnoException).code === "EPERM";
+    if ((e as NodeJS.ErrnoException).code !== "EPERM") return false;
+  }
+  return !isZombie(repo, pid);
+}
+
+/** Whether the process is a zombie (state Z) or dead (X). False when va cannot tell. */
+function isZombie(repo: string, pid: number): boolean {
+  if (process.platform === "linux") {
+    try {
+      const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+      // The state is field 3, right after the name in parentheses, which can hold spaces.
+      return /^[ZX]/.test(stat.slice(stat.lastIndexOf(")") + 2));
+    } catch {
+      return false;
+    }
+  }
+  if (process.platform === "win32") return false;
+  const ps = programFile("ps", [repoFolder(repo)]);
+  if (!ps) return false;
+  try {
+    return /^[ZX]/.test(execFileSync(ps, ["-o", "stat=", "-p", String(pid)], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], env: { ...process.env, LC_ALL: "C" } }).trim());
+  } catch {
+    return false;
   }
 }
 
@@ -324,7 +350,7 @@ type Owner = "running" | "gone" | "unknown";
 function ownerOf(repo: string, r: { pid: number; host?: string; pidStart?: string }, inThisProcess: () => boolean): Owner {
   if (r.host !== undefined && r.host !== hostname()) return "unknown";
   if (r.pid === process.pid && (!r.pidStart || !ownStartTime(repo) || r.pidStart === ownStartTime(repo))) return inThisProcess() ? "running" : "gone";
-  if (!pidAlive(r.pid)) return "gone";
+  if (!pidAlive(repo, r.pid)) return "gone";
   if (!r.pidStart) return "unknown";
   const now = processStart(repo, r.pid);
   if (now === undefined) return "unknown";
@@ -2093,7 +2119,7 @@ async function breakAndRun(
   if (prior.problems.length) explanation += ` Before this run: ${prior.problems.join(" ")}`;
   const scratch = scratchCopyWarning(repo);
   if (scratch) explanation += ` ${scratch}`;
-  const left = [...strays].map(([key, cmd]) => ({ pid: key.split(":")[0]!, cmd })).filter(({ pid }) => pidAlive(Number(pid)));
+  const left = [...strays].map(([key, cmd]) => ({ pid: key.split(":")[0]!, cmd })).filter(({ pid }) => pidAlive(repo, Number(pid)));
   if (left.length) {
     const one = left.length === 1;
     explanation += ` WARNING: ${left.map(({ pid, cmd }) => `pid ${pid} (${cmd})`).join(", ")} started during the broken run and ${one ? "is" : "are"} still running in this repo, so ${one ? "it" : "they"} may still run the broken code, and the next run of the check can talk to ${one ? "it" : "them"}. If the check started ${one ? "it" : "them"}, stop ${one ? "it" : "them"} with kill ${left.map(({ pid }) => pid).join(" ")}, and make the check stop what it starts when it gets SIGTERM, which va sends to a run that times out.`;

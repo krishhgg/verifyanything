@@ -133,6 +133,88 @@ describe("a check-run record from a process va cannot see", () => {
   });
 });
 
+// A process killed while its parent does not reap it, as under a container's pid 1 that is not an init, stays in
+// the process table as a zombie. It runs no code, and kill -9 cannot remove it, so va must count it as gone.
+describe.skipIf(process.platform !== "linux")("a va process killed and left as a zombie", () => {
+  const state = (pid: number): string | undefined => {
+    try {
+      const stat = readFileSync(`/proc/${pid}/stat`, "utf8");
+      return stat.slice(stat.lastIndexOf(")") + 2).split(" ")[0];
+    } catch {
+      return undefined;
+    }
+  };
+
+  /** Whether a child of `pid` runs `command`. va also starts git, sometimes while it holds that other lock. */
+  const runs = (pid: number, command: string): boolean =>
+    readdirSync("/proc")
+      .filter((p) => /^\d+$/.test(p))
+      .some((p) => {
+        try {
+          const stat = readFileSync(`/proc/${p}/stat`, "utf8");
+          if (stat.slice(stat.lastIndexOf(")") + 2).split(" ")[1] !== String(pid)) return false;
+          return readFileSync(`/proc/${p}/cmdline`, "utf8").split("\0").join(" ").includes(command);
+        } catch {
+          return false;
+        }
+      });
+
+  /** Starts `args` under a parent that never reaps it, and returns its pid once `ready` holds, with the parent to kill afterwards. */
+  async function unreaped(cwd: string, args: string[], env: Record<string, string>, ready: (pid: number) => boolean): Promise<{ pid: number; parent: ReturnType<typeof spawn> }> {
+    const pidFile = join(tempDir("va-zombie-"), "pid");
+    const words = [process.execPath, CLI, ...args].map((w) => `'${w.replace(/'/g, `'\\''`)}'`).join(" ");
+    // sh starts va in the background, then becomes sleep, which never waits for it.
+    const parent = spawn("sh", ["-c", `${words} >/dev/null 2>&1 & echo $! > '${pidFile}'; exec sleep 120`], { cwd, env: { ...process.env, ...env }, stdio: "ignore" });
+    const deadline = Date.now() + 30_000;
+    let pid = 0;
+    while (Date.now() < deadline) {
+      if (!pid && existsSync(pidFile)) pid = Number(readFileSync(pidFile, "utf8").trim()) || 0;
+      if (pid && ready(pid)) return { pid, parent };
+      await new Promise((r) => setTimeout(r, 20));
+    }
+    parent.kill("SIGKILL");
+    throw new Error("the process never got ready");
+  }
+
+  it("va restore puts back the break of a can-fail run left as a zombie", async () => {
+    const repo = makeRepo({ "a.txt": "a original\n" });
+    // VA_FAULT makes va kill itself with SIGKILL once its break is on disk.
+    const { pid, parent } = await unreaped(repo, BREAK, { VA_FAULT: "broken-pass" }, (p) => state(p) === "Z");
+    try {
+      expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a BROKEN\n");
+      const r = va(repo, ["restore"]);
+      expect(r.code, r.err).toBe(0);
+      expect(r.out).toMatch(/Restored a\.txt/);
+      expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a original\n");
+      expect(state(pid)).toBe("Z");
+    } finally {
+      parent.kill("SIGKILL");
+    }
+  });
+
+  it("can-fail does not wait for the check-run record of a va run left as a zombie", async () => {
+    const repo = makeRepo({ "a.txt": "a original\n" });
+    const checks = join(repo, ".verify", "can-fail.lock", "checks");
+    // Killed once its command runs, not while it writes evidence: evidence.ts keeps a lock of its own. The
+    // command outlives va by a few seconds and then exits by itself.
+    const { pid, parent } = await unreaped(repo, ["run", "--timeout", "1", "--", "sleep 3"], {}, (p) => existsSync(checks) && readdirSync(checks).some((f) => f.endsWith(".json")) && runs(p, "sleep 3"));
+    try {
+      process.kill(pid, "SIGKILL");
+      const deadline = Date.now() + 10_000;
+      while (state(pid) !== "Z" && Date.now() < deadline) await new Promise((r) => setTimeout(r, 20));
+      expect(state(pid)).toBe("Z");
+      const started = Date.now();
+      const r = va(repo, BREAK);
+      expect(r.code, r.err).toBe(0);
+      expect(r.out).toMatch(/can fail/);
+      expect(Date.now() - started).toBeLessThan(30_000);
+      expect(readdirSync(checks).filter((f) => f.endsWith(".json"))).toEqual([]);
+    } finally {
+      parent.kill("SIGKILL");
+    }
+  }, 120_000);
+});
+
 // A repo folder that moves, or a dev container that mounts it at another path, after a run was killed with
 // its break on disk. The backups are still inside the repo's .verify/runs, so va restore must use them and
 // never tell the person to delete the lock while the break is on disk.
