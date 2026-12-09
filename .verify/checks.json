@@ -4611,13 +4611,14 @@
         "src/format.ts",
         "test/setup-launcher.test.ts"
       ],
-      "proves": "setup registers a Node path that survives upgrades for tarball links, Homebrew, Volta, asdf, mise, and fnm, falls back to the versioned path only under nvm, still knows its own entry after Node moves, and doctor names a registered command that is gone and says to rerun setup",
+      "proves": "setup registers a Node path that survives upgrades for tarball links, Homebrew, and fnm, never a Volta, asdf, or mise shim that picks its Node from the folder an agent opens, falls back to the versioned path under those and nvm, still knows its own entry after Node moves, and doctor names a registered command that is gone and says to rerun setup",
       "failFirst": {
-        "commit": "f3ed738a8a427435ca1966ee7eeb181dbbc54b5e",
-        "at": "2026-12-02T11:18:03.510Z",
-        "break": "setup takes a node link from a repo's node_modules/.bin on PATH",
-        "expect": "node_modules/\\.bin/node",
-        "content": "sha256:0d02948081e5e1428bb9587d269e8a5c1eb3204dab51384dd81d8e23aae43f28"
+        "commit": "2f37e441cf1dd43fd766c5fa355a82f816b34d39",
+        "at": "2026-12-09T08:35:01.396Z",
+        "break": "main's setup registers the Volta, asdf, and mise shims",
+        "expect": "never a Volta, asdf, or mise shim",
+        "content": "sha256:a1e5845e5d8b7442d0bea9ce2e4f4029e8abda43bbec7334bc063db8cc7af331",
+        "command": "npx vitest run test/setup-launcher.test.ts"
       }
     },
     {

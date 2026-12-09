@@ -24,9 +24,6 @@ function script(path: string, body: string): string {
   return path;
 }
 
-/** A shim that runs the Node running these tests, so it reports the same version. */
-const nodeShim = (path: string): string => script(path, `exec "${process.execPath}" "$@"`);
-
 function link(path: string, target: string): string {
   mkdirSync(dirname(path), { recursive: true });
   symlinkSync(target, path);
@@ -79,8 +76,14 @@ describe.skipIf(process.platform === "win32")("the Node path setup registers", (
     expect(launch({ execPath: cellar, home: h, platform: "darwin", env: { PATH: "/usr/bin" } })).toBe(join(opt, "bin", "node"));
   });
 
-  it("is the version manager's shim for Volta, asdf, mise, and fnm", () => {
+  it("is never a Volta, asdf, or mise shim, which picks its Node from the folder the agent opens", () => {
     const h = tempDir("va-node-");
+    // Each shim runs this Node from the home folder, as setup tries it, and Node 18 in a repo that pins
+    // it: Volta reads package.json "volta", asdf and mise read .tool-versions. Agents start the server
+    // in the repo they have open, so the shim's answer in the home folder says nothing.
+    const old = script(join(h, "node18"), "echo v18.20.4");
+    const perFolder = (path: string): string =>
+      script(path, `if [ -e package.json ] || [ -e .tool-versions ]; then exec "${old}" "$@"; fi\nexec "${process.execPath}" "$@"`);
     const cases: [string, string][] = [
       [join(h, ".volta", "tools", "image", "node", "24.1.0", "bin", "node"), join(h, ".volta", "bin", "node")],
       [join(h, ".asdf", "installs", "nodejs", "24.1.0", "bin", "node"), join(h, ".asdf", "shims", "node")],
@@ -88,22 +91,23 @@ describe.skipIf(process.platform === "win32")("the Node path setup registers", (
     ];
     for (const [exec, shim] of cases) {
       file(exec);
-      nodeShim(shim);
-      expect(launch({ execPath: exec, home: h, platform: "linux", env: { PATH: "/usr/bin" } }), exec).toBe(shim);
+      perFolder(shim);
+      expect(launch({ execPath: exec, home: h, platform: "linux", env: { PATH: "/usr/bin" } }), exec).toBe(exec);
     }
-    // fnm's default alias is a link to the version folder it names.
-    const fnm = join(h, ".local", "share", "fnm");
-    const fnmExec = file(join(fnm, "node-versions", "v24.1.0", "installation", "bin", "node"));
-    link(join(fnm, "aliases", "default"), join(fnm, "node-versions", "v24.1.0", "installation"));
-    expect(launch({ execPath: fnmExec, home: h, platform: "linux", env: { PATH: "/usr/bin" } })).toBe(join(fnm, "aliases", "default", "bin", "node"));
-  });
-
-  it("honors the version managers' own folder variables", () => {
-    const h = tempDir("va-node-");
+    // The folder variables do not change that.
     const volta = join(h, "tools", "volta");
     const exec = file(join(volta, "tools", "image", "node", "24.1.0", "bin", "node"));
-    const shim = nodeShim(join(volta, "bin", "node"));
-    expect(launch({ execPath: exec, home: h, platform: "linux", env: { PATH: "", VOLTA_HOME: volta } })).toBe(shim);
+    perFolder(join(volta, "bin", "node"));
+    expect(launch({ execPath: exec, home: h, platform: "linux", env: { PATH: "", VOLTA_HOME: volta } })).toBe(exec);
+  });
+
+  it("is fnm's default alias, a link to one version folder that no repo can change", () => {
+    const h = tempDir("va-node-");
+    for (const fnm of [join(h, ".local", "share", "fnm"), join(h, "tools", "fnm")]) {
+      const exec = file(join(fnm, "node-versions", "v24.1.0", "installation", "bin", "node"));
+      link(join(fnm, "aliases", "default"), join(fnm, "node-versions", "v24.1.0", "installation"));
+      expect(launch({ execPath: exec, home: h, platform: "linux", env: { PATH: "/usr/bin", FNM_DIR: join(h, "tools", "fnm") } })).toBe(join(fnm, "aliases", "default", "bin", "node"));
+    }
   });
 
   it("keeps the versioned path when the stable one would not start this Node from an app's bare PATH", () => {
