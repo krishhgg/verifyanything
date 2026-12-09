@@ -1220,6 +1220,26 @@
       }
     },
     {
+      "id": "doctor-agent-rows",
+      "lane": "unit",
+      "command": "npx vitest run test/doctor-agent-rows.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/setup/copy.ts",
+        "src/format.ts",
+        "test/doctor-agent-rows.test.ts"
+      ],
+      "proves": "doctor says when the copy an entry starts has changed and to rerun setup, and for a config setup cannot read or edit, or an entry it did not write, names the file, the reason, and the fix, without sending the person to setup",
+      "failFirst": {
+        "commit": "694dea5ef06bd83521d10cbcd0ced7b2f7c90eee",
+        "at": "2026-12-09T09:28:11.313Z",
+        "break": "main's clientStatus and doctor lines",
+        "expect": "expected undefined to be",
+        "content": "sha256:ddcacfcda91f388d6eada8d7e3e138d554b0fbd4a2b119dab3964949ec770f7c",
+        "command": "npx vitest run test/doctor-agent-rows.test.ts"
+      }
+    },
+    {
       "id": "doctor-closing-home",
       "lane": "unit",
       "command": "npx vitest run test/setup-doctor.test.ts -t 'closing line'",

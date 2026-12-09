@@ -474,6 +474,6 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     });
   }
 
-  const clients = clientStatus(ctx);
+  const clients = clientStatus(ctx, { checkCopies: true });
   return { repo, probes, clients };
 }

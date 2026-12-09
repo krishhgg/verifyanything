@@ -302,6 +302,20 @@ export function isCopy(dir: string): boolean {
   }
 }
 
+/**
+ * Whether the copy setup made at `dir` no longer holds what its marker says setup copied: a file deleted,
+ * added, or changed, such as by a cleaner that deletes node_modules folders. The server may not start.
+ */
+export function copyChanged(dir: string): boolean {
+  if (!isCopy(dir)) return false;
+  try {
+    const hash = (JSON.parse(readFileSync(join(dir, COPY_MARKER), "utf8")) as { hash?: unknown }).hash;
+    return typeof hash === "string" && hash !== "" && hashCopy(dir) !== hash;
+  } catch {
+    return false;
+  }
+}
+
 /** The copies setup made in `base`, by full path. Unfinished work folders are not among them. */
 export function copiesIn(base: string): string[] {
   let names: string[];
