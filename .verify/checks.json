@@ -3818,6 +3818,24 @@
         "break": "the report quotes each line through mdCode alone, as before",
         "expect": "shows the differing part",
         "content": "sha256:3d93749e7fc1c6cd66b54bb0565b4593935f1955acff8fbe67542ac2b921d23a"
+        }
+      },
+      {
+      "id": "report-unreadable",
+      "lane": "unit",
+      "command": "npx vitest run test/report-unreadable.test.ts",
+      "covers": [
+        "src/core/evidence.ts",
+        "src/core/report.ts",
+        "test/report-unreadable.test.ts"
+      ],
+      "proves": "while an uncommitted file's name is not UTF-8, so va cannot see its changes, no result counts as recorded on this code, and the report header says why and what to do",
+      "failFirst": {
+        "commit": "fe37ad0ca67bc8c6016f8124fca636e02a9a0634",
+        "at": "2026-12-09T04:18:26.874Z",
+        "break": "the code fingerprint leaves out the files whose names va cannot read, as before",
+        "expect": "keeps every result off this code",
+        "content": "sha256:0ca0aa31a0c225949e0fcebc1e726bd8514e5c453f8df47d41c3a31d92112372"
       }
     },
     {

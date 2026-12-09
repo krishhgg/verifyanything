@@ -17,6 +17,11 @@ export interface Checkout {
   dirtyFiles: number;
   /** A fingerprint of those changes, so two moments with the same count can still be told apart. Absent when there were none. */
   changes?: string;
+  /**
+   * How many uncommitted files have a name that is not UTF-8. git lists names as bytes and va reads them as
+   * text, so it cannot open those files to see whether they changed. Absent when there are none.
+   */
+  unreadable?: number;
   /** A fingerprint of the files on disk that a check's result can depend on (see filesOf). Absent outside git. */
   code?: string;
   /** The notes for agents on disk, each path with its mode and blob id (see isAgentNote). */
@@ -773,15 +778,58 @@ export function checkIds(entries: Entry[]): string[] {
  * The commit, branch, and uncommitted changes checked out now. In a repository with no commits yet there
  * is a branch but no commit; outside git there is neither.
  */
+/**
+ * How many uncommitted files, outside .verify/, have a name that is not valid UTF-8, judged from the bytes
+ * git prints. A valid name can hold U+FFFD itself, so a decoded name that contains it is only a reason to
+ * look: git is asked again only then.
+ */
+function invalidNames(repo: string, paths: string[]): number {
+  if (!paths.some((p) => p.includes("\uFFFD"))) return 0;
+  let out: Buffer;
+  try {
+    out = execGit(["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames"], { cwd: repo, stdio: ["ignore", "pipe", "ignore"], maxBuffer: Infinity });
+  } catch {
+    return 0;
+  }
+  const strict = new TextDecoder("utf-8", { fatal: true });
+  let n = 0;
+  for (let start = 0; start < out.length; ) {
+    const nul = out.indexOf(0, start);
+    const end = nul === -1 ? out.length : nul;
+    // Each entry is "XY path".
+    const name = out.subarray(start + 3, end);
+    start = end + 1;
+    if (name.subarray(0, VERIFY_DIR.length + 1).toString("latin1") === `${VERIFY_DIR}/`) continue;
+    try {
+      strict.decode(name);
+    } catch {
+      n++;
+    }
+  }
+  return n;
+}
+
 export function checkedOut(repo: string): Checkout {
   if (!isGitRepo(repo)) return { dirtyFiles: 0 };
   const paths = uncommittedPaths(repo);
   const changes = changesFingerprint(repo, paths);
   const head = headCommit(repo);
-  const out: Checkout = { head, branch: currentBranch(repo), dirtyFiles: paths.length, ...(changes ? { changes } : {}) };
+  // A name that is not UTF-8 reads back as another name, with U+FFFD where its bytes were, and no file is
+  // there. Such a file's changes cannot be seen, so the code now matches no earlier fingerprint, and no
+  // result counts as recorded on it (freshness.ts).
+  const unreadable = invalidNames(repo, paths);
+  const unseen = unreadable ? ` unreadable ${randomBytes(8).toString("hex")}` : "";
+  const out: Checkout = {
+    head,
+    branch: currentBranch(repo),
+    dirtyFiles: paths.length,
+    ...(changes ? { changes: changes + unseen } : {}),
+    ...(unreadable ? { unreadable } : {}),
+  };
   const blobs = worktreeBlobs(repo, (p) => !isVerifyState(p));
   if (!blobs) return out;
   const now = filesOf(blobs, (b) => submoduleChanges(repo, b));
+  now.code += unseen;
   const committed = head ? treeBlobs(repo, head) : undefined;
   const base = committed ? filesOf(committed, (b) => (b.mode === "160000" ? " clean" : "")) : undefined;
   return { ...out, code: now.code, notes: now.notes, ...(base ? { base: base.code, baseNotes: base.notes } : {}) };

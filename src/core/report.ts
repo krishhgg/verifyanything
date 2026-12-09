@@ -207,6 +207,9 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     subject.branch ? ` on ${mdCode(subject.branch)}` : "",
     subject.dirtyFiles ? `, ${subject.dirtyFiles} uncommitted file${subject.dirtyFiles === 1 ? "" : "s"}` : "",
     `. Run ${mdCode(run.runId)}.`,
+    subject.unreadable
+      ? ` ${subject.unreadable} uncommitted file${subject.unreadable === 1 ? " has a name" : "s have names"} that ${subject.unreadable === 1 ? "is" : "are"} not UTF-8, so va cannot see ${subject.unreadable === 1 ? "its" : "their"} changes and counts no result as recorded on this code. Rename or commit ${subject.unreadable === 1 ? "it" : "them"}, then rerun.`
+      : "",
   ].join("");
 
   const checks = entries.filter((e): e is Extract<Entry, { type: "check" }> => e.type === "check");
