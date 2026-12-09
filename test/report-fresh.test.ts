@@ -146,6 +146,24 @@ describe("an untracked file that git does not ignore", () => {
     expect(header(buildReport(repo).markdown)[1]).toBe("Uncommitted files changed after these ran: `t3`. Rerun them on this code.");
   });
 
+  it("keeps counting a file the covers named when the check ran, after the covers drop it", async () => {
+    const repo = makeRepo(WRITES);
+    writeFiles(repo, { "data/in.txt": "1\n" });
+    const command = "sh -c 'cat data/in.txt && echo 2 > data/in.txt'";
+    upsertCheck(repo, { id: "t5", lane: "unit", command, covers: ["data/**"] });
+    await runAndRecord(repo, { checkId: "t5" });
+    // The same command with narrower covers is the same check, so its result stays in the report.
+    upsertCheck(repo, { id: "t5", lane: "unit", command, covers: ["src/**"] });
+    expect(header(buildReport(repo).markdown)[1]).toBe("Uncommitted files changed after these ran: `t5`. Rerun them on this code.");
+    // A note the covers named, edited after they drop it.
+    const notes = makeRepo({ ...WRITES, "AGENTS.md": "# notes\n" });
+    upsertCheck(notes, { id: "t6", lane: "unit", command: "cat AGENTS.md", covers: ["AGENTS.md"] });
+    await runAndRecord(notes, { checkId: "t6" });
+    upsertCheck(notes, { id: "t6", lane: "unit", command: "cat AGENTS.md", covers: ["src/**"] });
+    writeFiles(notes, { "AGENTS.md": "# notes, edited\n" });
+    expect(header(buildReport(notes).markdown)[1]).toBe("Uncommitted files changed after these ran: `t6`. Rerun them on this code.");
+  });
+
   it("counts an untracked file named __proto__", async () => {
     const repo = makeRepo(WRITES);
     writeFileSync(join(repo, "__proto__"), "ok\n");

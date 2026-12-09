@@ -40,6 +40,8 @@ interface Result {
   head?: number;
   command: string;
   expect?: string;
+  /** The check's covers when the result was recorded. */
+  covers?: string[];
 }
 interface Moment {
   work: Files;
@@ -75,7 +77,8 @@ const trackedAt = (m: Moment): string[] => Object.keys(m.head?.files ?? {});
 function modelStanding(r: Result, now: Moment, outputs: Set<string>): Standing {
   if (r.kind !== "plain" && r.command !== now.def.command) return "redefined";
   if (r.kind === "can-fail" && now.def.expect !== undefined && now.def.expect !== r.expect) return "redefined";
-  const covers = r.kind === "plain" ? [] : now.def.covers;
+  // A file counts when the covers name it now or named it when the result was recorded.
+  const covers = r.kind === "plain" ? [] : [...now.def.covers, ...(r.covers ?? [])];
   const work = counted(now.work, trackedAt(now), covers, outputs);
   if (counted(r.files, r.tracked, covers, outputs) === work) return now.head && counted(now.head.files, trackedAt(now), covers, outputs) !== work ? "uncommitted" : "here";
   if (r.head === undefined && now.head) return "unborn";
@@ -126,7 +129,7 @@ async function apply(s: Step, m: Model, real: Real): Promise<void> {
   const moment = (): Moment => ({ work: { ...m.work }, head: m.head, def: m.def });
   const record = (kind: Result["kind"]): void => {
     const def = m.def;
-    m.runs.at(-1)!.results.push({ kind, files: { ...m.work }, tracked: trackedAt(m), head: m.head?.id, command: kind === "plain" ? COMMANDS[0]! : def.command, ...(kind === "can-fail" && def.expect ? { expect: def.expect } : {}) });
+    m.runs.at(-1)!.results.push({ kind, files: { ...m.work }, tracked: trackedAt(m), head: m.head?.id, command: kind === "plain" ? COMMANDS[0]! : def.command, ...(kind === "can-fail" && def.expect ? { expect: def.expect } : {}), ...(kind === "plain" ? {} : { covers: def.covers }) });
   };
   /** A run of the check's command writes out.log, empty; while git does not track it, that is the run's output. */
   const ran = (): void => {
@@ -239,6 +242,8 @@ describe("the freshness rule", () => {
         [[{ op: "edit", path: "out.log", value: VALUES[0]! }, { op: "plain" }, { op: "register", command: WRITER, covers: COVERS[0]! }, { op: "run" }, { op: "close" }, { op: "edit", path: "out.log", value: VALUES[1]! }, { op: "run" }], true],
         // A writer whose covers name its log: the log counts even when the run changed it.
         [[{ op: "register", command: WRITER, covers: COVERS[4]! }, { op: "edit", path: "out.log", value: VALUES[1]! }, { op: "run" }, { op: "run" }], true],
+        // The same writer, its covers then narrowed: the log they named when it ran still counts.
+        [[{ op: "register", command: WRITER, covers: COVERS[4]! }, { op: "edit", path: "out.log", value: VALUES[1]! }, { op: "run" }, { op: "register", command: WRITER, covers: COVERS[0]! }], true],
       ],
     });
   });

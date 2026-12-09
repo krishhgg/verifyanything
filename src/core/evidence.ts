@@ -112,6 +112,11 @@ interface EntryBase {
   untrackedBlobs?: Record<string, string>;
   /** The untracked files the command created or changed while it ran: its outputs, as a test report or a screenshot. */
   wrote?: string[];
+  /**
+   * The check's covers when the entry was saved. A file they named still counts for this result after the
+   * covers change (see freshness.ts), so an edit to checks.json cannot make a stale result current.
+   */
+  covers?: string[];
 }
 
 export interface CheckEntry extends EntryBase {
@@ -1143,6 +1148,10 @@ export function addEntry(run: RunInfo, entry: Entry): void {
     // The entry names the code its command started on; what the command wrote since is its output.
     const wrote = wroteSince(run.repo, entry.untrackedBlobs);
     if (wrote.length) entry.wrote = wrote;
+  }
+  if ((entry.type === "check" || entry.type === "can-fail") && entry.checkId !== undefined) {
+    const covers = checkShapes(run.repo, [entry.checkId])[entry.checkId]?.covers;
+    if (covers?.length) entry.covers = covers;
   }
   for (const key of ["head", "dirty", "changes"] as const) if (entry[key] === undefined) delete entry[key];
   // A sequence number keeps entries in the order they were recorded; timestamps alone tie within a millisecond.

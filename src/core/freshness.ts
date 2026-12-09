@@ -10,15 +10,18 @@
 //    on any commit: a commit that changes no file, or a squash merge, keeps a result. Two kinds of file do
 //    not count: va's own state under .verify/ (checks.json, the plan, runs/), and notes for agents
 //    (AGENTS.md and CLAUDE.md in any folder, the Markdown files under .agents/skills/ and .claude/skills/,
-//    and .verify/PROMISES.md), unless the check's covers name them. A skill's scripts count like any file. Covers say which code a check is about, not every file its
-//    result depends on, so a change to a check's own test file, package.json, or a lockfile counts.
+//    and .verify/PROMISES.md), unless the check's covers name them. A skill's scripts count like any file.
+//    Covers say which code a check is about, not every file its result depends on, so a change to a
+//    check's own test file, package.json, or a lockfile counts.
 //    An untracked file (one git does not ignore and nobody added) that changed while a command va ran in
 //    the run does not count either, unless the check's covers name it: a test report, a screenshot, or a
 //    log a check writes on every run would otherwise keep every result stale. va cannot tell who changed
 //    it, so a person editing an untracked input outside the covers while a check runs goes unnoticed.
 //    Every other untracked file counts, since a command can find one by a glob. Once an output is added
-//    to git, it counts like any file. Whether git tracks a file does
-//    not change it otherwise, so adding a file to git without changing it keeps a result.
+//    to git, it counts like any file. Whether git tracks a file does not change it otherwise, so adding a
+//    file to git without changing it keeps a result.
+//    "The covers" are the check's covers now and when the result was recorded, together: an edit to the
+//    covers can add files a result counts, never drop one.
 //
 // A result that is current is "here", or "uncommitted" when the files it ran on are not all committed in
 // the commit the report names. A result that is not current says why: "redefined" (the check changed),
@@ -64,6 +67,8 @@ export interface Recorded {
   code?: string;
   notes?: Record<string, string>;
   untrackedBlobs?: Record<string, string>;
+  /** The check's covers when the result was recorded. */
+  covers?: string[];
 }
 
 /** Whether a result or proof counts as evidence for the code now. */
@@ -81,16 +86,22 @@ export function sameCheck(e: Recorded, check: Omit<CheckShape, "covers">): boole
 export function standing(e: Recorded, now: Checkout): Standing {
   const check = e.checkId !== undefined ? now.checks?.[e.checkId] : undefined;
   if (check && !sameCheck(e, check)) return "redefined";
-  const covers = check?.covers ?? [];
+  const covers = coversOf(e, check?.covers ?? []);
   if (sameFiles(e, now, covers)) return now.head && onTopOfCommit(now, covers) ? "uncommitted" : "here";
   if (!e.head && now.head) return "unborn";
   return e.head !== now.head ? "elsewhere" : "changed";
 }
 
 /** A key that is the same for two entries recorded on the same files, as `standing` compares them. */
-export function filesKey(e: Recorded, covers: string[] = [], outputs: Iterable<string> = []): string {
+export function filesKey(e: Recorded, now: string[] = [], outputs: Iterable<string> = []): string {
+  const covers = coversOf(e, now);
   if (e.code === undefined) return `legacy ${e.head ?? ""} ${e.dirty ? (e.changes ?? "uncommitted") : "clean"}`;
   return JSON.stringify([counted(e, new Set(outputs), covers), countedNotes(e.notes, undefined, covers).map((p) => [p, e.notes?.[p] ?? null])]);
+}
+
+/** The covers a result is judged by: the check's covers now and when the result was recorded. */
+function coversOf(e: Recorded, now: string[]): string[] {
+  return e.covers?.length ? [...new Set([...now, ...e.covers])] : now;
 }
 
 /**
