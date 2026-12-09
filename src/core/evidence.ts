@@ -683,11 +683,11 @@ function markClosed(repo: string, run: RunInfo, as: Checkout): void {
   writeFileAtomic(repo, join(run.dir, "run.json"), JSON.stringify(info, null, 2) + "\n");
 }
 
-function uncommittedPaths(repo: string): string[] {
-  return dirtyFiles(repo).filter((f) => !f.startsWith(".verify/"));
+function uncommittedPaths(repo: string, untracked = true): string[] {
+  return dirtyFiles(repo, untracked).filter((f) => !isVerifyState(f));
 }
 
-/** How many files have uncommitted changes, leaving out the evidence under .verify/. 0 outside git. */
+/** How many files have uncommitted changes, leaving out va's own state under .verify/. 0 outside git. */
 export function uncommittedFiles(repo: string): number {
   return uncommittedPaths(repo).length;
 }
@@ -757,13 +757,17 @@ function filesOf(blobs: Blob[], inside: (b: Blob) => string): { code: string; no
   return { code: `sha256:${hash.digest("hex")}`, notes };
 }
 
-/** A submodule's own uncommitted changes, which the commit it has checked out leaves out. */
+/**
+ * A submodule's own uncommitted changes to the files it tracks, which the commit it has checked out leaves
+ * out. An untracked file inside it, such as a build output, is left out, as dirtyFiles leaves it out of the
+ * superproject's count: no commit in the superproject could take it.
+ */
 function submoduleChanges(repo: string, b: Blob): string {
   if (b.mode !== "160000") return "";
   // va cannot run git in a folder whose name is not UTF-8; checkedOut counts it as unknown (unhashable).
   if (hasRawBytes(b.path)) return " unknown";
   const sub = join(repo, b.path);
-  return ` ${(isGitRepo(sub) && changesFingerprint(sub, uncommittedPaths(sub))) || "clean"}`;
+  return ` ${(isGitRepo(sub) && changesFingerprint(sub, uncommittedPaths(sub, false))) || "clean"}`;
 }
 
 /**

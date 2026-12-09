@@ -372,11 +372,12 @@ export function listGitFiles(cwd: string): string[] | undefined {
 }
 
 /**
- * Paths with uncommitted changes (staged, unstaged, or untracked). A rename lists both the old and the new
- * path. None outside git. Throws a GitReadError when git status fails in a repository.
+ * Paths with uncommitted changes (staged, unstaged, or untracked; with `untracked` false, not untracked). A
+ * rename lists both the old and the new path. None outside git. Throws a GitReadError when git status fails
+ * in a repository.
  */
-export function dirtyFiles(cwd: string): string[] {
-  const out = gitList(cwd, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--no-renames", SUBMODULES], workingTreeEnv(cwd), true);
+export function dirtyFiles(cwd: string, untracked = true): string[] {
+  const out = gitList(cwd, ["status", "--porcelain=v1", "-z", `--untracked-files=${untracked ? "all" : "no"}`, "--no-renames", SUBMODULES], workingTreeEnv(cwd), true);
   // With --no-renames there are no rename or copy entries, so each entry is "XY path".
   return (out ?? []).map((entry) => entry.slice(3));
 }
