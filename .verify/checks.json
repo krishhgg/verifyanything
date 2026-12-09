@@ -401,6 +401,23 @@
       }
     },
     {
+      "id": "can-fail-mtime",
+      "lane": "unit",
+      "command": "npx vitest run test/canfail-mtime.test.ts",
+      "covers": [
+        "src/core/canFail.ts",
+        "test/canfail-mtime.test.ts"
+      ],
+      "expect": "AssertionError: expected",
+      "failFirst": {
+        "commit": "5dedfbdb93c3711cb80404c83a0c40b9412c685a",
+        "at": "2026-12-09T07:46:13.478Z",
+        "break": "edited src/core/canFail.ts",
+        "expect": "AssertionError: expected",
+        "content": "sha256:714a99aa5d18818b5478cb08bb508fae9d54d9d35514b3d82ad18db4494f92d8"
+      }
+    },
+    {
       "id": "can-fail-nested-repos",
       "lane": "unit",
       "command": "npx vitest run test/canfail-nested-repos.test.ts -t 'repository inside another'",
