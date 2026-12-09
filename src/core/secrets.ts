@@ -597,6 +597,14 @@ function nestedValues(text: string, from: number, to: number, spans: Span[], nam
       s += key[0].length;
       while (isSpace(text[s])) s++;
     }
+    // A block scalar (| or >): its lines are text, whatever they look like (#x, a: b), and all of it goes.
+    BLOCK_REST.lastIndex = s;
+    const scalar = s < e && /[|>]/.test(text[s]!) && BLOCK_REST.exec(text) ? deeperBlock(text, e, indent) : undefined;
+    if (scalar) {
+      spans.push({ start: scalar.start, end: Math.min(scalar.end, to), by: `${scalar.inner}***` });
+      p = scalar.end + (text[scalar.end] === "\r" ? 2 : 1);
+      continue;
+    }
     if (s < e && !/[|>#]/.test(text[s]!)) {
       const q = quotedAt(text, s);
       if (q) addValue(spans, text, q.start, Math.min(q.end, e), true);

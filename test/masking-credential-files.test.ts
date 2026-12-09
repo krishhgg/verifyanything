@@ -45,6 +45,17 @@ describe("a .netrc", () => {
 describe("a Kubernetes Secret", () => {
   const yaml = "apiVersion: v1\nkind: Secret\nmetadata:\n  name: app\ndata:\n  url: cG9zdGdyZXM6Ly9hcHA6aHVudGVyMkBkYi9hcHA=\nstringData:\n  smtp: Zq9vR4tW8xY2smtp\ntype: Opaque\n";
 
+  it("has a block scalar under stringData masked whole, whatever its lines look like", () => {
+    const doc = "apiVersion: v1\nkind: Secret\nmetadata:\n  name: db\nstringData:\n  password: |-\n    #pA55word!\n  config: >\n    first: second\n    third line\n  token: Q7abc123\n";
+    const out = maskSecrets(doc);
+    for (const leaked of ["pA55word", "first", "second", "third", "Q7abc123"]) expect(out).not.toContain(leaked);
+    expect(out).toContain("  name: db\n");
+    expect(out).toContain("  password: |-\n");
+    // The same holds under any secret's name, and for a list item that is a block scalar.
+    const plural = maskSecrets("secrets:\n  db: |-\n    #pA55word!\n  - |\n    key: Q7abc123\n");
+    for (const leaked of ["pA55word", "Q7abc123", "key:"]) expect(plural).not.toContain(leaked);
+  });
+
   it("has every value under data and stringData masked, whatever its key", () => {
     const out = maskSecrets(yaml);
     expect(out).not.toMatch(/cG9zdGdyZXM|Zq9vR4tW8xY2smtp/);
