@@ -3394,6 +3394,41 @@
       }
     },
     {
+      "id": "publish-push-refused",
+      "lane": "unit",
+      "command": "npx vitest run test/publish-push-refused.test.ts",
+      "covers": [
+        "src/core/publish.ts",
+        "test/publish-push-refused.test.ts"
+      ],
+      "proves": "a push the remote refuses keeps the remote's reason (GitHub push protection's rule, the kind of secret, and the file), with credentials masked",
+      "failFirst": {
+        "commit": "c3cce6564e0600b90fbed37b3f4e083c03df92a4",
+        "at": "2026-12-09T08:19:07.482Z",
+        "break": "publish from origin/main, which drops every remote: line",
+        "expect": "GH013|origin refused the push",
+        "content": "sha256:5daae472a615308e49932beea03934173d7efdb17df49a8a3af2a946fa294002"
+      }
+    },
+    {
+      "id": "publish-report-review",
+      "lane": "unit",
+      "command": "npx vitest run test/publish-report-review.test.ts",
+      "covers": [
+        "src/core/publish.ts",
+        "src/core/report.ts",
+        "test/publish-report-review.test.ts"
+      ],
+      "proves": "the publish plan lists REPORT.md for the person to look at when the report quotes program output from va same, and not otherwise",
+      "failFirst": {
+        "commit": "e4ba10512bc5aa540591b4afb9f17f351172334e",
+        "at": "2026-12-09T09:48:06.107Z",
+        "break": "publish.ts from origin/main, which lists only artifacts for review",
+        "expect": "quotes lines of program output|undefined",
+        "content": "sha256:18a26bc445100c83903b22881e0eced4dd226d49146bf52276d47ab714312eeb"
+      }
+    },
+    {
       "id": "register-during-break",
       "lane": "unit",
       "command": "npx vitest run test/canfail-run-lock.test.ts -t 'registering a check'",

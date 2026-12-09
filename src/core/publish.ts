@@ -1,11 +1,12 @@
 import { createHash, randomBytes } from "node:crypto";
 import { rmSync } from "node:fs";
 import { isAbsolute, join, resolve } from "node:path";
-import { closedBefore, currentRunId, loadRun, noRun, readEntries, readRunFile, withFileLockAsync, withStateLock, writeRunFile, type ArtifactEntry, type Entry, type RunInfo } from "./evidence.js";
+import { closedBefore, currentRunId, loadRun, noRun, readEntries, readRunFile, withFileLockAsync, withStateLock, writeRunFile, type ArtifactEntry, type DeterminismEntry, type Entry, type RunInfo } from "./evidence.js";
 import { execGit, GIT_NO_HOOKS, runProgram } from "./exec.js";
 import { isGitRepo, redactUrl } from "./git.js";
 import { HEAD_BYTES, keepingOf, maskedText, nameRefusal, type Refusal } from "./keep.js";
 import { presentEntries, renderReport, reportSubject, type ReportSubject } from "./report.js";
+import { maskSecrets } from "./secrets.js";
 
 // Hosts that serve github.com repositories. ssh.github.com is GitHub's SSH over port 443.
 const GITHUB_HOSTS = new Set(["github.com", "www.github.com", "ssh.github.com"]);
@@ -71,9 +72,10 @@ export interface PublishPlan {
   /** Labels of artifacts recorded in the run whose file is gone. They are left out of the push and the report. */
   missing?: string[];
   /**
-   * The artifacts va cannot vouch for, so the person decides whether each can be shared: images and video,
+   * The files va cannot vouch for, so the person decides whether each can be shared: images and video,
    * whose text va cannot read, and text, whose masking covers common credential formats, not every one,
-   * including text in which it masked some values. Each says what va did to it.
+   * including text in which it masked some values. REPORT.md is first when it quotes program output. Each
+   * says what va did to it.
    */
   unmasked: { file: string; label: string; why: string }[];
   /** Artifacts attach would refuse today, such as an archive an older va kept. They are left out of the push and the report. */
@@ -195,25 +197,63 @@ export function gitPushEnv(repo: string, base: NodeJS.ProcessEnv = process.env):
 /** How long a push may take before publish gives up on it. */
 const PUSH_TIMEOUT_MS = 10 * 60 * 1000;
 
-/** A failed push as a message that says what to do. Credentials in URLs in git's output are masked. */
+/**
+ * Text from git or a remote as shown: color codes removed, credentials in URLs redacted, and credentials
+ * masked across the whole block, so a key printed over several lines is masked whole, not line by line.
+ */
+function shownText(text: string): string {
+  return maskSecrets(text.replace(/\x1b\[[0-9;]*[A-Za-z]/g, "").replace(/[a-z][a-z0-9+.-]*:\/\/[^\s'"]+/gi, (u) => redactUrl(u)));
+}
+
+/** Progress a remote prints while it works, which says nothing about why a push failed. */
+const REMOTE_PROGRESS = /^(?:Resolving deltas|Counting objects|Compressing objects|Enumerating objects|Total \d|Create a pull request|To create a merge request|https:\/\/github\.com\/[^\s]+\/pull\/new\/)/i;
+
+/**
+ * What the remote said, from git's "remote:" lines: GitHub's push protection names the secret it found and
+ * the file, and a ruleset says why the branch is blocked. Lines of only rules and blank lines are dropped.
+ */
+function remoteSaid(stderr: string): string {
+  const remote = stderr
+    .split(/\r?\n|\r/)
+    .filter((l) => /^remote:/i.test(l))
+    .map((l) => l.replace(/^remote: ?/i, ""));
+  const lines = shownText(remote.join("\n"))
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => /[A-Za-z0-9]/.test(l) && !REMOTE_PROGRESS.test(l))
+    .map((l) => l.replace(/[—─━=_-]{3,}/g, "").trim())
+    .filter(Boolean);
+  const joined = lines.slice(0, 20).join(" ");
+  return joined.length > 1500 ? `${joined.slice(0, 1500)}...` : joined;
+}
+
+/** A failed push as a message that says what to do. Credentials in git's output and the remote's are masked. */
 export function pushFailure(stderr: string, remote: string, branch: string): Error {
   if (/\[rejected\]|non-fast-forward|fetch first/.test(stderr)) {
     return new Error(
       `${branch} on ${remote} has commits this repo did not push, so publish stopped instead of replacing them. To replace that branch, run git push ${remote} --delete ${branch}, then publish again.`,
     );
   }
-  const said = stderr
+  const reason = remoteSaid(stderr);
+  if (/\[remote rejected\]/.test(stderr)) {
+    const bracketed = /\[remote rejected\][^\n(]*\(([^)\n]*)\)/.exec(stderr)?.[1];
+    const why = reason || (bracketed && shownText(bracketed).trim()) || "no reason given";
+    return new Error(
+      `${remote} refused the push: ${why}. Nothing was published. If it names a secret in a file, remove that artifact or the secret, then publish again; otherwise fix what it names, then publish again.`,
+    );
+  }
+  const said = shownText(stderr)
     .split("\n")
-    .map((l) => l.replace(/[a-z][a-z0-9+.-]*:\/\/[^\s'"]+/gi, (u) => redactUrl(u)).trim())
+    .map((l) => l.trim())
     .filter((l) => l && !/^(hint|remote):/i.test(l))
     .slice(-3)
     .join(" ");
   if (/terminal prompts disabled|could not read (Username|Password)|Permission denied|Host key verification failed|Authentication failed|publickey|passphrase/i.test(stderr)) {
     return new Error(
-      `git could not sign in to ${remote}, and publish never waits for a prompt. Run git push ${remote} once in a terminal to sign in, or set up a credential helper or ssh-agent, then publish again. git said: ${said}`,
+      `git could not sign in to ${remote}, and publish never waits for a prompt. Run git push ${remote} once in a terminal to sign in, or set up a credential helper or ssh-agent, then publish again. git said: ${said}${reason ? ` ${remote} said: ${reason}` : ""}`,
     );
   }
-  return new Error(`git push to ${remote} failed: ${said || "no output"}`);
+  return new Error(`git push to ${remote} failed: ${said || "no output"}${reason ? ` ${remote} said: ${reason}` : ""}`);
 }
 
 /** A plan and the evidence it was made from, so a publish pushes exactly what the plan showed. */
@@ -329,6 +369,18 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
           ? "text in which va found no credential to mask"
           : `text in which va masked ${a.maskedValues ?? "some"} value${a.maskedValues === 1 ? "" : "s"}, with rules for common formats, not every one`,
   }));
+  // REPORT.md quotes the lines where va same's runs differ. That is program output, masked by the same
+  // rules, so the person looks at the report too.
+  const quoting = [
+    ...new Set(entries.filter((e): e is DeterminismEntry => e.type === "determinism" && e.verdict === "nondeterministic" && Boolean(e.divergence)).map((e) => maskSecrets(e.name))),
+  ];
+  if (quoting.length) {
+    unmasked.unshift({
+      file: "REPORT.md",
+      label: "REPORT.md",
+      why: `the report, which quotes lines of program output from ${quoting.join(", ")}, with credentials masked by rules for common formats, not every one`,
+    });
+  }
   const subject = reportSubject(repo, run);
   const report = renderReport(run, entries, undefined, subject);
   const branch = `verify-evidence/${run.runId}`;
@@ -345,7 +397,7 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
     files: ["REPORT.md", ...artifacts.map((a) => a.file)],
     artifacts,
     fingerprint,
-    note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets. va masks credentials in REPORT.md and in text artifacts, in common formats, not every one; unmasked lists each artifact with what va did to it, for the person to look at.",
+    note: "Only REPORT.md and the artifacts listed are pushed. Command logs stay local because they can contain secrets. va masks credentials in REPORT.md and in text artifacts, in common formats, not every one; unmasked lists each file with what va did to it, for the person to look at, REPORT.md too when it quotes program output.",
     unmasked,
     ...(refused.length ? { refused } : {}),
     ...(previous ? { previous } : {}),

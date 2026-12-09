@@ -34,8 +34,8 @@ describe("a failed push, as publish reports it", () => {
     expect(message).toBe("git push to origin failed: fatal: unable to access 'https://***@github.com/acme/leap.git/': The requested URL returned error: 403");
   });
 
-  it("keeps git's last three lines, trimmed and joined, without hint, remote, or blank lines", () => {
-    expect(pushFailure("error: first\n  error: second  \nremote: noise\n\nhint: more\n", "origin", "b").message).toBe("git push to origin failed: error: first error: second");
+  it("keeps git's last three lines, trimmed and joined, without hint or blank lines, and then what the remote said", () => {
+    expect(pushFailure("error: first\n  error: second  \nremote: noise\n\nhint: more\n", "origin", "b").message).toBe("git push to origin failed: error: first error: second origin said: noise");
     expect(pushFailure("error: one\nerror: two\nerror: three (remote: origin)\nerror: four\n", "origin", "b").message).toBe(
       "git push to origin failed: error: two error: three (remote: origin) error: four",
     );
