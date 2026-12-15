@@ -150,6 +150,8 @@ export interface CheckEntry extends EntryBase {
   passes?: number;
   reproduced?: number;
   flaky?: boolean;
+  /** Effective per-run timeout in seconds used when this check ran. */
+  timeoutSeconds?: number;
 }
 
 /** Whether a check's run shows the bug it reproduces: it failed cleanly on every run, not for a reason that says nothing about the bug. */

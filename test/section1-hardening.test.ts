@@ -59,6 +59,21 @@ describe("Council #1 hardening: flake preservation and closed-run immutability",
     const mdFixed = buildReport(repo).markdown;
     expect(mdFixed).toContain("| pass |");
     expect(mdFixed).not.toContain("**flaky**");
+
+    // Rerunning a slow deterministic check with a larger timeout must NOT combine earlier timeouts as flaky.
+    const slowRepo = makeRepo({
+      "slow.cjs": "setTimeout(() => process.exit(0), 1200);\n",
+      ".gitignore": ".verify/runs/\n",
+    });
+    upsertCheck(slowRepo, { id: "slow", lane: "unit", command: `${process.execPath} slow.cjs`, covers: ["slow.cjs"], syncCommit: "HEAD" });
+    const timedOut = await runAndRecord(slowRepo, { checkId: "slow", repeat: 2, timeoutSeconds: 1 });
+    expect(timedOut.result.timedOut).toBe(true);
+    expect(timedOut.flaky).toBeUndefined();
+    const enoughTime = await runAndRecord(slowRepo, { checkId: "slow", timeoutSeconds: 5 });
+    expect(enoughTime.result.passed).toBe(true);
+    const slowMd = buildReport(slowRepo).markdown;
+    expect(slowMd).not.toContain("**flaky**");
+    expect(slowMd).toContain("pass (2 runs, latest shown)");
   });
 
   it("recomputes flaky cleanly when reproduces is cleared, and keeps closed runs frozen", async () => {

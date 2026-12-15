@@ -494,7 +494,12 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const shownFiles = filesKey(c, covers, subject.outputs);
       const sameFiles = all.filter((a) => filesKey(a, covers, subject.outputs) === shownFiles);
       const runs = sameFiles.length;
-      const sameDef = sameFiles.filter((a) => a.command === c.command && (a.reproduces ?? "") === (c.reproduces ?? ""));
+      const sameDef = sameFiles.filter(
+        (a) =>
+          a.command === c.command &&
+          (a.reproduces ?? "") === (c.reproduces ?? "") &&
+          (a.timeoutSeconds ?? null) === (c.timeoutSeconds ?? null),
+      );
       const anyFlaky = sameDef.some((a) => Boolean(a.flaky));
       const anyRepeated = sameDef.some((a) => (a.repeat ?? 1) > 1);
       let totalAttempts = 0;

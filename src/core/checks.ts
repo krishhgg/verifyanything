@@ -484,6 +484,7 @@ export async function runAndRecord(
         ...(covers !== undefined ? { covers } : {}),
         result: saveOutputs(run, name, chosen!),
         ...(bounds ? { bounds } : {}),
+        timeoutSeconds: effectiveTimeout,
         ...(reproduces ? { reproduces } : {}),
         ...(chosenNotRepro ? { notReproduced: chosenNotRepro } : {}),
         ...(repeat > 1 ? { repeat, passes, ...(reproduces ? { reproduced } : {}), ...(flaky ? { flaky: true } : {}) } : {}),
