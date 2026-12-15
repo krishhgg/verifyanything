@@ -4,6 +4,7 @@ import { proofOf, type DriftReport, type Registry, type AffectedResult } from ".
 import type { DoctorReport } from "./core/doctor.js";
 import { showsBug, type CheckEntry, type DeterminismEntry, type OutputSummary } from "./core/evidence.js";
 import type { CanFailResult, RecoveryResult } from "./core/canFail.js";
+import { describeOutcome, type FormalConfigResult, type FormalResult } from "./core/formal.js";
 import type { ActionResult, SetupAction } from "./setup/clients.js";
 import { clientLabel } from "./setup/clients.js";
 
@@ -147,6 +148,7 @@ export function formatChecks(reg: Registry, drift?: DriftReport): string {
     out.push(`  ${show(c.command)}`);
     if (c.covers.length) out.push(dim(`  covers ${show(c.covers.join(", "))}`));
     if (c.proves) out.push(dim(`  proves: ${show(c.proves)}`));
+    if (c.bounds) out.push(dim(`  bounds: ${show(c.bounds)}`));
     if (c.reproduces) out.push(yellow(`  reproduces: ${show(c.reproduces)}`));
   }
   return out.join("\n");
@@ -381,4 +383,30 @@ export function formatRecovery(recovery: RecoveryResult): string {
   if (r.note) out.push(r.note);
   if (!out.length) out.push("Done. Nothing was left to put back.");
   return out.join("\n");
+}
+
+export function formatFormalItem(item: FormalConfigResult): string {
+  const detail = [
+    describeOutcome(item.actual),
+    item.states ? `${item.states} distinct states` : "",
+    ms(item.durationMs),
+  ]
+    .filter(Boolean)
+    .join(", ");
+  if (item.ok) {
+    const tag = item.expected.kind === "pass" ? "" : " (expected)";
+    return `${green("ok   ")} ${show(item.config)}: ${dim(`${detail}${tag}`)}`;
+  }
+  const head = `${red("FAIL ")} ${show(item.config)}: expected ${describeOutcome(item.expected)}, got ${detail}`;
+  if (!item.tail) return head;
+  const lines = item.tail
+    .split("\n")
+    .map((l) => dim(`      ${show(l)}`))
+    .join("\n");
+  return `${head}\n${lines}`;
+}
+
+export function formatFormalSummary(r: FormalResult): string {
+  const summary = `${r.okCount} of ${r.total} TLC config${r.total === 1 ? "" : "s"} behaved as expected (${r.runner}).`;
+  return r.passed ? green(summary) : red(summary);
 }

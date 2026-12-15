@@ -49,6 +49,8 @@ export interface CheckDef {
   covers: string[];
   /** One sentence: what a pass shows. */
   proves?: string;
+  /** For a formal check: the bounds it checks, e.g. "2 workers, 3 retries". Shown next to the result in reports. */
+  bounds?: string;
   /** Project-local skill that explains the check, if any. */
   skill?: string;
   timeoutSeconds?: number;
@@ -183,7 +185,7 @@ function checkedEntry(repo: string, file: string, entry: unknown, index: number)
     const has = check.lane === undefined ? `has no "lane"` : `has "lane": ${shown(check.lane)}`;
     throw new Error(`${at} ${has}. Use one of: ${LANES.join(", ")}.`);
   }
-  for (const key of ["description", "proves", "skill", "reproduces", "syncContent"] as const) {
+  for (const key of ["description", "proves", "bounds", "skill", "reproduces", "syncContent"] as const) {
     const value = check[key];
     if (value !== undefined && typeof value !== "string") throw new Error(`${at} has "${key}": ${shown(value)}, which is not text. Write it in quotes, or remove it.`);
   }
@@ -262,6 +264,8 @@ export interface CheckInput {
   description?: string;
   covers?: string[];
   proves?: string;
+  /** For a formal check: the bounds it checks, e.g. "2 workers, 3 retries". An empty string clears it. */
+  bounds?: string;
   skill?: string;
   timeoutSeconds?: number;
   /** A regular expression for the failure the check exists to report. An empty string clears it. */
@@ -399,6 +403,7 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     }
     const reproduces = input.reproduces === "" ? undefined : (input.reproduces ?? prev?.reproduces);
     const expect = input.expect === "" ? undefined : (input.expect ?? prev?.expect);
+    const bounds = input.bounds === "" ? undefined : (input.bounds ?? prev?.bounds);
     // A new command, a switch between a repro check and a regular one, or an expect the proof did not
     // match has not been proven yet.
     const unproven = prev && (prev.command !== input.command || prev.reproduces !== reproduces || (expect !== undefined && expect !== prev.expect && expect !== prev.failFirst?.expect));
@@ -416,6 +421,7 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
       // Stored with `/`, so a cover typed on Windows as src\** reads the same on every OS.
       covers,
       proves: input.proves ?? prev?.proves,
+      bounds,
       skill: input.skill ?? prev?.skill,
       timeoutSeconds: input.timeoutSeconds ?? prev?.timeoutSeconds,
       expect,
@@ -596,6 +602,7 @@ export async function runAndRecord(
   let timeoutSeconds = opts.timeoutSeconds;
   let reproduces: string | undefined;
   let expect: string | undefined;
+  let bounds: string | undefined;
   // Running the registered command in place of the one given would file proof for a command that never ran.
   if (opts.checkId && opts.command) throw new Error("Pass a check id or a command, not both. To label a command's run, pass a name.");
   if (opts.checkId) {
@@ -605,6 +612,7 @@ export async function runAndRecord(
     timeoutSeconds ??= check.timeoutSeconds;
     reproduces = check.reproduces;
     expect = check.expect;
+    bounds = check.bounds;
   }
   // A registered check's own timeout was checked when the registry was read.
   checkTimeoutSeconds(opts.timeoutSeconds);
@@ -632,6 +640,7 @@ export async function runAndRecord(
         command: command!,
         ...code,
         result: saveOutputs(run, name, result),
+        ...(bounds ? { bounds } : {}),
         ...(reproduces ? { reproduces } : {}),
         ...(notReproduced ? { notReproduced } : {}),
         ...(run.runId !== startedIn ? { startedIn } : {}),

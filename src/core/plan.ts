@@ -64,7 +64,7 @@ const PROPERTY_TOOLS: Record<string, ToolChoice> = {
 const TLA: ToolChoice = {
   name: "TLA+ with the TLC model checker",
   why: "visits every reachable state of a small model and returns the exact sequence of steps that breaks a rule; the default for ordering, retry, and crash bugs in any language",
-  setup: "Java 11+ and tla2tools.jar from https://github.com/tlaplus/tlaplus/releases (run: java -cp tla2tools.jar tlc2.TLC -config Spec.cfg Spec.tla)",
+  setup: "va formal specs (downloads pinned tla2tools.jar and runs TLC with Java 11+ or Docker)",
   docs: "https://lamport.azurewebsites.net/tla/tla.html",
 };
 

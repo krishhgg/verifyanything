@@ -268,7 +268,8 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const covers = c.checkId !== undefined ? subject.checks?.[c.checkId]?.covers : undefined;
       const runs = all.filter((a) => filesKey(a, covers, subject.outputs) === filesKey(c, covers, subject.outputs)).length;
       const tries = runs > 1 ? ` (${runs} runs, latest shown)` : "";
-      out.push(`| ${label} | ${status}${tries} | ${seconds(c.result.durationMs)} |`);
+      const bounds = c.bounds ? ` (bounds: ${mdText(c.bounds)})` : "";
+      out.push(`| ${label} | ${status}${bounds}${tries} | ${seconds(c.result.durationMs)} |`);
     }
     out.push("");
   }
