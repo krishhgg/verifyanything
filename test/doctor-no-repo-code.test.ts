@@ -61,7 +61,7 @@ describe.skipIf(process.platform === "win32")("va doctor in a repo with code pla
   it("starts no program from the repo's folders or node_modules/.bin, which npx puts on PATH", () => {
     const marks = tempDir("va-marks-");
     const repo = makeRepo({ "pyproject.toml": '[project]\nname = "x"\nversion = "0"\n', "Cargo.toml": '[package]\nname = "x"\n' });
-    for (const name of ["git", "java", "python3", "cargo", "cargo-kani"]) {
+    for (const name of ["git", "java", "docker", "python3", "cargo", "cargo-kani"]) {
       trap(join(repo, "node_modules", ".bin"), name, marks);
       trap(join(repo, "tools"), name, marks);
       trap(join(repo, "..tools"), name, marks);

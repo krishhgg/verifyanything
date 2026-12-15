@@ -11,6 +11,7 @@ import { currentRunId, recordArtifact, recordNote, showsBug, startRun, type Chec
 import { buildReport, closeLine } from "./core/report.js";
 import { planPublish, publishEvidence } from "./core/publish.js";
 import { runDoctor } from "./core/doctor.js";
+import { runFormal } from "./core/formal.js";
 import { GitReadError, repoRoot } from "./core/git.js";
 import { splitGlobList } from "./core/glob.js";
 import { LANES, type Lane } from "./core/types.js";
@@ -42,6 +43,8 @@ import {
   formatDeterminism,
   formatDoctor,
   formatDrift,
+  formatFormalItem,
+  formatFormalSummary,
   formatPlan,
   formatSetupPlan,
   formatSetupResults,
@@ -84,6 +87,7 @@ Checks (.verify/checks.json)
   va checks add <id> --lane <lane> [--covers glob]... [--proves text] [--sync] -- <command>
       --covers takes repo-relative globs, such as src/** or src/**/*.{ts,tsx}. Repeat it, or separate globs with commas.
       [--description text]   a note kept with the check in the registry
+      [--bounds text]        for a formal check: the bounds it checks (shown next to results in reports)
       [--skill <dir>]      the project-local skill that explains the check
       [--timeout seconds]  default 600
       [--expect regex]     the failure the check exists to report; can-fail requires it in the broken output
@@ -115,6 +119,11 @@ Proof
       [--stderr]           compare stderr too
       [--expect-exit code]  the exit code every run must end with (default 0), for a command that fails on purpose
       [--name text] [--timeout seconds]
+  va formal [path]...                        run TLA+ / TLC configs (default: specs/), including seeded-bug expect headers
+      [--runner auto|java|docker]  how to run TLC (default auto: Java 11+, else Docker)
+      [--workers auto|N]           TLC worker threads (default auto)
+      [--timeout seconds]          per-config timeout (default 600)
+      [--no-download]              refuse to download tla2tools.jar if not already cached
   va attach <file> --label text [--feature id] [--proves text]
   va note <text> [--kind not-verified|finding|note]   default not-verified, which the report lists as a gap
   va report [--not-verified text]... [--finding text]... [--run id] [--close]   PR-ready Markdown
@@ -477,7 +486,7 @@ function printHelp(command?: string): void {
 }
 
 /** Flags of any command that take a value, so the word after one is never read as the checks subcommand. */
-const VALUE_FLAGS = new Set(["--repo", "--lane", "--covers", "--proves", "--description", "--skill", "--timeout", "--expect", "--reproduces", "--ref"]);
+const VALUE_FLAGS = new Set(["--repo", "--lane", "--covers", "--proves", "--bounds", "--description", "--skill", "--timeout", "--expect", "--reproduces", "--ref"]);
 
 async function main(argv: string[]): Promise<void> {
   jsonErrors = splitDashDash(argv).before.includes("--json");
@@ -580,6 +589,7 @@ async function main(argv: string[]): Promise<void> {
             lane: { type: "string" },
             covers: { type: "string", multiple: true },
             proves: { type: "string" },
+            bounds: { type: "string" },
             description: { type: "string" },
             skill: { type: "string" },
             timeout: { type: "string" },
@@ -609,6 +619,7 @@ async function main(argv: string[]): Promise<void> {
           command: shellJoin(after),
           covers,
           proves: values.proves,
+          bounds: values.bounds,
           description: values.description,
           skill: values.skill,
           timeoutSeconds: timeoutFlag(values.timeout),
@@ -786,6 +797,34 @@ async function main(argv: string[]): Promise<void> {
       const next = e.unexpectedExit === undefined ? "" : `\nIf exit code ${e.unexpectedExit} is expected, rerun with --expect-exit ${e.unexpectedExit}.`;
       out(e, Boolean(values.json), () => formatDeterminism(e) + next);
       if (e.verdict !== "deterministic") process.exitCode = 1;
+      return;
+    }
+    case "formal": {
+      const { values, positionals } = parse(
+        rest,
+        {
+          runner: { type: "string" },
+          workers: { type: "string" },
+          timeout: { type: "string" },
+          "no-download": { type: "boolean" },
+        },
+        { positionals: Infinity },
+      );
+      const repo = repoFrom(values);
+      const targets = positionals.map((p) => (isAbsolute(p) ? p : values.repo ? resolve(repo, p) : resolve(p)));
+      const asJson = Boolean(values.json);
+      const r = await runFormal(repo, {
+        targets: targets.length ? targets : undefined,
+        runner: values.runner as "auto" | "java" | "docker" | undefined,
+        workers: values.workers,
+        timeoutSeconds: timeoutFlag(values.timeout),
+        download: !values["no-download"],
+        onLog: asJson ? undefined : (msg) => void (!process.stderr.destroyed && process.stderr.write(`${onStderr.dim(msg)}\n`)),
+        onResult: asJson ? undefined : (item) => write(formatFormalItem(item) + "\n"),
+      });
+      if (asJson) out(r, true, () => "");
+      else write(formatFormalSummary(r) + "\n");
+      if (!r.passed) process.exitCode = 1;
       return;
     }
     case "attach": {

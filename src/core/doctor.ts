@@ -1,11 +1,13 @@
-import { spawnSync } from "node:child_process";
 import { existsSync, lstatSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
-import { inProbeFolder, probe, probeEnv, probeProgram, programFile } from "./exec.js";
+import { probe, probeProgram, programFile } from "./exec.js";
 import { readFileText } from "./files.js";
+import { findTlaJar, inspectTlaJar, probeDocker, probeJava, TLC_JAR_VERSION } from "./formal.js";
 import { KANI_INSTALL, ownFolderInstall, pipInstall, QUINT_INSTALL } from "./installs.js";
 import { clientStatus, makeContext, resolveHome, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
+
+export { findTlaJar };
 
 export interface Probe {
   id: string;
@@ -160,20 +162,6 @@ function neededFolders(core: string): { version: string; engines: { engine: stri
   }
 }
 
-export function findTlaJar(home = homeOf()): string | undefined {
-  const candidates = [
-    process.env.VA_TLA2TOOLS_JAR,
-    process.env.TLA2TOOLS_JAR,
-    join(home, ".cache", "verifyanything", "tla2tools.jar"),
-    join(home, "tla2tools.jar"),
-    join(home, ".tlaplus", "tla2tools.jar"),
-    "/usr/local/lib/tla2tools.jar",
-    "/usr/share/java/tla2tools.jar",
-    "/opt/tla2tools.jar",
-  ].filter((x): x is string => Boolean(x));
-  return candidates.find((c) => existsSync(c));
-}
-
 function skillInstalled(name: string, ctx: SetupContext): string | undefined {
   const home = ctx.home;
   // The folders setup installs skills to, which follow $CLAUDE_CONFIG_DIR and $CODEX_HOME on the real home.
@@ -200,23 +188,6 @@ function skillInstalled(name: string, ctx: SetupContext): string | undefined {
     }
   }
   return undefined;
-}
-
-/**
- * The Java on PATH and its major version. `java -version` prints to stderr: `openjdk version "21.0.2"`,
- * or `java version "1.8.0_392"` for Java 8 and older, whose major version is the second number.
- */
-function javaVersion(avoid: string[]): { line: string; major: number } | undefined {
-  const java = probeProgram("java", avoid);
-  if (!java) return undefined;
-  const r = inProbeFolder((cwd) => spawnSync(java, ["-version"], { cwd, env: probeEnv(avoid), encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], timeout: 8000 }));
-  if (r.error || r.status !== 0) return undefined;
-  const text = `${r.stderr ?? ""}\n${r.stdout ?? ""}`;
-  const line = text.split("\n").find((l) => /version\s+"/.test(l))?.trim() ?? text.trim().split("\n")[0]!.trim();
-  const m = /version\s+"(\d+)(?:\.(\d+))?/.exec(text);
-  if (!m) return { line, major: 0 };
-  const first = Number(m[1]);
-  return { line, major: first === 1 ? Number(m[2] ?? 0) : first };
 }
 
 /**
@@ -408,24 +379,45 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
   add({ id: "ffmpeg", area: "e2e", label: "ffmpeg (turn recordings into GIFs)", ok: Boolean(ffmpeg), detail: ffmpeg ?? "not found", remedy: ffmpeg ? undefined : "Optional: install ffmpeg to convert video evidence to GIFs for PRs." });
 
   // formal
-  const java = javaVersion(avoid);
+  const java = probeJava(avoid);
   const javaOk = java !== undefined && java.major >= 11;
+  const docker = probeDocker(avoid);
   add({
     id: "java",
     area: "formal",
     label: "Java 11+ (runs the TLA+ model checker)",
     ok: javaOk,
     detail: java?.line ?? "not found",
-    remedy: javaOk ? undefined : java ? "TLC needs Java 11 or newer. Install a newer JDK (for example Temurin) and put it first on PATH." : "Install a JDK 11 or newer (for example Temurin) to run TLC.",
+    remedy: javaOk
+      ? undefined
+      : docker.ok
+        ? "Optional while Docker is running: `va formal` runs TLC in Docker. Install a JDK 11 or newer (for example Temurin) for faster local runs."
+        : java
+          ? "TLC needs Java 11 or newer (or Docker). Install a newer JDK (for example Temurin) and put it first on PATH."
+          : "Install a JDK 11 or newer (for example Temurin), or start Docker, to run TLC via `va formal`.",
   });
-  const jar = findTlaJar(home);
+  add({
+    id: "docker",
+    area: "formal",
+    label: "Docker (fallback TLC runner)",
+    ok: docker.ok,
+    detail: docker.detail,
+    remedy: docker.ok || javaOk ? undefined : "Optional fallback when Java 11+ is not installed: start Docker so `va formal` can run TLC in a container.",
+  });
+  const jar = inspectTlaJar(home, { includeSystem: ctx.realHome });
   add({
     id: "tla2tools",
     area: "formal",
     label: "tla2tools.jar (TLC)",
-    ok: Boolean(jar),
-    detail: jar ?? "not found",
-    remedy: jar ? undefined : "mkdir -p ~/.cache/verifyanything && curl -L -o ~/.cache/verifyanything/tla2tools.jar https://github.com/tlaplus/tlaplus/releases/latest/download/tla2tools.jar",
+    ok: Boolean(jar?.verified),
+    detail: jar?.missing ? `${jar.path} (not found)` : jar ? jar.path : "not found (downloaded automatically by `va formal`)",
+    remedy: jar?.verified
+      ? undefined
+      : jar?.fromEnv && jar.missing
+        ? "VA_TLA2TOOLS_JAR / TLA2TOOLS_JAR points to a missing file. Fix the path or unset it so `va formal` can run."
+        : jar
+          ? `File does not match pinned TLC v${TLC_JAR_VERSION} SHA-256. Run \`va formal <specs>\` to download v${TLC_JAR_VERSION}, or set VA_TLA2TOOLS_JAR to use this file.`
+          : "Run `va formal <specs>` to download pinned tla2tools.jar automatically (SHA-256 verified), or set VA_TLA2TOOLS_JAR.",
   });
   const lake = programFile("lake", avoid) ?? programFile("lean", avoid);
   add({ id: "lean", area: "formal", label: "Lean 4", ok: Boolean(lake), detail: lake ?? "not found", remedy: lake ? undefined : "Optional: curl https://elan.lean-lang.org/elan-init.sh -sSf | sh" });

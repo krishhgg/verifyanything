@@ -312,6 +312,7 @@ export function createServer(): McpServer {
         description: z.string().optional(),
         covers: z.array(z.string()).optional().describe("globs such as src/sim/** ; empty means the check always runs"),
         proves: z.string().optional().describe("one sentence: what a pass shows"),
+        bounds: z.string().optional().describe("for a formal check: the bounds it checks, e.g. '2 workers, 3 retries'; shown next to the result in evidence_report. Empty string clears it."),
         skill: z.string().optional().describe("path to a project-local skill that explains the check"),
         timeoutSeconds: z.number().int().positive().max(MAX_TIMEOUT_SECONDS).optional(),
         expect: z.string().optional().describe("regular expression for the failure this check exists to report, e.g. 'AssertionError|expected .* to'; check_can_fail then requires it in the broken output. Empty string clears it."),
@@ -322,7 +323,7 @@ export function createServer(): McpServer {
     async (args) => {
       try {
         const { repo, description, proves, skill, syncCommit, ...input } = args;
-        // Empty here means left out, so an update keeps the stored value. expect and reproduces keep "", which clears them.
+        // Empty here means left out, so an update keeps the stored value. expect, reproduces, and bounds keep "", which clears them.
         return json(upsertCheck(repoOf(repo), { ...input, description: given(description), proves: given(proves), skill: given(skill), syncCommit: given(syncCommit) }));
       } catch (e) {
         return fail(e);

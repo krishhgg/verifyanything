@@ -37,7 +37,7 @@ const SECTIONS: { command: string; block: () => string; except?: string[] }[] = 
   { command: "setup", block: () => between("async function cmdSetup", /\nfunction closingLine/) },
   // Uninstall parses setup's options; these four only change what setup installs.
   { command: "uninstall", block: () => between("async function cmdSetup", /\nfunction closingLine/), except: ["skill", "no-skill", "force", "launcher"] },
-  ...["doctor", "survey", "plan", "run", "affected", "can-fail", "same", "attach", "note", "report", "publish", "drift", "new-run", "restore"].map((c) => ({
+  ...["doctor", "survey", "plan", "run", "affected", "can-fail", "same", "formal", "attach", "note", "report", "publish", "drift", "new-run", "restore"].map((c) => ({
     command: c,
     block: () => between(`    case "${c}": {`, /\n {4}(case "|default:)/),
   })),
