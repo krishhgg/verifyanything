@@ -467,16 +467,19 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const command = mdCode(c.command, { table: true });
       const label = c.checkId ? `${mdText(c.checkId)}: ${command}` : c.name !== c.command ? `${mdText(c.name)}: ${command}` : command;
       const failed = c.result.timedOut ? "**timed out**" : c.result.spawnError ? "**could not start**" : `**FAIL** (exit ${c.result.exitCode ?? c.result.signal})`;
-      const status =
-        c.reproduces && c.result.passed
-          ? "pass, **the bug looks fixed**: clear `reproduces` and re-prove it"
+      const status = c.flaky
+        ? c.reproduces
+          ? `**flaky** (reproduced ${c.reproduced ?? 0} of ${c.repeat}, passed ${c.passes ?? 0} of ${c.repeat}${c.notReproduced ? `; not the bug: ${mdText(c.notReproduced)}` : ""})`
+          : `**flaky** (passed ${c.passes ?? 0} of ${c.repeat}${c.result.passed ? "" : `; ${failed}`})`
+        : c.reproduces && c.result.passed
+          ? `${c.repeat && c.repeat > 1 ? `pass (${c.passes ?? c.repeat} of ${c.repeat})` : "pass"}, **the bug looks fixed**: clear \`reproduces\` and re-prove it`
           : showsBug(c)
-            ? "reproduces the bug"
+            ? `reproduces the bug${c.repeat && c.repeat > 1 ? ` (${c.reproduced ?? c.repeat} of ${c.repeat})` : ""}`
             : c.result.passed
-              ? "pass"
+              ? `pass${c.repeat && c.repeat > 1 ? ` (${c.passes ?? c.repeat} of ${c.repeat})` : ""}`
               : c.notReproduced
-                ? `${failed}, not the bug: ${mdText(c.notReproduced)}`
-                : failed;
+                ? `${failed}${c.repeat && c.repeat > 1 ? ` (0 of ${c.repeat} reproduced)` : ""}, not the bug: ${mdText(c.notReproduced)}`
+                : `${failed}${c.repeat && c.repeat > 1 ? ` (0 of ${c.repeat} passed)` : ""}`;
       // Runs on the same files as the one shown; runs on other files are not attempts at this result.
       const covers = c.checkId !== undefined ? subject.checks?.[c.checkId]?.covers : undefined;
       const runs = all.filter((a) => filesKey(a, covers, subject.outputs) === filesKey(c, covers, subject.outputs)).length;
@@ -815,7 +818,7 @@ export function presentEntries(run: RunInfo, entries: Entry[]): Entry[] {
     // A file that is gone, or that a link stands in for, is left out: the report links only files va kept.
     if (e.type === "artifact" && !runFile(run, e.path)) return [];
     if (e.type === "check" && e.reproduces && e.checkId !== undefined && reproducing?.get(e.checkId) === false) {
-      const { reproduces: _r, notReproduced: _n, ...plain } = e;
+      const { reproduces: _r, notReproduced: _n, reproduced: _rc, ...plain } = e;
       return [plain];
     }
     return [e];

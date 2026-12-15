@@ -145,11 +145,16 @@ export interface CheckEntry extends EntryBase {
   notReproduced?: string;
   /** The run that was current when the command started, when someone closed it before the result was written. */
   startedIn?: string;
+  /** When run with --repeat N (N > 1): total runs, runs that exited 0, runs that reproduced a repro bug, and whether runs disagreed. */
+  repeat?: number;
+  passes?: number;
+  reproduced?: number;
+  flaky?: boolean;
 }
 
-/** Whether a check's run shows the bug it reproduces: it failed, and not for a reason that says nothing about the bug. */
+/** Whether a check's run shows the bug it reproduces: it failed cleanly on every run, not for a reason that says nothing about the bug. */
 export function showsBug(e: CheckEntry): boolean {
-  return Boolean(e.reproduces) && !e.result.passed && !e.notReproduced;
+  return Boolean(e.reproduces) && !e.result.passed && !e.notReproduced && !e.flaky;
 }
 
 /** For a repro check, the break is a candidate fix: reproduces, does-not-reproduce, and fix-fails replace can-fail, never-fails, and baseline-fails. */

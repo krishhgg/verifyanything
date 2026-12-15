@@ -354,9 +354,12 @@ function failureNotTheBug(result: CommandResult, expect: string | undefined, tim
   return crash ? `it crashed before the check could run: "${crash}". If that crash is the bug, add expect matching it. Otherwise fix the check.` : undefined;
 }
 
+/** The most times `va run --repeat` / `run_check` runs one check in a single call. */
+export const MAX_REPEAT = 100;
+
 export async function runAndRecord(
   repoInput: string,
-  opts: { command?: string; checkId?: string; name?: string; timeoutSeconds?: number; env?: NodeJS.ProcessEnv },
+  opts: { command?: string; checkId?: string; name?: string; timeoutSeconds?: number; repeat?: number; env?: NodeJS.ProcessEnv },
 ): Promise<CheckEntry> {
   const repo = resolve(repoInput);
   let command = opts.command;
@@ -365,6 +368,7 @@ export async function runAndRecord(
   let reproduces: string | undefined;
   let expect: string | undefined;
   let bounds: string | undefined;
+  let covers: string[] | undefined;
   // Running the registered command in place of the one given would file proof for a command that never ran.
   if (opts.checkId && opts.command) throw new Error("Pass a check id or a command, not both. To label a command's run, pass a name.");
   if (opts.checkId) {
@@ -375,20 +379,70 @@ export async function runAndRecord(
     reproduces = check.reproduces;
     expect = check.expect;
     bounds = check.bounds;
+    covers = [...check.covers];
   }
   // A registered check's own timeout was checked when the registry was read.
   checkTimeoutSeconds(opts.timeoutSeconds);
+  if (opts.repeat !== undefined && !(Number.isInteger(opts.repeat) && opts.repeat >= 1 && opts.repeat <= MAX_REPEAT)) {
+    throw new Error(`repeat must be a whole number from 1 to ${MAX_REPEAT}.`);
+  }
   if (!command) throw new Error("Pass a command or a registered check id.");
-  const timeoutMs = (timeoutSeconds ?? 600) * 1000;
+  const repeat = opts.repeat ?? 1;
+  const effectiveTimeout = timeoutSeconds ?? 600;
+  const timeoutMs = effectiveTimeout * 1000;
   const name = opts.name ?? opts.checkId ?? command;
+  const what = (opts.checkId ? `check ${opts.checkId}` : name) + (repeat > 1 ? ` (x${repeat})` : "");
   // Registered while it runs, so a can-fail run waits for it before it breaks anything, and refused while
   // a can-fail run is active.
-  return guardCheckRun(repo, { what: opts.checkId ? `check ${opts.checkId}` : name, budgetMs: timeoutMs }, async () => {
+  return guardCheckRun(repo, { what, budgetMs: repeat * timeoutMs }, async () => {
     const startedIn = currentRun(repo).runId;
     // The result is evidence for the code the command started on, even if HEAD or the files change while it runs.
     const code = entryCode(checkedOut(repo));
-    const result = await runCommand(command!, { cwd: repo, timeoutMs, env: opts.env });
-    const notReproduced = reproduces && !passed(result) ? failureNotTheBug(result, expect, timeoutSeconds ?? 600) : undefined;
+    // Keep only the deciding run's output in memory (O(1) memory even for large --repeat counts).
+    let chosen: CommandResult | undefined;
+    let chosenNotRepro: string | undefined;
+    let passes = 0;
+    let reproduced = 0;
+    let notReproCount = 0;
+    let chosenFailed = false;
+    let chosenPriority = 0; // repro checks: 1 = reproduced, 2 = passed, 3 = notRepro
+    for (let i = 0; i < repeat; i++) {
+      const r = await runCommand(command!, { cwd: repo, timeoutMs, env: opts.env });
+      const ok = passed(r);
+      if (ok) passes += 1;
+      if (reproduces) {
+        if (ok) {
+          if (chosenPriority < 2) {
+            chosen = r;
+            chosenNotRepro = undefined;
+            chosenPriority = 2;
+          }
+        } else {
+          const nr = failureNotTheBug(r, expect, effectiveTimeout);
+          if (nr) {
+            notReproCount += 1;
+            if (chosenPriority < 3) {
+              chosen = r;
+              chosenNotRepro = nr;
+              chosenPriority = 3;
+            }
+          } else {
+            reproduced += 1;
+            if (chosenPriority <= 1) {
+              chosen = r;
+              chosenNotRepro = undefined;
+              chosenPriority = 1;
+            }
+          }
+        }
+      } else if (ok) {
+        if (!chosenFailed) chosen = r;
+      } else if (!chosenFailed) {
+        chosen = r;
+        chosenFailed = true;
+      }
+    }
+    const flaky = repeat > 1 && (reproduces ? [passes > 0, reproduced > 0, notReproCount > 0].filter(Boolean).length > 1 : passes > 0 && passes < repeat);
     // The run may have been closed while the command ran; the result goes to the run that is current now.
     return addEntryToCurrentRun(
       repo,
@@ -401,10 +455,12 @@ export async function runAndRecord(
         lane,
         command: command!,
         ...code,
-        result: saveOutputs(run, name, result),
+        ...(covers !== undefined ? { covers } : {}),
+        result: saveOutputs(run, name, chosen!),
         ...(bounds ? { bounds } : {}),
         ...(reproduces ? { reproduces } : {}),
-        ...(notReproduced ? { notReproduced } : {}),
+        ...(chosenNotRepro ? { notReproduced: chosenNotRepro } : {}),
+        ...(repeat > 1 ? { repeat, passes, ...(reproduces ? { reproduced } : {}), ...(flaky ? { flaky: true } : {}) } : {}),
         ...(run.runId !== startedIn ? { startedIn } : {}),
       }),
     ).entry;

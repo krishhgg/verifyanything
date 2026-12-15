@@ -4,7 +4,7 @@ import { isAbsolute, join } from "node:path";
 import { z } from "zod";
 import { surveyRepo } from "../core/survey.js";
 import { planVerification, writePlan, type VerificationPlan } from "../core/plan.js";
-import { affectedChecks, loadRegistry, MAX_TIMEOUT_SECONDS, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
+import { affectedChecks, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
 import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "../core/determinism.js";
 import { recordArtifact, recordNote, showsBug, startRun, type OutputSummary } from "../core/evidence.js";
@@ -369,18 +369,28 @@ export function createServer(): McpServer {
     {
       title: "Run a check and keep the evidence",
       description:
-        "Run a registered check (checkId) or any shell command from the repo root. Saves stdout, stderr, exit code, and timing into the current evidence run under .verify/runs/ and returns the result with the output tail. Refuses while a check_can_fail run is active or may have left a break on disk; wait for it, or call restore_interrupted_break if it was killed. A check_can_fail call that starts while this runs waits for it.",
+        "Run a registered check (checkId) or any shell command from the repo root. Pass repeat (1–100) to run the check multiple times, measure its pass rate, and fail the gate if any run fails or flakes (for a repro check, passes the gate only when every run reproduces the bug). Saves stdout, stderr, exit code, and timing into the current evidence run under .verify/runs/ and returns the result with the output tail. Refuses while a check_can_fail run is active or may have left a break on disk; wait for it, or call restore_interrupted_break if it was killed. A check_can_fail call that starts while this runs waits for it.",
       inputSchema: {
         repo: repoArg,
         checkId: z.string().optional(),
         command: z.string().optional(),
         name: z.string().optional().describe("label for the report"),
+        repeat: z.number().int().min(1).max(MAX_REPEAT).optional().describe("run the check this many times to measure pass rate and detect flakiness (default 1)"),
         timeoutSeconds: z.number().int().positive().max(MAX_TIMEOUT_SECONDS).optional(),
       },
     },
-    async ({ repo, checkId, command, name, timeoutSeconds }, extra) => {
+    async ({ repo, checkId, command, name, repeat, timeoutSeconds }, extra) => {
       try {
-        const entry = await cancellable(extra, () => runAndRecord(repoOf(repo), { checkId: given(checkId), command: given(command), name: given(name), timeoutSeconds }));
+        const entry = await cancellable(extra, () => runAndRecord(repoOf(repo), { checkId: given(checkId), command: given(command), name: given(name), repeat, timeoutSeconds }));
+        if (entry.flaky) {
+          const detail = entry.reproduces
+            ? `reproduced ${entry.reproduced ?? 0} of ${entry.repeat} runs (passed ${entry.passes ?? 0} of ${entry.repeat})`
+            : `passed ${entry.passes ?? 0} of ${entry.repeat} runs`;
+          return json({
+            ...entry,
+            next: `This check is flaky (${detail}), so it fails the gate. Fix the flake (async wait, shared state, or test order) rather than retrying or skipping.`,
+          });
+        }
         // A repro check that passes fails the gate until it is converted, as va run and the skill's repro wrapper say.
         return json(entry.reproduces && entry.result.passed ? { ...entry, next: "The bug looks fixed, so this check now fails the gate. Clear reproduces with register_check (reproduces: \"\"), then prove it again with check_can_fail." } : entry);
       } catch (e) {

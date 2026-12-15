@@ -169,6 +169,16 @@ function texts(): { source: string; text: string }[] {
     "index.js": 'import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";\nimport { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";\nnew McpServer({ name: "srv", version: "1" });\nnew StdioServerTransport();\n',
   });
   out.push({ source: "plan (MCP server)", text: planToMarkdown(planVerification(surveyRepo(mcp))) });
+  const rustRepo = makeRepo({
+    "Cargo.toml": '[package]\nname = "rusty"\nversion = "0.1.0"\nedition = "2021"\n',
+    "src/lib.rs": "pub fn add(a: i32, b: i32) -> i32 { a + b }\n",
+  });
+  out.push({ source: "plan (Rust)", text: planToMarkdown(planVerification(surveyRepo(rustRepo))) });
+  const pyRepo = makeRepo({
+    "pyproject.toml": '[project]\nname = "pyapp"\nversion = "0.1.0"\n',
+    "src/app.py": "def add(a, b):\n    return a + b\n",
+  });
+  out.push({ source: "plan (Python)", text: planToMarkdown(planVerification(surveyRepo(pyRepo))) });
   const e2e = readFileSync(join(import.meta.dirname, "..", "skill", "verify-anything", "references", "e2e.md"), "utf8");
   // The browser drive and the MCP row. `npm ci --prefix tests/e2e` there is the gate's own line in verify.sh, not a setup step.
   const skill = e2e.slice(e2e.indexOf("### A web UI gets a browser drive"), e2e.indexOf("## Run-time behavior")) + e2e.split("\n").filter((l) => l.startsWith("| MCP server")).join("\n");

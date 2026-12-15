@@ -156,12 +156,33 @@ export function formatChecks(reg: Registry, drift?: DriftReport): string {
 
 /** `runId` names the evidence run the output was saved in, so the printed path opens from the repo root. */
 export function formatCheckEntry(e: CheckEntry, runId?: string): string {
+  if (e.flaky) {
+    const rate = e.reproduces
+      ? `reproduced ${e.reproduced ?? 0} of ${e.repeat}${e.passes ? `, passed ${e.passes} of ${e.repeat}` : ""}`
+      : `passed ${e.passes ?? 0} of ${e.repeat}`;
+    const out = [`${red("flaky")} ${bold(show(e.name))} ${yellow(`(${rate})`)} ${dim(ms(e.result.durationMs))}`];
+    if (e.notReproduced) out.push(yellow(`  ${show(e.name)} failed, but not the bug: ${show(e.notReproduced)}`));
+    if (e.result.tail) out.push(dim(e.result.tail.split("\n").map((l) => `  ${l}`).join("\n")));
+    out.push(dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`));
+    if (e.startedIn && runId) out.push(`  Run ${e.startedIn} was closed while this ran, so this result is in run ${runId}.`);
+    return out.join("\n");
+  }
   if (showsBug(e)) {
     // A repro check fails on purpose until the bug is fixed.
-    return [`${yellow("reproduces")} ${bold(show(e.name))}: ${show(e.reproduces ?? "")} ${dim(ms(e.result.durationMs))}`, dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`)].join("\n");
+    const rep = e.repeat && e.repeat > 1 ? ` (${e.reproduced ?? e.repeat} of ${e.repeat})` : "";
+    const out = [
+      `${yellow("reproduces")} ${bold(show(e.name))}${rep}: ${show(e.reproduces ?? "")} ${dim(ms(e.result.durationMs))}`,
+      dim(`  output: .verify/runs/${runId ?? "..."}/${e.result.stdout}`),
+    ];
+    if (e.startedIn && runId) out.push(`  Run ${e.startedIn} was closed while this ran, so this result is in run ${runId}.`);
+    return out.join("\n");
   }
-  const status = e.result.passed ? green("pass") : red(e.result.timedOut ? "timed out" : `FAIL (exit ${e.result.exitCode ?? e.result.signal})`);
-  const out = [`${status} ${bold(show(e.name))} ${dim(ms(e.result.durationMs))}`];
+  const status = e.result.passed ? green("pass") : red(e.result.timedOut ? "timed out" : e.result.spawnError ? "could not start" : `FAIL (exit ${e.result.exitCode ?? e.result.signal})`);
+  const rep =
+    e.repeat && e.repeat > 1
+      ? ` (${e.reproduces && !e.result.passed ? `${e.reproduced ?? 0} of ${e.repeat} reproduced` : `passed ${e.passes ?? 0} of ${e.repeat}`})`
+      : "";
+  const out = [`${status} ${bold(show(e.name))}${rep} ${dim(ms(e.result.durationMs))}`];
   if (e.reproduces && e.result.passed) out.push(yellow(`  ${show(e.name)} now passes; the bug looks fixed. Clear \`reproduces\` and re-prove it. Until then va run fails.`));
   if (e.notReproduced) out.push(yellow(`  ${show(e.name)} failed, but not the bug: ${show(e.notReproduced)}`));
   if (!e.result.passed && e.result.tail) out.push(dim(e.result.tail.split("\n").map((l) => `  ${l}`).join("\n")));
