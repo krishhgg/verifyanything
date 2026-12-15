@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { surveyRepo } from "./core/survey.js";
 import { planVerification, writePlan } from "./core/plan.js";
-import { affectedChecks, allCurrent, loadRegistry, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
+import { affectedChecks, allCurrent, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "./core/determinism.js";
 import { currentRunId, recordArtifact, recordNote, showsBug, startRun, type CheckEntry } from "./core/evidence.js";
@@ -97,6 +97,7 @@ Checks (.verify/checks.json)
   va checks sync <id> [--ref HEAD]
   va run [--check id] [-- command]           run and keep the output as evidence
       [--name text]        the label the report shows (default: the check id or the command)
+      [--repeat n]         run n times to measure pass rate and flag flakiness (default 1; fails if runs fail or disagree, or if a repro check fails to reproduce every time)
       [--timeout seconds]  default 600
   va affected [--base main] [--run]          checks whose covered files changed
   va drift [--strict]                        checks whose code changed since they were confirmed
@@ -194,7 +195,7 @@ function out(value: unknown, asJson: boolean, human: () => string): void {
  * in the gate, it would keep passing when the bug came back. The skill's repro wrapper does the same.
  */
 function failsGate(e: CheckEntry): boolean {
-  return e.reproduces ? !showsBug(e) : !e.result.passed;
+  return e.reproduces ? !showsBug(e) : !e.result.passed || Boolean(e.flaky);
 }
 
 function shellJoin(args: string[]): string {
@@ -657,7 +658,7 @@ async function main(argv: string[]): Promise<void> {
     }
     case "run": {
       const { before, after } = splitDashDash(rest);
-      const { values } = parse(before, { check: { type: "string" }, name: { type: "string" }, timeout: { type: "string" } }, { hint: afterDashDash("va run -- npm test") });
+      const { values } = parse(before, { check: { type: "string" }, name: { type: "string" }, repeat: { type: "string" }, timeout: { type: "string" } }, { hint: afterDashDash("va run -- npm test") });
       if (!values.check && !after.length) die("Usage: va run --check <id>  or  va run -- <command>");
       if (values.check && after.length) die("Pass --check or a command after --, not both. To label a command's run, use --name.");
       const repo = repoFrom(values);
@@ -665,6 +666,7 @@ async function main(argv: string[]): Promise<void> {
         checkId: values.check,
         command: after.length ? shellJoin(after) : undefined,
         name: values.name,
+        repeat: wholeNumber("--repeat", values.repeat, MAX_REPEAT, "", 5),
         timeoutSeconds: timeoutFlag(values.timeout),
       });
       out(e, Boolean(values.json), () => formatCheckEntry(e, currentRunId(repo)));

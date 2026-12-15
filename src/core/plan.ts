@@ -61,6 +61,17 @@ const PROPERTY_TOOLS: Record<string, ToolChoice> = {
   Scala: { name: "ScalaCheck", why: "property-based testing for Scala", docs: "https://scalacheck.org" },
 };
 
+const MUTATION_TOOLS: Record<string, ToolChoice & { match: RegExp }> = {
+  TypeScript: { name: "Stryker", match: /\bStryker\b(?!\.NET|4s)/i, why: "mutation testing for TypeScript and JavaScript; mutates changed code (`--incremental`) to find gaps tests miss", setup: "add @stryker-mutator/core as a dev dependency", docs: "https://stryker-mutator.io/" },
+  JavaScript: { name: "Stryker", match: /\bStryker\b(?!\.NET|4s)/i, why: "mutation testing for JavaScript; mutates changed code (`--incremental`) to find gaps tests miss", setup: "add @stryker-mutator/core as a dev dependency", docs: "https://stryker-mutator.io/" },
+  Python: { name: "mutmut", match: /\bmutmut\b/i, why: "mutation testing for Python; mutates changed code to find tests that never fail", setup: pipInstall("mutmut"), docs: "https://github.com/boxed/mutmut" },
+  Rust: { name: "cargo-mutants", match: /\bcargo-mutants\b/i, why: "mutation testing for Rust; supports `--in-diff` to mutate only changed lines", setup: "(cd ~ && cargo install --locked cargo-mutants)", docs: "https://mutants.rs/" },
+  Java: { name: "PIT", match: /\bPIT\b/, why: "mutation testing for Java and the JVM", setup: "add org.pitest:pitest-maven or info.solidsoft.pitest", docs: "https://pitest.org/" },
+  Kotlin: { name: "PIT", match: /\bPIT\b/, why: "mutation testing for Kotlin and the JVM", setup: "add info.solidsoft.pitest to Gradle", docs: "https://pitest.org/" },
+  "C#": { name: "Stryker.NET", match: /\bStryker\.NET\b/i, why: "mutation testing for C# and .NET", docs: "https://stryker-mutator.io/docs/stryker-net/introduction/" },
+  Scala: { name: "Stryker4s", match: /\bStryker4s\b/i, why: "mutation testing for Scala", docs: "https://stryker-mutator.io/docs/stryker4s/getting-started/" },
+};
+
 const TLA: ToolChoice = {
   name: "TLA+ with the TLC model checker",
   why: "visits every reachable state of a small model and returns the exact sequence of steps that breaks a rule; the default for ordering, retry, and crash bugs in any language",
@@ -197,6 +208,7 @@ function formalTools(survey: Survey, lang: string | undefined): ToolChoice[] {
   const tools: ToolChoice[] = [TLA];
   if (lang === "Rust") {
     tools.push({ name: "Kani", why: "checks the real Rust code for every input up to a bound: overflow, panics, unsafe memory, and assertions", setup: KANI_INSTALL, docs: "https://model-checking.github.io/kani/" });
+    tools.push({ name: "Verus", why: "verifies functional correctness of Rust code for every input (unbounded) using SMT-backed specs directly in Rust", docs: "https://verus-lang.github.io/verus/guide/" });
     tools.push({ name: "loom", why: "runs a concurrent Rust test under every interleaving the memory model allows", docs: "https://docs.rs/loom" });
   }
   if (lang === "C" || lang === "C++") tools.push({ name: "CBMC", why: "bounded model checking of C code for memory safety and assertions", docs: "https://www.cprover.org/cbmc/" });
@@ -287,6 +299,30 @@ export function planVerification(survey: Survey): VerificationPlan {
 
   // Unit
   const hasTests = survey.testing.testFiles > 0;
+  const langMutation = lang ? MUTATION_TOOLS[lang] : undefined;
+  const isMutationClaim = (claim: string): boolean => /\bmutation testing\b/i.test(claim);
+  const allDetectedMutation = [
+    ...survey.testing.frameworks.filter((f) => isMutationClaim(f.claim)),
+    ...survey.verification.filter((f) => isMutationClaim(f.claim)),
+  ];
+  const matchedMutation = langMutation
+    ? allDetectedMutation.find((f) => langMutation.match.test(f.claim))
+    : lang === undefined
+      ? allDetectedMutation[0]
+      : undefined;
+  const unitTools: ToolChoice[] = survey.testing.frameworks
+    .filter((f) => !isMutationClaim(f.claim))
+    .slice(0, 4)
+    .map((f) => ({ name: f.claim, why: "already used in this repo" }));
+  if (matchedMutation) {
+    unitTools.push({ name: matchedMutation.claim, why: "already used in this repo" });
+  } else if (langMutation) {
+    const { match: _m, ...toolChoice } = langMutation;
+    unitTools.push(toolChoice);
+  }
+  const mutationName = matchedMutation
+    ? matchedMutation.claim.replace(/\s*\(mutation testing\)|\s+\bmutation testing$/i, "")
+    : langMutation?.name;
   lanes.push({
     lane: "unit",
     title: "Tests that check examples",
@@ -296,10 +332,13 @@ export function planVerification(survey: Survey): VerificationPlan {
       : "No tests found. Add the language's standard runner and one test per bug you fix, written to fail first.",
     evidence: survey.testing.sampleTestFiles.slice(0, 3).map((path) => ({ path })),
     targets: survey.testing.sampleTestFiles.slice(0, 3),
-    tools: survey.testing.frameworks.slice(0, 4).map((f) => ({ name: f.claim, why: "already used in this repo" })),
+    tools: unitTools,
     steps: [
       unitRegisterStep(survey, testCmd, hasTests),
       "For every bug fix, write the regression test first and confirm it fails on the unfixed code (`va can-fail --against <base>`).",
+      ...(mutationName
+        ? [`Optionally run ${mutationName} on changed files to find bugs your tests miss, then turn real gaps into fail-first tests (\`va can-fail\`). Never gate on a mutation score.`]
+        : []),
       "Do not gate on coverage percentage.",
     ],
     doneWhen: ["The suite is registered as a check and has been seen failing on a planted break."],
@@ -348,24 +387,53 @@ export function planVerification(survey: Survey): VerificationPlan {
   // Whole words: checkForUpdate is not date logic and syntax.ts is not tax logic.
   const HIGH_VALUE = ["physics", "knockback", "damage", "money", "currency", "price", "pricing", "billing", "tax", "discount", "coupon", "cart", "total", "subtotal", "date", "calendar", "parse", "codec", "semver"];
   const highValuePure = pure.some((h) => hasWordStarting(h.path, HIGH_VALUE) || h.signals.some((s) => hasWordStarting(s.signal, HIGH_VALUE)));
+  // Stateful modules (state machines, caches, stores, queues, sessions) fail on sequences of calls rather than single inputs.
+  const STATEFUL_TOKENS = ["cache", "store", "queue", "session", "pool", "buffer", "ledger", "state", "fsm", "undo", "history", "registry"];
+  const statefulByPath = new Map<string, Survey["hotspots"]["formal"][number]>();
+  for (const h of survey.hotspots.formal) {
+    if (h.signals.some((s) => s.signal === "state machine" || s.signal === "channels and queues") || hasWordStarting(h.path, STATEFUL_TOKENS)) {
+      statefulByPath.set(h.path, h);
+    }
+  }
+  for (const h of [...pure, ...nd]) {
+    if (hasWordStarting(h.path, STATEFUL_TOKENS) && !statefulByPath.has(h.path)) statefulByPath.set(h.path, h);
+  }
+  const statefulHotspots = [...statefulByPath.values()];
+  const statefulNames = statefulHotspots.slice(0, 3).map((h) => h.path).join(", ");
+  const statefulStep =
+    lang === "TypeScript" || lang === "JavaScript"
+      ? `For stateful modules (${statefulNames}), add stateful/model-based property tests (fast-check \`fc.commands\` with \`modelRun\` or \`asyncModelRun\`/\`scheduledModelRun\` for races) comparing operation sequences against a simple reference model.`
+      : lang === "Python"
+        ? `For stateful modules (${statefulNames}), add stateful property tests (Hypothesis \`RuleBasedStateMachine\`) running generated operation sequences and checking invariants after every step.`
+        : `For stateful modules (${statefulNames}), add stateful/model-based property tests that run generated sequences of operations against a simple reference model and check invariants after every step.`;
   const propTool = (lang ? PROPERTY_TOOLS[lang] : undefined) ?? PROPERTY_TOOLS.TypeScript!;
+  const propTargets = [...new Set([...pure.map((h) => h.path), ...statefulHotspots.map((h) => h.path)])].slice(0, 5);
   lanes.push({
     lane: "property",
     title: "Throw thousands of generated inputs at pure logic",
-    verdict: propertyPresent ? "present" : pure.length >= 2 || highValuePure ? "recommended" : pure.length ? "optional" : "skip",
+    verdict: propertyPresent ? "present" : pure.length >= 2 || highValuePure ? "recommended" : pure.length || statefulHotspots.length ? "optional" : "skip",
     why: propertyPresent
       ? "Property-based tests already exist. Check that each one compares against an oracle the agent did not write, and that it has been seen failing."
-      : pure.length
-        ? "Parsers, math, date, and conversion code fail on inputs nobody picked (1900 is not a leap year). A property test states a rule and checks it against thousands of generated inputs."
-        : "No parsers, math, or conversion modules stood out.",
+      : pure.length && statefulHotspots.length
+        ? `Parsers, math, date, and conversion code fail on inputs nobody picked (1900 is not a leap year), and stateful hotspots (${statefulNames}) fail on sequences of calls. Property tests check single-call rules and stateful command sequences against a simple model.`
+        : pure.length
+          ? "Parsers, math, date, and conversion code fail on inputs nobody picked (1900 is not a leap year). A property test states a rule and checks it against thousands of generated inputs."
+          : statefulHotspots.length
+            ? `Stateful hotspots (${statefulNames}) can fail on sequences of calls (caches, stores, queues, state machines). Stateful/model-based property tests run generated command sequences against a simple reference model and check invariants after every step.`
+            : "No parsers, math, or conversion modules stood out.",
     evidence: [
       ...propertyFacts.flatMap((f) => f.evidence.map((e) => ({ ...e, note: e.note ?? f.claim }))).slice(0, 3),
       ...pure.slice(0, 4).map((h) => ({ path: h.path, line: h.signals[0]?.line, note: h.signals.map((s) => s.signal).slice(0, 3).join(", ") })),
+      ...statefulHotspots
+        .filter((h) => !pure.slice(0, 4).some((p) => p.path === h.path))
+        .slice(0, 3)
+        .map((h) => ({ path: h.path, line: h.signals[0]?.line, note: h.signals.map((s) => s.signal).slice(0, 3).join(", ") || "stateful hotspot" })),
     ],
-    targets: pure.slice(0, 5).map((h) => h.path),
+    targets: propTargets,
     tools: [propTool],
     steps: [
       "Pick functions whose rule you can state in one sentence: round trips (decode(encode(x)) == x), agreement with an oracle (a standard library, a reference implementation), invariants (sorting twice equals sorting once), or bounds.",
+      ...(statefulHotspots.length ? [statefulStep] : []),
       "Prefer an oracle the agent did not write. Writing the rule from the implementation proves nothing.",
       "Write the property, run it, and keep the shrunk counterexample of any failure as a regular test.",
       "Plant a bug in the function (an off-by-one, a missing branch) and confirm the property catches it (`va can-fail`).",
@@ -405,7 +473,10 @@ export function planVerification(survey: Survey): VerificationPlan {
 
   // Formal
   const formalHot = survey.hotspots.formal;
-  const formalFacts = survey.verification.filter((f) => /TLA\+|Quint|Lean|Dafny|Alloy|Isabelle|Kani|formal verification skill/.test(f.claim));
+  const formalFacts = [
+    ...survey.verification.filter((f) => /TLA\+|Quint|Lean|Dafny|Alloy|Isabelle|Kani|Verus|formal verification skill/.test(f.claim)),
+    ...survey.testing.frameworks.filter((f) => /Verus/.test(f.claim)),
+  ];
   const formalPresent = formalFacts.length > 0;
   const strongFormal = formalHot.filter((h) => h.score >= 14);
   lanes.push({
@@ -426,7 +497,7 @@ export function planVerification(survey: Survey): VerificationPlan {
     steps: [
       "Choose the strongest target, not the easiest: a promise the code makes, where a break harms users and tests rarely reach the breaking case. Start from the files above.",
       "State the property and the harm in one plain sentence each (for example: the Mac never stays awake after the session ends).",
-      "Let the question pick the tool: event orderings suit TLA+; per-input code behavior suits a code-level verifier (Kani, CBMC, CrossHair); a claim that must hold at every size needs a proof (Lean).",
+      "Let the question pick the tool: event orderings suit TLA+; per-input code behavior suits a code-level verifier (Kani, CBMC, CrossHair); a claim that must hold at every size needs a proof (Verus for Rust, Lean).",
       "Keep the model true to the code: every action points at a file and function, and one atomic step in the code is one step in the model.",
       "Show each property failing on a broken variant (remove a check, reorder two steps) before trusting a pass.",
       "Write a project-local skill that records the covered files, the bounds, the run command, and the sync commit; register the check with `va checks add --lane formal --covers ...`.",

@@ -103,7 +103,7 @@ export function isTestFile(path: string): boolean {
  * Words a formal-methods skill uses and other skills do not. "formal" and "Lean" alone are ordinary English: a skill
  * that keeps PR descriptions formal, or a sentence that starts with Lean, is not a formal check.
  */
-const FORMAL_SKILL = /\bTLA\+|\bTLC\b|\b[Mm]odel[- ]check(ing|ers?|ed)?\b|\bKani\b|\bDafny\b|\bQuint\b|\bIsabelle\b|\bLean ?4\b|\bMathlib\b|\b[Ff]ormal(ly)? ([Vv]erif\w*|[Mm]ethods?|[Mm]odels?|[Ss]pec\w*|[Pp]roofs?)\b/;
+const FORMAL_SKILL = /\bTLA\+|\bTLC\b|\b[Mm]odel[- ]check(ing|ers?|ed)?\b|\bKani\b|\bVerus\b|\bDafny\b|\bQuint\b|\bIsabelle\b|\bLean ?4\b|\bMathlib\b|\b[Ff]ormal(ly)? ([Vv]erif\w*|[Mm]ethods?|[Mm]odels?|[Ss]pec\w*|[Pp]roofs?)\b/;
 /**
  * Whether a test file is named for determinism or a replay, judged by the words of its name: "replay" followed only by
  * test words. replay.test.ts, test_replay.py, testReplay.py, SimReplay.test.ts, and ReplayTests.cs are; a test of a
@@ -120,6 +120,207 @@ function namesReplayTest(path: string): boolean {
   if (words.some((w) => w.startsWith("determinis"))) return true;
   const at = words.findIndex((w) => w === "replay" || w === "replays");
   return at !== -1 && words.slice(at + 1).every((w) => /^(tests?|specs?)$/.test(w));
+}
+
+/** Strip // and /* *\/ comments and triple-quoted multiline string bodies while keeping single-line string literals and line breaks intact (for Gradle build files). */
+function withoutSlashComments(text: string): string {
+  const out = text.split("");
+  let quote: string | undefined;
+  let comment: "line" | "block" | undefined;
+  for (let i = 0; i < text.length; ) {
+    const c = text[i]!;
+    if (c === "\n") {
+      if (comment === "line") comment = undefined;
+      if (quote && quote.length === 1) quote = undefined;
+      i++;
+    } else if (comment === "block" && text.startsWith("*/", i)) {
+      out[i] = out[i + 1] = " ";
+      comment = undefined;
+      i += 2;
+    } else if (comment) {
+      out[i++] = " ";
+    } else if (quote) {
+      const multiline = quote.length === 3;
+      if (c === "\\" && text[i + 1] !== "\n") {
+        if (multiline) out[i] = out[i + 1] = " ";
+        i += 2;
+      } else if (text.startsWith(quote, i)) {
+        i += quote.length;
+        quote = undefined;
+      } else {
+        if (multiline) out[i] = " ";
+        i++;
+      }
+    } else if (c === "/" && (text[i + 1] === "/" || text[i + 1] === "*")) {
+      comment = text[i + 1] === "/" ? "line" : "block";
+      out[i] = out[i + 1] = " ";
+      i += 2;
+    } else if (text.startsWith('"""', i) || text.startsWith("'''", i)) {
+      quote = text.slice(i, i + 3);
+      i += 3;
+    } else if (c === '"' || c === "'") {
+      quote = c;
+      i++;
+    } else i++;
+  }
+  return out.join("");
+}
+
+/** Strip XML comments <!-- ... --> while keeping line breaks intact (for pom.xml). */
+function withoutXmlComments(text: string): string {
+  return text.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " "));
+}
+
+/**
+ * Find the 1-based line of a dependency matching `depRe` inside a Cargo.toml dependency table
+ * (`[dependencies]`, `[dev-dependencies]`, `[build-dependencies]`, `[workspace.dependencies]`,
+ * `[target.*.dependencies]`, or `[dependencies.<name>]`), ignoring `[features]` and comments.
+ */
+function cargoDependencyLine(toml: string, depNameRe: RegExp): number | undefined {
+  const lines = withoutHashComments(toml).split("\n");
+  let inDepTable = false;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    const header = /^\s*\[([^\]]+)\]/.exec(line);
+    if (header) {
+      const sec = header[1]!.trim();
+      const targetPrefix = "(?:workspace\\.|target\\.(?:'[^']*'|\"[^\"]*\"|[^.\\]]+)\\.)?";
+      const sub = new RegExp(`^${targetPrefix}(?:dev-|build-)?dependencies\\.([A-Za-z0-9_-]+)$`).exec(sec);
+      if (sub && depNameRe.test(sub[1]!)) return i + 1;
+      inDepTable = new RegExp(`^${targetPrefix}(?:dev-|build-)?dependencies$`).test(sec);
+      continue;
+    }
+    if (!inDepTable) continue;
+    const key = /^\s*([A-Za-z0-9_-]+)\s*=/.exec(line);
+    if (key && depNameRe.test(key[1]!)) return i + 1;
+  }
+  return undefined;
+}
+
+/**
+ * Find the 1-based line where a Python manifest declares `mutmut` as a dependency or `[tool.mutmut]` config,
+ * ignoring metadata fields such as `description`, `keywords`, `name`, or comments.
+ */
+function pythonMutmutLine(path: string, text: string): number | undefined {
+  const lines = text.split("\n");
+  const depSpec = /["']mutmut(?:\[[\w,\s-]*\])?\s*(?:==|>=|<=|~=|!=|<|>|;|@|["'])/i;
+  if (/(^|\/)requirements[^/]*\.txt$/.test(path)) {
+    for (let i = 0; i < lines.length; i++) {
+      if (/^\s*mutmut(?:\[[\w,\s-]*\])?\s*(?:==|>=|<=|~=|!=|<|>|;|@|$)/i.test(lines[i]!)) return i + 1;
+    }
+    return undefined;
+  }
+  if (/(^|\/)Pipfile$/.test(path)) {
+    let inPkgs = false;
+    for (let i = 0; i < lines.length; i++) {
+      const h = /^\s*\[([^\]]+)\]/.exec(lines[i]!);
+      if (h) {
+        inPkgs = /^(?:packages|dev-packages)$/.test(h[1]!.trim());
+        continue;
+      }
+      if (inPkgs && /^\s*mutmut\s*=/i.test(lines[i]!)) return i + 1;
+    }
+    return undefined;
+  }
+  if (/(^|\/)pyproject\.toml$/.test(path)) {
+    let section = "";
+    let inDepArray = false;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]!;
+      const h = /^\s*\[([^\]]+)\]/.exec(line);
+      if (h) {
+        section = h[1]!.trim();
+        inDepArray = false;
+        if (section === "tool.mutmut" || section.startsWith("tool.mutmut.")) return i + 1;
+        continue;
+      }
+      // Poetry/PDM/uv table-style dependency sections: `mutmut = "^3"`
+      if (/^tool\.(?:poetry(?:\.group\.[^.]+)?|pdm)\.(?:dev-)?dependencies$/.test(section)) {
+        if (/^\s*mutmut\s*=/i.test(line)) return i + 1;
+        continue;
+      }
+      // [project.optional-dependencies] and [dependency-groups]: every key holds a dependency list
+      if (section === "project.optional-dependencies" || section === "dependency-groups") {
+        if (depSpec.test(line)) return i + 1;
+        continue;
+      }
+      // Inside [project], only `dependencies = [...]` is a dependency list (never `keywords`, `description`, `name`).
+      if (section === "project") {
+        if (/^\s*dependencies\s*=\s*\[/.test(line)) {
+          if (depSpec.test(line)) return i + 1;
+          inDepArray = !line.includes("]");
+        } else if (inDepArray) {
+          if (depSpec.test(line)) return i + 1;
+          if (line.includes("]")) inDepArray = false;
+        }
+      }
+    }
+    return undefined;
+  }
+  // setup.cfg: INI-style requires blocks.
+  if (/(^|\/)setup\.cfg$/.test(path)) {
+    let inRequires = false;
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i]!;
+      const req = /^\s*(?:install_requires|tests_require|extras_require)\s*=(?!=)/.exec(line);
+      if (req) {
+        const rhs = line.slice(req[0].length).trim();
+        if (/^mutmut(?:\[[\w,\s-]*\])?\s*(?:==|>=|<=|~=|!=|<|>|;|@|$)/i.test(rhs)) return i + 1;
+        inRequires = rhs === "";
+        continue;
+      }
+      if (inRequires) {
+        if (/^\s*(?:\[|[a-z_][a-z0-9_-]*\s*=(?!=))/i.test(line)) {
+          inRequires = false;
+          continue;
+        }
+        if (/^\s*mutmut(?:\[[\w,\s-]*\])?\s*(?:==|>=|<=|~=|!=|<|>|;|@|$)/i.test(line)) return i + 1;
+      }
+    }
+    return undefined;
+  }
+  // setup.py: track bracket/brace/paren nesting outside quoted strings across lines so `requests[socks]`
+  // never closes the list early and `], keywords=["mutmut"]` after the closing delimiter is never scanned.
+  let openDepth = 0;
+  let openCh: "[" | "{" | "(" | undefined;
+  const closeOf = { "[": "]", "{": "}", "(": ")" } as const;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
+    let start = 0;
+    if (openDepth === 0) {
+      const req = /(?:^|[(,\s])(?:install_requires|tests_require|extras_require)\s*=(?!=)/.exec(line);
+      if (!req) continue;
+      let pos = req.index + req[0].length;
+      while (pos < line.length && /\s/.test(line[pos]!)) pos++;
+      const ch = line[pos];
+      if (ch !== "[" && ch !== "{" && ch !== "(") continue;
+      openCh = ch;
+      openDepth = 1;
+      start = pos + 1;
+    }
+    const closeCh = closeOf[openCh!];
+    let quote: string | undefined;
+    let end = line.length;
+    for (let j = start; j < line.length; j++) {
+      const c = line[j]!;
+      if (quote) {
+        if (c === "\\") j++;
+        else if (c === quote) quote = undefined;
+      } else if (c === '"' || c === "'") {
+        quote = c;
+      } else if (c === openCh) {
+        openDepth += 1;
+      } else if (c === closeCh) {
+        openDepth -= 1;
+        if (openDepth === 0) {
+          end = j;
+          break;
+        }
+      }
+    }
+    if (depSpec.test(line.slice(start, end))) return i + 1;
+  }
+  return undefined;
 }
 
 /**
@@ -427,6 +628,8 @@ function codeOnly(text: string, ext: string): { code: string; startsInCode: bool
   let multiline = false;
   let escapes = true;
   let comment: "line" | "block" | undefined;
+  let blockDepth = 0;
+  const nestedBlockComments = ext === ".rs" || ext === ".swift";
   // For a JavaScript regex scan: positions known to reach the line's end unclosed, outside [0] and inside [1] a class.
   let deadEnd: [Uint8Array, Uint8Array] | undefined;
   for (let i = 0; i < text.length; ) {
@@ -436,9 +639,14 @@ function codeOnly(text: string, ext: string): { code: string; startsInCode: bool
       if (close && !multiline) close = undefined;
       startsInCode.push(!close && !comment);
       i++;
+    } else if (comment === "block" && nestedBlockComments && text.startsWith("/*", i)) {
+      out[i] = out[i + 1] = " ";
+      blockDepth += 1;
+      i += 2;
     } else if (comment === "block" && text.startsWith("*/", i)) {
       out[i] = out[i + 1] = " ";
-      comment = undefined;
+      blockDepth -= 1;
+      if (blockDepth <= 0) comment = undefined;
       i += 2;
     } else if (comment) {
       out[i++] = " ";
@@ -452,11 +660,22 @@ function codeOnly(text: string, ext: string): { code: string; startsInCode: bool
       } else out[i++] = " ";
     } else if (slash && c === "/" && (text[i + 1] === "/" || text[i + 1] === "*")) {
       comment = text[i + 1] === "/" ? "line" : "block";
+      if (comment === "block") blockDepth = 1;
       out[i] = out[i + 1] = " ";
       i += 2;
     } else if (hash && c === "#") {
       comment = "line";
       out[i++] = " ";
+    } else if (ext === ".rs" && c === "'") {
+      // Rust character/byte literals such as '"' or '\'' must not let their inner quote open a string,
+      // while lifetimes such as 'a stay untouched.
+      const charLit = /^'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|[^'\n])|[^'\\\n])'/.exec(text.slice(i, i + 16));
+      if (charLit) {
+        for (let k = i + 1; k < i + charLit[0].length - 1; k++) out[k] = " ";
+        i += charLit[0].length;
+      } else {
+        i++;
+      }
     } else if (c === "/" && JS_EXTS.includes(ext) && regexMayStart(out, i)) {
       // A regex literal: a quote or backtick inside it does not open a string. Each step depends only on the position
       // and whether the scan is inside a character class, so a state once seen to reach the line's end unclosed is
@@ -485,7 +704,10 @@ function codeOnly(text: string, ext: string): { code: string; startsInCode: bool
         i++;
       }
     } else {
-      const raw = ext === ".rs" && c === "r" && !/\w/.test(text[i - 1] ?? "") ? /^r(#*)"/.exec(text.slice(i, i + 12)) : null;
+      const raw =
+        ext === ".rs" && (c === "r" || c === "b" || c === "c") && !/\w/.test(text[i - 1] ?? "")
+          ? /^(?:b|c)?r(#*)"/.exec(text.slice(i, i + 13))
+          : null;
       const q = raw ? undefined : opens.find((o) => text.startsWith(o, i));
       if (raw) {
         [close, multiline, escapes] = [`"${raw[1]}`, true, false];
@@ -839,6 +1061,40 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
       const ev: Evidence = { path: m, line, note: sig.label };
       addFact(sig.test ? testFrameworks : frameworks, { kind: "observed", claim: sig.label, evidence: [ev] });
       if (sig.surface) addSurface(sig.surface, `${sig.label} in ${basename(m)}`, ev);
+    }
+    if (PY_MANIFEST.test(m)) {
+      const mutmutLine = pythonMutmutLine(m, text);
+      if (mutmutLine !== undefined) {
+        addFact(testFrameworks, { kind: "observed", claim: "mutmut (mutation testing)", evidence: [{ path: m, line: mutmutLine, note: "mutmut (mutation testing)" }] });
+      }
+    }
+    if (/(^|\/)Cargo\.toml$/.test(m)) {
+      const toml = withoutHashComments(raw);
+      const verusLine = cargoDependencyLine(toml, /^(?:vstd|verus_builtin|verus_builtin_macros)$/);
+      if (verusLine !== undefined) {
+        addFact(testFrameworks, { kind: "observed", claim: "Verus (formal verification)", evidence: [{ path: m, line: verusLine, note: "Verus (formal verification)" }] });
+      }
+      const mutantsLine = findLine(toml, /^\s*\[package\.metadata\.mutants\]/m) ?? cargoDependencyLine(toml, /^cargo-mutants$/);
+      if (mutantsLine !== undefined) {
+        addFact(testFrameworks, { kind: "observed", claim: "cargo-mutants (mutation testing)", evidence: [{ path: m, line: mutantsLine, note: "cargo-mutants (mutation testing)" }] });
+      }
+    }
+    if (/(^|\/)build\.gradle(\.kts)?$/.test(m)) {
+      const gradle = withoutSlashComments(raw);
+      const pitLine = findLine(
+        gradle,
+        /^\s*(?:plugins\s*\{\s*)?(?:id\s*(?:\(\s*)?["']info\.solidsoft\.pitest["']|apply\s+plugin\s*:\s*["']info\.solidsoft\.pitest["'])|^\s*(?:classpath|implementation|testImplementation|runtimeOnly|testRuntimeOnly|compileOnly|api)\s*(?:\(\s*)?["'](?:org\.pitest:pitest[\w-]*|info\.solidsoft\.gradle\.pitest:gradle-pitest-plugin)(?::[^"']*)?["']/m,
+      );
+      if (pitLine !== undefined) {
+        addFact(testFrameworks, { kind: "observed", claim: "PIT (mutation testing)", evidence: [{ path: m, line: pitLine, note: "PIT (mutation testing)" }] });
+      }
+    }
+    if (/(^|\/)pom\.xml$/.test(m)) {
+      const pom = withoutXmlComments(raw);
+      const pitLine = findLine(pom, /<groupId>\s*org\.pitest\s*<\/groupId>|<artifactId>\s*pitest-maven\s*<\/artifactId>/);
+      if (pitLine !== undefined) {
+        addFact(testFrameworks, { kind: "observed", claim: "PIT (mutation testing)", evidence: [{ path: m, line: pitLine, note: "PIT (mutation testing)" }] });
+      }
     }
     if (/pyproject\.toml$/.test(m)) {
       const line = findLine(text, /^\[(project\.scripts|tool\.poetry\.scripts)\]/m);
@@ -1198,6 +1454,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     [/(^|\/)cypress\.config\.[a-z]+$/, "Cypress config"],
     [/(^|\/)\.maestro\/|(^|\/)maestro\/.*\.ya?ml$/, "Maestro flows"],
     [/(^|\/)stryker\.conf/, "Stryker mutation testing"],
+    [/(^|\/)(?:\.cargo\/)?mutants\.toml$/, "cargo-mutants mutation testing"],
   ];
   for (const [re, label] of configChecks) {
     const hit = files.find((f) => re.test(f));
@@ -1218,13 +1475,31 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
     if (hits.length) verification.push({ kind: "observed", claim: `${label} (${hits.length} files)`, evidence: hits.slice(0, 3).map((path) => ({ path })) });
   }
   const rustFiles = codeFiles.filter((f) => f.endsWith(".rs")).slice(0, 800);
+  let foundKani = false;
+  let foundVerus = false;
   for (const f of rustFiles) {
     const text = readText(root, f, 256 * 1024);
-    const line = text ? findLine(text, /#\[kani::proof\]/) : undefined;
-    if (line) {
-      verification.push({ kind: "observed", claim: "Kani proof harnesses", evidence: [{ path: f, line }] });
-      break;
+    if (!text) continue;
+    const maybeKani = !foundKani && text.includes("kani::proof");
+    const maybeVerus = !foundVerus && text.includes("verus!");
+    if (!maybeKani && !maybeVerus) continue;
+    // Strip comments and string literals (including raw strings) so mentions inside comments or strings never count.
+    const stripped = codeOnly(text, ".rs").code;
+    if (maybeKani) {
+      const line = findLine(stripped, /#\[kani::proof\]/);
+      if (line) {
+        verification.push({ kind: "observed", claim: "Kani proof harnesses", evidence: [{ path: f, line }] });
+        foundKani = true;
+      }
     }
+    if (maybeVerus) {
+      const line = findLine(stripped, /\bverus!\s*\{/);
+      if (line) {
+        verification.push({ kind: "observed", claim: "Verus formal proofs", evidence: [{ path: f, line }] });
+        foundVerus = true;
+      }
+    }
+    if (foundKani && foundVerus) break;
   }
   if (files.some((f) => /^fuzz\/fuzz_targets\//.test(f))) verification.push({ kind: "observed", claim: "cargo-fuzz targets", evidence: [{ path: "fuzz/" }] });
   if (fakeClock) verification.push({ kind: "observed", claim: "tests control the clock (fake timers or a paused clock)", evidence: [fakeClock] });
