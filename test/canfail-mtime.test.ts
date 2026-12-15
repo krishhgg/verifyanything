@@ -1,7 +1,7 @@
 // Build caches trust a file's mtime: CPython's .pyc compares the source's mtime in whole seconds plus its
 // size, and make compares mtimes. So every file can-fail writes, the break and then the restore, must get an
 // mtime at least one whole second past the content it replaces, and never one in the past.
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { spawnSync } from "node:child_process";
 import { lstatSync, readFileSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -61,6 +61,44 @@ describe("can-fail and file mtimes", () => {
     // A filesystem can round a timestamp down to its own granularity.
     expect(broken.mtimeMs).toBeGreaterThanOrEqual(start - 1000);
     expect(statSync(join(repo, "lib.txt")).mtimeMs).toBeGreaterThanOrEqual(broken.mtimeMs);
+  });
+
+  // Whole-second build tools such as Apple's GNU Make 3.81 on macOS rebuild only when the source's whole-second
+  // mtime is strictly greater than the artifact's. When an older source file is compiled during the clean pass,
+  // the artifact gets Date.now(); writing the break at Date.now() lands in the same whole second and skips the rebuild.
+  it("invalidates a whole-second build artifact compiled from an older source file during the clean pass", async () => {
+    const fixedNow = Math.floor(Date.now() / 1000) * 1000 + 250;
+    const repo = makeRepo({ "lib.txt": "x = 1\n", ".gitignore": "built.txt\n" });
+    const old = new Date(fixedNow - 60_000);
+    utimesSync(join(repo, "lib.txt"), old, old);
+    const side = tempDir("va-mtime-");
+    writeFileSync(
+      join(side, "whole-second-make.cjs"),
+      [
+        'const fs = require("node:fs");',
+        "const fixedNow = Number(process.argv[2]);",
+        'const src = fs.statSync("lib.txt");',
+        'const out = fs.existsSync("built.txt") ? fs.statSync("built.txt") : null;',
+        'if (!out || Math.floor(src.mtimeMs / 1000) > Math.floor(out.mtimeMs / 1000)) {',
+        '  fs.writeFileSync("built.txt", fs.readFileSync("lib.txt", "utf8"));',
+        "  const builtAt = new Date(Math.max(fixedNow, src.mtimeMs));",
+        '  fs.utimesSync("built.txt", builtAt, builtAt);',
+        "}",
+        'const built = fs.readFileSync("built.txt", "utf8");',
+        'process.exit(built.includes("BROKEN") ? 1 : 0);',
+      ].join("\n"),
+    );
+    const cmd = `node "${join(side, "whole-second-make.cjs")}" ${fixedNow}`;
+    const nowSpy = vi.spyOn(Date, "now").mockReturnValue(fixedNow);
+    try {
+      const res = await checkCanFail(repo, { command: cmd, edits: [{ file: "lib.txt", find: "x = 1", replace: "x = BROKEN" }] });
+      expect(res.entry.verdict).toBe("can-fail");
+    } finally {
+      nowSpy.mockRestore();
+    }
+    const after = spawnSync(process.execPath, [join(side, "whole-second-make.cjs"), String(fixedNow)], { cwd: repo, encoding: "utf8" });
+    expect(after.status).toBe(0);
+    expect(readFileSync(join(repo, "built.txt"), "utf8")).toBe("x = 1\n");
   });
 });
 

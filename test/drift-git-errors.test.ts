@@ -54,7 +54,7 @@ describe.each(Object.entries(breaks))("when %s, so git status fails", (_, breakG
 
   it("the git helpers throw an error that names the command and git's reason", () => {
     const app = broken();
-    expect(() => dirtyFiles(app)).toThrow(/git status failed: .*(not a git repository|failed in submodule|bad object|unable to read)/);
+    expect(() => dirtyFiles(app)).toThrow(/git status failed: .*(not a git repository|does not point to a valid repository|failed in submodule|bad object|unable to read)/);
     expect(() => worktreeBlobs(app)).toThrow(/git (diff|status|rev-parse) failed/);
     expect(() => changedFilesSince(app, "HEAD")).toThrow(/git status failed/);
   });
@@ -168,7 +168,12 @@ describe("a repository git refuses to read", () => {
 
   it("is an error for a repository another user owns", () => {
     const repo = makeRepo({ "src/a.txt": "good\n" });
-    const env = { ...process.env, GIT_TEST_ASSUME_DIFFERENT_OWNER: "1", NO_COLOR: "1" };
+    // Isolate from system/global git config (CI runners often set safe.directory = *).
+    const emptyConfig = join(tempDir("va-gitconfig-"), "empty");
+    writeFileSync(emptyConfig, "");
+    const env: NodeJS.ProcessEnv = { ...process.env, GIT_CONFIG_GLOBAL: emptyConfig, GIT_CONFIG_NOSYSTEM: "1", GIT_TEST_ASSUME_DIFFERENT_OWNER: "1", NO_COLOR: "1" };
+    delete env.GIT_CONFIG_PARAMETERS;
+    delete env.GIT_CONFIG_COUNT;
     const r = spawnSync(process.execPath, [CLI, "affected", "--run"], { cwd: join(repo, "src"), encoding: "utf8", env });
     expect(r.status).toBe(1);
     expect(r.stderr).toMatch(/dubious ownership/);

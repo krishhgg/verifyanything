@@ -97,7 +97,7 @@ describe("repro checks", () => {
     git(repo, "add", "-A");
     git(repo, "commit", "-q", "-m", "pin the bug");
     git(repo, "checkout", "-q", "-b", "fix");
-    spawnSync("sed", ["-i", "s/Math.floor/Math.ceil/", "f.js"], { cwd: repo });
+    writeFileSync(join(repo, "f.js"), "exports.half = (x) => Math.ceil(x / 2);\n");
     git(repo, "commit", "-q", "-am", "round half up");
     const res = await checkCanFail(repo, { checkId: "half-rounding", againstRef: "main" });
     expect(res.entry.verdict).toBe("does-not-reproduce");
