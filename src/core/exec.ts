@@ -34,6 +34,10 @@ export interface RunOptions {
   maxBuffer?: number;
   /** Stops the command when it aborts. Defaults to the signal of the surrounding withCancel. */
   signal?: AbortSignal;
+  /** Folders excluded from program lookup and PATH in {@link runProgram}. Defaults to `[repoFolder(cwd)]`. */
+  avoid?: string[];
+  /** Called synchronously when the process is force-stopped (timeout, abort, or signal), e.g. to stop a Docker container. */
+  onStop?: () => void;
 }
 
 /** Thrown by runCommand when its command was cancelled. The command is stopped, and its result is not evidence. */
@@ -102,11 +106,18 @@ function killTree(pid: number, cwd: string): void {
 // Process groups of commands still running, each with the folder its command runs in. Each is detached
 // from our own group, so a signal that kills this process does not reach them; we kill them ourselves on
 // the way out.
-const running = new Map<number, string>();
+const running = new Map<number, { cwd: string; onStop?: () => void }>();
 const signals = (): NodeJS.Signals[] => (process.platform === "win32" ? [] : ["SIGINT", "SIGTERM", "SIGHUP"]);
 
 function killRunning(): void {
-  for (const [pid, cwd] of running) killTree(pid, cwd);
+  for (const [pid, info] of running) {
+    killTree(pid, info.cwd);
+    try {
+      info.onStop?.();
+    } catch {
+      // Best-effort cleanup.
+    }
+  }
   running.clear();
 }
 
@@ -166,7 +177,7 @@ export function runCommand(command: string, opts: RunOptions): Promise<CommandRe
  */
 export function runProgram(name: string, args: string[], opts: RunOptions): Promise<CommandResult> {
   const shown = [name, ...args].join(" ");
-  const avoid = [repoFolder(opts.cwd)];
+  const avoid = opts.avoid ?? [repoFolder(opts.cwd)];
   let l: Launch;
   try {
     l = launch(name, args, avoid);
@@ -258,13 +269,20 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
       });
     };
 
-    if (child.pid) running.set(child.pid, opts.cwd);
+    if (child.pid) running.set(child.pid, { cwd: opts.cwd, onStop: opts.onStop });
     let exited = false;
     let drain: NodeJS.Timeout | undefined;
     // After a timeout's SIGTERM: whether the group is still stopping, and what the "exit" handler left to run
     // once it is gone or has had SIGKILL.
     let stopping = false;
     let afterStop: (() => void) | undefined;
+    const runOnStop = (): void => {
+      try {
+        opts.onStop?.();
+      } catch {
+        // Best-effort cleanup.
+      }
+    };
     const timer = setTimeout(() => {
       // The shell has exited, so the command did not time out: only a helper it started still holds the output.
       if (exited) return;
@@ -272,6 +290,7 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
       if (!child.pid) return;
       if (process.platform === "win32") {
         killTree(child.pid, opts.cwd);
+        runOnStop();
         return;
       }
       // Ask first, as GNU timeout does, so the command's trap or SIGTERM handler can stop what it started.
@@ -289,6 +308,7 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
         if (groupAlive(pid) && Date.now() < deadline) return;
         clearInterval(poll);
         if (groupAlive(pid)) killTree(pid, opts.cwd);
+        runOnStop();
         stopping = false;
         afterStop?.();
       }, 50);
@@ -296,6 +316,7 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
     const onAbort = (): void => {
       cancelled = true;
       if (child.pid) killTree(child.pid, opts.cwd);
+      runOnStop();
     };
     signal?.addEventListener("abort", onAbort, { once: true });
 

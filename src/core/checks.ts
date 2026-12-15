@@ -166,9 +166,17 @@ export function upsertCheck(repoInput: string, input: CheckInput): { check: Chec
     const reproduces = input.reproduces === "" ? undefined : (input.reproduces ?? prev?.reproduces);
     const expect = input.expect === "" ? undefined : (input.expect ?? prev?.expect);
     const bounds = input.bounds === "" ? undefined : (input.bounds ?? prev?.bounds);
-    // A new command, a switch between a repro check and a regular one, or an expect the proof did not
-    // match has not been proven yet.
-    const unproven = prev && (prev.command !== input.command || prev.reproduces !== reproduces || (expect !== undefined && expect !== prev.expect && expect !== prev.failFirst?.expect));
+    const nextTimeout = input.timeoutSeconds ?? prev?.timeoutSeconds ?? 600;
+    // A new command, lane, bounds, tightened timeout, switch between a repro check and a regular one,
+    // or an expect the proof did not match has not been proven yet.
+    const unproven =
+      prev &&
+      (prev.command !== input.command ||
+        prev.lane !== input.lane ||
+        (prev.bounds || undefined) !== (bounds || undefined) ||
+        prev.reproduces !== reproduces ||
+        (expect !== undefined && expect !== prev.expect && expect !== prev.failFirst?.expect) ||
+        (prev.failFirst?.timeoutSeconds !== undefined && prev.failFirst.timeoutSeconds > nextTimeout));
     let failFirst = unproven ? undefined : prev?.failFirst;
     if (failFirst && !sameCovers && isGitRepo(repo)) {
       const moved = proofOnCovers(repo, failFirst, prev!.covers, covers);
@@ -323,17 +331,35 @@ export function getCheck(repoInput: string, id: string): CheckDef {
  * the proof's own expect is not. Pass `content`, the covered files' hash when the run started, so the
  * proof names the code it ran on. Returns whether the record was stored.
  */
-export function recordFailFirst(repoInput: string, id: string, record: FailFirstRecord, opts: { command?: string; reproduces?: string; expect?: string; content?: string } = {}): boolean {
+export function recordFailFirst(
+  repoInput: string,
+  id: string,
+  record: FailFirstRecord,
+  opts: { command?: string; reproduces?: string; expect?: string; lane?: string; bounds?: string; timeoutSeconds?: number; content?: string } = {},
+): boolean {
   return withStateLock(repoInput, () => {
     const reg = loadRegistry(repoInput);
     const check = reg.checks.find((c) => c.id === id);
     if (!check || (opts.command !== undefined && check.command !== opts.command)) return false;
     if (opts.reproduces !== undefined && (check.reproduces ?? "") !== opts.reproduces) return false;
+    if (opts.lane !== undefined && check.lane !== opts.lane) return false;
+    if (opts.bounds !== undefined && (check.bounds ?? "") !== opts.bounds) return false;
+    if (opts.timeoutSeconds !== undefined && opts.timeoutSeconds > (check.timeoutSeconds ?? 600)) return false;
     // As upsertCheck keeps a proof: a new expect clears it unless the proof matched that expect.
     if (opts.expect !== undefined && check.expect !== undefined && check.expect !== opts.expect && check.expect !== record.expect) return false;
     const content = opts.content ?? (isGitRepo(repoInput) ? workingContent(repoInput, check.covers) : undefined);
-    const { command, reproduces } = check;
-    check.failFirst = { ...record, ...(content ? { content } : {}), command, ...(reproduces !== undefined ? { reproduces } : {}) };
+    const { command, reproduces, lane } = check;
+    const bounds = check.bounds || undefined;
+    const recordedTimeout = opts.timeoutSeconds ?? check.timeoutSeconds ?? 600;
+    check.failFirst = {
+      ...record,
+      ...(content ? { content } : {}),
+      command,
+      lane,
+      ...(bounds !== undefined ? { bounds } : {}),
+      timeoutSeconds: recordedTimeout,
+      ...(reproduces !== undefined ? { reproduces } : {}),
+    };
     saveRegistry(repoInput, reg);
     return true;
   });

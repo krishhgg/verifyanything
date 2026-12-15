@@ -157,6 +157,11 @@ export function showsBug(e: CheckEntry): boolean {
   return Boolean(e.reproduces) && !e.result.passed && !e.notReproduced && !e.flaky;
 }
 
+/** Whether a check run passes the verification gate (normal check passed steadily, or repro check reproduced the bug steadily). */
+export function gatePassed(e: CheckEntry): boolean {
+  return !e.flaky && (e.reproduces ? showsBug(e) : e.result.passed);
+}
+
 /** For a repro check, the break is a candidate fix: reproduces, does-not-reproduce, and fix-fails replace can-fail, never-fails, and baseline-fails. */
 export type CanFailVerdict = "can-fail" | "never-fails" | "baseline-fails" | "inverted" | "wrong-reason" | "flaky" | "no-tests" | "reproduces" | "does-not-reproduce" | "fix-fails" | "error";
 
@@ -964,7 +969,7 @@ export function checkShapes(repo: string, ids: Iterable<string>): Record<string,
       ...(typeof c.expect === "string" ? { expect: c.expect } : {}),
       ...(typeof c.reproduces === "string" ? { reproduces: c.reproduces } : {}),
       ...(typeof c.lane === "string" ? { lane: c.lane } : {}),
-      ...(typeof c.bounds === "string" ? { bounds: c.bounds } : {}),
+      ...(typeof c.bounds === "string" && c.bounds !== "" ? { bounds: c.bounds } : {}),
       ...(typeof c.timeoutSeconds === "number" ? { timeoutSeconds: c.timeoutSeconds } : {}),
     };
   }
@@ -1249,7 +1254,7 @@ function writeNew(path: string, text: string): boolean {
   }
 }
 
-export function saveOutputs(run: RunInfo, name: string, result: CommandResult): OutputSummary {
+export function saveOutputs(run: RunInfo, name: string, result: CommandResult, opts: { maskTail?: boolean } = {}): OutputSummary {
   const header = `$ ${result.command}\n# cwd: ${result.cwd}\n# started: ${result.startedAt}\n# exit: ${result.exitCode ?? "none"}${result.signal ? ` signal ${result.signal}` : ""}${result.timedOut ? " (timed out)" : ""}\n\n`;
   let stdout: string;
   let stderr: string;
@@ -1270,7 +1275,7 @@ export function saveOutputs(run: RunInfo, name: string, result: CommandResult): 
     durationMs: result.durationMs,
     stdout,
     stderr,
-    tail: tail(combined, 30),
+    tail: tail(opts.maskTail ? maskSecrets(combined) : combined, 30),
   };
 }
 

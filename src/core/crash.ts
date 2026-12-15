@@ -35,6 +35,40 @@ const CRASH_PATTERNS = [
   /\bNo tests found, exiting with code\b.*/,
   /\bERROR: file or directory not found: .*/,
   /^(?:\/bin\/)?(?:sh|bash|zsh|dash)(?:: line \d+|: \d+)?: .+: (?:command )?not found$/,
+  // TLA+ SANY parser / TLC config / `va formal` tool errors (syntax & setup errors must not count as fail-first proofs).
+  /^Parsing or semantic analysis failed\.$/,
+  /^Semantic errors:$/,
+  /^Lexical error at line \d+.*/,
+  /^Encountered ".*" at line \d+, column \d+.*/,
+  /^\*\*\*Parse Error\*\*\*$/,
+  /^Fatal errors while parsing TLA\+ spec\b.*/,
+  /^Error: Parsing or semantic analysis failed\b.*/,
+  /^Error: Cannot find source file for module \b.*/,
+  /^Error: The configuration file .* (?:could not be found|has syntax errors)\b.*/,
+  /^Error: TLC threw an unexpected exception\b.*/,
+  /^FAIL\s+.+\.cfg: expected .*, got error\b.*/,
+  /"toolError"\s*:\s*true\b/,
+  /^Unexpected exit code \d+ for .*/,
+  /^Timed out after \d+s\.$/,
+  /^Could not start (?:java|docker): .*/,
+  /^Process killed by SIG\w+\.$/,
+  /^(?:error\s+|"error":\s*")?TLC needs Java 11\+(?: or Docker\.|, found ).*/,
+  /^(?:error\s+|"error":\s*")?Java 11\+ not found on PATH\..*/,
+  /^(?:error\s+|"error":\s*")?Docker is not available .*/,
+  /^(?:error\s+|"error":\s*")?Docker image .+ is not present locally.*/,
+  /^(?:error\s+|"error":\s*")?Failed to pull Docker image .+:.*/,
+  /^(?:error\s+|"error":\s*")?tla2tools\.jar (?:from environment does not exist:|v\S+ .+ not found and --no-download is set\.|SHA-256 mismatch:).*/,
+  /^(?:error\s+|"error":\s*")?Failed to download tla2tools\.jar\b.*/,
+  /^(?:error\s+|"error":\s*")?Invalid TLC expect directive\b.*/,
+  /^(?:error\s+|"error":\s*")?Invalid TLC config name\b.*/,
+  /^(?:error\s+|"error":\s*")?Invalid TLA\+ module name\b.*/,
+  /^(?:error\s+|"error":\s*")?Config .+ expects \S+\.tla in\b.*/,
+  /^(?:error\s+|"error":\s*")?Spec path (?:does not exist:|.+ (?:is outside the repository|is a symbolic link)).*/,
+  /^(?:error\s+|"error":\s*")?.+ is not a (?:\.cfg file or directory|regular file or directory)\..*/,
+  /^(?:error\s+|"error":\s*")?No \.cfg files found in\b.*/,
+  /^(?:error\s+|"error":\s*")?No spec directory or \.cfg files given\b.*/,
+  /^(?:error\s+|"error":\s*")?Could not read .+\.cfg:.*/,
+  /^(?:error\s+|"error":\s*")?(?:runner must be auto, java, or docker|workers must be \\?"auto\\?" or a whole number).*/,
 ];
 
 /**
@@ -42,8 +76,8 @@ const CRASH_PATTERNS = [
  * output too. A check whose passing output already prints such a line is not judged by it.
  */
 export function loadCrash(cleanOutput: string, brokenOutput: string): string | undefined {
-  const seen = new Set(cleanOutput.split("\n").map((l) => l.trim()));
-  for (const raw of brokenOutput.split("\n")) {
+  const seen = new Set(cleanOutput.replace(COLOR, "").split("\n").map((l) => l.trim()));
+  for (const raw of brokenOutput.replace(COLOR, "").split("\n")) {
     const line = raw.trim();
     if (!line || seen.has(line)) continue;
     for (const re of CRASH_PATTERNS) {

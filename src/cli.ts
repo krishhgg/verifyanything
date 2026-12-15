@@ -7,7 +7,7 @@ import { planVerification, writePlan } from "./core/plan.js";
 import { affectedChecks, allCurrent, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "./core/determinism.js";
-import { currentRunId, recordArtifact, recordNote, showsBug, startRun, type CheckEntry } from "./core/evidence.js";
+import { currentRunId, gatePassed, recordArtifact, recordNote, startRun, type CheckEntry } from "./core/evidence.js";
 import { buildReport, closeLine } from "./core/report.js";
 import { planPublish, publishEvidence } from "./core/publish.js";
 import { runDoctor } from "./core/doctor.js";
@@ -195,7 +195,7 @@ function out(value: unknown, asJson: boolean, human: () => string): void {
  * in the gate, it would keep passing when the bug came back. The skill's repro wrapper does the same.
  */
 function failsGate(e: CheckEntry): boolean {
-  return e.reproduces ? !showsBug(e) : !e.result.passed || Boolean(e.flaky);
+  return !gatePassed(e);
 }
 
 function shellJoin(args: string[]): string {
@@ -880,7 +880,7 @@ async function main(argv: string[]): Promise<void> {
         out({ status: "needs_confirmation", plan }, Boolean(values.json), () =>
           [
             `Would push ${p.files.length} files to ${p.remote} (${p.remoteUrl}) as branch ${bold(p.branch)}${p.previous ? `, on top of the earlier push (${p.previous.slice(0, 10)})` : ""}:`,
-            "  REPORT.md",
+            `  REPORT.md${p.base ? ` (diff compared against ${p.base})` : ""}`,
             ...p.artifacts.map((a) => {
               const masking = a.masking === "masked" ? `${a.maskedValues ?? "some"} credential${a.maskedValues === 1 ? "" : "s"} masked` : a.masking === "read" ? yellow("nothing masked") : yellow("not read, an image or video");
               return `  ${a.file}  from ${a.source}, ${size(a.bytes)}, ${masking}${a.outsideRepo ? yellow(", outside the repo") : ""}`;

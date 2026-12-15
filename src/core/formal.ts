@@ -46,6 +46,8 @@ export interface FormalConfigResult {
   expected: TlcExpectation;
   actual: TlcOutcome;
   ok: boolean;
+  /** True when TLC failed due to a syntax/parse/config/runner/timeout error rather than a model-check result. */
+  toolError?: boolean;
   states?: string;
   durationMs: number;
   timedOut?: boolean;
@@ -58,6 +60,7 @@ export interface FormalResult {
   runner: FormalRunnerKind;
   jar: string;
   passed: boolean;
+  toolError: boolean;
   total: number;
   okCount: number;
   failedCount: number;
@@ -169,7 +172,7 @@ export async function findOrDownloadTlcJar(opts: { home?: string; download?: boo
     );
   }
   opts.onLog?.(`Downloading TLC (tla2tools.jar v${TLC_JAR_VERSION}) to ${cached}`);
-  const res = await fetch(TLC_JAR_URL);
+  const res = await fetch(TLC_JAR_URL, { signal: AbortSignal.timeout(60_000) });
   if (!res.ok) throw new Error(`Failed to download tla2tools.jar (${res.status} ${res.statusText}). Set VA_TLA2TOOLS_JAR to a local copy.`);
   const bytes = Buffer.from(await res.arrayBuffer());
   const got = createHash("sha256").update(bytes).digest("hex");
@@ -274,6 +277,19 @@ function checkWorkers(workers: string | undefined): string {
 const VALID_MODULE = /^[A-Za-z0-9_]+$/;
 const VALID_CFG = /^[A-Za-z0-9_][A-Za-z0-9_.-]*\.cfg$/;
 
+/** Best-effort forced removal of a named Docker container when TLC is aborted, timed out, or killed. */
+function forceRemoveContainer(name: string, avoid: string[]): void {
+  const docker = probeProgram("docker", avoid);
+  if (!docker) return;
+  try {
+    inProbeFolder((cwd) =>
+      spawnSync(docker, ["rm", "-f", name], { cwd, env: probeEnv(avoid), stdio: "ignore", timeout: 5000 }),
+    );
+  } catch {
+    // Best-effort cleanup.
+  }
+}
+
 /**
  * Runs the TLC model checker on every `.cfg` under `targets` (or `specs/` by default).
  * Each config's `\* expect: ...` header controls whether TLC must pass, violate a named property, or deadlock,
@@ -317,6 +333,20 @@ export async function runFormal(repoInput: string, input: FormalInput = {}): Pro
   }
 
   const jar = await findOrDownloadTlcJar({ home: input.home, download: input.download, onLog: input.onLog });
+  if (runner === "docker") {
+    const hasImage = probe("docker", ["image", "inspect", TLC_DOCKER_IMAGE], { avoid }).ok;
+    if (!hasImage) {
+      if (input.download === false) {
+        throw new Error(`Docker image ${TLC_DOCKER_IMAGE} is not present locally and --no-download is set. Pull it with \`docker pull ${TLC_DOCKER_IMAGE}\` or omit --no-download.`);
+      }
+      input.onLog?.(`Pulling Docker image ${TLC_DOCKER_IMAGE} for TLC`);
+      const pulled = await runProgram("docker", ["pull", TLC_DOCKER_IMAGE], { cwd: repo, timeoutMs: 300_000, avoid });
+      if (pulled.timedOut || pulled.spawnError || pulled.exitCode !== 0) {
+        const detail = pulled.timedOut ? "timed out" : pulled.spawnError ?? (pulled.stderr.trim() || `exit ${pulled.exitCode}`);
+        throw new Error(`Failed to pull Docker image ${TLC_DOCKER_IMAGE}: ${detail}`);
+      }
+    }
+  }
   const results: FormalConfigResult[] = [];
   let okCount = 0;
 
@@ -335,6 +365,7 @@ export async function runFormal(repoInput: string, input: FormalInput = {}): Pro
 
     const expected = parseExpectation(cfgRead.bytes.toString("utf8"));
     const meta = mkdtempSync(join(tmpdir(), "va-tlc-"));
+    const containerName = runner === "docker" ? `va-tlc-${process.pid}-${randomBytes(4).toString("hex")}` : undefined;
     const tlcArgs = ["-XX:+UseParallelGC", "-cp", "JAR", "tlc2.TLC", "-config", file, "-workers", workers, "-cleanup", "-metadir", "META", `${module}.tla`];
     const [program, args] =
       runner === "java"
@@ -344,8 +375,13 @@ export async function runFormal(repoInput: string, input: FormalInput = {}): Pro
             [
               "run",
               "--rm",
+              "--pull=never",
+              "--name",
+              containerName!,
+              "--network",
+              "none",
               "-v",
-              `${dir}:/spec`,
+              `${dir}:/spec:ro`,
               "-v",
               `${jar}:/opt/tla2tools.jar:ro`,
               "-w",
@@ -356,18 +392,35 @@ export async function runFormal(repoInput: string, input: FormalInput = {}): Pro
             ],
           ];
     let r;
+    let cleanedContainer = false;
+    const stopContainer = (): void => {
+      if (!containerName || cleanedContainer) return;
+      cleanedContainer = true;
+      forceRemoveContainer(containerName, avoid);
+    };
     try {
-      r = await runProgram(program, args, { cwd: dir, timeoutMs, maxBuffer: 64 * 1024 * 1024 });
+      r = await runProgram(program, args, {
+        cwd: dir,
+        timeoutMs,
+        maxBuffer: 64 * 1024 * 1024,
+        avoid,
+        ...(containerName ? { onStop: stopContainer } : {}),
+      });
+    } catch (e) {
+      stopContainer();
+      throw e;
     } finally {
+      if (containerName && (!r || r.timedOut || r.signal !== null)) stopContainer();
       rmSync(meta, { recursive: true, force: true });
     }
     const output = `${r.stdout}${r.stderr}`;
     const actual = parseOutcome(output);
     const states = finalStates(output);
     const exitedCleanly = !r.timedOut && !r.spawnError && r.signal === null && r.exitCode !== null;
-    const exitMatches = expected.kind === "pass" ? r.exitCode === 0 : r.exitCode !== 0;
+    const actualExitConsistent = actual.kind === "pass" ? r.exitCode === 0 : actual.kind !== "error" && r.exitCode !== 0;
     const outcomeMatches = actual.kind === expected.kind && (expected.kind !== "violation" || (actual.kind === "violation" && actual.name === expected.name));
-    const ok = exitedCleanly && exitMatches && outcomeMatches;
+    const ok = exitedCleanly && actualExitConsistent && outcomeMatches;
+    const toolError = !ok && (!exitedCleanly || actual.kind === "error" || !actualExitConsistent);
     if (ok) okCount++;
     const exitNote = r.timedOut
       ? `Timed out after ${Math.round(timeoutMs / 1000)}s.`
@@ -375,8 +428,8 @@ export async function runFormal(repoInput: string, input: FormalInput = {}): Pro
         ? `Could not start ${program}: ${r.spawnError}`
         : r.signal !== null
           ? `Process killed by ${r.signal}.`
-          : outcomeMatches && !exitMatches
-            ? `Unexpected exit code ${r.exitCode} for ${describeOutcome(expected)}.`
+          : !actualExitConsistent && actual.kind !== "error"
+            ? `Unexpected exit code ${r.exitCode} for ${describeOutcome(actual)}.`
             : "";
     const outTail = output.trimEnd().split("\n").slice(-60).join("\n");
     const item: FormalConfigResult = {
@@ -385,6 +438,7 @@ export async function runFormal(repoInput: string, input: FormalInput = {}): Pro
       expected,
       actual,
       ok,
+      ...(toolError ? { toolError: true } : {}),
       ...(states ? { states } : {}),
       durationMs: r.durationMs,
       ...(r.timedOut ? { timedOut: true } : {}),
@@ -399,6 +453,7 @@ export async function runFormal(repoInput: string, input: FormalInput = {}): Pro
     runner,
     jar,
     passed: okCount === results.length,
+    toolError: results.some((x) => x.toolError),
     total: results.length,
     okCount,
     failedCount: results.length - okCount,

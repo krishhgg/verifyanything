@@ -1,7 +1,8 @@
 import { lstatSync } from "node:fs";
-import { join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { readFile } from "./files.js";
 import { changedFilesBetween, defaultBase, dirtyFiles, fileAtRef, GitReadError, headCommit, isAncestor, isGitRepo, mergeBase, namePath, resolveRef, treeBlobs } from "./git.js";
+import { matchesAny } from "./glob.js";
 import { parseRegistryBytes, REGISTRY, REGISTRY_MAX_BYTES, type CheckDef } from "./registry.js";
 import { isTestFile } from "./survey.js";
 import { VERIFY_DIR } from "./verifyDir.js";
@@ -11,7 +12,11 @@ export const CHECKS_REGISTRY = `${VERIFY_DIR}/${REGISTRY}`;
 const GATE_SCRIPT_RE = /^verify\.(sh|bash|zsh|mjs|cjs|js|ts|py|ps1|bat|cmd)$/i;
 const FORMAL_SPEC_RE = /\.(tla|qnt|lean|dfy|als)$/i;
 const FORMAL_CFG_RE = /(^|\/)(specs?|formal|tla|models?)\/.*\.cfg$/i;
-const VERIFY_SKILL_SCRIPT_RE = /^\.(agents|claude)\/skills\/verify-[^/]+\//;
+const VERIFY_SKILL_SCRIPT_RE = /^\.(agents|claude|cursor|codex|gemini)\/skills\/verify-[^/]+\//;
+const TEST_RUNNER_CONFIG_RE =
+  /(^|\/)(?:(?:vitest|jest|playwright|cypress|stryker)\.config\.[^/]+|stryker\.conf\.[^/]+|pytest\.ini|conftest\.py|\.mocharc(?:\.[^/]+)?|mutants\.toml|\.cargo\/mutants\.toml)$/i;
+const CI_WORKFLOW_RE = /^\.github\/workflows\/[^/]+\.(?:yml|yaml)$/i;
+const MARKDOWN_RE = /\.(?:md|markdown)$/i;
 
 /** A test or check file modified in the diff, with deletion, type-replacement, and registry-diff detail. */
 export interface DiffCheckFile {
@@ -64,9 +69,10 @@ export function isTestOrCheckFile(path: string): boolean {
   if (path.startsWith(`${VERIFY_DIR}/runs/`)) return false;
   if (path === CHECKS_REGISTRY) return true;
   if (GATE_SCRIPT_RE.test(path)) return true;
-  if (isTestFile(path)) return true;
+  if (isTestFile(path) && !MARKDOWN_RE.test(path)) return true;
   if (FORMAL_SPEC_RE.test(path) || FORMAL_CFG_RE.test(path)) return true;
-  if (VERIFY_SKILL_SCRIPT_RE.test(path) && !/\.md$/i.test(path)) return true;
+  if (TEST_RUNNER_CONFIG_RE.test(path) || CI_WORKFLOW_RE.test(path)) return true;
+  if (VERIFY_SKILL_SCRIPT_RE.test(path) && !MARKDOWN_RE.test(path)) return true;
   return false;
 }
 
@@ -92,7 +98,7 @@ function substantiveSignature(c: CheckDef): string {
     covers: [...new Set(c.covers)].sort(),
     expect: c.expect ?? null,
     reproduces: c.reproduces ?? null,
-    bounds: c.bounds ?? null,
+    bounds: c.bounds || null,
     timeoutSeconds: c.timeoutSeconds ?? null,
   });
 }
@@ -296,6 +302,8 @@ export function collectDiffChecks(repo: string, baseInput?: string): DiffChecks 
       } else {
         note = `Could not compare committed branch changes against ${candidate} (no common history, such as in a shallow clone); showing uncommitted changes only. Fetch ${candidate} or pass --base <ref>.`;
       }
+    } else if (!candidate && head) {
+      note = "Could not find a default base branch (origin/HEAD, origin/main, main, or master) to compare committed changes; showing uncommitted changes only. Pass --base <ref> to include committed branch changes.";
     }
   }
 
@@ -313,12 +321,25 @@ export function collectDiffChecks(repo: string, baseInput?: string): DiffChecks 
   const committedSet = new Set(committedChanged);
   const dirtySet = new Set(dirtyChanged);
   const allChanged = [...new Set([...committedChanged, ...dirtyChanged])].sort();
-  const matched = allChanged.filter(isTestOrCheckFile);
+  // Collect formal-lane covers from the current registry so any `.cfg` or formal artifact they guard is tracked
+  // regardless of directory name.
+  let formalCovers: string[] = [];
+  const regRead = readFile(join(repo, CHECKS_REGISTRY), REGISTRY_MAX_BYTES, { inside: repo });
+  if ("bytes" in regRead) {
+    try {
+      const reg = parseRegistryBytes(repo, CHECKS_REGISTRY, regRead.bytes);
+      formalCovers = reg.checks.filter((c) => c.lane === "formal").flatMap((c) => c.covers);
+    } catch {
+      // Unreadable registry is reported separately below.
+    }
+  }
 
   const compareRef = baseCommit ?? headCommit(repo);
-  const needsHeadTree = Boolean(ref && matched.some((p) => committedSet.has(p)));
+  const hasExtraCfg = allChanged.some((p) => /\.cfg$/i.test(p) && !isTestOrCheckFile(p));
+  const preliminaryMatched = allChanged.filter(isTestOrCheckFile);
+  const needsHeadTree = Boolean((ref && preliminaryMatched.some((p) => committedSet.has(p))) || (headCommit(repo) && hasExtraCfg));
   const headBlobs = needsHeadTree ? treeBlobs(repo, "HEAD") : undefined;
-  if (needsHeadTree && headBlobs === undefined) {
+  if (ref && preliminaryMatched.some((p) => committedSet.has(p)) && headBlobs === undefined) {
     return {
       ...(ref ? { base: ref } : {}),
       files: [],
@@ -326,21 +347,55 @@ export function collectDiffChecks(repo: string, baseInput?: string): DiffChecks 
     };
   }
   const headModes = headBlobs ? new Map(headBlobs.map((b) => [b.path, b.mode])) : undefined;
-  const needsBaseTree = Boolean(compareRef && matched.includes(CHECKS_REGISTRY));
+  const needsBaseTree = Boolean(compareRef && (preliminaryMatched.includes(CHECKS_REGISTRY) || hasExtraCfg));
   const baseBlobs = needsBaseTree ? treeBlobs(repo, compareRef!) : undefined;
   const baseModes = baseBlobs ? new Map(baseBlobs.map((b) => [b.path, b.mode])) : undefined;
+
+  const isFormalCfgWithSiblingTla = (p: string): boolean => {
+    if (!/\.cfg$/i.test(p)) return false;
+    const mod = basename(p).split(".")[0];
+    if (!mod) return false;
+    const dir = dirname(p);
+    const tla = dir === "." ? `${mod}.tla` : `${dir}/${mod}.tla`;
+    return pathKind(repo, tla) === "file" || Boolean(headModes?.has(tla)) || Boolean(baseModes?.has(tla));
+  };
+
+  const matched = allChanged.filter((p) => {
+    if (isTestOrCheckFile(p)) return true;
+    if (p.startsWith(`${VERIFY_DIR}/runs/`)) return false;
+    if (isFormalCfgWithSiblingTla(p)) return true;
+    if (formalCovers.length && !MARKDOWN_RE.test(p)) {
+      try {
+        if (matchesAny(p, formalCovers)) return true;
+      } catch {
+        // Ignore malformed globs here.
+      }
+    }
+    return false;
+  });
+
+  // If newly matched committed files need HEAD tree info and we hadn't loaded it yet, read it now.
+  const finalHeadModes =
+    headModes ?? (ref && matched.some((p) => committedSet.has(p)) ? (() => { const b = treeBlobs(repo, "HEAD"); return b ? new Map(b.map((x) => [x.path, x.mode])) : undefined; })() : undefined);
+  if (ref && matched.some((p) => committedSet.has(p)) && finalHeadModes === undefined) {
+    return {
+      ...(ref ? { base: ref } : {}),
+      files: [],
+      note: "Could not read committed HEAD tree to inspect changed test and check files.",
+    };
+  }
 
   const files: DiffCheckFile[] = [];
   for (const path of matched) {
     const inCommittedDiff = Boolean(ref && committedSet.has(path));
     if (path === CHECKS_REGISTRY) {
-      const entry = diffChecksRegistry(repo, compareRef, baseModes, inCommittedDiff, headModes);
+      const entry = diffChecksRegistry(repo, compareRef, baseModes, inCommittedDiff, finalHeadModes);
       if (entry) files.push(entry);
       continue;
     }
     const kind = pathKind(repo, path);
-    const headMode = inCommittedDiff ? headModes?.get(path) : undefined;
-    const committedDeleted = Boolean(inCommittedDiff && headModes && headMode === undefined);
+    const headMode = inCommittedDiff ? finalHeadModes?.get(path) : undefined;
+    const committedDeleted = Boolean(inCommittedDiff && finalHeadModes && headMode === undefined);
     const committedReplacedWith: "symlink" | "non-file" | undefined =
       headMode === "120000" ? "symlink" : headMode !== undefined && headMode !== "100644" && headMode !== "100755" ? "non-file" : undefined;
 

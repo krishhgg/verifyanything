@@ -2492,7 +2492,15 @@ async function breakAndRun(
             ...(input.expect ? { expect: input.expect } : {}),
             ...(times > 1 ? { times } : {}),
           },
-          { command, reproduces: repro ?? "", expect: check.expect ?? "", content: coveredAtStart && workingContent(repo, check.covers!, coveredAtStart) },
+          {
+            command,
+            reproduces: repro ?? "",
+            expect: check.expect ?? "",
+            lane: check.lane,
+            bounds: check.bounds ?? "",
+            timeoutSeconds: timeoutSeconds ?? 600,
+            content: coveredAtStart && workingContent(repo, check.covers!, coveredAtStart),
+          },
         )
       : undefined;
   const changedLater = recorded && coveredAtStart ? changedBetween(coveredAtStart, coveredFilesNow(repo, check.covers!) ?? []) : [];
