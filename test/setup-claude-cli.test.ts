@@ -52,7 +52,7 @@ describe.skipIf(process.platform === "win32")("setup through claude mcp add", ()
   it("backs up ~/.claude.json before it runs claude mcp add, and uninstall deletes the backup once the file matches it", () => {
     const config = join(home, ".claude.json");
     writeFileSync(config, ORIGINAL);
-    const plan = planSetup(ctx(), { clients: ["claude-code"], skill: false });
+    const plan = planSetup(ctx(), { clients: ["claude-code"], skill: false, mcp: true });
     expect(plan[0]).toMatchObject({ method: "client-cli", backup: `${config}.va.backup` });
 
     expect(applyActions(ctx(), plan).map((r) => r.ok)).toEqual([true]);
@@ -73,7 +73,7 @@ describe.skipIf(process.platform === "win32")("setup through claude mcp add", ()
     const ran = join(home, "repo-claude-ran");
     writeFileSync(join(repoBin, "claude"), `#!/bin/sh\ntouch '${ran}'\n`, { mode: 0o755 });
     process.env.PATH = [repoBin, join(home, "bin"), "/usr/bin", "/bin"].join(":");
-    const results = applyActions(ctx(), planSetup(ctx(), { clients: ["claude-code"], skill: false }));
+    const results = applyActions(ctx(), planSetup(ctx(), { clients: ["claude-code"], skill: false, mcp: true }));
     expect(existsSync(ran)).toBe(false);
     expect(results.map((r) => r.ok)).toEqual([true]);
     expect(JSON.parse(readFileSync(join(home, ".claude.json"), "utf8")).mcpServers.verifyanything.command).toBe("/usr/bin/node");
@@ -84,7 +84,7 @@ describe.skipIf(process.platform === "win32")("setup through claude mcp add", ()
     mkdirSync(dir);
     process.env.CLAUDE_CONFIG_DIR = dir;
     writeFileSync(join(dir, ".claude.json"), ORIGINAL);
-    const results = applyActions(ctx(), planSetup(ctx(), { clients: ["claude-code"], skill: false }));
+    const results = applyActions(ctx(), planSetup(ctx(), { clients: ["claude-code"], skill: false, mcp: true }));
     expect(results.map((r) => r.message)).toEqual([expect.stringMatching(/^done/)]);
     expect(readFileSync(join(dir, ".claude.json.va.backup"), "utf8")).toBe(ORIGINAL);
     expect(existsSync(join(home, ".claude.json"))).toBe(false);
@@ -93,14 +93,14 @@ describe.skipIf(process.platform === "win32")("setup through claude mcp add", ()
   it("keeps the env the person added when it updates setup's entry to a new launcher", () => {
     const config = join(home, ".claude.json");
     writeFileSync(config, ORIGINAL);
-    applyActions(ctx(), planSetup(ctx(), { clients: ["claude-code"], skill: false }));
+    applyActions(ctx(), planSetup(ctx(), { clients: ["claude-code"], skill: false, mcp: true }));
     const cfg = JSON.parse(readFileSync(config, "utf8"));
     cfg.mcpServers.verifyanything.env = { PATH: "/opt/java/bin:/usr/bin:/bin" };
     writeFileSync(config, JSON.stringify(cfg, null, 2));
 
     // A Node upgrade moved the launcher, and the person reran setup as `va doctor` says.
     const upgraded: SetupContext = { ...ctx(), launcher: { kind: "local", command: "/opt/node26/bin/node", args: ["/opt/verifyanything/dist/cli.js", "mcp"] } };
-    const plan = planSetup(upgraded, { clients: ["claude-code"], skill: false });
+    const plan = planSetup(upgraded, { clients: ["claude-code"], skill: false, mcp: true });
     expect(applyActions(upgraded, plan).map((r) => r.ok)).toEqual([true]);
     expect(JSON.parse(readFileSync(config, "utf8")).mcpServers.verifyanything).toEqual({
       type: "stdio",
@@ -114,7 +114,7 @@ describe.skipIf(process.platform === "win32")("setup through claude mcp add", ()
   it("keeps the backup, and says where, when Claude Code changed the file after setup", () => {
     const config = join(home, ".claude.json");
     writeFileSync(config, ORIGINAL);
-    applyActions(ctx(), planSetup(ctx(), { clients: ["claude-code"], skill: false }));
+    applyActions(ctx(), planSetup(ctx(), { clients: ["claude-code"], skill: false, mcp: true }));
     writeFileSync(config, readFileSync(config, "utf8").replace('"numStartups": 4', '"numStartups": 5'));
 
     const [removed] = applyActions(ctx(), planUninstall(ctx(), ["claude-code"]));

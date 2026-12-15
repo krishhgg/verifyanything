@@ -1,7 +1,7 @@
-import { copyFileSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { accessSync, chmodSync, closeSync, constants, copyFileSync, existsSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { createHash, randomBytes } from "node:crypto";
-import { userInfo } from "node:os";
-import { basename, dirname, isAbsolute, join, relative, sep, win32 } from "node:path";
+import { homedir, userInfo } from "node:os";
+import { basename, dirname, isAbsolute, join, posix, relative, resolve, sep, win32 } from "node:path";
 
 // Setup registers a copy of this package that it keeps in a per-user folder, and starts it with Node by
 // full path. An agent starts its MCP server from the repo it has open. npx run there reads that repo's
@@ -220,7 +220,7 @@ function stateOf(dir: string, hash?: string): "none" | "current" | "stale" | "fo
     return "none";
   }
   if (!st.isDirectory() || !isCopy(dir)) return "foreign";
-  return hash !== undefined && hashCopy(dir) === hash ? "current" : "stale";
+  return hash !== undefined && recordedCopyHash(dir) === hash && hashCopy(dir) === hash ? "current" : "stale";
 }
 
 /**
@@ -300,6 +300,22 @@ export function isCopy(dir: string): boolean {
   } catch {
     return false;
   }
+}
+
+function recordedCopyHash(dir: string): string | undefined {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(join(dir, COPY_MARKER), "utf8"));
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return undefined;
+    const hash = (parsed as { hash?: unknown }).hash;
+    return typeof hash === "string" && hash !== "" ? hash : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Whether the copy's marker records a non-empty hash string so integrity can be verified. */
+export function copyHasValidHash(dir: string): boolean {
+  return isCopy(dir) && recordedCopyHash(dir) !== undefined;
 }
 
 /**
@@ -507,4 +523,641 @@ export function namedIn(dir: string, text: string): boolean {
   const forms = windows ? [`${fold(dir)}/`, `${fold(dir)}"`, `${fold(dir)}'`] : [`${dir}/`, `${dir}\\`, `${escaped}\\\\`, `${dir}"`, `${dir}'`, `${escaped}"`];
   const body = fold(text);
   return forms.some((d) => body.includes(d));
+}
+
+/** Marker comment in the fixed CLI launcher script setup writes to `<copyBase>/bin/va` (or `va.cmd`). */
+export const LAUNCHER_MARKER = "verifyanything-managed-launcher";
+/** Companion metadata written next to the managed launcher so uninstall cleans up its folders and tracks skills. */
+export const LAUNCHER_META = ".verifyanything-launcher.json";
+
+/** Folder holding setup's fixed, unversioned `va` CLI launcher. */
+export function launcherDir(home: string, realHome: boolean, platform: NodeJS.Platform = process.platform, env: NodeJS.ProcessEnv = process.env): string {
+  const base = copyBase(home, realHome, platform, env);
+  return platform === "win32" ? win32.join(base, "bin") : join(base, "bin");
+}
+
+/** Full path to setup's fixed, unversioned `va` CLI launcher (`<copyBase>/bin/va` or `va.cmd`). */
+export function managedLauncherPath(home: string, realHome: boolean, platform: NodeJS.Platform = process.platform, env: NodeJS.ProcessEnv = process.env): string {
+  const dir = launcherDir(home, realHome, platform, env);
+  return platform === "win32" ? win32.join(dir, "va.cmd") : join(dir, "va");
+}
+
+function shQuote(s: string): string {
+  return `'${s.replace(/'/g, `'\\''`)}'`;
+}
+
+function shUnquote(q: string): string | undefined {
+  if (q.length < 2 || !q.startsWith("'") || !q.endsWith("'")) return undefined;
+  const inner = q.slice(1, -1);
+  const parts = inner.split("'\\''");
+  if (parts.some((p) => p.includes("'"))) return undefined;
+  return parts.join("'");
+}
+
+function cmdEscapePercent(s: string): string {
+  return s.replace(/%/g, "%%");
+}
+
+function cmdUnescapePercent(s: string): string {
+  return s.replace(/%%/g, "%");
+}
+
+function isAbsoluteForPlatform(p: string, platform: "posix" | "win32"): boolean {
+  return platform === "win32" ? /^(?:[A-Za-z]:[\\/]|[\\/]{2}[^\\/])/.test(p) : p.startsWith("/");
+}
+
+function sha256Hex(data: string | Buffer): string {
+  return createHash("sha256").update(data).digest("hex");
+}
+
+function realpathOrCopy(p: string): string {
+  try {
+    return realpathSync(p);
+  } catch {
+    return p;
+  }
+}
+
+/**
+ * Renders the fixed unversioned CLI launcher script that executes `script` with `node` by full path.
+ * Never falls back to bare `node` or `npx` on PATH: if the saved Node or copy is missing, prints a
+ * repair message to stderr and exits 127.
+ */
+export function renderManagedLauncher(node: string, script: string, platform: NodeJS.Platform = process.platform): string {
+  const kind = platform === "win32" ? "win32" : "posix";
+  if (/[\0\r\n]/.test(node) || /[\0\r\n]/.test(script)) {
+    throw new Error("Launcher paths cannot contain line breaks or NUL bytes.");
+  }
+  if (!isAbsoluteForPlatform(node, kind) || !isAbsoluteForPlatform(script, kind)) {
+    throw new Error("Launcher node and script paths must be absolute.");
+  }
+  if (kind === "win32") {
+    if (node.includes('"') || script.includes('"')) {
+      throw new Error("Windows launcher paths cannot contain double quotes.");
+    }
+    const qNode = cmdEscapePercent(node);
+    const qScript = cmdEscapePercent(script);
+    return [
+      "@echo off",
+      "setlocal DisableDelayedExpansion",
+      `REM ${LAUNCHER_MARKER}`,
+      `if not exist "${qNode}" goto missing_node`,
+      `if not exist "${qScript}" goto missing_script`,
+      `"${qNode}" "${qScript}" %*`,
+      "exit /b %ERRORLEVEL%",
+      ":missing_node",
+      `echo "Verify Anything launcher: Node was not found at ${qNode}. Rerun npx verifyanything@latest setup from your home folder." 1>&2`,
+      "exit /b 127",
+      ":missing_script",
+      `echo "Verify Anything launcher: Verify Anything was not found at ${qScript}. Rerun npx verifyanything@latest setup from your home folder." 1>&2`,
+      "exit /b 127",
+      "",
+    ].join("\r\n");
+  }
+  return [
+    "#!/bin/sh",
+    `# ${LAUNCHER_MARKER}`,
+    `NODE=${shQuote(node)}`,
+    `SCRIPT=${shQuote(script)}`,
+    'if [ ! -x "$NODE" ]; then',
+    `  printf '%s\\n' "Verify Anything launcher: Node was not found at $NODE. Rerun npx verifyanything@latest setup from your home folder." >&2`,
+    "  exit 127",
+    "fi",
+    'if [ ! -f "$SCRIPT" ]; then',
+    `  printf '%s\\n' "Verify Anything launcher: Verify Anything was not found at $SCRIPT. Rerun npx verifyanything@latest setup from your home folder." >&2`,
+    "  exit 127",
+    "fi",
+    'exec "$NODE" "$SCRIPT" "$@"',
+    "",
+  ].join("\n");
+}
+
+/**
+ * Parses a managed launcher script and verifies it matches the exact template byte-for-byte with
+ * absolute, platform-appropriate paths. Any structural edit returns undefined.
+ */
+export function parseManagedLauncher(text: string): { node: string; script: string; platform: "posix" | "win32" } | undefined {
+  if (text.startsWith(`#!/bin/sh\n# ${LAUNCHER_MARKER}\n`)) {
+    const nodeLine = /^NODE=(.+)$/m.exec(text)?.[1];
+    const scriptLine = /^SCRIPT=(.+)$/m.exec(text)?.[1];
+    if (!nodeLine || !scriptLine) return undefined;
+    const node = shUnquote(nodeLine);
+    const script = shUnquote(scriptLine);
+    if (!node || !script || !isAbsoluteForPlatform(node, "posix") || !isAbsoluteForPlatform(script, "posix")) return undefined;
+    try {
+      if (renderManagedLauncher(node, script, "linux") !== text) return undefined;
+    } catch {
+      return undefined;
+    }
+    return { node, script, platform: "posix" };
+  }
+  if (text.startsWith(`@echo off\r\nsetlocal DisableDelayedExpansion\r\nREM ${LAUNCHER_MARKER}\r\n`)) {
+    const nodeLine = /^if not exist "([^"]+)" goto missing_node\r?$/m.exec(text)?.[1];
+    const scriptLine = /^if not exist "([^"]+)" goto missing_script\r?$/m.exec(text)?.[1];
+    if (!nodeLine || !scriptLine) return undefined;
+    const node = cmdUnescapePercent(nodeLine);
+    const script = cmdUnescapePercent(scriptLine);
+    if (!node || !script || !isAbsoluteForPlatform(node, "win32") || !isAbsoluteForPlatform(script, "win32")) return undefined;
+    try {
+      if (renderManagedLauncher(node, script, "win32") !== text) return undefined;
+    } catch {
+      return undefined;
+    }
+    return { node, script, platform: "win32" };
+  }
+  return undefined;
+}
+
+export type LauncherMetaState =
+  | { state: "none"; path: string }
+  | { state: "ours"; path: string; hash: string; previousHash?: string; folders: string[]; skills: string[]; raw: Record<string, unknown> }
+  | { state: "foreign"; path: string }
+  | { state: "unreadable"; path: string; error: string };
+
+/** Lock file guarding managed launcher metadata, skill publication, and launcher removal. */
+export const LAUNCHER_LOCK = ".verifyanything-launcher.lock";
+
+/** True when `p` resolves to a regular file executable by the current user (on POSIX). */
+export function isExecutableFile(p: string): boolean {
+  try {
+    if (!statSync(p).isFile()) return false;
+    if (process.platform !== "win32") accessSync(p, constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** True when `p` resolves to a regular file readable by the current user. */
+export function isReadableFile(p: string): boolean {
+  try {
+    if (!statSync(p).isFile()) return false;
+    accessSync(p, constants.R_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const SHA256_RE = /^[0-9a-f]{64}$/;
+const LAUNCHER_META_KEYS = new Set(["package", "installedAt", "hash", "previousHash", "folders", "skills"]);
+
+const activeLocks = new Set<string>();
+const WAIT_BUF = new Int32Array(new SharedArrayBuffer(4));
+
+function sleepSync(ms: number): void {
+  Atomics.wait(WAIT_BUF, 0, 0, ms);
+}
+
+function readLockInfo(path: string): { stale: boolean; regular: boolean; pid?: number } | undefined {
+  let st;
+  try {
+    st = lstatSync(path);
+  } catch {
+    return undefined;
+  }
+  if (!st.isFile()) return { stale: false, regular: false };
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(path, "utf8"));
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      const pid = (parsed as { pid?: unknown }).pid;
+      if (typeof pid === "number" && Number.isInteger(pid) && pid > 0) {
+        return { stale: pid !== process.pid && !running(pid), regular: true, pid };
+      }
+    }
+  } catch {
+    // Empty or half-written while the owner finishes writing its metadata.
+  }
+  return { stale: Date.now() - st.mtimeMs > 2_000, regular: true };
+}
+
+function tryClearStaleLock(lockPath: string): boolean {
+  const recover = `${lockPath}.recover`;
+  let fd: number | undefined;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      fd = openSync(recover, "wx", 0o600);
+      break;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code === "EEXIST" && attempt === 0) {
+        const rInfo = readLockInfo(recover);
+        if (rInfo?.stale) {
+          rmSync(recover, { force: true });
+          continue;
+        }
+      }
+      return false;
+    }
+  }
+  if (fd === undefined) return false;
+  try {
+    try {
+      writeFileSync(fd, JSON.stringify({ pid: process.pid, startedAt: Date.now() }) + "\n");
+    } finally {
+      closeSync(fd);
+    }
+    const info = readLockInfo(lockPath);
+    if (info?.stale) {
+      rmSync(lockPath, { force: true });
+      return true;
+    }
+    return false;
+  } finally {
+    rmSync(recover, { force: true });
+  }
+}
+
+/**
+ * Serializes setup and uninstall critical sections across processes using an atomic lock file.
+ * Re-entrant within the same process and recovers locks left behind by dead PIDs.
+ */
+export function withSetupLock<T>(lockPath: string, fn: () => T, timeoutMs = 10_000): T {
+  const key = join(realpathOrCopy(dirname(lockPath)), basename(lockPath));
+  if (activeLocks.has(key)) return fn();
+  const token = `${process.pid}-${randomBytes(8).toString("hex")}`;
+  const deadline = Date.now() + timeoutMs;
+  while (true) {
+    try {
+      const fd = openSync(key, "wx", 0o600);
+      try {
+        writeFileSync(fd, JSON.stringify({ pid: process.pid, token, startedAt: Date.now() }) + "\n");
+      } finally {
+        closeSync(fd);
+      }
+      activeLocks.add(key);
+      break;
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+      const info = readLockInfo(key);
+      if (info === undefined) continue;
+      if (info.stale && tryClearStaleLock(key)) continue;
+      if (Date.now() >= deadline) {
+        const who = info.pid ? ` (pid ${info.pid})` : "";
+        throw new Error(`Timed out waiting for setup lock at ${key}${who}. Another Verify Anything setup or uninstall process may still be running.`);
+      }
+      sleepSync(Math.min(25, Math.max(1, deadline - Date.now())));
+    }
+  }
+  try {
+    return fn();
+  } finally {
+    activeLocks.delete(key);
+    try {
+      const parsed: unknown = JSON.parse(readFileSync(key, "utf8"));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed) && (parsed as { token?: unknown }).token === token) {
+        unlinkSync(key);
+      }
+    } catch {
+      // Already removed or unreadable.
+    }
+  }
+}
+
+/** Serializes launcher metadata updates, skill publication, and launcher removal across setup processes. */
+export function withLauncherLock<T>(dir: string, fn: () => T): T {
+  return withSetupLock(join(dir, LAUNCHER_LOCK), fn);
+}
+
+/** Inspects whether a path is one of setup's launcher lock files (`.verifyanything-launcher.lock` or `.recover`). */
+export function isLauncherLockName(path: string): boolean {
+  const name = basename(path);
+  return name === LAUNCHER_LOCK || name === `${LAUNCHER_LOCK}.recover`;
+}
+
+/** Inspects a launcher lock file's live/stale/foreign status. */
+export function inspectLauncherLock(path: string): "none" | "stale" | "live" | "foreign" {
+  if (!isLauncherLockName(path)) return "foreign";
+  const info = readLockInfo(path);
+  if (info === undefined) return "none";
+  if (!info.regular) return "foreign";
+  return info.stale ? "stale" : "live";
+}
+
+/** Stale launcher lock files in `dir` left behind by dead processes. */
+export function staleLauncherLocks(dir: string): string[] {
+  return [join(dir, LAUNCHER_LOCK), join(dir, `${LAUNCHER_LOCK}.recover`)].filter((p) => inspectLauncherLock(p) === "stale");
+}
+
+/** Clears a stale launcher lock file safely through the lock-recovery path (never deleting a live lock or non-file). */
+export function clearStaleLockFile(path: string): boolean {
+  const name = basename(path);
+  if (name === LAUNCHER_LOCK) return tryClearStaleLock(path);
+  if (name === `${LAUNCHER_LOCK}.recover`) {
+    const info = readLockInfo(path);
+    if (info?.regular && info.stale) {
+      rmSync(path, { force: true });
+      return true;
+    }
+  }
+  return false;
+}
+
+/** Inspects `<copyBase>/bin/.verifyanything-launcher.json`, distinguishing setup's record from foreign or unreadable files. */
+export function inspectLauncherMeta(dir: string): LauncherMetaState {
+  const path = join(dir, LAUNCHER_META);
+  let st;
+  try {
+    st = lstatSync(path);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return { state: "none", path };
+    return { state: "unreadable", path, error: (e as Error).message };
+  }
+  if (st.isSymbolicLink() || !st.isFile()) return { state: "foreign", path };
+  let text: string;
+  try {
+    text = readFileSync(path, "utf8");
+  } catch (e) {
+    return { state: "unreadable", path, error: (e as Error).message };
+  }
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return { state: "foreign", path };
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { state: "foreign", path };
+  const raw = parsed as Record<string, unknown>;
+  if (!Object.keys(raw).every((k) => LAUNCHER_META_KEYS.has(k))) return { state: "foreign", path };
+  if (raw.package !== "verifyanything") return { state: "foreign", path };
+  if (typeof raw.installedAt !== "string") return { state: "foreign", path };
+  if (typeof raw.hash !== "string" || !SHA256_RE.test(raw.hash)) return { state: "foreign", path };
+  if (raw.previousHash !== undefined && (typeof raw.previousHash !== "string" || !SHA256_RE.test(raw.previousHash))) return { state: "foreign", path };
+  if (!Array.isArray(raw.folders) || !raw.folders.every((f): f is string => typeof f === "string")) return { state: "foreign", path };
+  if (!Array.isArray(raw.skills) || !raw.skills.every((s): s is string => typeof s === "string" && isAbsolute(s))) return { state: "foreign", path };
+  return { state: "ours", path, hash: raw.hash, previousHash: raw.previousHash, folders: raw.folders, skills: raw.skills, raw };
+}
+
+export type ManagedLauncherState =
+  | { state: "none"; path: string }
+  | { state: "ours"; path: string; node: string; script: string; text: string; executable: boolean }
+  | { state: "foreign"; path: string; text?: string }
+  | { state: "unreadable"; path: string; error: string };
+
+/**
+ * Inspects `<copyBase>/bin/va` (or `va.cmd`) on disk. Symlinks, missing/foreign metadata, and any
+ * edit (even changing only NODE/SCRIPT paths) count as foreign via the recorded SHA-256 digest.
+ */
+export function inspectManagedLauncher(path: string, platform: NodeJS.Platform = process.platform): ManagedLauncherState {
+  let st;
+  try {
+    st = lstatSync(path);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return { state: "none", path };
+    return { state: "unreadable", path, error: (e as Error).message };
+  }
+  if (st.isSymbolicLink()) {
+    const refs: string[] = [];
+    try {
+      const link = readlinkSync(path);
+      refs.push(link);
+      const resolved = resolve(realpathOrCopy(dirname(path)), link);
+      refs.push(resolved, realpathOrCopy(resolved));
+    } catch {
+      // Unreadable link target.
+    }
+    return { state: "foreign", path, text: refs.length ? [...new Set(refs)].join("\n") : undefined };
+  }
+  if (!st.isFile()) return { state: "foreign", path };
+  let rawBytes: Buffer;
+  try {
+    rawBytes = readFileSync(path);
+  } catch (e) {
+    return { state: "unreadable", path, error: (e as Error).message };
+  }
+  const text = rawBytes.toString("utf8");
+  const parsed = parseManagedLauncher(text);
+  const expectedKind = platform === "win32" ? "win32" : "posix";
+  if (!parsed || parsed.platform !== expectedKind) return { state: "foreign", path, text };
+  const meta = inspectLauncherMeta(dirname(path));
+  if (meta.state === "unreadable") return { state: "unreadable", path: meta.path, error: meta.error };
+  if (meta.state !== "ours") return { state: "foreign", path, text };
+  const digest = sha256Hex(rawBytes);
+  if (digest !== meta.hash && digest !== meta.previousHash) return { state: "foreign", path, text };
+  let executable = platform === "win32";
+  if (!executable) {
+    executable = (st.mode & 0o111) !== 0;
+    if (executable && process.platform !== "win32") {
+      try {
+        accessSync(path, constants.X_OK);
+      } catch {
+        executable = false;
+      }
+    }
+  }
+  return { state: "ours", path, node: parsed.node, script: parsed.script, text, executable };
+}
+
+/** The folders recorded in the launcher's metadata file, limited to `home`. */
+export function launcherMetaFolders(dir: string, home: string): string[] {
+  const meta = inspectLauncherMeta(dir);
+  return meta.state === "ours" ? meta.folders.filter((f) => within(home, f)) : [];
+}
+
+/** The skill paths recorded in the launcher's metadata file (across custom agent home dirs). */
+export function launcherMetaSkills(dir: string): string[] {
+  const meta = inspectLauncherMeta(dir);
+  return meta.state === "ours" ? meta.skills : [];
+}
+
+/**
+ * Records a skill path in the launcher's metadata file atomically so uninstall sees skills under
+ * custom env vars. Throws when metadata is missing, foreign, or unwritable so callers never publish
+ * an unrecorded skill.
+ */
+export function recordLauncherSkill(dir: string, skillPath: string): void {
+  if (!existsSync(dir)) {
+    throw new Error(`${join(dir, LAUNCHER_META)} is missing or not setup's launcher record, so setup could not record ${skillPath}.`);
+  }
+  withLauncherLock(dir, () => {
+    const meta = inspectLauncherMeta(dir);
+    if (meta.state === "unreadable") throw new Error(`${meta.path} could not be read (${meta.error}), so setup could not record ${skillPath}.`);
+    if (meta.state !== "ours") throw new Error(`${meta.path} is missing or not setup's launcher record, so setup could not record ${skillPath}.`);
+    if (meta.skills.includes(skillPath)) return;
+    const record: Record<string, unknown> = { ...meta.raw, skills: [...meta.skills, skillPath] };
+    writeMetaAtomic(dir, meta.path, record);
+  });
+}
+
+const LAUNCHER_WORK = /^\.(?:va(?:\.cmd)?|\.verifyanything-launcher\.json)\.va\.(?:tmp|old)-(\d+)-[0-9a-f]{8}$/;
+
+/** True when `path`'s filename matches setup's launcher temp/old work-file naming pattern. */
+export function isLauncherWorkName(path: string): boolean {
+  return LAUNCHER_WORK.test(basename(path));
+}
+
+/** True when `path` is a regular stale launcher work file from a dead process (or this process). */
+export function isStaleLauncherWork(path: string): boolean {
+  const m = LAUNCHER_WORK.exec(basename(path));
+  if (!m) return false;
+  const pid = Number(m[1]);
+  if (pid !== process.pid && running(pid)) return false;
+  try {
+    return lstatSync(path).isFile();
+  } catch {
+    return false;
+  }
+}
+
+/** Stale work files (only regular files matching LAUNCHER_WORK, never locks/dirs/symlinks/FIFOs) left in `<copyBase>/bin`. */
+export function staleLauncherWork(dir: string): string[] {
+  let names: string[];
+  try {
+    names = readdirSync(dir);
+  } catch {
+    return [];
+  }
+  const out: string[] = [];
+  for (const n of names) {
+    const p = join(dir, n);
+    if (isStaleLauncherWork(p)) out.push(p);
+  }
+  return out;
+}
+
+function writeMetaAtomic(dir: string, metaPath: string, record: Record<string, unknown>): void {
+  const metaTmp = join(dir, `.${LAUNCHER_META}.va.tmp-${process.pid}-${randomBytes(4).toString("hex")}`);
+  try {
+    writeFileSync(metaTmp, JSON.stringify(record, null, 2) + "\n");
+    renameSync(metaTmp, metaPath);
+  } catch (e) {
+    rmSync(metaTmp, { force: true });
+    throw e;
+  }
+}
+
+/** Atomically writes setup's managed CLI launcher and its digest-bearing metadata record into `<copyBase>/bin`. */
+export function installManagedLauncher(
+  path: string,
+  node: string,
+  script: string,
+  folders: string[],
+  skills: string[],
+  platform: NodeJS.Platform = process.platform,
+): void {
+  const open = othersCanChange(path);
+  if (open) throw new Error(othersMessage(open));
+  const dir = dirname(path);
+  const preMeta = inspectLauncherMeta(dir);
+  if (preMeta.state === "foreign") {
+    throw new Error(`${preMeta.path} exists and setup did not create it. Move it, then rerun setup.`);
+  }
+  if (preMeta.state === "unreadable") {
+    throw new Error(`${preMeta.path} could not be read (${preMeta.error}). Fix or move it, then rerun setup.`);
+  }
+  mkdirSync(dir, { recursive: true, mode: 0o700 });
+  withLauncherLock(dir, () => {
+    const existingMeta = inspectLauncherMeta(dir);
+    if (existingMeta.state === "foreign") {
+      throw new Error(`${existingMeta.path} exists and setup did not create it. Move it, then rerun setup.`);
+    }
+    if (existingMeta.state === "unreadable") {
+      throw new Error(`${existingMeta.path} could not be read (${existingMeta.error}). Fix or move it, then rerun setup.`);
+    }
+    for (const stale of staleLauncherWork(dir)) rmSync(stale, { force: true });
+    const content = renderManagedLauncher(node, script, platform);
+    const newHash = sha256Hex(content);
+    let oldHash: string | undefined;
+    try {
+      if (lstatSync(path).isFile()) oldHash = sha256Hex(readFileSync(path));
+    } catch {
+      // No existing launcher file.
+    }
+    const tag = `${process.pid}-${randomBytes(4).toString("hex")}`;
+    const prevFolders = existingMeta.state === "ours" ? existingMeta.folders : [];
+    const prevSkills = existingMeta.state === "ours" ? existingMeta.skills : [];
+    const baseMeta: Record<string, unknown> = {
+      package: "verifyanything",
+      installedAt: new Date().toISOString(),
+      hash: newHash,
+      folders: [...new Set([...prevFolders, ...folders])],
+      skills: [...new Set([...prevSkills, ...skills])],
+    };
+    const metaPath = join(dir, LAUNCHER_META);
+    // Write metadata first (keeping previousHash across an in-place update) so a crash at any point
+    // never leaves an installed launcher whose digest is unrecognized.
+    writeMetaAtomic(dir, metaPath, oldHash && oldHash !== newHash ? { ...baseMeta, previousHash: oldHash } : baseMeta);
+    const tmp = join(dir, `.${basename(path)}.va.tmp-${tag}`);
+    try {
+      writeFileSync(tmp, content, platform === "win32" ? {} : { mode: 0o755 });
+      if (platform !== "win32") chmodSync(tmp, 0o755);
+      renameSync(tmp, path);
+    } catch (e) {
+      rmSync(tmp, { force: true });
+      throw e;
+    }
+    if (oldHash && oldHash !== newHash) {
+      writeMetaAtomic(dir, metaPath, baseMeta);
+    }
+  });
+}
+
+/** Removes setup's managed CLI launcher and metadata, refusing if the launcher is no longer ours. */
+export function removeManagedLauncher(path: string, platform: NodeJS.Platform = process.platform): void {
+  const dir = dirname(path);
+  withLauncherLock(dir, () => {
+    const st = inspectManagedLauncher(path, platform);
+    if (st.state !== "ours") throw new Error(`${path} is not a launcher setup created, so it was left in place.`);
+    rmSync(path, { force: true });
+    rmSync(join(dir, LAUNCHER_META), { force: true });
+    for (const stale of staleLauncherWork(dir)) rmSync(stale, { force: true });
+  });
+}
+
+/** Non-empty when `dir` cannot be safely appended to PATH because it contains the OS PATH delimiter. */
+export function launcherBinPathIssue(dir: string, platform: NodeJS.Platform = process.platform): string | undefined {
+  const sepChar = platform === "win32" ? ";" : ":";
+  if (dir.includes(sepChar)) {
+    return `${dir} contains "${sepChar}", so it cannot be placed on PATH without splitting into separate entries.`;
+  }
+  return undefined;
+}
+
+/**
+ * Returns `optsEnv` with setup's verified managed launcher bin folder appended to PATH when it is
+ * ours, executable, user-owned, and representable on PATH — unless the caller explicitly overrode PATH.
+ */
+export function withManagedLauncherPath(optsEnv?: NodeJS.ProcessEnv): NodeJS.ProcessEnv | undefined {
+  const windows = process.platform === "win32";
+  if (optsEnv && Object.keys(optsEnv).some((k) => (windows ? k.toUpperCase() === "PATH" : k === "PATH"))) {
+    return optsEnv;
+  }
+  const env = { ...process.env, ...optsEnv };
+  const vaHomeKey = Object.keys(env).find((k) => (windows ? k.toUpperCase() === "VA_HOME" : k === "VA_HOME"));
+  const vaHome = vaHomeKey ? env[vaHomeKey] : undefined;
+  let home = homedir();
+  let realHome = true;
+  if (vaHome) {
+    const resolved = resolve(vaHome);
+    try {
+      if (!statSync(resolved).isDirectory()) return optsEnv;
+      realHome = realpathOrCopy(resolved) === realpathOrCopy(home);
+      home = realHome ? home : resolved;
+    } catch {
+      return optsEnv;
+    }
+  }
+  const path = managedLauncherPath(home, realHome, process.platform, env);
+  const st = inspectManagedLauncher(path, process.platform);
+  if (st.state !== "ours" || !st.executable || othersCanChange(path)) return optsEnv;
+  const dir = dirname(path);
+  if (launcherBinPathIssue(dir, process.platform)) return optsEnv;
+  const pathKey = Object.keys(env).find((k) => (windows ? k.toUpperCase() === "PATH" : k === "PATH")) ?? "PATH";
+  const hasPath = Object.prototype.hasOwnProperty.call(env, pathKey) && env[pathKey] !== undefined;
+  const existing = env[pathKey] ?? "";
+  const entries = windows ? existing.split(";").map((d) => d.trim().replace(/^"(.*)"$/, "$1")) : existing.split(":");
+  const norm = (d: string): string => (windows ? win32.normalize(d).replace(/[\\/]+$/, "").toLowerCase() : posix.resolve(d));
+  if (entries.some((d) => d && norm(d) === norm(dir))) return optsEnv;
+  const sepChar = windows ? ";" : ":";
+  let nextPath: string;
+  if (!hasPath) {
+    const sysRootKey = windows ? Object.keys(env).find((k) => k.toUpperCase() === "SYSTEMROOT") : undefined;
+    const sysRoot = (sysRootKey && env[sysRootKey]) || "C:\\Windows";
+    const fallback = windows ? `${win32.join(sysRoot, "System32")};${sysRoot}` : "/usr/bin:/bin";
+    nextPath = `${fallback}${sepChar}${dir}`;
+  } else if (existing === "") {
+    nextPath = windows ? dir : `${sepChar}${dir}`;
+  } else {
+    nextPath = `${existing}${sepChar}${dir}`;
+  }
+  return { ...optsEnv, [pathKey]: nextPath };
 }

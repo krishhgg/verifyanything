@@ -62,7 +62,7 @@ describe("setup backups", () => {
   it("does not back up a file setup created, on uninstall", () => {
     const h = home();
     const ctx = makeContext({ home: h, launcher: "local" });
-    applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false }));
+    applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true }));
     expect(applyActions(ctx, planUninstall(ctx, ["cursor"])).every((r) => r.ok)).toBe(true);
     const backup = cursorBackup(h);
     expect(fs.existsSync(backup) ? fs.readFileSync(backup, "utf8") : "").not.toContain(SERVER_NAME);
@@ -70,9 +70,9 @@ describe("setup backups", () => {
 
   it("does not back up a file that holds setup's entry, on a launcher change", () => {
     const h = home();
-    applyActions(makeContext({ home: h, launcher: "local" }), planSetup(makeContext({ home: h, launcher: "local" }), { clients: ["codex"], skill: false }));
+    applyActions(makeContext({ home: h, launcher: "local" }), planSetup(makeContext({ home: h, launcher: "local" }), { clients: ["codex"], skill: false, mcp: true }));
     const npx = otherContext(h);
-    expect(applyActions(npx, planSetup(npx, { clients: ["codex"], skill: false })).every((r) => r.ok)).toBe(true);
+    expect(applyActions(npx, planSetup(npx, { clients: ["codex"], skill: false, mcp: true })).every((r) => r.ok)).toBe(true);
     const backup = join(h, ".codex", "config.toml.va.backup");
     expect(fs.existsSync(backup) ? fs.readFileSync(backup, "utf8") : "").not.toContain(SERVER_NAME);
   });
@@ -85,10 +85,10 @@ describe("setup backups", () => {
     const ctx = makeContext({ home: h, launcher: "local" });
 
     crash.armed = true;
-    expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false }))[0]!.ok).toBe(false);
+    expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true }))[0]!.ok).toBe(false);
     expect(fs.readFileSync(path, "utf8")).toBe(original);
 
-    expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false }))[0]!.ok).toBe(true);
+    expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true }))[0]!.ok).toBe(true);
     expect(fs.readFileSync(cursorBackup(h), "utf8")).toBe(original);
   });
 
@@ -118,7 +118,7 @@ describe("setup backups", () => {
     const h = home();
     const ctx = makeContext({ home: h, launcher: "local" });
     crash.tamper = true;
-    const result = applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: true })).find((r) => r.action.kind === "install-skill")!;
+    const result = applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: true, mcp: true })).find((r) => r.action.kind === "install-skill")!;
     expect(result.ok).toBe(false);
     expect(result.message).toMatch(/did not match the bundle/);
     expect(fs.existsSync(join(h, ".cursor", "skills", "verify-anything"))).toBe(false);
@@ -144,7 +144,7 @@ describe("setup backups", () => {
     fs.writeFileSync(path, original);
     const ctx = makeContext({ home: h, launcher: "local" });
     crash.garble = true;
-    const [result] = applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false }));
+    const [result] = applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true }));
     expect(result!.ok).toBe(false);
     expect(result!.message).toContain(`put ${path} back as it was`);
     expect(result!.message).toContain(cursorBackup(h));
@@ -157,9 +157,9 @@ describe("setup backups", () => {
     const original = JSON.stringify({ mcpServers: { mine: { command: "mine" } } });
     fs.writeFileSync(path, original);
     const local = makeContext({ home: h, launcher: "local" });
-    applyActions(local, planSetup(local, { clients: ["cursor"], skill: false }));
+    applyActions(local, planSetup(local, { clients: ["cursor"], skill: false, mcp: true }));
     const npx = otherContext(h);
-    applyActions(npx, planSetup(npx, { clients: ["cursor"], skill: false }));
+    applyActions(npx, planSetup(npx, { clients: ["cursor"], skill: false, mcp: true }));
     expect(fs.readFileSync(cursorBackup(h), "utf8")).toBe(original);
     // Uninstall writes the original back, checks it, and only then deletes the backup.
     applyActions(npx, planUninstall(npx, ["cursor"]));

@@ -24,14 +24,15 @@ function configHashes(home: string): Record<string, string> {
   return Object.fromEntries(CONFIG_FILES.map((f) => [f, all[f]!]));
 }
 
-// All three agents are detected, so they start selected: keep them, keep the skill, approve.
-const SETUP_ALL: PtyStep[] = [
+// All three agents are detected, so they start selected: keep them, opt into MCP (Left -> Yes), approve.
+const SETUP_ALL_MCP: PtyStep[] = [
   { expect: "Which agents should get Verify Anything?" },
   { expect: "◼ Claude Code" },
   { expect: "◼ Codex" },
   { expect: "◼ Cursor" },
   { send: KEY.enter },
-  { expect: "Also install the verify-anything skill" },
+  { expect: "Also register the optional MCP server" },
+  { send: KEY.left },
   { send: KEY.enter },
   { expect: "Apply these changes?" },
   { send: KEY.enter },
@@ -39,11 +40,42 @@ const SETUP_ALL: PtyStep[] = [
 ];
 
 describe("interactive setup in a real terminal", () => {
-  it("shows the plan, applies it after a yes, and writes each agent's config in the stand-in home", () => {
+  it("defaults to CLI launcher and skill without modifying agent MCP configs", () => {
+    const home = standInHome();
+    const before = configHashes(home);
+    const r = runInPty({
+      argv: [process.execPath, CLI, "setup"],
+      env: terminalEnv(home),
+      cols: 300,
+      rows: 50,
+      steps: [
+        { expect: "Which agents should get Verify Anything?" },
+        { expect: "◼ Claude Code" },
+        { expect: "◼ Codex" },
+        { expect: "◼ Cursor" },
+        { send: KEY.enter },
+        { expect: "Also register the optional MCP server" },
+        { send: KEY.enter },
+        { expect: "Apply these changes?" },
+        { send: KEY.enter },
+        { expect: "Restart Claude Code, Codex, Cursor" },
+      ],
+    });
+    expect(r.error, r.screen).toBeNull();
+    expect(r.exitCode).toBe(0);
+    // MCP configs stay byte-for-byte untouched in the default CLI + skill mode.
+    expect(configHashes(home)).toEqual(before);
+    expect(r.screen).toContain("ok   Verify Anything CLI launcher: installed");
+    for (const dir of [".claude/skills", ".codex/skills", ".cursor/skills"]) {
+      expect(readFileSync(join(home, dir, "verify-anything", "SKILL.md"), "utf8")).toMatch(/^---\nname: verify-anything\n/);
+    }
+  });
+
+  it("shows the plan, applies it after a yes, and writes each agent's config in the stand-in home when MCP is enabled", () => {
     const home = standInHome();
     const before = configHashes(home);
     const cast = join(evidenceDir(), "setup.cast");
-    const r = runInPty({ argv: [process.execPath, CLI, "setup"], env: terminalEnv(home), cols: 300, rows: 50, steps: SETUP_ALL, cast });
+    const r = runInPty({ argv: [process.execPath, CLI, "setup"], env: terminalEnv(home), cols: 300, rows: 50, steps: SETUP_ALL_MCP, cast });
     expect(r.error, r.screen).toBeNull();
     expect(r.exitCode).toBe(0);
 
@@ -63,7 +95,7 @@ describe("interactive setup in a real terminal", () => {
     }
     expect(plan).toContain(`edits ${join(home, ".claude.json")}, first backup at ${join(home, ".claude.json.va.backup")}`);
     const results = screen.slice(screen.indexOf("Results"));
-    for (const line of ["ok   Claude Code MCP server: done", "ok   Codex MCP server: done", "ok   Cursor MCP server: done", "ok   Claude Code skill: installed", "ok   Codex skill: installed", "ok   Cursor skill: installed"]) {
+    for (const line of ["ok   Verify Anything CLI launcher: installed", "ok   Claude Code MCP server: done", "ok   Codex MCP server: done", "ok   Cursor MCP server: done", "ok   Claude Code skill: installed", "ok   Codex skill: installed", "ok   Cursor skill: installed"]) {
       expect(results).toContain(line);
     }
 
@@ -93,7 +125,7 @@ describe("interactive setup in a real terminal", () => {
     const lines = readFileSync(cast, "utf8").trimEnd().split("\n");
     expect(JSON.parse(lines[0]!)).toMatchObject({ version: 2, width: 300, height: 50 });
     const events = lines.slice(1).map((l) => JSON.parse(l) as [number, string, string]);
-    expect(events.filter((e) => e[1] === "i").map((e) => e[2])).toEqual(["\r", "\r", "\r"]);
+    expect(events.filter((e) => e[1] === "i").map((e) => e[2])).toEqual(["\r", "\x1b[D", "\r", "\r"]);
     if (has("asciinema")) {
       const replay = spawnSync("asciinema", ["cat", cast], { encoding: "utf8" });
       expect(replay.status).toBe(0);
@@ -110,7 +142,7 @@ describe("interactive setup in a real terminal", () => {
       steps: [
         { expect: "Which agents should get Verify Anything?" },
         { send: KEY.enter },
-        { expect: "Also install the verify-anything skill" },
+        { expect: "Also register the optional MCP server" },
         { send: KEY.enter },
         { expect: "Apply these changes?" },
         { send: KEY.right },
@@ -134,7 +166,7 @@ describe("interactive setup in a real terminal", () => {
       steps: [
         { expect: "Which agents should get Verify Anything?" },
         { send: KEY.enter },
-        { expect: "Also install the verify-anything skill" },
+        { expect: "Also register the optional MCP server" },
         { send: KEY.enter },
         { expect: "Dry run: nothing was written." },
       ],
@@ -146,10 +178,10 @@ describe("interactive setup in a real terminal", () => {
     expect(hashTree(home)).toEqual(before);
   });
 
-  it("does not ask about the skill, or install it, with --no-skill", () => {
+  it("does not install the skill with --mcp --no-skill", () => {
     const home = standInHome();
     const r = runInPty({
-      argv: [process.execPath, CLI, "setup", "--no-skill"],
+      argv: [process.execPath, CLI, "setup", "--mcp", "--no-skill"],
       env: terminalEnv(home),
       cols: 300,
       steps: [
@@ -161,7 +193,7 @@ describe("interactive setup in a real terminal", () => {
       ],
     });
     expect(r.error, r.screen).toBeNull();
-    expect(r.screen).not.toContain("Also install the verify-anything skill");
+    expect(r.screen).not.toContain("Also register the optional MCP server");
     // The plan prints the launcher's path, which may hold "skill" (a checkout in wt-skill/), so look for
     // the skill's own lines: its plan line, its result lines, and the note about ~/.agents.
     expect(r.screen).not.toMatch(/the verify-anything skill/i);
@@ -170,7 +202,7 @@ describe("interactive setup in a real terminal", () => {
     for (const dir of [".claude/skills", ".codex/skills", ".cursor/skills", ".agents"]) expect(existsSync(join(home, dir)), dir).toBe(false);
   });
 
-  it("says no agent got the server, instead of asking to restart one, when the person selects none", () => {
+  it("says no agent was selected, instead of asking to restart one, when the person selects none", () => {
     // A home with no agent folders: nothing is detected, so nothing starts selected.
     const home = tempDir("va-e2e-bare-home-");
     const r = runInPty({
@@ -180,11 +212,9 @@ describe("interactive setup in a real terminal", () => {
       steps: [
         { expect: "Which agents should get Verify Anything?" },
         { send: KEY.enter },
-        { expect: "Also install the verify-anything skill" },
-        { send: KEY.enter },
         { expect: "Apply these changes?" },
         { send: KEY.enter },
-        { expect: "No agent got the MCP server." },
+        { expect: "No agent selected." },
       ],
     });
     expect(r.error, r.screen).toBeNull();
@@ -208,7 +238,7 @@ describe("interactive setup in a real terminal", () => {
 
   it("reports every action as current on a second run", () => {
     const home = standInHome();
-    expect(runInPty({ argv: [process.execPath, CLI, "setup"], env: terminalEnv(home), cols: 300, steps: SETUP_ALL }).error).toBeNull();
+    expect(runInPty({ argv: [process.execPath, CLI, "setup"], env: terminalEnv(home), cols: 300, steps: SETUP_ALL_MCP }).error).toBeNull();
     const after = hashTree(home);
     const r = runInPty({
       argv: [process.execPath, CLI, "setup"],
@@ -219,15 +249,49 @@ describe("interactive setup in a real terminal", () => {
         // Agents that already have the server start out selected.
         { expect: "◼ Cursor" },
         { send: KEY.enter },
-        { expect: "Also install the verify-anything skill" },
+        // Because MCP is already registered, the confirm defaults to Yes so Enter keeps it current.
+        { expect: "Also register the optional MCP server" },
         { send: KEY.enter },
         { expect: "Everything is already set up." },
       ],
     });
     expect(r.error, r.screen).toBeNull();
     expect(r.exitCode).toBe(0);
-    expect(r.screen.match(/current (Claude Code|Codex|Cursor): /g)).toHaveLength(6);
+    expect(r.screen.match(/current (Claude Code|Codex|Cursor|Verify Anything): /g)).toHaveLength(7);
     expect(hashTree(home)).toEqual(after);
+  });
+
+  it("preserves refresh-only MCP default for mixed selections (updates existing MCP, leaves new agents CLI + skill only)", () => {
+    const home = standInHome();
+    const claudeBefore = readFileSync(join(home, ".claude.json"), "utf8");
+    const codexBefore = readFileSync(join(home, ".codex", "config.toml"), "utf8");
+    // Only Cursor has an older setup-owned MCP entry; Claude Code and Codex do not.
+    writeFileSync(join(home, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { verifyanything: { command: "npx", args: ["-y", "verifyanything@latest", "mcp"] } } }, null, 2) + "\n");
+    const r = runInPty({
+      argv: [process.execPath, CLI, "setup"],
+      env: terminalEnv(home),
+      cols: 300,
+      rows: 50,
+      steps: [
+        { expect: "Which agents should get Verify Anything?" },
+        { send: KEY.enter },
+        { expect: "Also register the optional MCP server for the new agents" },
+        { send: KEY.enter },
+        { expect: "Apply these changes?" },
+        { send: KEY.enter },
+        { expect: "Restart Cursor, Claude Code, Codex" },
+      ],
+    });
+    expect(r.error, r.screen).toBeNull();
+    expect(r.exitCode).toBe(0);
+    // Existing Cursor MCP entry refreshed; Claude Code and Codex MCP configs stayed untouched.
+    const cursor = JSON.parse(readFileSync(join(home, ".cursor", "mcp.json"), "utf8"));
+    expect(cursor.mcpServers.verifyanything.args).toEqual([CLI, "mcp"]);
+    expect(readFileSync(join(home, ".claude.json"), "utf8")).toBe(claudeBefore);
+    expect(readFileSync(join(home, ".codex", "config.toml"), "utf8")).toBe(codexBefore);
+    for (const dir of [".claude/skills", ".codex/skills", ".cursor/skills"]) {
+      expect(readFileSync(join(home, dir, "verify-anything", "SKILL.md"), "utf8")).toMatch(/^---\nname: verify-anything\n/);
+    }
   });
 });
 
@@ -236,7 +300,7 @@ describe("interactive uninstall in a real terminal", () => {
     const home = standInHome();
     const before = configHashes(home);
     const filesBefore = hashTree(home);
-    expect(runInPty({ argv: [process.execPath, CLI, "setup"], env: terminalEnv(home), cols: 300, steps: SETUP_ALL }).error).toBeNull();
+    expect(runInPty({ argv: [process.execPath, CLI, "setup"], env: terminalEnv(home), cols: 300, steps: SETUP_ALL_MCP }).error).toBeNull();
     // A skill folder setup did not install must survive.
     const foreign = join(home, ".agents", "skills", "verify-anything");
     writeFileSync(join(home, "keep.txt"), "not ours\n");
@@ -250,7 +314,7 @@ describe("interactive uninstall in a real terminal", () => {
       cast,
       steps: [
         { expect: "Remove Verify Anything from which agents?" },
-        { expect: "◼ Cursor (detected, already registered, skill installed)" },
+        { expect: "◼ Cursor (detected, skill installed, MCP registered)" },
         { send: KEY.enter },
         { expect: "Apply these changes?" },
         { send: KEY.enter },
@@ -259,7 +323,7 @@ describe("interactive uninstall in a real terminal", () => {
     });
     expect(r.error, r.screen).toBeNull();
     expect(r.exitCode).toBe(0);
-    expect(r.screen.match(/ok {3}\S.* removed/g)).toHaveLength(6);
+    expect(r.screen.match(/ok {3}\S.* removed/g)).toHaveLength(7);
 
     expect(configHashes(home)).toEqual(before);
     // No backups or other files left behind: every file is one the home had, or the person added.
@@ -301,7 +365,7 @@ describe("interactive uninstall in a real terminal", () => {
   // Enter at the agent list must not report "Nothing to change." while setup's entry or skill is still there.
   it("starts with an agent selected whose config it cannot edit, and fails as --yes does", () => {
     const home = standInHome();
-    expect(va(["setup", "--home", home, "--client", "codex", "--no-skill", "--yes"]).code).toBe(0);
+    expect(va(["setup", "--home", home, "--client", "codex", "--mcp", "--no-skill", "--yes"]).code).toBe(0);
     const config = join(home, ".codex", "config.toml");
     writeFileSync(config, `${readFileSync(config, "utf8")}\n[[mcp_servers]]\nname = "x"\n`);
     const r = runInPty({
@@ -318,7 +382,7 @@ describe("interactive uninstall in a real terminal", () => {
 
   it("starts with the agents selected whose skill uninstall --no-skill left, and removes it", () => {
     const home = standInHome();
-    expect(va(["setup", "--home", home, "--client", "codex", "--client", "claude-code", "--yes"]).code).toBe(0);
+    expect(va(["setup", "--home", home, "--client", "codex", "--client", "claude-code", "--mcp", "--yes"]).code).toBe(0);
     expect(va(["uninstall", "--home", home, "--no-skill", "--yes"]).code).toBe(0);
     const skills = [join(home, ".codex", "skills", "verify-anything"), join(home, ".claude", "skills", "verify-anything")];
     for (const s of skills) expect(existsSync(s), s).toBe(true);
@@ -343,7 +407,7 @@ describe("interactive uninstall in a real terminal", () => {
 
   it("shows the plan for uninstall --dry-run and removes nothing", () => {
     const home = standInHome();
-    expect(va(["setup", "--home", home, "--all-detected", "--yes"]).code).toBe(0);
+    expect(va(["setup", "--home", home, "--all-detected", "--mcp", "--yes"]).code).toBe(0);
     const before = hashTree(home);
     const r = runInPty({
       argv: [process.execPath, CLI, "uninstall", "--dry-run"],
@@ -360,7 +424,7 @@ describe("interactive uninstall in a real terminal", () => {
 
   it("asks for --yes or va uninstall, not va setup, to apply an uninstall plan", () => {
     const home = standInHome();
-    expect(va(["setup", "--home", home, "--client", "cursor", "--no-skill", "--yes"]).code).toBe(0);
+    expect(va(["setup", "--home", home, "--client", "cursor", "--mcp", "--no-skill", "--yes"]).code).toBe(0);
     const r = va(["uninstall", "--home", home]);
     expect(r.code).toBe(1);
     expect(r.out.trimEnd().split("\n").at(-1)).toBe("Rerun with --yes to apply, or run va uninstall in a terminal to choose interactively.");
@@ -369,7 +433,7 @@ describe("interactive uninstall in a real terminal", () => {
   it("leaves a hand-formatted config byte for byte as it was, with no backup left", () => {
     const home = standInHome({ ".claude.json": '{"numStartups":4}', ".cursor/mcp.json": '{ "mcpServers": { "other": { "command": "x" } } }\n' });
     const before = hashTree(home);
-    expect(va(["setup", "--home", home, "--client", "claude-code", "--client", "cursor", "--no-skill", "--yes"]).code).toBe(0);
+    expect(va(["setup", "--home", home, "--client", "claude-code", "--client", "cursor", "--mcp", "--no-skill", "--yes"]).code).toBe(0);
     const r = va(["uninstall", "--home", home, "--yes"]);
     expect(r.code).toBe(0);
     expect(r.out).toContain(`restored ${join(home, ".claude.json")} byte for byte`);
@@ -400,7 +464,7 @@ describe("the command setup registers, after a Node upgrade", () => {
     const old = install("v24.0.0");
 
     const home = standInHome();
-    const setup = spawnSync(old, [CLI, "setup", "--home", home, "--client", "cursor", "--no-skill", "--yes"], { encoding: "utf8", env: { ...process.env, FNM_DIR: fnm, NO_COLOR: "1" } });
+    const setup = spawnSync(old, [CLI, "setup", "--home", home, "--client", "cursor", "--mcp", "--no-skill", "--yes"], { encoding: "utf8", env: { ...process.env, FNM_DIR: fnm, NO_COLOR: "1" } });
     expect(setup.status, setup.stdout + setup.stderr).toBe(0);
     const entry = JSON.parse(readFileSync(join(home, ".cursor", "mcp.json"), "utf8")).mcpServers.verifyanything as { command: string; args: string[] };
 
@@ -431,7 +495,7 @@ describe("setup through the real claude CLI", () => {
     expect(seed.status, seed.stdout + seed.stderr).toBe(0);
     const original = readFileSync(config, "utf8");
 
-    const setup = va(["setup", "--client", "claude-code", "--no-skill", "--yes"], { env });
+    const setup = va(["setup", "--client", "claude-code", "--mcp", "--no-skill", "--yes"], { env });
     expect(setup.code, setup.out + setup.err).toBe(0);
     expect(setup.out).toContain(`first backup kept at ${config}.va.backup`);
     expect(readFileSync(`${config}.va.backup`, "utf8")).toBe(original);

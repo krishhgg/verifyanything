@@ -20,7 +20,7 @@ function codexHome(text?: string): { path: string; ctx: ReturnType<typeof makeCo
   return { path, ctx: makeContext({ home: h, launcher: "local" }) };
 }
 
-const setup = (ctx: ReturnType<typeof makeContext>, force = false) => applyActions(ctx, planSetup(ctx, { clients: ["codex"], skill: false, force }));
+const setup = (ctx: ReturnType<typeof makeContext>, force = false) => applyActions(ctx, planSetup(ctx, { clients: ["codex"], skill: false, mcp: true, force }));
 const uninstall = (ctx: ReturnType<typeof makeContext>) => applyActions(ctx, planUninstall(ctx, ["codex"]));
 const servers = (text: string) => (parseToml(text) as { mcp_servers?: Record<string, unknown> }).mcp_servers ?? {};
 
@@ -67,7 +67,7 @@ describe("Codex sub-tables of setup's entry", () => {
     writeFileSync(path, readFileSync(path, "utf8") + `\n[profiles.fast]\nmodel = "m"\n\n[mcp_servers.${SERVER_NAME}.env]\nVA_TOKEN = "abc"\n`);
 
     const other = otherContext(ctx.home);
-    const plan = planSetup(other, { clients: ["codex"], skill: false });
+    const plan = planSetup(other, { clients: ["codex"], skill: false, mcp: true });
     expect(plan[0]!.keeps).toEqual(["env"]);
     expect(applyActions(other, plan).map((r) => r.ok)).toEqual([true]);
     expect(servers(readFileSync(path, "utf8"))[SERVER_NAME]).toMatchObject({ command: OTHER_LAUNCHER.command, env: { VA_TOKEN: "abc" } });

@@ -29,7 +29,7 @@ describe("the last line of setup and uninstall says what happened", () => {
   it("says a change failed, and asks for no restart, when setup is blocked", () => {
     const home = standInHome();
     writeFileSync(join(home, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { verifyanything: { command: "someone-else" } } }));
-    const r = va(["setup", "--home", home, "--client", "cursor", "--no-skill", "--yes"]);
+    const r = va(["setup", "--home", home, "--client", "cursor", "--mcp", "--no-skill", "--yes"]);
     expect(r.code).toBe(1);
     expect(r.out).toContain('already has an MCP server named "verifyanything" that setup did not create');
     expect(r.out).not.toContain(RESTART);
@@ -42,18 +42,18 @@ describe("the last line of setup and uninstall says what happened", () => {
     expect(r.out).toBe("Nothing to remove.\n");
   });
 
-  it("says no agent got the server after setup installs only the skill, and how to connect the agents it found", () => {
+  it("says the skill went only to ~/.agents/skills when no agent is named, and how to set up the agents it found", () => {
     const home = standInHome();
     const plan = va(["setup", "--home", home]);
     expect(plan.code).toBe(1);
-    expect(plan.out).toContain("No agent selected, so no agent gets the MCP server. To connect Claude Code, Codex, Cursor, rerun with --all-detected, or pick one with --client <id>.");
+    expect(plan.out).toContain("No agent selected, so setup will install the skill only to ~/.agents/skills. To set up Claude Code, Codex, Cursor, rerun with --all-detected, or pick one with --client <id>.");
 
     const r = va(["setup", "--home", home, "--yes"]);
     expect(r.code).toBe(0);
     expect(r.out).not.toContain(RESTART);
     expect(r.out.trimEnd().split("\n").slice(-2)).toEqual([
       "The skill is in ~/.agents/skills, for agents that read skills from there.",
-      "No agent selected, so no agent gets the MCP server. To connect Claude Code, Codex, Cursor, rerun with --all-detected, or pick one with --client <id>.",
+      "No agent selected, so the skill went only to ~/.agents/skills. To set up Claude Code, Codex, Cursor, rerun with --all-detected, or pick one with --client <id>.",
     ]);
   });
 

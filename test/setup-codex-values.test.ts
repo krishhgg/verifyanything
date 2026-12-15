@@ -18,7 +18,7 @@ function codexHome(launcher: "local" | "other" = "local"): { path: string; ctx: 
   return { path: join(h, ".codex", "config.toml"), ctx: launcher === "other" ? otherContext(h) : makeContext({ home: h, launcher }) };
 }
 
-const setup = (ctx: ReturnType<typeof makeContext>) => applyActions(ctx, planSetup(ctx, { clients: ["codex"], skill: false }));
+const setup = (ctx: ReturnType<typeof makeContext>) => applyActions(ctx, planSetup(ctx, { clients: ["codex"], skill: false, mcp: true }));
 const codex = (ctx: ReturnType<typeof makeContext>) => clientStatus(ctx).find((s) => s.id === "codex")!;
 
 /** What taplo does to setup's args line: one value per line and a trailing comma. */
@@ -34,7 +34,7 @@ describe("Codex values setup reads", () => {
     writeFileSync(path, wrapped);
 
     expect(codex(ctx).registration).toBe("ours");
-    const plan = planSetup(ctx, { clients: ["codex"], skill: false });
+    const plan = planSetup(ctx, { clients: ["codex"], skill: false, mcp: true });
     expect(plan[0]!.upToDate).toBe(true);
     expect(applyActions(ctx, plan).map((r) => r.ok)).toEqual([true]);
     expect(readFileSync(path, "utf8")).toBe(wrapped);
@@ -48,7 +48,7 @@ describe("Codex values setup reads", () => {
     expect(setup(ctx).every((r) => r.ok)).toBe(true);
     writeFileSync(path, wrap(readFileSync(path, "utf8")) + `\n[mcp_servers.${SERVER_NAME}.env]\nTOKEN = "t"\n`);
     const other = otherContext(ctx.home);
-    expect(applyActions(other, planSetup(other, { clients: ["codex"], skill: false })).map((r) => r.ok)).toEqual([true]);
+    expect(applyActions(other, planSetup(other, { clients: ["codex"], skill: false, mcp: true })).map((r) => r.ok)).toEqual([true]);
     const server = (parseToml(readFileSync(path, "utf8")) as { mcp_servers: Record<string, Record<string, unknown>> }).mcp_servers[SERVER_NAME];
     expect(server).toMatchObject({ command: OTHER_LAUNCHER.command, args: OTHER_LAUNCHER.args, env: { TOKEN: "t" } });
   });
@@ -61,7 +61,7 @@ describe("Codex values setup reads", () => {
     const { path, ctx } = codexHome("other");
     writeFileSync(path, `[mcp_servers.${SERVER_NAME}]\ncommand = '${OTHER_LAUNCHER.command}'\n${args}\nstartup_timeout_sec = 30\n`);
     expect(codex(ctx).registration).toBe("ours");
-    expect(planSetup(ctx, { clients: ["codex"], skill: false })[0]!.upToDate).toBe(true);
+    expect(planSetup(ctx, { clients: ["codex"], skill: false, mcp: true })[0]!.upToDate).toBe(true);
   });
 
   it("still counts an entry that runs something else as the person's", () => {

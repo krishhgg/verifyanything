@@ -26,7 +26,7 @@ describe("setup writes", () => {
     symlinkSync(real, link);
     const ctx = makeContext({ home: h, launcher: "local" });
 
-    expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false })).every((r) => r.ok)).toBe(true);
+    expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true })).every((r) => r.ok)).toBe(true);
     expect(lstatSync(link).isSymbolicLink()).toBe(true);
     expect(Object.keys(JSON.parse(readFileSync(real, "utf8")).mcpServers)).toEqual(["mine", SERVER_NAME]);
 
@@ -42,7 +42,7 @@ describe("setup writes", () => {
     chmodSync(path, 0o600);
     const ctx = makeContext({ home: h, launcher: "local" });
 
-    applyActions(ctx, planSetup(ctx, { clients: ["codex"], skill: false }));
+    applyActions(ctx, planSetup(ctx, { clients: ["codex"], skill: false, mcp: true }));
     expect((statSync(path).mode & 0o777).toString(8)).toBe("600");
     applyActions(ctx, planUninstall(ctx, ["codex"]));
     expect((statSync(path).mode & 0o777).toString(8)).toBe("600");

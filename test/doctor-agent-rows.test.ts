@@ -17,7 +17,7 @@ describe("doctor's agent lines", () => {
   it("says the copy an entry starts was changed, and to rerun setup, when files in it are gone", () => {
     const home = tempDir("va-rows-");
     const ctx = makeContext({ home, launcher: "copy" });
-    expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false })).every((r) => r.ok)).toBe(true);
+    expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true })).every((r) => r.ok)).toBe(true);
     const base = copyBase(home, false);
     const copy = join(base, readdirSync(base).find((n) => !n.startsWith("."))!);
     expect(doctorText(home)).toMatch(/Cursor .*, registered, no skill/);

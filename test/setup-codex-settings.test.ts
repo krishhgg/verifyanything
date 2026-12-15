@@ -28,7 +28,7 @@ const otherTable = (extra: string) => `[mcp_servers.${SERVER_NAME}]\ncommand = $
 describe("Codex settings in setup's table", () => {
   it("keeps the startup timeout the person set with startup_timeout_ms, which Codex reads as startup_timeout_sec", () => {
     const { path, ctx } = codexHome(npxTable("startup_timeout_ms = 120000\n"));
-    const plan = planSetup(ctx, { clients: ["codex"], skill: false });
+    const plan = planSetup(ctx, { clients: ["codex"], skill: false, mcp: true });
     expect(plan[0]!.keeps).toEqual(["startup_timeout_ms"]);
     expect(applyActions(ctx, plan).map((r) => r.ok)).toEqual([true]);
     // Codex takes startup_timeout_sec over startup_timeout_ms, so setup must not add it.
@@ -40,7 +40,7 @@ describe("Codex settings in setup's table", () => {
   it("does not call a server Codex will not start set up, and leaves enabled = false alone", () => {
     const text = npxTable("enabled = false # off for now\nstartup_timeout_sec = 30\ntool_timeout_sec = 1800\n");
     const { path, ctx } = codexHome(text);
-    const plan = planSetup(ctx, { clients: ["codex"], skill: false });
+    const plan = planSetup(ctx, { clients: ["codex"], skill: false, mcp: true });
     expect(plan[0]!.blocked).toMatch(/enabled = false/);
     expect(plan[0]!.blocked).toContain(path);
     const results = applyActions(ctx, plan);
@@ -55,7 +55,7 @@ describe("Codex settings in setup's table", () => {
 
   it("treats enabled = true as any other setting", () => {
     const { ctx } = codexHome(otherTable("enabled = true\nstartup_timeout_sec = 30\ntool_timeout_sec = 1800\n"), true);
-    const plan = planSetup(ctx, { clients: ["codex"], skill: false });
+    const plan = planSetup(ctx, { clients: ["codex"], skill: false, mcp: true });
     expect(plan[0]!.blocked).toBeUndefined();
     expect(plan[0]!.upToDate).toBe(true);
     expect(clientStatus(ctx).find((s) => s.id === "codex")!.disabled).toBeFalsy();

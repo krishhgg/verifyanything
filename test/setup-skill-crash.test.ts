@@ -114,7 +114,7 @@ describe.skipIf(process.platform === "win32" || process.getuid?.() === 0)("a ski
     fs.chmodSync(shared, 0o555);
     try {
       expect(setup(h, ["cursor"]).map((r) => [r.action.kind, r.message])).toEqual([
-        ["register-mcp", "done"],
+        ["install-launcher", "installed"],
         ["install-skill", "installed"],
       ]);
       // An older install, so setup replaces it.
@@ -137,7 +137,7 @@ describe("a skills folder that is its own mount point", () => {
     kill.mount = fs.realpathSync(join(h, ".cursor", "skills"));
     try {
       expect(setup(h, ["cursor"]).map((r) => [r.action.kind, r.message])).toEqual([
-        ["register-mcp", "done"],
+        ["install-launcher", "installed"],
         ["install-skill", "installed"],
       ]);
       const marker = JSON.parse(fs.readFileSync(join(skill(h), ".verifyanything.json"), "utf8")) as Record<string, unknown>;

@@ -32,8 +32,9 @@ describe("setup", () => {
   it("registers the MCP server and installs the skill for each client, keeping other config", () => {
     const home = fakeHome();
     const ctx = makeContext({ home, launcher: "local" });
-    const actions = planSetup(ctx, { clients: ["claude-code", "codex", "cursor"], skill: true });
+    const actions = planSetup(ctx, { clients: ["claude-code", "codex", "cursor"], skill: true, mcp: true });
     expect(actions.map((a) => [a.client, a.kind, a.method])).toEqual([
+      ["server", "install-launcher", "write-file"],
       ["claude-code", "register-mcp", "edit-json"],
       ["codex", "register-mcp", "edit-toml"],
       ["cursor", "register-mcp", "edit-json"],
@@ -66,7 +67,7 @@ describe("setup", () => {
     }
 
     // A second run changes nothing.
-    const again = planSetup(ctx, { clients: ["claude-code", "codex", "cursor"], skill: true });
+    const again = planSetup(ctx, { clients: ["claude-code", "codex", "cursor"], skill: true, mcp: true });
     expect(again.every((a) => a.upToDate)).toBe(true);
     applyActions(ctx, again);
     expect(readFileSync(join(home, ".codex", "config.toml"), "utf8")).toBe(toml);
@@ -77,30 +78,29 @@ describe("setup", () => {
     writeFileSync(join(home, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { [SERVER_NAME]: { command: "someone-else" } } }));
     writeFileSync(join(home, ".claude.json"), "{ not json");
     const ctx = makeContext({ home, launcher: "local" });
-    const actions = planSetup(ctx, { clients: ["claude-code", "cursor"], skill: false });
+    const actions = planSetup(ctx, { clients: ["claude-code", "cursor"], skill: false, mcp: true });
     expect(actions[0]!.blocked).toMatch(/could not be read/);
     expect(actions[1]!.blocked).toMatch(/did not create/);
     const results = applyActions(ctx, actions);
     expect(results.every((r) => !r.ok)).toBe(true);
     expect(readFileSync(join(home, ".claude.json"), "utf8")).toBe("{ not json");
-    expect(planSetup(ctx, { clients: ["cursor"], skill: false, force: true })[0]!.blocked).toBeUndefined();
+    expect(planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true, force: true })[0]!.blocked).toBeUndefined();
   });
 
-  it("installs the skill alone to ~/.agents/skills when no agent is chosen", () => {
+  it("installs the skill, copy, and CLI launcher to ~/.agents/skills when no agent is chosen", () => {
     const home = fakeHome();
-    // The copy launcher copies nothing when no agent gets the server.
     const ctx = makeContext({ home, launcher: "copy" });
     const actions = planSetup(ctx, { clients: [], skill: true });
-    expect(actions).toHaveLength(1);
-    expect(actions[0]!.path).toBe(join(home, ".agents", "skills", "verify-anything"));
-    applyActions(ctx, actions);
+    expect(actions.map((a) => a.kind)).toEqual(["install-copy", "install-launcher", "install-skill"]);
+    expect(actions[2]!.path).toBe(join(home, ".agents", "skills", "verify-anything"));
+    expect(applyActions(ctx, actions).every((r) => r.ok)).toBe(true);
     expect(existsSync(join(home, ".agents", "skills", "verify-anything", "references"))).toBe(true);
   });
 
   it("uninstalls only what it added", () => {
     const home = fakeHome();
     const ctx = makeContext({ home, launcher: "local" });
-    applyActions(ctx, planSetup(ctx, { clients: ["claude-code", "codex", "cursor"], skill: true }));
+    applyActions(ctx, planSetup(ctx, { clients: ["claude-code", "codex", "cursor"], skill: true, mcp: true }));
     mkdirSync(join(home, ".agents", "skills", "verify-anything"), { recursive: true });
     const actions = planUninstall(ctx, ["claude-code", "codex", "cursor"]);
     expect(actions.filter((a) => a.kind === "remove-skill")).toHaveLength(3);

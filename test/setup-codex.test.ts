@@ -16,7 +16,7 @@ function codexHome(text: string): { path: string; ctx: ReturnType<typeof makeCon
 }
 
 function setup(ctx: ReturnType<typeof makeContext>) {
-  return applyActions(ctx, planSetup(ctx, { clients: ["codex"], skill: false }));
+  return applyActions(ctx, planSetup(ctx, { clients: ["codex"], skill: false, mcp: true }));
 }
 
 function uninstall(ctx: ReturnType<typeof makeContext>) {
@@ -30,7 +30,7 @@ describe("Codex config.toml", () => {
     ["dotted keys", `mcp_servers.${SERVER_NAME}.command = "mine"\n`],
   ])("leaves the file alone when it holds %s, instead of adding a second definition", (_, text) => {
     const { path, ctx } = codexHome(text);
-    const plan = planSetup(ctx, { clients: ["codex"], skill: false });
+    const plan = planSetup(ctx, { clients: ["codex"], skill: false, mcp: true });
     expect(plan[0]!.blocked).toMatch(/by hand/);
     applyActions(ctx, plan);
     expect(readFileSync(path, "utf8")).toBe(text);
@@ -105,7 +105,7 @@ describe("Codex config.toml with CRLF line endings", () => {
   it("refuses an inline mcp_servers table", () => {
     const text = 'mcp_servers = { aws = { command = "aws" } }\r\n';
     const { path, ctx } = codexHome(text);
-    expect(planSetup(ctx, { clients: ["codex"], skill: false })[0]!.blocked).toMatch(/by hand/);
+    expect(planSetup(ctx, { clients: ["codex"], skill: false, mcp: true })[0]!.blocked).toMatch(/by hand/);
     setup(ctx);
     expect(readFileSync(path, "utf8")).toBe(text);
   });

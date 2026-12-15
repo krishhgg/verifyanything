@@ -139,9 +139,9 @@ describe("setup and uninstall with full paths on Windows", () => {
 
   it("writes full paths to Node and the copy, knows the entry as its own on the next run, and uninstall removes it", () => {
     const { path, ctx } = home();
-    expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false })).map((r) => r.ok)).toEqual([true]);
+    expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true })).map((r) => r.ok)).toEqual([true]);
     expect(entryOf(path)).toEqual(FULL);
-    expect(planSetup(ctx, { clients: ["cursor"], skill: false })[0]!.upToDate).toBe(true);
+    expect(planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true })[0]!.upToDate).toBe(true);
     expect(cursor(ctx)).toMatchObject({ registration: "ours", commandMissing: undefined, throughNpx: undefined });
     // Doctor says when the copy is gone.
     files.delete(COPY_SCRIPT.toLowerCase());
@@ -156,7 +156,7 @@ describe("setup and uninstall with full paths on Windows", () => {
   ])("knows %s an older setup wrote, says it runs npx, and moves it to the copy, keeping the person's settings", (_, old) => {
     const { path, ctx } = home(old);
     expect(cursor(ctx)).toMatchObject({ registration: "ours", throughNpx: true });
-    const [plan] = planSetup(ctx, { clients: ["cursor"], skill: false });
+    const [plan] = planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true });
     expect([plan!.blocked, plan!.upToDate]).toEqual([undefined, undefined]);
     expect(plan!.summary).toContain(`Update the "${SERVER_NAME}" MCP server for Cursor: ${NODE_DIR}\\node.exe ${COPY_SCRIPT} mcp`);
     applyActions(ctx, [plan!]);
@@ -176,7 +176,7 @@ describe("setup and uninstall with full paths on Windows", () => {
 
   it("leaves a cmd /c entry the person wrote for another server alone", () => {
     const { ctx } = home({ command: "cmd", args: ["/c", "my-server.cmd", "--stdio"] });
-    expect(planSetup(ctx, { clients: ["cursor"], skill: false })[0]!.blocked).toMatch(/did not create/);
+    expect(planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true })[0]!.blocked).toMatch(/did not create/);
     expect(planUninstall(ctx, ["cursor"])).toEqual([]);
   });
 });

@@ -295,7 +295,7 @@ export function formatDoctor(report: DoctorReport): string {
         : c.registration === "ours"
           ? green("registered")
           : c.registration === "none"
-            ? dim("not registered")
+            ? dim(c.skill === "ours" ? "MCP optional" : "not registered")
             : c.registration === "foreign"
               ? yellow("has an entry setup did not write")
               : yellow(`config ${c.registration}`);
@@ -337,7 +337,14 @@ export function formatDoctor(report: DoctorReport): string {
       );
   }
   // Setup cannot fix a config it cannot read or edit, or an entry it did not write; their lines say what does.
-  const missingAgents = r.clients.filter((c) => c.detected && (c.registration === "none" || (c.registration === "ours" && (c.commandMissing || c.copyChanged || c.throughNpx))));
+  // An agent with a current setup skill is ready in CLI + skill mode even without MCP registered.
+  const missingAgents = r.clients.filter(
+    (c) =>
+      c.detected &&
+      ((c.registration === "none" && c.skill === "none") ||
+        (c.skill === "ours" && !c.skillCurrent && !c.skillEdited) ||
+        (c.registration === "ours" && (c.commandMissing || c.copyChanged || c.throughNpx))),
+  );
   // Doctor runs in a repo, where npx reads the repo's .npmrc, so the line names the home folder.
   if (missingAgents.length) out.push("", `Connect your agents: run ${bold("npx verifyanything@latest setup")} from your home folder.`);
   return out.join("\n");
@@ -386,6 +393,9 @@ const KIND_TEXT: Record<SetupAction["kind"], string> = {
   "install-copy": "copy",
   "remove-copy": "copy",
   "restore-copy": "copy",
+  "install-launcher": "CLI launcher",
+  "remove-launcher": "CLI launcher",
+  "restore-launcher": "CLI launcher",
 };
 
 export function formatSetupResults(results: ActionResult[]): string {

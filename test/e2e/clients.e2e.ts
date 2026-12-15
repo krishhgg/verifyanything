@@ -29,7 +29,7 @@ function run(bin: string, args: string[], env: NodeJS.ProcessEnv, cwd: string = 
 }
 
 function setUp(home: string, client: string): void {
-  const r = va(["setup", "--home", home, "--client", client, "--no-skill", "--yes"]);
+  const r = va(["setup", "--home", home, "--client", client, "--mcp", "--no-skill", "--yes"]);
   expect(r.code, r.out + r.err).toBe(0);
 }
 

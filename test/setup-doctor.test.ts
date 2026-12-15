@@ -96,26 +96,26 @@ describe.skipIf(process.platform === "win32")("doctor's Java check", () => {
 });
 
 describe.skipIf(process.platform === "win32")("doctor's check of the command an agent starts", () => {
-  function registered(command: string): string {
+  function registered(command: string, args: string[]): string {
     const home = tempDir("va-doctor-cmd-");
     mkdirSync(join(home, ".cursor"), { recursive: true });
-    writeFileSync(join(home, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { verifyanything: { command, args: ["-y", "verifyanything@latest", "mcp"] } } }));
+    writeFileSync(join(home, ".cursor", "mcp.json"), JSON.stringify({ mcpServers: { verifyanything: { command, args } } }));
     process.env.HOME = tempDir("va-doctor-empty-");
     return home;
   }
 
   it("warns when a bare command is not in the system folders an app opened from the Dock sees", () => {
-    const home = registered("npx-not-in-system-folders");
+    const home = registered("verifyanything", ["mcp"]);
     const r = runDoctor(undefined, { home });
-    expect(r.clients.find((c) => c.id === "cursor")).toMatchObject({ registration: "ours", commandOffSystemPath: "npx-not-in-system-folders" });
+    expect(r.clients.find((c) => c.id === "cursor")).toMatchObject({ registration: "ours", commandOffSystemPath: "verifyanything" });
     const text = formatDoctor(r);
-    expect(text).toContain("npx-not-in-system-folders is not in /usr/bin or /bin");
+    expect(text).toContain("verifyanything is not in /usr/bin or /bin");
     expect(text).toContain("To register full paths instead, run npx verifyanything@latest setup from your home folder.");
   });
 
-  it("says nothing for a command in the system folders", () => {
-    const r = runDoctor(undefined, { home: registered("sh") });
-    expect(r.clients.find((c) => c.id === "cursor")!.commandOffSystemPath).toBeUndefined();
+  it("says nothing for an absolute command path", () => {
+    const r = runDoctor(undefined, { home: registered(process.execPath, ["/opt/verifyanything/dist/cli.js", "mcp"]) });
+    expect(r.clients.find((c) => c.id === "cursor")).toMatchObject({ registration: "ours", commandOffSystemPath: undefined });
   });
 });
 

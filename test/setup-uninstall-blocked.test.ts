@@ -21,7 +21,7 @@ function home(): string {
 /** A typo elsewhere in the person's mcp.json, after setup added its entry. */
 function brokenCursor(h: string): string {
   const ctx = makeContext({ home: h, launcher: "local" });
-  expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: true })).every((r) => r.ok)).toBe(true);
+  expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: true, mcp: true })).every((r) => r.ok)).toBe(true);
   const path = join(h, ".cursor", "mcp.json");
   writeFileSync(path, readFileSync(path, "utf8").replace("{", '{\n  "theme": "dark" "fontSize": 14,'));
   return path;
@@ -42,6 +42,7 @@ describe("uninstall with a config it cannot change", () => {
     expect(results.map((r) => [r.action.kind, r.ok])).toEqual([
       ["remove-mcp", false],
       ["remove-skill", true],
+      ["remove-launcher", true],
     ]);
     expect(readFileSync(path, "utf8")).toBe(before);
   });

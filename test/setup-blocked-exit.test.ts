@@ -22,7 +22,7 @@ function va(home: string, args: string[]): { code: number | null; out: string; e
 /** A home where setup added Cursor's entry, then a typo broke Cursor's mcp.json. */
 function brokenCursor(): string {
   const home = tempDir("va-home-");
-  expect(va(home, ["setup", "--client", "cursor", "--no-skill", "--yes"]).code).toBe(0);
+  expect(va(home, ["setup", "--client", "cursor", "--mcp", "--no-skill", "--yes"]).code).toBe(0);
   appendFileSync(join(home, ".cursor", "mcp.json"), '{"mcpServers": {');
   return home;
 }
@@ -32,7 +32,7 @@ const BLOCKED = "Nothing can change until the blocked lines above are fixed.";
 describe("a plan whose only changes are blocked", () => {
   it.each([
     ["uninstall", ["uninstall", "--client", "cursor"]],
-    ["setup", ["setup", "--client", "cursor", "--no-skill"]],
+    ["setup", ["setup", "--client", "cursor", "--mcp", "--no-skill"]],
   ])("exits 1 from %s without --yes, as it does with --yes", (_, args) => {
     const home = brokenCursor();
     const plan = va(home, args);
@@ -51,8 +51,8 @@ describe("a plan whose only changes are blocked", () => {
 
   it("still exits 0 for a plan with nothing blocked and nothing to do", () => {
     const home = tempDir("va-home-");
-    expect(va(home, ["setup", "--client", "cursor", "--no-skill", "--yes"]).code).toBe(0);
-    const r = va(home, ["setup", "--client", "cursor", "--no-skill"]);
+    expect(va(home, ["setup", "--client", "cursor", "--mcp", "--no-skill", "--yes"]).code).toBe(0);
+    const r = va(home, ["setup", "--client", "cursor", "--mcp", "--no-skill"]);
     expect(r.out.trimEnd().split("\n").at(-1)).toBe("Everything is already set up.");
     expect(r.code).toBe(0);
   });

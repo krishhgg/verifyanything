@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, entryCode, newEntryId, saveOutputs, type DeterminismEntry, type OutputSummary } from "./evidence.js";
 import { killRunningCommands, OUTPUT_LIMIT, runCommand } from "./exec.js";
+import { withManagedLauncherPath } from "../setup/copy.js";
 import { readFile } from "./files.js";
 import { createDetachedWorktree, gitTopLevel, isGitRepo, removeTempDir, removeWorktree, resolveRef, unsetGitRepoEnv } from "./git.js";
 import { guardCheckRun } from "./canFail.js";
@@ -554,7 +555,7 @@ async function compareRuns(
           const result = await runCommand(command, {
             cwd: side.cwd,
             timeoutMs: (input.timeoutSeconds ?? 600) * 1000,
-            ...(side.isWorktree ? { env: unsetGitRepoEnv() } : {}),
+            env: withManagedLauncherPath(side.isWorktree ? unsetGitRepoEnv() : undefined),
           });
           const normalized = normalizeLines(result.stdout + (input.includeStderr ? `\n${result.stderr}` : ""), match, ignore);
           const outputLines = normalized.map((l) => l.value);

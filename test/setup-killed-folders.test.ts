@@ -50,7 +50,7 @@ describe.skipIf(process.platform === "win32")("a setup or uninstall killed partw
   it.each(["config.toml.va.tmp", "config.toml.va.created.tmp", ".claude.json.va.tmp", "mcp.json.va.tmp"])("setup killed before it renames %s: uninstall leaves the home empty", (suffix) => {
     const home = tempDir("va-killed-");
     const client = suffix.startsWith("config.toml") ? "codex" : suffix.startsWith(".claude") ? "claude-code" : "cursor";
-    expect(va(home, ["setup", "--client", client, "--no-skill", "--yes"], killAtRename(suffix)).signal).toBe("SIGKILL");
+    expect(va(home, ["setup", "--client", client, "--mcp", "--no-skill", "--yes"], killAtRename(suffix)).signal).toBe("SIGKILL");
     expect(contents(home).some((p) => p.endsWith(suffix))).toBe(true);
     const removed = va(home, ["uninstall", "--yes"]);
     expect(removed.code, removed.out).toBe(0);
@@ -62,7 +62,7 @@ describe.skipIf(process.platform === "win32")("a setup or uninstall killed partw
     const outside = join(tempDir("va-outside-"), "a", "codex-work");
     // CODEX_HOME applies only to the real home, so HOME is the temp folder here, and nothing points outside it but CODEX_HOME.
     const env = { HOME: home, VA_HOME: undefined, CODEX_HOME: outside, XDG_DATA_HOME: undefined, XDG_CONFIG_HOME: undefined, LOCALAPPDATA: undefined };
-    const setup = va(home, ["setup", "--home", home, "--client", "codex", "--yes"], undefined, env);
+    const setup = va(home, ["setup", "--home", home, "--client", "codex", "--mcp", "--yes"], undefined, env);
     expect(setup.code, setup.out).toBe(0);
     expect(existsSync(join(outside, "config.toml"))).toBe(true);
     const removed = va(home, ["uninstall", "--home", home, "--yes"], undefined, env);
@@ -73,8 +73,8 @@ describe.skipIf(process.platform === "win32")("a setup or uninstall killed partw
 
   it("setup killed while it copies the server: after a rerun, uninstall leaves the home empty", () => {
     const home = tempDir("va-killed-");
-    expect(va(home, ["setup", "--client", "codex", "--launcher", "copy", "--no-skill", "--yes"], killAt("copyFileSync")).signal).toBe("SIGKILL");
-    expect(va(home, ["setup", "--client", "codex", "--launcher", "copy", "--no-skill", "--yes"]).code).toBe(0);
+    expect(va(home, ["setup", "--client", "codex", "--launcher", "copy", "--mcp", "--no-skill", "--yes"], killAt("copyFileSync")).signal).toBe("SIGKILL");
+    expect(va(home, ["setup", "--client", "codex", "--launcher", "copy", "--mcp", "--no-skill", "--yes"]).code).toBe(0);
     const removed = va(home, ["uninstall", "--yes"]);
     expect(removed.code, removed.out).toBe(0);
     expect(contents(home)).toEqual([]);
@@ -82,7 +82,7 @@ describe.skipIf(process.platform === "win32")("a setup or uninstall killed partw
 
   it("setup killed while it copies the server: uninstall right after leaves the home empty", () => {
     const home = tempDir("va-killed-");
-    expect(va(home, ["setup", "--client", "codex", "--launcher", "copy", "--no-skill", "--yes"], killAt("copyFileSync")).signal).toBe("SIGKILL");
+    expect(va(home, ["setup", "--client", "codex", "--launcher", "copy", "--mcp", "--no-skill", "--yes"], killAt("copyFileSync")).signal).toBe("SIGKILL");
     const removed = va(home, ["uninstall", "--yes"]);
     expect(removed.code, removed.out).toBe(0);
     expect(contents(home)).toEqual([]);
