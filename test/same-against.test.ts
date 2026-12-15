@@ -574,4 +574,20 @@ describe("va same --against <ref> (differential refactor testing)", () => {
     }
     expect(worktreeCount(repo)).toBe(1);
   });
+
+  it("maps parent-directory outputs inside the git root into the baseline worktree when called on a subdir", async () => {
+    const repo = makeRepo({
+      "out.txt": "preexisting\n",
+      "sub/gen.js": "require('fs').writeFileSync('../out.txt', 'base\\n'); console.log('ok');\n",
+    });
+    writeFileSync(join(repo, "sub", "gen.js"), "require('fs').writeFileSync('../out.txt', 'changed\\n'); console.log('ok');\n");
+    const e = await checkDeterminism(join(repo, "sub"), {
+      commands: ["node gen.js"],
+      againstRef: "main",
+      files: ["../out.txt"],
+    });
+    expect(e.verdict).toBe("nondeterministic");
+    expect(e.divergence).toMatchObject({ a: "main", b: "working tree", line: 2 });
+    expect(worktreeCount(repo)).toBe(1);
+  });
 });

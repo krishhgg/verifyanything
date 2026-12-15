@@ -367,20 +367,23 @@ async function compareRuns(
   const code = entryCode(checkedOut(repo));
   const name = input.name ?? input.commands.join(" vs ");
   const files = input.files ?? [];
+  const treeRoot = against ? against.gitRoot : repo;
+  const realTreeRoot = real(treeRoot);
   const realRepo = real(repo);
 
-  const resolveFile = (sideCwd: string, f: string): { path: string; inTree: boolean } => {
+  const resolveFile = (sideTreeRoot: string, f: string): { path: string; inTree: boolean } => {
     const absInRepo = resolve(repo, f);
-    let rel: string | undefined = isWithin(repo, absInRepo) ? relative(repo, absInRepo) : undefined;
-    if (rel === undefined && isAbsolute(f) && isWithin(realRepo, f)) {
-      rel = relative(realRepo, f);
+    let rel: string | undefined = isWithin(treeRoot, absInRepo) ? relative(treeRoot, absInRepo) : undefined;
+    if (rel === undefined) {
+      const absInRealRepo = resolve(realRepo, f);
+      if (isWithin(realTreeRoot, absInRealRepo)) rel = relative(realTreeRoot, absInRealRepo);
     }
-    return rel !== undefined ? { path: resolve(sideCwd, rel), inTree: true } : { path: absInRepo, inTree: false };
+    return rel !== undefined ? { path: resolve(sideTreeRoot, rel), inTree: true } : { path: absInRepo, inTree: false };
   };
 
   let cleanupWorktree: (() => void) | undefined;
   let realWorktreeDir: string | undefined;
-  type Side = { name: string | undefined; cwd: string; isWorktree: boolean; seen: Set<string>; written: Set<string> };
+  type Side = { name: string | undefined; cwd: string; treeRoot: string; isWorktree: boolean; seen: Set<string>; written: Set<string> };
   const sides: Side[] = [];
 
   try {
@@ -405,18 +408,18 @@ async function compareRuns(
         }
       }
       sides.push(
-        { name: against.ref, cwd: worktreeCwd, isWorktree: true, seen: new Set(), written: new Set() },
-        { name: "working tree", cwd: repo, isWorktree: false, seen: new Set(), written: new Set() },
+        { name: against.ref, cwd: worktreeCwd, treeRoot: worktreeDir, isWorktree: true, seen: new Set(), written: new Set() },
+        { name: "working tree", cwd: repo, treeRoot, isWorktree: false, seen: new Set(), written: new Set() },
       );
     } else {
-      sides.push({ name: undefined, cwd: repo, isWorktree: false, seen: new Set(), written: new Set() });
+      sides.push({ name: undefined, cwd: repo, treeRoot, isWorktree: false, seen: new Set(), written: new Set() });
     }
 
     // Validate every listed file on every tree before running any command, rejecting folders, FIFOs, and devices.
     const checked = new Set<string>();
     for (const side of sides) {
       for (const f of files) {
-        const target = resolveFile(side.cwd, f);
+        const target = resolveFile(side.treeRoot, f);
         if (checked.has(target.path)) continue;
         checked.add(target.path);
         const state = fileState(target.path, f);
@@ -450,7 +453,7 @@ async function compareRuns(
       // target (for example via symlinks in both trees to the same external file) never credits this side.
       const sideLast = new Map<string, { stat: string; hash?: string } | undefined>();
       for (const f of files) {
-        const target = resolveFile(side.cwd, f);
+        const target = resolveFile(side.treeRoot, f);
         if (sideLast.has(target.path)) continue;
         const state = fileState(target.path, f);
         sideLast.set(target.path, state === undefined ? undefined : { stat: state, hash: optionalFileHash(target.path) });
@@ -469,7 +472,7 @@ async function compareRuns(
           // (such as "out" and "./out") has been checked against the pre-run snapshot.
           const sampled = new Map<string, { state: string | undefined; hash: string | undefined }>();
           for (const f of files) {
-            const target = resolveFile(side.cwd, f);
+            const target = resolveFile(side.treeRoot, f);
             let cur = sampled.get(target.path);
             if (!cur) {
               const state = fileState(target.path, f);
