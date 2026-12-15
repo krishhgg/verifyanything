@@ -176,10 +176,16 @@ describe.skipIf(process.platform === "win32")("doctor in a repo set up the way t
     expect(p["playwright-browsers"]).toMatchObject({ ok: false, remedy: "node tests/e2e/node_modules/playwright/cli.js install chromium" });
   });
 
-  it("names no npx or npm init command, with or without Playwright", () => {
+  it("names no npx or npm init command in repo tool probes, with or without Playwright", () => {
     for (const repo of [makeRepo({ "package.json": '{"name":"shop","version":"1.0.0"}\n' }), repoWithE2ePlaywright()]) {
-      const remedies = runDoctor(repo, { home: tempDir("va-pw-home-") }).probes.flatMap((x) => (x.remedy ? [x.remedy] : []));
-      expect(remedies.filter((r) => /\bnpx\b|\bnpm init\b/.test(r))).toEqual([]);
+      const report = runDoctor(repo, { home: tempDir("va-pw-home-") });
+      const repoRemedies = report.probes.filter((x) => x.id !== "cli").flatMap((x) => (x.remedy ? [x.remedy] : []));
+      expect(repoRemedies.filter((r) => /\bnpx\b|\bnpm init\b/.test(r))).toEqual([]);
+      const cliRemedy = report.probes.find((x) => x.id === "cli")?.remedy;
+      if (cliRemedy && /\bnpx\b/.test(cliRemedy)) {
+        expect(cliRemedy).toMatch(/from your home folder/i);
+        expect(cliRemedy).not.toMatch(/\bnpm init\b/);
+      }
     }
     const bare = probes(makeRepo({ "package.json": '{"name":"shop","version":"1.0.0"}\n' }), tempDir("va-pw-home-"));
     expect(bare.playwright!.remedy).toBe('For a web app, install Playwright in its own folder. This installs it in a new temp folder, where no file in the repo can choose the package or run code, then copies it into a new tests/e2e: T=$(mktemp -d) && npm install --prefix "$T" --ignore-scripts playwright && mkdir -p tests && mkdir tests/e2e && cp -R "$T"/. tests/e2e/');

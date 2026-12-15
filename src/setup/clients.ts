@@ -19,6 +19,7 @@ import {
   copyState,
   inspectLauncherLock,
   inspectLauncherMeta,
+  inspectManagedCopy,
   inspectManagedLauncher,
   installCopy,
   installManagedLauncher,
@@ -26,6 +27,7 @@ import {
   isExecutableFile,
   isLauncherLockName,
   isLauncherWorkName,
+  isManagedCopyDir,
   isReadableFile,
   isStaleLauncherWork,
   isStaleWork,
@@ -34,6 +36,7 @@ import {
   launcherMetaFolders,
   launcherMetaSkills,
   managedLauncherPath,
+  type ManagedCopyProblem,
   movedAside,
   namedIn,
   othersCanChange,
@@ -268,11 +271,18 @@ function installed(root: string): boolean {
 export function resolveLauncher(mode: LauncherMode = "auto", node: NodeInstall = thisNode(), place: { home: string; realHome: boolean } = { home: node.home, realHome: true }): Launcher {
   const root = packageRoot();
   const command = stableNodePath(node);
-  if (mode === "copy" || (mode === "auto" && installed(root))) {
-    const base = copyBase(place.home, place.realHome, node.platform, node.env);
-    const dir = (node.platform === "win32" ? win32.join : join)(base, packageVersion());
+  const placeBase = copyBase(place.home, place.realHome, node.platform, node.env);
+  const realBase = copyBase(node.home, true, node.platform, node.env);
+  const inManagedCopy = isCopy(root) || isManagedCopyDir(root, placeBase, node.platform) || isManagedCopyDir(root, realBase, node.platform);
+  if (mode === "copy" || (mode === "auto" && (installed(root) || inManagedCopy))) {
+    const dir = (node.platform === "win32" ? win32.join : join)(placeBase, packageVersion());
     const script = (node.platform === "win32" ? win32.join : join)(dir, "dist", "cli.js");
-    return { kind: "copy", ...forPlatform({ command, args: [script, "mcp"] }, node), copy: { root, base, dir } };
+    const built = forPlatform({ command, args: [script, "mcp"] }, node);
+    const damagedRunningCopy =
+      inManagedCopy && (!isCopy(root) || !copyHasValidHash(root) || copyChanged(root))
+        ? `The installed copy at ${root} has changed or is incomplete, so it cannot repair itself. Run npx verifyanything@latest setup from your home folder to reinstall.`
+        : undefined;
+    return { kind: "copy", ...built, problem: built.problem ?? damagedRunningCopy, copy: { root, base: placeBase, dir } };
   }
   return { kind: "local", ...forPlatform({ command, args: [join(root, "dist", "cli.js"), "mcp"] }, node) };
 }
@@ -507,7 +517,23 @@ function isVerifyAnythingCliScript(script: string): boolean {
   return isCopy(pkgRoot) || VERSIONED_COPY_CLI_RE.test(script) || PACKAGE_CLI_RE.test(script);
 }
 
-function isRecognizedPackageMcpCommand(entry: { command?: unknown; args?: unknown }, launcher: Launcher): boolean {
+/** Exact normalized path comparison without resolving symlinks, so a handwritten symlink alias stays foreign. */
+function samePath(a: string, b: string): boolean {
+  const norm = (p: string): string => {
+    const stripped = process.platform === "win32" ? stripWindowsPrefix(p) : p;
+    const collapsed = process.platform === "win32" ? win32.normalize(stripped).replace(/\\/g, "/").toLowerCase() : resolve(stripped);
+    return collapsed.length > 1 ? collapsed.replace(/\/+$/, "") : collapsed;
+  };
+  return norm(a) === norm(b);
+}
+
+/**
+ * Strict ownership check for Verify Anything MCP entries. Matches exact target entries, recognized
+ * `node <verifyanything>/dist/cli.js mcp` / `npx -y verifyanything[@spec] mcp` forms, and setup's
+ * own managed launcher path (`<copyBase>/bin/va mcp`). Arbitrary handwritten wrappers (including
+ * bare `va mcp` or `/opt/team/bin/va mcp`) stay foreign unless replaced with `--mcp --force`.
+ */
+function isRecognizedPackageMcpCommand(entry: { command?: unknown; args?: unknown }, launcher: Launcher, managedPath?: string): boolean {
   const inner = unwrapCmd(entry);
   const cmd = typeof inner.command === "string" ? inner.command : undefined;
   const args = Array.isArray(inner.args) && inner.args.every((a): a is string => typeof a === "string") ? inner.args : undefined;
@@ -531,23 +557,28 @@ function isRecognizedPackageMcpCommand(entry: { command?: unknown; args?: unknow
   if (/^npx(\.cmd|\.bat|\.exe)?$/i.test(base)) {
     return isRecognizedNpxArgs(args);
   }
-  if (/^(?:verifyanything|va)(?:\.(?:cmd|bat|exe))?$/i.test(base)) {
+  // Legacy global-install entries wrote bare `verifyanything mcp` (no path separator). Any custom
+  // path (e.g. `/opt/team/bin/verifyanything` or `/opt/team/bin/va`) or bare `va` stays foreign.
+  if (/^verifyanything(?:\.cmd|\.exe)?$/i.test(cmd)) {
+    return args.length === 1 && args[0] === "mcp";
+  }
+  if (managedPath && isAbsolutePathText(cmd) && samePath(cmd, managedPath) && inspectManagedLauncher(managedPath).state !== "foreign") {
     return args.length === 1 && args[0] === "mcp";
   }
   return false;
 }
 
-function isRecognizedRefreshEntry(def: ClientDef, entry: unknown, launcher: Launcher): boolean {
+function isRecognizedRefreshEntry(def: ClientDef, entry: unknown, ctx: SetupContext): boolean {
   const fields = def.format === "json" ? ((entry ?? {}) as { command?: unknown; args?: unknown }) : parseTomlEntry(String(entry));
-  return isRecognizedPackageMcpCommand(fields, launcher);
+  return isRecognizedPackageMcpCommand(fields, ctx.launcher, managedLauncherPath(ctx.home, ctx.realHome));
 }
 
 /**
  * An entry is ours only when its command line is a recognized Verify Anything MCP launch shape.
  * Handwritten wrappers and unrelated servers stay foreign so neither setup nor uninstall modifies them.
  */
-function isOurs(entry: { command?: unknown; args?: unknown }, launcher: Launcher): boolean {
-  return isRecognizedPackageMcpCommand(entry, launcher);
+function isOurs(entry: { command?: unknown; args?: unknown }, ctx: SetupContext): boolean {
+  return isRecognizedPackageMcpCommand(entry, ctx.launcher, managedLauncherPath(ctx.home, ctx.realHome));
 }
 
 // Codex config.toml is edited as text, so the person's comments and layout survive. scanToml reads just
@@ -733,7 +764,7 @@ function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
     if (!found.entry) return { state: "none", disabled };
     const entry = nodeValue(found.entry);
     const fields = typeof entry === "object" && entry !== null ? (entry as { command?: unknown; args?: unknown }) : {};
-    return isOurs(fields, ctx.launcher) ? { state: "ours", entry, disabled } : { state: "foreign", entry, disabled };
+    return isOurs(fields, ctx) ? { state: "ours", entry, disabled } : { state: "foreign", entry, disabled };
   }
   const scan = scanToml(text);
   if (scan.problem) return { state: "uneditable", error: scan.problem };
@@ -741,7 +772,7 @@ function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
   if (!block) return { state: "none" };
   // Only the table's own keys: a sub-table such as [mcp_servers.verifyanything.env] may hold any key.
   const body = scan.lines.slice(block.start, block.main).join("\n");
-  return isOurs(parseTomlEntry(body), ctx.launcher)
+  return isOurs(parseTomlEntry(body), ctx)
     ? {
         state: "ours",
         entry: body,
@@ -912,11 +943,11 @@ export function bundledSkillDir(): string {
 /** `edited`: the folder no longer holds what setup copied in, so it has the person's changes. */
 type SkillState = { state: "none" } | { state: "ours"; current: boolean; edited: boolean } | { state: "foreign" };
 
-function readMarker(dir: string): { version?: unknown; hash?: unknown; launcher?: unknown } {
+function readMarker(dir: string): { version?: unknown; hash?: unknown; launcher?: unknown; node?: unknown; script?: unknown } {
   try {
     const parsed: unknown = JSON.parse(readFileSync(join(dir, MARKER), "utf8"));
     return parsed && typeof parsed === "object" && !Array.isArray(parsed)
-      ? (parsed as { version?: unknown; hash?: unknown; launcher?: unknown })
+      ? (parsed as { version?: unknown; hash?: unknown; launcher?: unknown; node?: unknown; script?: unknown })
       : {};
   } catch {
     return {};
@@ -1145,8 +1176,12 @@ export interface ClientStatus {
   skillEdited?: boolean;
   /** The registered command or script, when setup's entry names one that no longer exists. */
   commandMissing?: string;
-  /** The copy of this package setup's entry starts, when its files no longer match what setup copied. */
+  /** The copy of this package setup's entry starts, when it is a symlink, writable by others, missing its marker, or changed. */
   copyChanged?: string;
+  /** The specific integrity or permission issue on `copyChanged`. */
+  copyProblem?: ManagedCopyProblem;
+  /** Human-readable detail for `copyProblem` (e.g. which path other users can change). */
+  copyProblemReason?: string;
   /** Setup's entry is there, but turned off, so the agent will not start the server. */
   disabled?: boolean;
   /** Why the agent will not start (or blocks) the registered MCP entry (e.g. "enabled = false", "listed in mcp.excluded"). */
@@ -1155,6 +1190,8 @@ export interface ClientStatus {
   disabledHint?: string;
   /** Another skill directory that takes precedence over `skillPath` for this agent (e.g. ~/.agents/skills for Gemini CLI). */
   skillShadowedBy?: string;
+  /** Whether the shadowing skill directory is a current, outdated, or edited setup copy, or foreign. */
+  skillShadowState?: "ours-current" | "ours-outdated" | "ours-edited" | "foreign";
   /**
    * A bare command, such as npx, that is not in the system folders an app opened from the Dock or a
    * desktop menu searches. A terminal finds it; such an app may not.
@@ -1199,14 +1236,28 @@ function missingCommand(def: ClientDef, entry: unknown, ctx: SetupContext): stri
   return undefined;
 }
 
-/** The copy setup made that the entry's script is in, when that copy has changed since setup made it. */
-function changedCopy(def: ClientDef, entry: unknown, checked: Map<string, boolean>): string | undefined {
+interface CopyIssue {
+  dir: string;
+  kind: ManagedCopyProblem;
+  reason: string;
+}
+
+/** The copy setup made that the entry's script is in, when that copy is a symlink, writable by others, missing its marker, or changed. */
+function changedCopy(def: ClientDef, entry: unknown, checked: Map<string, CopyIssue | null>, ctx: SetupContext, missing?: string): CopyIssue | undefined {
   const { args } = unwrapCmd(def.format === "json" ? ((entry ?? {}) as { args?: unknown }) : parseTomlEntry(String(entry)));
   const script = Array.isArray(args) ? args[0] : undefined;
   if (typeof script !== "string" || !(process.platform === "win32" ? win32.isAbsolute(script) : isAbsolute(script))) return undefined;
+  if (missing && missing !== script) return undefined;
   const dir = dirname(dirname(script));
-  if (!checked.has(dir)) checked.set(dir, copyChanged(dir));
-  return checked.get(dir) ? dir : undefined;
+  if (missing === script && !present(dir)) return undefined;
+  if (!checked.has(dir)) {
+    const check = inspectManagedCopy(dir, copyBase(ctx.home, ctx.realHome));
+    checked.set(dir, check.managed && !check.ok ? { dir, kind: check.kind, reason: check.reason } : null);
+  }
+  const issue = checked.get(dir) ?? undefined;
+  if (!issue) return undefined;
+  if (missing === script && issue.kind === "changed") return undefined;
+  return issue;
 }
 
 /** Unquotes a single-line YAML scalar value (stripping matching quotes and any trailing `#` comment). */
@@ -1301,21 +1352,26 @@ function hasValidGeminiSkillFrontmatter(skillFile: string): boolean {
   return name === SKILL_NAME && hasDescription;
 }
 
-/** Returns `<geminiHome>/.agents/skills/verify-anything` when it validly shadows Gemini CLI's `.gemini/skills/verify-anything`. */
-function geminiSkillShadow(ctx: SetupContext, skillPath: string): string | undefined {
+/** Returns `<geminiHome>/.agents/skills/verify-anything` and its state when it validly shadows Gemini CLI's `.gemini/skills/verify-anything`. */
+function geminiSkillShadow(
+  ctx: SetupContext,
+  skillPath: string,
+): { path: string; state: "ours-current" | "ours-outdated" | "ours-edited" | "foreign" } | undefined {
   const shared = join(geminiHome(ctx), ".agents", "skills", SKILL_NAME);
   const sharedFile = join(shared, "SKILL.md");
   const ownFile = join(skillPath, "SKILL.md");
   if (!hasValidGeminiSkillFrontmatter(sharedFile)) return undefined;
   if (realpathAncestors(shared) === realpathAncestors(skillPath)) return undefined;
   if (existsSync(ownFile) && realpathAncestors(sharedFile) === realpathAncestors(ownFile)) return undefined;
-  return shared;
+  const st = skillState(shared);
+  const state = st.state === "ours" ? (st.current ? "ours-current" : st.edited ? "ours-edited" : "ours-outdated") : "foreign";
+  return { path: shared, state };
 }
 
 /** Each agent's entry and skill. `checkCopies` also hashes the copy each entry starts, which reads every file in it, so only doctor asks. */
 export function clientStatus(ctx: SetupContext, opts: { checkCopies?: boolean } = {}): ClientStatus[] {
   // Agents usually start the same copy, so each is hashed once.
-  const checked = new Map<string, boolean>();
+  const checked = new Map<string, CopyIssue | null>();
   return CLIENTS_LIST().map((def) => {
     const path = def.detectPaths(ctx).find((p) => existsSync(p));
     const bin = ctx.realHome && def.bin ? which(def.bin) : undefined;
@@ -1323,8 +1379,9 @@ export function clientStatus(ctx: SetupContext, opts: { checkCopies?: boolean } 
     const skillPath = join(def.skillRoot(ctx), SKILL_NAME);
     const skill = skillState(skillPath);
     const missing = reg.state === "ours" ? missingCommand(def, reg.entry, ctx) : undefined;
+    const copyIssue = opts.checkCopies && reg.state === "ours" ? changedCopy(def, reg.entry, checked, ctx, missing) : undefined;
     const disabled = reg.state === "ours" ? reg.disabled : undefined;
-    const skillShadowedBy = def.id === "gemini-cli" && skill.state === "ours" ? geminiSkillShadow(ctx, skillPath) : undefined;
+    const shadow = def.id === "gemini-cli" && skill.state === "ours" ? geminiSkillShadow(ctx, skillPath) : undefined;
     return {
       id: def.id,
       label: def.label,
@@ -1338,14 +1395,17 @@ export function clientStatus(ctx: SetupContext, opts: { checkCopies?: boolean } 
       skillCurrent: skill.state === "ours" ? skill.current : undefined,
       skillEdited: skill.state === "ours" ? skill.edited : undefined,
       commandMissing: reg.state === "ours" ? missing : undefined,
-      copyChanged: opts.checkCopies && reg.state === "ours" && !missing ? changedCopy(def, reg.entry, checked) : undefined,
+      copyChanged: copyIssue?.dir,
+      copyProblem: copyIssue?.kind,
+      copyProblemReason: copyIssue?.reason,
       disabled: disabled ? true : undefined,
       disabledReason: disabled?.reason,
       disabledHint: disabled?.doctorHint,
-      skillShadowedBy,
+      skillShadowedBy: shadow?.path,
+      skillShadowState: shadow?.state,
       commandOffSystemPath: reg.state === "ours" ? offSystemPath(def, reg.entry) : undefined,
       throughNpx: reg.state === "ours" && runsNpx(def, reg.entry) ? true : undefined,
-      refreshableMcp: reg.state === "ours" && !disabled && isRecognizedRefreshEntry(def, reg.entry, ctx.launcher) ? true : undefined,
+      refreshableMcp: reg.state === "ours" && !disabled && isRecognizedRefreshEntry(def, reg.entry, ctx) ? true : undefined,
     };
   });
 }
@@ -1389,6 +1449,10 @@ export interface SetupAction {
   force?: boolean;
   /** True when a register-mcp action only refreshes an existing active setup entry (default mode without --mcp). */
   refreshOnly?: boolean;
+  /** True when a register-mcp action only records an already-matching config path into the copy marker (never edits the config file). */
+  recordOnly?: boolean;
+  /** True when an install-skill action only refreshes launcher target fields in an unmodified skill's `.verifyanything.json` marker. */
+  markerOnly?: boolean;
   /** Settings the person added to setup's entry, which an update keeps. */
   keeps?: string[];
 }
@@ -1506,10 +1570,12 @@ function resolvePathFollowingSymlinks(p: string): string {
     }
     if (st.isSymbolicLink()) {
       if (++hops > 40) throw new Error(`${p} is a chain of more than 40 symbolic links.`);
-      const target = readlinkSync(next);
+      const rawTarget = readlinkSync(next);
+      const target = process.platform === "win32" ? stripWindowsPrefix(rawTarget) : rawTarget;
       if (process.platform === "win32" ? win32.isAbsolute(target) : isAbsolute(target)) {
         const tp = parse(target);
-        cur = tp.root;
+        // On Windows, a drive-relative symlink target like `\foo` inherits `cur`'s drive root.
+        cur = process.platform === "win32" && /^[\\/]$/.test(tp.root) ? parse(cur).root : tp.root;
         queue.unshift(
           ...target
             .slice(tp.root.length)
@@ -1778,10 +1844,12 @@ function launcherUser(ctx: SetupContext, removing: readonly string[] = [], chang
   }
   for (const p of knownSkillPaths(ctx)) {
     if (dropping.has(resolve(p)) || dropping.has(realpathOr(p))) continue;
+    if (standInEscape(ctx, p, { followLeaf: false })) continue;
     if (skillState(p).state === "ours") return p;
   }
   const lp = managedLauncherPath(ctx.home, ctx.realHome);
   for (const file of configFiles(ctx)) {
+    if (standInEscape(ctx, file)) continue;
     let text: string;
     try {
       text = readFileSync(file, "utf8");
@@ -1828,18 +1896,25 @@ function realpathAncestors(p: string): string {
   }
 }
 
+function stripWindowsPrefix(p: string): string {
+  return p.replace(/^\\\\\?\\UNC\\/i, "\\\\").replace(/^(?:\\\\\?\\|\\\?\?\\)/, "");
+}
+
 function isAbsolutePathText(s: string): boolean {
-  return s.startsWith("/") || /^[A-Za-z]:[\\/]|^[\\/]{2}[^\\/]/.test(s);
+  const cleaned = stripWindowsPrefix(s);
+  return cleaned.startsWith("/") || /^[A-Za-z]:[\\/]|^[\\/]{2}[^\\/]/.test(cleaned);
 }
 
 function sameOrWithin(dir: string, candidate: string): boolean {
-  const windows = /^[A-Za-z]:[\\/]|^[\\/]{2}[^\\/]/.test(dir);
+  const cleanDir = stripWindowsPrefix(dir);
+  const cleanCandidate = stripWindowsPrefix(candidate);
+  const windows = /^[A-Za-z]:[\\/]|^[\\/]{2}[^\\/]/.test(cleanDir);
   const norm = (p: string): string => {
     const unified = windows ? p.replace(/\\/g, "/").toLowerCase() : p;
     return unified.length > 1 ? unified.replace(/\/+$/, "") : unified;
   };
-  const d = norm(dir);
-  const c = norm(candidate);
+  const d = norm(cleanDir);
+  const c = norm(cleanCandidate);
   return c === d || c.startsWith(d === "/" ? "/" : `${d}/`);
 }
 
@@ -1931,7 +2006,7 @@ function launcherFileRefs(file: string): { unknown: boolean; refs: string[]; err
 }
 
 /** Verifies that setup's managed CLI launcher is on disk, ours, executable, user-owned, and points at intact live targets. */
-function managedLauncherLive(ctx: SetupContext): { ok: true; path: string } | { ok: false; reason: string } {
+function managedLauncherLive(ctx: SetupContext): { ok: true; path: string; node: string; script: string } | { ok: false; reason: string } {
   const path = managedLauncherPath(ctx.home, ctx.realHome);
   const st = inspectManagedLauncher(path);
   if (st.state === "none") return { ok: false, reason: `${path} does not exist` };
@@ -1944,14 +2019,11 @@ function managedLauncherLive(ctx: SetupContext): { ok: true; path: string } | { 
   if (!isReadableFile(st.script)) return { ok: false, reason: `CLI script at ${st.script} is missing or unreadable` };
   const base = copyBase(ctx.home, ctx.realHome);
   const candidateCopy = dirname(dirname(st.script));
-  if (pathMatchesDir(base, candidateCopy, true) || isCopy(candidateCopy)) {
-    if (!copyIntact(ctx, candidateCopy)) {
-      const openCopy = othersCanChange(candidateCopy);
-      if (openCopy) return { ok: false, reason: othersMessage(openCopy) };
-      return { ok: false, reason: `the copy at ${candidateCopy} is missing, incomplete, or has changed since setup installed it` };
-    }
+  const copyCheck = inspectManagedCopy(candidateCopy, base);
+  if (copyCheck.managed && !copyCheck.ok) {
+    return { ok: false, reason: copyCheck.reason };
   }
-  return { ok: true, path };
+  return { ok: true, path, node: st.node, script: st.script };
 }
 
 /** The step that installs or updates the fixed unversioned `va` CLI launcher in `<copyBase>/bin/`. */
@@ -2027,39 +2099,66 @@ export function planSetup(ctx: SetupContext, opts: PlanSetupOptions): SetupActio
     const def = CLIENTS[id];
     const reg = readRegistration(def, ctx);
     // Explicit --mcp registers every selected agent; default mode only refreshes recognized active setup MCP entries.
-    if (opts.mcp === true || (reg.state === "ours" && !reg.disabled && isRecognizedRefreshEntry(def, reg.entry, ctx.launcher))) {
+    if (opts.mcp === true || (reg.state === "ours" && !reg.disabled && isRecognizedRefreshEntry(def, reg.entry, ctx))) {
       mcpClients.push(id);
     }
   }
   const launcherPath = managedLauncherPath(ctx.home, ctx.realHome);
   const existingLauncher = inspectManagedLauncher(launcherPath);
-  // Installing a skill always requires a working managed CLI launcher (cliLauncher: false applies only to skill-less runs).
-  const wantLauncher = opts.skill ? true : (opts.cliLauncher ?? existingLauncher.state === "ours");
+  // Installing a skill always requires a working managed CLI launcher; MCP-only runs (`--no-skill`)
+  // leave any existing shared CLI launcher and its managed copy untouched unless explicitly asked.
+  const wantLauncher = opts.skill ? true : Boolean(opts.cliLauncher);
 
   // Plan skill actions up front so we know whether every skill is blocked before committing to a copy or launcher.
   const skillActions: SetupAction[] = [];
   const staleSkillRemovals: SetupAction[] = [];
   if (opts.skill) {
-    const targets: { client: ClientId | "agents"; root: string }[] = opts.clients.length
+    const desiredTarget = launcherTarget(ctx.launcher);
+    const targets: { client: ClientId | "agents"; root: string; note?: string }[] = opts.clients.length
       ? opts.clients.map((id) => ({ client: id, root: CLIENTS[id].skillRoot(ctx) }))
       : [{ client: "agents", root: dirname(sharedSkillPath(ctx)) }];
+    // Gemini CLI loads `<geminiHome>/.agents/skills/verify-anything` ahead of `.gemini/skills/verify-anything`.
+    // When that shared copy is setup's own and stale/outdated, update it alongside Gemini so upgrades take effect.
+    if (opts.clients.includes("gemini-cli")) {
+      const geminiSkillDest = join(CLIENTS["gemini-cli"].skillRoot(ctx), SKILL_NAME);
+      const shared = join(geminiHome(ctx), ".agents", "skills", SKILL_NAME);
+      if (
+        realpathAncestors(shared) !== realpathAncestors(geminiSkillDest) &&
+        !standInEscape(ctx, shared, { followLeaf: false }) &&
+        !targets.some((t) => realpathAncestors(join(t.root, SKILL_NAME)) === realpathAncestors(shared))
+      ) {
+        const sharedSt = skillState(shared);
+        const sharedMarker = readMarker(shared);
+        const sharedMarkerOk =
+          !wantLauncher ||
+          (sharedMarker.launcher === launcherPath &&
+            (!desiredTarget || (sharedMarker.node === desiredTarget.node && sharedMarker.script === desiredTarget.script)));
+        if (sharedSt.state === "ours" && (!sharedSt.current || !sharedMarkerOk)) {
+          targets.push({ client: "agents", root: dirname(shared) });
+        } else if (sharedSt.state === "foreign" && hasValidGeminiSkillFrontmatter(join(shared, "SKILL.md"))) {
+          const geminiTarget = targets.find((t) => t.client === "gemini-cli");
+          if (geminiTarget) geminiTarget.note = ` (note: ${shared} takes precedence for Gemini CLI)`;
+        }
+      }
+    }
     for (const t of targets) {
       const dest = join(t.root, SKILL_NAME);
       const st = skillState(dest);
       const backup = skillBackupPath(dest);
+      const note = t.note ?? "";
       const action: SetupAction = {
         client: t.client,
         kind: "install-skill",
         method: "copy-dir",
         path: dest,
         summary:
-          st.state === "none"
+          (st.state === "none"
             ? `Install the ${SKILL_NAME} skill to ${dest}`
             : st.state === "foreign"
               ? `Replace the folder at ${dest}, which setup did not install, with the ${SKILL_NAME} skill. Your folder moves to ${backup}, and uninstall puts it back`
               : st.edited
                 ? `Replace the ${SKILL_NAME} skill at ${dest}, which has changes made after setup installed it. Your copy moves to ${backup}`
-                : `Update the ${SKILL_NAME} skill at ${dest}`,
+                : `Update the ${SKILL_NAME} skill at ${dest}`) + note,
         force: opts.force,
       };
       const escapedSkill = standInEscape(ctx, dest, { followLeaf: false }) ?? standInEscape(ctx, backup, { followLeaf: false });
@@ -2068,13 +2167,16 @@ export function planSetup(ctx: SetupContext, opts: PlanSetupOptions): SetupActio
       else if (st.state === "foreign" && !opts.force) action.blocked = `${dest} exists and was not installed by setup. Move it, or rerun with --force to move it to ${backup}.`;
       else if (holdsWork(st) && !opts.force) action.blocked = `${dest} has changes made after setup installed it. Move what you want to keep, or rerun with --force to move your copy to ${backup}.`;
       else if (holdsWork(st) && present(backup)) action.blocked = `${backup} holds a copy from an earlier run, so setup cannot keep one there. Move it, then rerun.`;
-      const markerLauncher = readMarker(dest).launcher;
-      const launcherMatches = !wantLauncher || markerLauncher === launcherPath;
+      const existingMarker = readMarker(dest);
+      const launcherMatches =
+        !wantLauncher ||
+        (existingMarker.launcher === launcherPath &&
+          (!desiredTarget || (existingMarker.node === desiredTarget.node && existingMarker.script === desiredTarget.script)));
       if (!action.blocked && st.state === "ours" && st.current && launcherMatches) {
         action.upToDate = true;
-        action.summary = `The ${SKILL_NAME} skill at ${dest} is already current.`;
+        action.summary = `The ${SKILL_NAME} skill at ${dest} is already current.${note}`;
       } else if (!action.blocked && st.state === "ours" && st.current && !launcherMatches) {
-        action.summary = `Update the ${SKILL_NAME} skill at ${dest} to record the va CLI launcher at ${launcherPath}`;
+        action.summary = `Update the ${SKILL_NAME} skill at ${dest} to record the va CLI launcher at ${launcherPath}${note}`;
       }
       skillActions.push(action);
       // An install clears the copies killed runs left. When there is no install to run, clear them here,
@@ -2108,6 +2210,37 @@ export function planSetup(ctx: SetupContext, opts: PlanSetupOptions): SetupActio
             actions.push({ client: "server", kind: "remove-leftovers", method: "remove-file", path: stale, summary: `Delete ${stale}, a temp file a setup run left when it was stopped` });
           }
         }
+      }
+    }
+    // Plan explicit marker updates for other unmodified managed skills whose recorded launcher target will change (S34).
+    const desiredLauncherTarget = launcherTarget(ctx.launcher);
+    if (!launcherStep.blocked && desiredLauncherTarget) {
+      const plannedSkillSet = new Set<string>();
+      for (const a of skillActions) {
+        plannedSkillSet.add(resolve(a.path));
+        plannedSkillSet.add(realpathAncestors(a.path));
+      }
+      for (const dir of installedSkillPaths(ctx)) {
+        if (plannedSkillSet.has(resolve(dir)) || plannedSkillSet.has(realpathAncestors(dir))) continue;
+        const markerFile = join(dir, MARKER);
+        if (standInEscape(ctx, dir, { followLeaf: false }) || standInEscape(ctx, markerFile, { followLeaf: false })) continue;
+        if (holdsWork(skillState(dir))) continue;
+        try {
+          if (!lstatSync(markerFile).isFile()) continue;
+        } catch {
+          continue;
+        }
+        const existing = readMarker(dir);
+        if (existing.launcher === launcherPath && existing.node === desiredLauncherTarget.node && existing.script === desiredLauncherTarget.script) continue;
+        const matchedClient = CLIENT_IDS.find((id) => realpathAncestors(join(CLIENTS[id].skillRoot(ctx), SKILL_NAME)) === realpathAncestors(dir));
+        skillActions.push({
+          client: matchedClient ?? "agents",
+          kind: "install-skill",
+          method: "write-file",
+          path: markerFile,
+          markerOnly: true,
+          summary: `Update the va CLI launcher target in ${markerFile}`,
+        });
       }
     }
   }
@@ -2153,9 +2286,17 @@ export function planSetup(ctx: SetupContext, opts: PlanSetupOptions): SetupActio
     }
     const verb = reg.state === "none" ? "Add" : "Update";
     const matchesDesired = reg.state === "ours" && sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), desired);
-    if (!action.blocked && matchesDesired) {
+    const needsCopyRecord =
+      matchesDesired &&
+      ctx.launcher.kind === "copy" &&
+      ctx.launcher.copy !== undefined &&
+      !copyConfigs(ctx.launcher.copy.dir).some((recorded) => recorded === path || realpathAncestors(recorded) === realpathAncestors(path));
+    if (!action.blocked && matchesDesired && !needsCopyRecord) {
       action.upToDate = true;
       action.summary = `${def.label} already runs the "${SERVER_NAME}" MCP server with this launcher.`;
+    } else if (!action.blocked && matchesDesired && needsCopyRecord) {
+      action.recordOnly = true;
+      action.summary = `Record ${path} in the copy's marker so uninstall preserves the copy ${def.label} uses`;
     } else if (action.blocked && matchesDesired) {
       action.summary = `Configure the "${SERVER_NAME}" MCP server for ${def.label}`;
     } else {
@@ -2166,18 +2307,20 @@ export function planSetup(ctx: SetupContext, opts: PlanSetupOptions): SetupActio
         action.summary += `. Keeps the settings you added: ${keeps.join(", ")}`;
       }
     }
-    if (useCli) action.commands = cliCommands(def, reg.state, ctx.launcher);
-    if (reg.state === "foreign" && opts.force && needsReplacedCopy(path)) {
-      action.replaced = replacedPath(path);
-      if (present(action.replaced)) action.blocked ??= `${action.replaced} holds a copy from an earlier run, so setup cannot keep another copy of your entry there. Move it, then rerun.`;
-    }
-    if (existsSync(path) && (existsSync(backupPath(path)) || (reg.state !== "ours" && !existsSync(createdPath(path))))) {
-      // A first backup is kept, or taken now. A file that already holds setup's entry is not the
-      // person's original, and a file setup created has its record already, so neither gets one.
-      action.backup = backupPath(path);
-    } else if (!existsSync(path) && !cliAvailable) {
-      // The claude CLI creates and owns ~/.claude.json, so on that path setup never deletes it.
-      action.created = createdPath(path);
+    if (!action.recordOnly) {
+      if (useCli) action.commands = cliCommands(def, reg.state, ctx.launcher);
+      if (reg.state === "foreign" && opts.force && needsReplacedCopy(path)) {
+        action.replaced = replacedPath(path);
+        if (present(action.replaced)) action.blocked ??= `${action.replaced} holds a copy from an earlier run, so setup cannot keep another copy of your entry there. Move it, then rerun.`;
+      }
+      if (existsSync(path) && (existsSync(backupPath(path)) || (reg.state !== "ours" && !existsSync(createdPath(path))))) {
+        // A first backup is kept, or taken now. A file that already holds setup's entry is not the
+        // person's original, and a file setup created has its record already, so neither gets one.
+        action.backup = backupPath(path);
+      } else if (!existsSync(path) && !cliAvailable) {
+        // The claude CLI creates and owns ~/.claude.json, so on that path setup never deletes it.
+        action.created = createdPath(path);
+      }
     }
     actions.push(action);
   }
@@ -2198,10 +2341,13 @@ export function planSetup(ctx: SetupContext, opts: PlanSetupOptions): SetupActio
     actions.splice(actions.indexOf(copy), 1);
   }
   const changing = actions.filter((a) => a.kind === "register-mcp" && !a.blocked).map((a) => a.client as ClientId);
+  const updatingSkills = actions
+    .filter((a) => a.kind === "install-skill" && !a.blocked && !a.upToDate)
+    .map((a) => (a.markerOnly ? dirname(a.path) : a.path));
   const launcherChanges = Boolean(launcherStep && !launcherStep.blocked);
   const launcherPreservesBackup = Boolean(launcherStep && !launcherStep.blocked && launcherStep.backup);
   const keepsTargetCopy = changing.length > 0 || launcherChanges;
-  actions.push(...copyRemovals(ctx, changing, { launcher: keepsTargetCopy ? ctx.launcher : undefined, launcherChanges, launcherPreservesBackup }), ...journalLeftover(ctx));
+  actions.push(...copyRemovals(ctx, changing, { launcher: keepsTargetCopy ? ctx.launcher : undefined, launcherChanges, launcherPreservesBackup, updatingSkills }), ...journalLeftover(ctx));
   return actions;
 }
 
@@ -2226,7 +2372,8 @@ function copyAction(ctx: SetupContext): SetupAction | undefined {
     action.blocked = escapedCopy;
     return action;
   }
-  const open = othersCanChange(c.dir);
+  const cliScript = join(c.dir, "dist", "cli.js");
+  const open = othersCanChange(c.dir) ?? (existsSync(cliScript) ? othersCanChange(cliScript) : undefined);
   if (open) {
     action.summary = `Install Verify Anything ${plan.version} at ${c.dir}`;
     action.blocked = othersMessage(open);
@@ -2277,7 +2424,7 @@ function configFiles(ctx: SetupContext): string[] {
 function copyRemovals(
   ctx: SetupContext,
   changing: ClientId[],
-  opts: { launcher?: Launcher; launcherChanges?: boolean; launcherRemoved?: boolean; launcherPreservesBackup?: boolean } = {},
+  opts: { launcher?: Launcher; launcherChanges?: boolean; launcherRemoved?: boolean; launcherPreservesBackup?: boolean; updatingSkills?: readonly string[] } = {},
 ): SetupAction[] {
   const base = copyBase(ctx.home, ctx.realHome);
   const target = opts.launcher ? launcherTarget(opts.launcher) : undefined;
@@ -2296,6 +2443,7 @@ function copyRemovals(
   // A config or launcher setup cannot read may start any copy, so then no copy goes.
   let unknown = false;
   const texts = configFiles(ctx).flatMap((file) => {
+    if (standInEscape(ctx, file)) return [];
     let text: string;
     try {
       text = readFileSync(file, "utf8");
@@ -2326,6 +2474,31 @@ function copyRemovals(
   const backupRefs = launcherFileRefs(backupPath(lp));
   if (backupRefs.unknown) unknown = true;
   texts.push(...backupRefs.refs);
+  // Any installed managed skill whose marker is not being updated or removed in this run may still reference a copy script.
+  const updatingSkillSet = new Set<string>();
+  for (const s of opts.updatingSkills ?? []) {
+    updatingSkillSet.add(resolve(s));
+    updatingSkillSet.add(realpathAncestors(s));
+  }
+  for (const skillDir of knownSkillPaths(ctx)) {
+    if (updatingSkillSet.has(resolve(skillDir)) || updatingSkillSet.has(realpathAncestors(skillDir))) continue;
+    if (standInEscape(ctx, skillDir, { followLeaf: false })) continue;
+    const markerFile = join(skillDir, MARKER);
+    if (standInEscape(ctx, markerFile, { followLeaf: false })) continue;
+    try {
+      const st = lstatSync(markerFile);
+      if (!st.isFile()) continue;
+      const parsed: unknown = JSON.parse(readFileSync(markerFile, "utf8"));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const obj = parsed as { package?: unknown; script?: unknown };
+        if (obj.package === "verifyanything" && typeof obj.script === "string") {
+          texts.push(obj.script, realpathAncestors(obj.script));
+        }
+      }
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT" && (e as NodeJS.ErrnoException).code !== "ENOTDIR") unknown = true;
+    }
+  }
   // A copy a killed run moved aside goes back while a config or launcher names its place, and goes otherwise.
   for (const { from, to } of aside) {
     if (unknown || runs(to) || texts.some((t) => pathMatchesDir(to, t))) actions.unshift({ client: "server", kind: "restore-copy", method: "move-dir", path: to, summary: `Put back the copy at ${to}, which a killed run moved to ${from}` });
@@ -2344,6 +2517,7 @@ const WORK_TARGET = (path: string): string => /^\.(.+)\.va\.(?:tmp|old)-\d+-[0-9
 /** Why setup may not delete the copy at `dir` now: a config or CLI launcher (or backup) names a path inside it, or cannot be read. */
 function copyUser(ctx: SetupContext, dir: string): string | undefined {
   for (const file of configFiles(ctx)) {
+    if (standInEscape(ctx, file)) continue;
     try {
       if (pathMatchesDir(dir, readFileSync(file, "utf8"))) return `${file} still starts it`;
     } catch (e) {
@@ -2355,6 +2529,26 @@ function copyUser(ctx: SetupContext, dir: string): string | undefined {
     const lr = launcherFileRefs(file);
     if (lr.unknown) return `setup cannot read ${file} (${lr.error ?? "error"}), so it may start it`;
     if (lr.refs.some((r) => pathMatchesDir(dir, r))) return `${file} still starts it`;
+  }
+  // Preserve any copy still referenced by an installed managed skill's `.verifyanything.json` marker (S40).
+  for (const skillDir of knownSkillPaths(ctx)) {
+    if (standInEscape(ctx, skillDir, { followLeaf: false })) continue;
+    const markerFile = join(skillDir, MARKER);
+    if (standInEscape(ctx, markerFile, { followLeaf: false })) continue;
+    try {
+      const st = lstatSync(markerFile);
+      if (!st.isFile()) continue;
+      const parsed: unknown = JSON.parse(readFileSync(markerFile, "utf8"));
+      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+        const obj = parsed as { package?: unknown; script?: unknown };
+        if (obj.package === "verifyanything" && typeof obj.script === "string" && pathMatchesDir(dir, obj.script)) {
+          return `${markerFile} still references it`;
+        }
+      }
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if (code !== "ENOENT" && code !== "ENOTDIR") return `setup cannot read ${markerFile} (${code ?? "error"}), so it may reference it`;
+    }
   }
   return undefined;
 }
@@ -2439,6 +2633,21 @@ function launcherRemoval(ctx: SetupContext, removingSkills: readonly string[], r
 }
 
 /**
+ * Whether an unreadable or uneditable config file could plausibly hold an entry setup wrote.
+ * A readable file with no mention of `verifyanything` and no `.va.backup`/`.va.created`/`.va.replaced`
+ * sidecar was never written by setup, so uninstall skips it rather than blocking forever.
+ */
+function couldHoldSetupEntry(path: string): boolean {
+  if (present(backupPath(path)) || present(createdPath(path)) || present(replacedPath(path))) return true;
+  try {
+    const raw = readFileSync(path, "utf8");
+    return raw.toLowerCase().includes(SERVER_NAME);
+  } catch {
+    return true;
+  }
+}
+
+/**
  * The plan to take out what setup added for `clients`. The skill in ~/.agents/skills serves every agent
  * that reads that folder, so it goes only with `agents`: an uninstall that names no agent. With `skill`
  * false, only the MCP entries go and every copy of the skill (and the CLI launcher) stays. With `mcp`
@@ -2479,21 +2688,24 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[], opts: { ag
           created: useCli || !existsSync(createdPath(path)) ? undefined : createdPath(path),
         });
       } else if (reg.state === "unreadable" || reg.state === "uneditable") {
-        // Setup's entry may still be in the file, so say so instead of skipping it.
-        const fix =
-          reg.state === "unreadable"
-            ? `could not be read (${reg.error}). Fix or move the file, then rerun uninstall.`
-            : def.format === "toml"
-              ? `${reg.error} Uninstall only edits a [mcp_servers.${SERVER_NAME}] table. Take the [mcp_servers.${SERVER_NAME}] tables out by hand, or fix that part of the file, then rerun uninstall.`
-              : `${reg.error} Fix that part of the file, then rerun uninstall.`;
-        actions.push({
-          client: id,
-          kind: "remove-mcp",
-          method: def.format === "json" ? "edit-json" : "edit-toml",
-          path,
-          summary: `Remove the "${SERVER_NAME}" MCP server from ${def.label}`,
-          blocked: `${path} ${fix}`,
-        });
+        // Only block uninstall when the file could actually contain setup's entry (mentions
+        // verifyanything, cannot be read at all, or has a setup sidecar next to it).
+        if (couldHoldSetupEntry(path)) {
+          const fix =
+            reg.state === "unreadable"
+              ? `could not be read (${reg.error}). Fix or move the file, then rerun uninstall.`
+              : def.format === "toml"
+                ? `${reg.error} Uninstall only edits a [mcp_servers.${SERVER_NAME}] table. Take the [mcp_servers.${SERVER_NAME}] tables out by hand, or fix that part of the file, then rerun uninstall.`
+                : `${reg.error} Fix that part of the file, then rerun uninstall.`;
+          actions.push({
+            client: id,
+            kind: "remove-mcp",
+            method: def.format === "json" ? "edit-json" : "edit-toml",
+            path,
+            summary: `Remove the "${SERVER_NAME}" MCP server from ${def.label}`,
+            blocked: `${path} ${fix}`,
+          });
+        }
       } else {
         const leftover = leftoverRecord(path);
         if (leftover) {
@@ -2524,7 +2736,7 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[], opts: { ag
   const launcherActions = launcherRemoval(ctx, removingSkills, skill, changing);
   actions.push(...launcherActions);
   const launcherRemoved = launcherActions.some((a) => a.kind === "remove-launcher" && !a.blocked);
-  actions.push(...copyRemovals(ctx, changing, { launcherRemoved }), ...journalLeftover(ctx));
+  actions.push(...copyRemovals(ctx, changing, { launcherRemoved, updatingSkills: removingSkills }), ...journalLeftover(ctx));
   return actions;
 }
 
@@ -3062,7 +3274,7 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
     // S6: never read a newly selected config (e.g. Claude switching between ~/.claude.json and ~/.claude/.config.json)
     // and then write to the stale planned path.
     if (currentPath !== action.path) {
-      if (action.kind === "register-mcp" && action.refreshOnly) {
+      if (action.kind === "register-mcp" && (action.refreshOnly || action.recordOnly)) {
         return { stop: { ok: true, message: `skipped: ${def.label}'s active config moved from ${action.path} to ${currentPath} after the plan` } };
       }
       return {
@@ -3072,17 +3284,23 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
         },
       };
     }
-    if (action.kind === "register-mcp" && !action.refreshOnly) {
+    if (action.kind === "register-mcp" && !action.refreshOnly && !action.recordOnly) {
       const linkProblem = configLinkProblem(action.path);
       if (linkProblem) return { stop: { ok: false, message: linkProblem } };
     }
     const reg = readRegistration(def, ctx);
+    if (action.kind === "register-mcp" && action.recordOnly) {
+      if (reg.state === "ours" && !reg.disabled && sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), def.entry(ctx.launcher))) {
+        return { stop: { ok: true, message: "already up to date" } };
+      }
+      return { stop: { ok: true, message: `skipped: ${action.path} changed after the plan and was left untouched` } };
+    }
     if (action.kind === "register-mcp" && action.refreshOnly) {
       if ("error" in reg) return { stop: { ok: true, message: `skipped: ${action.path} changed after the plan and was left untouched` } };
       if (reg.state === "none") return { stop: { ok: true, message: "skipped: MCP entry was removed after the plan" } };
       if (reg.state === "foreign") return { stop: { ok: true, message: `skipped: "${SERVER_NAME}" in ${action.path} changed after the plan and setup did not create it` } };
       if (reg.disabled) return { stop: { ok: true, message: `skipped: "${SERVER_NAME}" in ${action.path} was turned off after the plan` } };
-      if (!isRecognizedRefreshEntry(def, reg.entry, ctx.launcher)) {
+      if (!isRecognizedRefreshEntry(def, reg.entry, ctx)) {
         return { stop: { ok: true, message: `skipped: "${SERVER_NAME}" in ${action.path} is not a standard setup launch command` } };
       }
       if (sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), def.entry(ctx.launcher))) {
@@ -3166,6 +3384,21 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
     if (leftoverRecord(config) !== action.path) return { stop: { ok: false, message: `${config} changed after the plan, so ${action.path} was left in place.` } };
     return {};
   }
+  if (action.kind === "install-skill" && action.markerOnly) {
+    const dir = dirname(action.path);
+    const st = skillState(dir);
+    if (st.state !== "ours" || holdsWork(st)) {
+      return { stop: { ok: true, message: `skipped: ${dir} changed after the plan and was left untouched` } };
+    }
+    try {
+      if (!lstatSync(action.path).isFile()) {
+        return { stop: { ok: true, message: `skipped: ${action.path} changed after the plan and was left untouched` } };
+      }
+    } catch {
+      return { stop: { ok: true, message: `skipped: ${action.path} changed after the plan and was left untouched` } };
+    }
+    return {};
+  }
   if (action.kind === "install-skill" && !action.force) {
     const st = skillState(action.path);
     if (st.state === "foreign") return { stop: { ok: false, message: `After the plan was shown, ${action.path} appeared and setup did not install it. Nothing was changed. Move it, or rerun with --force.` } };
@@ -3181,11 +3414,69 @@ export function applyActions(ctx: SetupContext, actions: SetupAction[]): ActionR
 }
 
 function copyIntact(ctx: SetupContext, dir: string): boolean {
+  const cliScript = join(dir, "dist", "cli.js");
+  if (othersCanChange(dir) || (existsSync(cliScript) && othersCanChange(cliScript))) return false;
   const c = ctx.launcher.copy;
   if (c && pathMatchesDir(c.dir, dir, true)) {
-    return copyState(planCopy(c.root, c.base)) === "current" && !othersCanChange(dir);
+    return copyState(planCopy(c.root, c.base)) === "current";
   }
-  return isCopy(dir) && copyHasValidHash(dir) && !copyChanged(dir) && !othersCanChange(dir);
+  return isCopy(dir) && copyHasValidHash(dir) && !copyChanged(dir);
+}
+
+/**
+ * Read-only check for managed skills whose `.verifyanything.json` marker points at a different launcher
+ * target than `(launcherPath, target)` and are not covered by a planned `install-skill` update in this run:
+ * - `edited`: edited or blocked skills (left untouched and reported on the launcher result).
+ * - `unplanned`: unmodified skills installed after the plan was made (S39: block launcher replacement so a
+ *   fresh plan includes their marker update before any old copy is pruned).
+ */
+function inspectUnplannedSkillMarkers(
+  ctx: SetupContext,
+  skillDirs: readonly string[],
+  launcherPath: string,
+  target: { node: string; script: string },
+  blockedDirs: ReadonlySet<string>,
+  plannedSkillUpdates: ReadonlySet<string>,
+): { edited: string[]; unplanned: string[] } {
+  const edited: string[] = [];
+  const unplanned: string[] = [];
+  for (const dir of skillDirs) {
+    if (standInEscape(ctx, dir, { followLeaf: false })) continue;
+    const markerFile = join(dir, MARKER);
+    if (standInEscape(ctx, markerFile, { followLeaf: false })) continue;
+    try {
+      if (!lstatSync(markerFile).isFile()) continue;
+      const parsed: unknown = JSON.parse(readFileSync(markerFile, "utf8"));
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) continue;
+      const obj = parsed as Record<string, unknown>;
+      if (obj.package !== "verifyanything") continue;
+      if (obj.launcher === launcherPath && obj.node === target.node && obj.script === target.script) continue;
+      const isPlannedUpdate = plannedSkillUpdates.has(resolve(dir)) || plannedSkillUpdates.has(realpathAncestors(dir));
+      if (isPlannedUpdate) continue;
+      const st = skillState(dir);
+      const isBlocked = blockedDirs.has(resolve(dir)) || blockedDirs.has(realpathAncestors(dir));
+      if (isBlocked || holdsWork(st)) edited.push(dir);
+      else if (st.state === "ours") unplanned.push(dir);
+    } catch {
+      // Leave unreadable or unexpected markers untouched.
+    }
+  }
+  return { edited, unplanned };
+}
+
+/** Records `configPath` in the copy marker if `ctx` uses a managed copy, returning whether it was newly added and any warning note. */
+function recordCurrentCopyConfig(ctx: SetupContext, configPath: string): { recorded: boolean; note: string } {
+  if (ctx.launcher.kind !== "copy" || !ctx.launcher.copy) return { recorded: false, note: "" };
+  const already = copyConfigs(ctx.launcher.copy.dir).some((r) => r === configPath || realpathAncestors(r) === realpathAncestors(configPath));
+  try {
+    recordConfig(ctx.launcher.copy.dir, configPath);
+    return { recorded: !already, note: "" };
+  } catch (e) {
+    return {
+      recorded: false,
+      note: `could not record ${configPath} in the copy's marker (${(e as Error).message}), so a run with other agent variables set may not see that it starts the copy`,
+    };
+  }
 }
 
 function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionResult[] {
@@ -3201,6 +3492,20 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
   // Whether this run's copy / managed launcher are ready: installed by this run, or found current.
   let copyReady: boolean | undefined;
   let launcherReady: boolean | undefined;
+  const blockedSkillDirs = new Set<string>();
+  const plannedSkillUpdates = new Set<string>();
+  for (const a of actions) {
+    if (a.kind === "install-skill") {
+      const skillDir = a.markerOnly ? dirname(a.path) : a.path;
+      if (a.blocked) {
+        blockedSkillDirs.add(resolve(skillDir));
+        blockedSkillDirs.add(realpathAncestors(skillDir));
+      } else if (!a.upToDate) {
+        plannedSkillUpdates.add(resolve(skillDir));
+        plannedSkillUpdates.add(realpathAncestors(skillDir));
+      }
+    }
+  }
   for (const action of actions) {
     if (action.kind === "install-copy" && action.blocked) copyReady = false;
     if (action.kind === "install-launcher" && action.blocked) launcherReady = false;
@@ -3230,9 +3535,15 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
           continue;
         }
         const live = managedLauncherLive(ctx);
+        const plannedTarget = launcherTarget(ctx.launcher);
         if (!live.ok) {
           launcherReady = false;
           results.push({ action, ok: false, message: `After the plan was shown, ${live.reason}. Rerun setup.` });
+          continue;
+        }
+        if (plannedTarget && (live.node !== plannedTarget.node || live.script !== plannedTarget.script)) {
+          launcherReady = false;
+          results.push({ action, ok: false, message: `After the plan was shown, ${action.path} changed to start a different Verify Anything target. Rerun setup.` });
           continue;
         }
         launcherReady = true;
@@ -3243,6 +3554,12 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
         }
         const now = recheck(ctx, action);
         if ("stop" in now) {
+          if (now.stop.ok && now.stop.message === "already up to date") {
+            const { recorded, note } = recordCurrentCopyConfig(ctx, action.path);
+            const baseMsg = recorded ? "recorded config in copy marker" : "already up to date";
+            results.push({ action, ok: true, message: note ? `${baseMsg} (${note})` : baseMsg });
+            continue;
+          }
           results.push({ action, ...now.stop });
           continue;
         }
@@ -3274,7 +3591,21 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
         }
         const st = skillState(action.path);
         const lp = managedLauncherPath(ctx.home, ctx.realHome);
-        if (st.state !== "ours" || !st.current || readMarker(action.path).launcher !== lp) {
+        const target = launcherTarget(ctx.launcher);
+        if (target && (live.node !== target.node || live.script !== target.script)) {
+          results.push({
+            action,
+            ok: false,
+            message: `After the plan was shown, ${lp} changed to start a different Verify Anything target. Rerun setup.`,
+          });
+          continue;
+        }
+        const markerNow = readMarker(action.path);
+        const markerMatches =
+          markerNow.launcher === lp &&
+          markerNow.node === live.node &&
+          markerNow.script === live.script;
+        if (st.state !== "ours" || !st.current || !markerMatches) {
           results.push({ action, ok: false, message: `After the plan was shown, ${action.path} disappeared or changed. Rerun setup.` });
           continue;
         }
@@ -3306,6 +3637,11 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
     const now = recheck(ctx, action);
     if ("stop" in now) {
       if (action.kind === "install-launcher" && !now.stop.ok) launcherReady = false;
+      if (action.kind === "register-mcp" && now.stop.ok && now.stop.message === "already up to date") {
+        const { recorded, note } = recordCurrentCopyConfig(ctx, action.path);
+        const baseMsg = recorded ? "recorded config in copy marker" : "already up to date";
+        now.stop.message = note ? `${baseMsg} (${note})` : baseMsg;
+      }
       // The entry went after the plan. A record the file now matches is a leftover; delete it as the plan would have.
       const leftover = action.kind === "remove-mcp" && now.stop.ok ? leftoverRecord(action.path) : undefined;
       if (leftover) {
@@ -3459,6 +3795,14 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
               if (backup && present(backup)) throw new Error(`${backup} holds a copy from an earlier run, so setup cannot keep one there. Nothing was changed. Move it, then rerun.`);
               const folders = [...new Set([...copyAncestors, ...launcherMetaFolders(dir, ctx.home), ...newFolders])];
               const skills = installedSkillPaths(ctx);
+              // S39: if another managed skill appeared after planning and needs an unplanned marker update,
+              // refuse to switch the launcher so a fresh plan can include it before any old copy is pruned.
+              const markerCheck = inspectUnplannedSkillMarkers(ctx, skills, action.path, target, blockedSkillDirs, plannedSkillUpdates);
+              if (markerCheck.unplanned.length) {
+                throw new Error(
+                  `After the plan was shown, another skill appeared at ${markerCheck.unplanned.join(", ")} whose launcher marker was not in the plan. Nothing was changed. Rerun setup.`,
+                );
+              }
               if (backup) renameSync(action.path, backup);
               try {
                 installManagedLauncher(action.path, target.node, target.script, folders, skills);
@@ -3469,7 +3813,10 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
               if (inspectManagedLauncher(action.path).state !== "ours") {
                 throw new Error(`after writing, ${action.path} did not read back as setup's launcher. Check the file, then rerun setup.`);
               }
-              return backup ? `installed; your file is at ${backup}` : st.state === "ours" ? "updated" : "installed";
+              const base = backup ? `installed; your file is at ${backup}` : st.state === "ours" ? "updated" : "installed";
+              return markerCheck.edited.length
+                ? `${base} (left edited skill marker unchanged at ${markerCheck.edited.join(", ")}; rerun with --force to update it)`
+                : base;
             });
           } catch (e) {
             removeEmptyDirs(newFolders);
@@ -3517,6 +3864,40 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
           break;
         }
         case "install-skill": {
+          if (action.markerOnly) {
+            const dir = dirname(action.path);
+            const lp = managedLauncherPath(ctx.home, ctx.realHome);
+            const lpDir = dirname(lp);
+            const target = launcherTarget(ctx.launcher);
+            if (!target) throw new Error("Setup could not determine the Node and CLI script paths for the va launcher.");
+            if (!existsSync(lpDir)) throw new Error(`the va CLI launcher is not ready (${lp} does not exist), so setup did not update ${action.path}.`);
+            const msg = withLauncherLock(lpDir, () => {
+              const live = managedLauncherLive(ctx);
+              if (!live.ok) throw new Error(`the va CLI launcher is not ready (${live.reason}), so setup did not update ${action.path}.`);
+              if (live.node !== target.node || live.script !== target.script) {
+                throw new Error(`After the plan was shown, ${lp} changed to start a different Verify Anything target. Nothing was changed. Rerun setup.`);
+              }
+              if (standInEscape(ctx, dir, { followLeaf: false }) || standInEscape(ctx, action.path, { followLeaf: false })) {
+                throw new Error(`After the plan was shown, ${action.path} resolved outside the stand-in home. Nothing was changed.`);
+              }
+              const st = skillState(dir);
+              if (st.state !== "ours" || holdsWork(st) || !lstatSync(action.path).isFile()) {
+                return `skipped: ${dir} changed after the plan and was left untouched`;
+              }
+              const parsed: unknown = JSON.parse(readFileSync(action.path, "utf8"));
+              if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || (parsed as Record<string, unknown>).package !== "verifyanything") {
+                return `skipped: ${action.path} changed after the plan and was left untouched`;
+              }
+              const obj = parsed as Record<string, unknown>;
+              if (obj.launcher === lp && obj.node === target.node && obj.script === target.script) {
+                return "already up to date";
+              }
+              atomicWrite(action.path, JSON.stringify({ ...obj, launcher: lp, node: target.node, script: target.script }, null, 2) + "\n");
+              return "updated";
+            });
+            results.push({ action, ok: true, message: msg });
+            break;
+          }
           const src = bundledSkillDir();
           if (!existsSync(src)) throw new Error(`bundled skill missing at ${src}`);
           // The folders setup makes for the skill go in its marker, so uninstall can remove them. An
@@ -3543,9 +3924,14 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
           const lp = managedLauncherPath(ctx.home, ctx.realHome);
           const lpDir = dirname(lp);
           const preLive = managedLauncherLive(ctx);
+          const target = launcherTarget(ctx.launcher);
           if (!preLive.ok) {
             rmSync(tmp, { recursive: true, force: true });
             throw new Error(`the va CLI launcher is not ready (${preLive.reason}), so setup did not install the skill.`);
+          }
+          if (target && (preLive.node !== target.node || preLive.script !== target.script)) {
+            rmSync(tmp, { recursive: true, force: true });
+            throw new Error(`After the plan was shown, ${lp} changed to start a different Verify Anything target. Nothing was changed. Rerun setup.`);
           }
           const marker = {
             package: "verifyanything",
@@ -3554,6 +3940,7 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
             hash: hashDir(src),
             folders,
             launcher: lp,
+            ...(target ? { node: target.node, script: target.script } : {}),
           };
           writeFileSync(join(tmp, MARKER), JSON.stringify(marker, null, 2) + "\n");
           cpSync(src, tmp, { recursive: true });
@@ -3570,6 +3957,9 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
             withLauncherLock(lpDir, () => {
               const live = managedLauncherLive(ctx);
               if (!live.ok) throw new Error(`the va CLI launcher is not ready (${live.reason}), so setup did not install the skill.`);
+              if (target && (live.node !== target.node || live.script !== target.script)) {
+                throw new Error(`After the plan was shown, ${lp} changed to start a different Verify Anything target. Nothing was changed. Rerun setup.`);
+              }
               const st = skillState(action.path);
               if (!action.force && (st.state === "foreign" || holdsWork(st))) {
                 throw new Error(`After the plan was shown, ${action.path} changed. Nothing was changed. Move what you want to keep, or rerun with --force.`);

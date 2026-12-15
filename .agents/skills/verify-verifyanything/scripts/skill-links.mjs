@@ -98,12 +98,17 @@ if (existsSync(skill) && existsSync(server)) {
   if (mcpCol === -1) {
     problems.push("skill/verify-anything/SKILL.md: Tools table has no MCP column");
   } else {
+    const listed = new Set();
     for (const row of rows.slice(2)) {
       const cell = tableCells(row)[mcpCol] ?? "";
       for (const m of cell.matchAll(/`([a-z][a-z0-9_]*)`/g)) {
         tools++;
+        listed.add(m[1]);
         if (!registered.has(m[1])) problems.push(`skill/verify-anything/SKILL.md: the Tools table names the MCP tool ${m[1]}, which src/mcp/server.ts does not register`);
       }
+    }
+    for (const name of registered) {
+      if (!listed.has(name)) problems.push(`skill/verify-anything/SKILL.md: the Tools table omits registered MCP tool ${name}`);
     }
     if (!tools) problems.push("skill/verify-anything/SKILL.md: found no MCP tools in the Tools table");
   }

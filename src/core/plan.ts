@@ -248,11 +248,12 @@ export function planVerification(survey: Survey): VerificationPlan {
         : "There is no AGENTS.md. A fresh agent has no way to learn how this repo is verified, so it will not bring back proof.",
     evidence: survey.agentRules.map((r) => ({ path: r.path })),
     targets: ["AGENTS.md"],
-    tools: [{ name: "AGENTS.md", why: "Codex, Cursor, and most agents read it first; Claude Code reads CLAUDE.md, which can import it with a line containing @AGENTS.md" }],
+    tools: [{ name: "AGENTS.md", why: "Codex, Cursor, and most agents read it first; Claude Code reads CLAUDE.md and Gemini CLI reads GEMINI.md, both of which can import it with @AGENTS.md" }],
     steps: [
       "Add a Verification section to AGENTS.md. Start from the draft in rulesSection and keep only commands that exist. Put ./verify.sh first once the repo has it, and keep the line that says how to install va.",
       "Name the hard rules: every PR carries proof (screenshots, video, or transcripts), new checks must be seen failing first, and the PR body says what was not verified.",
       survey.agentRules.some((r) => r.path === "CLAUDE.md") ? "Make sure CLAUDE.md points at AGENTS.md so both agents follow the same rules." : "If the team uses Claude Code, add a CLAUDE.md containing @AGENTS.md.",
+      survey.agentRules.some((r) => r.path === "GEMINI.md") ? "Make sure GEMINI.md points at AGENTS.md so Gemini CLI follows the same rules." : "If the team uses Gemini CLI, add a GEMINI.md containing @AGENTS.md.",
     ],
     doneWhen: ["A fresh agent with no context can read AGENTS.md and know which commands prove a change and what evidence the PR needs."],
   });

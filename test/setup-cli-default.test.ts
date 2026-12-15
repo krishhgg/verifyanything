@@ -1121,13 +1121,13 @@ describe("va doctor in CLI + skill mode", () => {
     expect(text).toContain("MCP optional, skill current");
     expect(text).not.toContain("Connect your agents");
 
-    // Corrupting the copy makes the va CLI probe fail with a non-npx remedy.
+    // Corrupting the copy makes the va CLI probe fail with a home-folder reinstall remedy.
     const copyDir = join(copyBase(home, false), packageVersion());
     rmSync(join(copyDir, "node_modules"), { recursive: true, force: true });
     const broken = runDoctor(undefined, { home }).probes.find((p) => p.id === "cli")!;
     expect(broken.ok).toBe(false);
     expect(broken.detail).toContain("has changed");
-    expect(broken.remedy).not.toMatch(/\bnpx\b/);
+    expect(broken.remedy).toContain("From your home folder, run npx verifyanything@latest setup");
   }, 120_000);
 
   it.skipIf(process.platform === "win32")("flags a repo-local va on PATH when running doctor on a real home", () => {

@@ -6,7 +6,7 @@ import { readFileText } from "./files.js";
 import { findTlaJar, inspectTlaJar, probeDocker, probeJava, TLC_JAR_VERSION } from "./formal.js";
 import { KANI_INSTALL, ownFolderInstall, pipInstall, QUINT_INSTALL } from "./installs.js";
 import { clientStatus, makeContext, resolveHome, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
-import { copyChanged, copyHasValidHash, inspectManagedLauncher, isCopy, isExecutableFile, isReadableFile, launcherBinPathIssue, managedLauncherPath, othersCanChange, othersMessage } from "../setup/copy.js";
+import { copyBase, inspectManagedCopy, inspectManagedLauncher, isExecutableFile, isReadableFile, launcherBinPathIssue, managedLauncherPath, othersCanChange, othersMessage } from "../setup/copy.js";
 
 export { findTlaJar };
 
@@ -365,7 +365,15 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
     const missingScript = !existsSync(managed.script);
     const badScript = !missingScript && !isReadableFile(managed.script);
     const copyDir = dirname(dirname(managed.script));
-    const changed = !missingScript && isCopy(copyDir) && (!copyHasValidHash(copyDir) || copyChanged(copyDir));
+    let copyDirPresent = false;
+    try {
+      lstatSync(copyDir);
+      copyDirPresent = true;
+    } catch {
+      copyDirPresent = false;
+    }
+    const copyCheck = copyDirPresent ? inspectManagedCopy(copyDir, copyBase(home, ctx.realHome)) : { managed: false as const };
+    const copyStructuralIssue = copyCheck.managed && !copyCheck.ok && (copyCheck.kind === "symlink" || copyCheck.kind === "open" || copyCheck.kind === "missing-marker");
     const open = othersCanChange(launcherPath);
     const pathIssue = launcherBinPathIssue(dirname(launcherPath));
     if (missingNode) {
@@ -375,7 +383,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
         label: "va CLI",
         ok: false,
         detail: `${launcherPath}, but ${managed.node} no longer exists`,
-        remedy: "From your home folder, rerun va setup to repair the va launcher.",
+        remedy: "From your home folder, run npx verifyanything@latest setup to repair the va launcher.",
       });
     } else if (badNode) {
       add({
@@ -384,7 +392,24 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
         label: "va CLI",
         ok: false,
         detail: `${launcherPath}, but ${managed.node} is not executable`,
-        remedy: "From your home folder, rerun va setup to repair the va launcher.",
+        remedy: "From your home folder, run npx verifyanything@latest setup to repair the va launcher.",
+      });
+    } else if (copyStructuralIssue) {
+      add({
+        id: "cli",
+        area: "core",
+        label: "va CLI",
+        ok: false,
+        detail:
+          copyCheck.kind === "open"
+            ? `${launcherPath} (${copyCheck.openPath} can be changed by other users)`
+            : copyCheck.kind === "symlink"
+              ? `${launcherPath}, but ${copyDir} is a symbolic link`
+              : `${launcherPath}, but ${copyDir} is missing its setup marker`,
+        remedy:
+          copyCheck.kind === "open"
+            ? copyCheck.reason
+            : `Move ${copyDir} aside, then from your home folder run npx verifyanything@latest setup to reinstall.`,
       });
     } else if (missingScript) {
       add({
@@ -393,7 +418,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
         label: "va CLI",
         ok: false,
         detail: `${launcherPath}, but ${managed.script} no longer exists`,
-        remedy: "From your home folder, rerun va setup to repair the va launcher.",
+        remedy: "From your home folder, run npx verifyanything@latest setup to repair the va launcher.",
       });
     } else if (badScript) {
       add({
@@ -402,16 +427,16 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
         label: "va CLI",
         ok: false,
         detail: `${launcherPath}, but ${managed.script} is not readable`,
-        remedy: "From your home folder, rerun va setup to repair the va launcher.",
+        remedy: "From your home folder, run npx verifyanything@latest setup to repair the va launcher.",
       });
-    } else if (changed) {
+    } else if (copyCheck.managed && !copyCheck.ok) {
       add({
         id: "cli",
         area: "core",
         label: "va CLI",
         ok: false,
         detail: `${launcherPath}, but the copy it starts at ${copyDir} has changed`,
-        remedy: "Files in the copy were deleted or changed after setup made it. From your home folder, rerun va setup so setup replaces the copy.",
+        remedy: "Files in the copy were deleted or changed after setup made it. From your home folder, run npx verifyanything@latest setup so setup replaces the copy.",
       });
     } else if (open) {
       add({
@@ -429,7 +454,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
         label: "va CLI",
         ok: false,
         detail: `${launcherPath} is not executable`,
-        remedy: "From your home folder, rerun va setup to repair the va launcher.",
+        remedy: "From your home folder, run npx verifyanything@latest setup to repair the va launcher.",
       });
     } else if (pathIssue) {
       add({
@@ -438,7 +463,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
         label: "va CLI",
         ok: false,
         detail: `${launcherPath} (${pathIssue})`,
-        remedy: "Invoke the launcher by full path, or set XDG_DATA_HOME / LOCALAPPDATA to a folder without the PATH delimiter and rerun va setup.",
+        remedy: "Invoke the launcher by full path, or set XDG_DATA_HOME / LOCALAPPDATA to a folder without the PATH delimiter and run npx verifyanything@latest setup from your home folder.",
       });
     } else if (repoVa) {
       add({
@@ -465,7 +490,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
       label: "va CLI",
       ok: false,
       detail: `${launcherPath} (not created by setup)`,
-      remedy: `Move ${launcherPath}, or from your home folder run va setup --force to replace it.`,
+      remedy: `Move ${launcherPath}, or from your home folder run npx verifyanything@latest setup --force to replace it.`,
     });
   } else if (managed.state === "unreadable") {
     add({
@@ -474,7 +499,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
       label: "va CLI",
       ok: false,
       detail: `${launcherPath} could not be read (${managed.error})`,
-      remedy: `Fix or move ${launcherPath}, then from your home folder rerun va setup.`,
+      remedy: `Fix or move ${launcherPath}, then from your home folder run npx verifyanything@latest setup.`,
     });
   } else if (repoVa) {
     add({
@@ -483,7 +508,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
       label: "va CLI",
       ok: false,
       detail: `PATH resolves va inside this repo (${repoVa})`,
-      remedy: "Do not run va from inside an untrusted repo. From your home folder, run va setup to install the managed launcher.",
+      remedy: "Do not run va from inside an untrusted repo. From your home folder, run npx verifyanything@latest setup to install the managed launcher.",
     });
   } else if (pathVa) {
     add({ id: "cli", area: "core", label: "va CLI", ok: true, detail: pathVa });
@@ -494,7 +519,7 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
       label: "va CLI",
       ok: false,
       detail: "not installed",
-      remedy: "From your home folder, run va setup to install the skill and va launcher.",
+      remedy: "From your home folder, run npx verifyanything@latest setup to install the skill and va launcher.",
     });
   }
 

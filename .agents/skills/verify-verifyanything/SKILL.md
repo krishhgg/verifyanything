@@ -80,7 +80,7 @@ node .agents/skills/verify-verifyanything/scripts/mcp-call.mjs call survey_repo 
 
 Stable handles:
 
-- Prompt strings: `Which agents should get Verify Anything?`, `Also install the verify-anything skill`, `Apply these changes?`, `Remove Verify Anything from which agents?`.
+- Prompt strings: `Which agents should get Verify Anything?`, `Also register the optional MCP server (not needed — agents use the va CLI and skill directly)?`, `Apply these changes?`, `Remove Verify Anything from which agents?`.
 - Verdict words in CLI output: `can fail`, `never-fails`, `deterministic`, `not deterministic`, `in sync`, `needs review`, `uncommitted`.
 - JSON fields: `verdict`, `restored`, `status`, `checks[].failFirst`, `checks[].syncCommit`.
 - The 18 MCP tool names and 3 prompt names listed in [features/mcp-server.md](features/mcp-server.md).

@@ -85,7 +85,7 @@ export function formatSurvey(survey: Survey): string {
   if (!s.verification.length) out.push("  none found");
   for (const v of s.verification) out.push(`  ${v.claim} ${dim(v.evidence.map((e) => e.path).slice(0, 2).join(", "))}`);
   out.push("", bold("Agent rules"));
-  if (!s.agentRules.length) out.push("  no AGENTS.md or CLAUDE.md");
+  if (!s.agentRules.length) out.push("  no AGENTS.md, CLAUDE.md, or GEMINI.md");
   for (const r of s.agentRules) out.push(`  ${r.path}${r.mentionsVerification ? "" : dim("  (says nothing about verification)")}`);
   if (s.ci.length) {
     out.push("", bold("CI"));
@@ -286,17 +286,33 @@ export function formatDoctor(report: DoctorReport): string {
   }
   out.push(bold("agents"));
   for (const c of r.clients) {
-    const launcherIssue = c.commandMissing
-      ? `${c.commandMissing} no longer exists`
-      : c.copyChanged
-        ? `the copy it starts at ${c.copyChanged} has changed`
-        : undefined;
+    const copyIssueText = c.copyChanged
+      ? c.copyProblem === "open"
+        ? `the copy it starts at ${c.copyChanged} can be changed by other users`
+        : c.copyProblem === "symlink"
+          ? `the copy it starts at ${c.copyChanged} is a symbolic link`
+          : c.copyProblem === "missing-marker"
+            ? `the copy it starts at ${c.copyChanged} is missing its setup marker`
+            : `the copy it starts at ${c.copyChanged} has changed`
+      : undefined;
+    const copyBlocksScript = Boolean(
+      c.copyChanged &&
+        (c.copyProblem === "symlink" || c.copyProblem === "open" || c.copyProblem === "missing-marker") &&
+        (!c.commandMissing || c.commandMissing.startsWith(`${c.copyChanged}/`) || c.commandMissing.startsWith(`${c.copyChanged}\\`)),
+    );
+    const launcherIssue = copyBlocksScript
+      ? copyIssueText
+      : c.commandMissing
+        ? `${c.commandMissing} no longer exists`
+        : copyIssueText;
     const reg = c.disabled
       ? yellow(`registered, but turned off (${c.disabledReason ?? "enabled = false"})${launcherIssue ? `; ${launcherIssue}` : ""}`)
-      : c.commandMissing
-        ? yellow(`registered, but ${c.commandMissing} no longer exists`)
-        : c.copyChanged
-          ? yellow(`registered, but the copy it starts at ${c.copyChanged} has changed`)
+      : copyBlocksScript
+        ? yellow(`registered, but ${copyIssueText}`)
+        : c.commandMissing
+          ? yellow(`registered, but ${c.commandMissing} no longer exists`)
+          : copyIssueText
+            ? yellow(`registered, but ${copyIssueText}`)
           : c.registration === "ours"
             ? green("registered")
             : c.registration === "none"
@@ -324,28 +340,52 @@ export function formatDoctor(report: DoctorReport): string {
         ),
       );
       if (c.commandMissing || c.copyChanged || c.throughNpx || c.commandOffSystemPath) {
-        const extra = c.commandMissing
-          ? `${c.commandMissing} also no longer exists`
-          : c.copyChanged
-            ? `The copy at ${c.copyChanged} also changed`
-            : c.throughNpx
-              ? "It also starts through npx"
-              : `${c.commandOffSystemPath} is also not in /usr/bin or /bin`;
+        const extra =
+          copyBlocksScript || (!c.commandMissing && c.copyChanged)
+            ? c.copyProblem === "open"
+              ? (c.copyProblemReason ?? `The copy at ${c.copyChanged} can be changed by other users`)
+              : c.copyProblem === "symlink"
+                ? `The copy at ${c.copyChanged} is a symbolic link (move it aside first)`
+                : c.copyProblem === "missing-marker"
+                  ? `The copy at ${c.copyChanged} is missing its setup marker (move it aside first)`
+                  : `The copy at ${c.copyChanged} also changed`
+            : c.commandMissing
+              ? `${c.commandMissing} also no longer exists`
+              : c.throughNpx
+                ? "It also starts through npx"
+                : `${c.commandOffSystemPath} is also not in /usr/bin or /bin`;
         out.push(dim(`        ${extra}. After re-enabling, run npx verifyanything@latest setup --mcp from your home folder to update the MCP entry.`));
       }
+    } else if (copyBlocksScript) {
+      const remedy =
+        c.copyProblem === "open"
+          ? (c.copyProblemReason ?? `${c.copyChanged} can be changed by other users. Tighten permissions on that path, then rerun doctor.`)
+          : c.copyProblem === "symlink"
+            ? `${c.copyChanged} is a symbolic link rather than a copy setup made. Move ${c.copyChanged} aside, then run npx verifyanything@latest setup --mcp from your home folder.`
+            : `${c.copyChanged} is missing its setup marker, so setup will not replace it automatically. Move ${c.copyChanged} aside, then run npx verifyanything@latest setup --mcp from your home folder.`;
+      out.push(dim(`        ${remedy}`));
     } else if (c.commandMissing && /^npx(\.cmd|\.exe)?$/i.test(c.commandMissing))
       out.push(dim(`        npx is not installed. Install Node.js from nodejs.org, which includes npx, then run npx verifyanything@latest setup from your home folder.`));
     else if (c.commandMissing) out.push(dim(`        Run npx verifyanything@latest setup from your home folder to register a command that works.`));
-    else if (c.copyChanged)
-      out.push(dim(`        Files in it were deleted or changed after setup made it, so the server may not start. Run npx verifyanything@latest setup from your home folder. Setup replaces the copy.`));
+    else if (c.copyChanged) {
+      const remedy =
+        c.copyProblem === "open"
+          ? (c.copyProblemReason ?? `${c.copyChanged} can be changed by other users. Tighten permissions on that path, then rerun doctor.`)
+          : c.copyProblem === "symlink"
+            ? `${c.copyChanged} is a symbolic link rather than a copy setup made. Move ${c.copyChanged} aside, then run npx verifyanything@latest setup --mcp from your home folder.`
+            : c.copyProblem === "missing-marker"
+              ? `${c.copyChanged} is missing its setup marker, so setup will not replace it automatically. Move ${c.copyChanged} aside, then run npx verifyanything@latest setup --mcp from your home folder.`
+              : `Files in it were deleted or changed after setup made it, so the server may not start. Run npx verifyanything@latest setup from your home folder. Setup replaces the copy.`;
+      out.push(dim(`        ${remedy}`));
+    }
     else if (c.registration === "unreadable")
-      out.push(dim(`        Setup cannot read ${c.configPath}: ${c.registrationError ?? "unknown error"}. Fix that file by hand, then run npx verifyanything@latest setup from your home folder.`));
+      out.push(dim(`        Setup cannot read ${c.configPath}: ${c.registrationError ?? "unknown error"}. Fix that file by hand, then run npx verifyanything@latest setup --mcp from your home folder if you want the MCP server registered.`));
     else if (c.registration === "uneditable")
-      out.push(dim(`        Setup cannot edit ${c.configPath}: ${c.registrationError ?? "unknown error"}. Fix that file by hand, then run npx verifyanything@latest setup from your home folder.`));
+      out.push(dim(`        Setup cannot edit ${c.configPath}: ${c.registrationError ?? "unknown error"}. Fix that file by hand, then run npx verifyanything@latest setup --mcp from your home folder if you want the MCP server registered.`));
     else if (c.registration === "foreign")
       out.push(
         dim(`        ${c.configPath} has a verifyanything entry that setup did not write, so setup leaves it alone.`),
-        dim(`        To replace it with setup's entry, run npx verifyanything@latest setup --force from your home folder.`),
+        dim(`        To replace it with setup's entry, run npx verifyanything@latest setup --mcp --force from your home folder.`),
       );
     else if (c.throughNpx)
       out.push(
@@ -358,8 +398,16 @@ export function formatDoctor(report: DoctorReport): string {
         dim(`        To register full paths instead, run npx verifyanything@latest setup from your home folder.`),
       );
     if (c.skillShadowedBy) {
+      const shadowNote =
+        c.skillShadowState === "ours-outdated"
+          ? "outdated setup copy — rerun npx verifyanything@latest setup from your home folder to update it"
+          : c.skillShadowState === "ours-edited"
+            ? "edited setup copy — move it or rerun npx verifyanything@latest setup --force from your home folder"
+            : c.skillShadowState === "ours-current"
+              ? "current setup copy"
+              : "not installed by setup";
       out.push(
-        yellow(`        ${c.label} loads ${c.skillShadowedBy} ahead of ${c.skillPath}. Remove ${c.skillShadowedBy} if you want ${c.label} to use ${c.skillPath}.`),
+        yellow(`        ${c.label} loads ${c.skillShadowedBy} ahead of ${c.skillPath} (${shadowNote}). Remove ${c.skillShadowedBy} if you want ${c.label} to use ${c.skillPath}.`),
       );
     }
   }
@@ -370,6 +418,7 @@ export function formatDoctor(report: DoctorReport): string {
       c.detected &&
       ((c.registration === "none" && c.skill === "none") ||
         (c.skill === "ours" && !c.skillCurrent && !c.skillEdited) ||
+        c.skillShadowState === "ours-outdated" ||
         (c.registration === "ours" && !c.disabled && (c.commandMissing || c.copyChanged || c.throughNpx))),
   );
   // Doctor runs in a repo, where npx reads the repo's .npmrc, so the line names the home folder.

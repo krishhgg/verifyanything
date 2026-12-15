@@ -53,12 +53,13 @@ describe("set_up_verification prompt", () => {
     expect(text).toMatch(/id is new/);
   });
 
-  it("scopes the first promise pass to top 3 to 5 promises and wires repeat, againstRef, va formal, and bounds", async () => {
+  it("scopes the first promise pass to top 3 to 5 promises and wires repeat, againstRef, va formal, bounds, and fresh evidence reruns", async () => {
     const text = await prompt("set_up_verification");
     expect(text).toMatch(/top 3 to 5 user-facing promises/);
     expect(text).toMatch(/run_check using repeat \(va run --check <id> --repeat 5\)/);
     expect(text).toMatch(/check_determinism[^\n]*againstRef/);
     expect(text).toMatch(/va formal[^\n]*repo-owned TLC command[^\n]*bounds/);
+    expect(text).toMatch(/after the last edit to tests or verify\.sh rerun affected checks[^\n]*run_affected_checks and check_can_fail/);
   });
 });
 

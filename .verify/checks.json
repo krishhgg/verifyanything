@@ -1323,14 +1323,17 @@
         "src/core/doctor.ts",
         "test/doctor-playwright.test.ts"
       ],
-      "proves": "no doctor remedy tells anyone to run npx or npm init, which read the repo's .npmrc; Playwright and e2e install through a new temp folder with scripts off, then into tests/e2e",
+      "proves": "no repo tool probe in doctor tells anyone to run npx or npm init (which read the repo's .npmrc), and any va CLI reinstall remedy naming npx explicitly directs the user to run it from their home folder; Playwright and e2e install through a new temp folder with scripts off, then into tests/e2e",
       "expect": "to deeply equal \\[\\]",
       "failFirst": {
-        "commit": "90b84ca327374ac452433c1e8e481c26c0949905",
-        "at": "2026-12-09T03:36:52.630Z",
-        "break": "the browsers remedy is npx playwright install, as main had it",
+        "commit": "51c70643994d77222fbdcdb4086c1916675dcb9d",
+        "at": "2026-12-15T14:27:22.410Z",
+        "break": "browsers remedy suggests npx playwright install inside the repo",
         "expect": "to deeply equal \\[\\]",
-        "content": "sha256:9276ae35a9f7d17e3d41c8f2880b48b10c6e84fe8f50c4918da4b498e717fa01"
+        "content": "sha256:d55ea8e0583fb0180f289d5925f01b0588039a72c6a22a8551f915938188157e",
+        "command": "npx vitest run test/doctor-playwright.test.ts -t 'names no npx or npm init'",
+        "lane": "unit",
+        "timeoutSeconds": 600
       }
     },
     {
@@ -1995,21 +1998,26 @@
     {
       "id": "formal-server-copy",
       "lane": "formal",
-      "command": "node scripts/tlc.mjs specs/setup/ServerCopy.cfg specs/setup/ServerCopy.register-first.cfg specs/setup/ServerCopy.no-gate.cfg specs/setup/ServerCopy.prune-by-plan.cfg specs/setup/ServerCopy.ignore-hand.cfg specs/setup/ServerCopy.no-prune.cfg",
+      "command": "node scripts/tlc.mjs specs/setup/ServerCopy.cfg specs/setup/ServerCopy.register-first.cfg specs/setup/ServerCopy.no-gate.cfg specs/setup/ServerCopy.prune-by-plan.cfg specs/setup/ServerCopy.ignore-hand.cfg specs/setup/ServerCopy.no-prune.cfg specs/setup/ServerCopy.ignore-launcher.cfg specs/setup/ServerCopy.remove-launcher-early.cfg specs/setup/ServerCopy.unrecorded-skill.cfg specs/setup/ServerCopy.no-skill-recheck.cfg",
       "covers": [
         "specs/setup/ServerCopy*",
         "src/setup/copy.ts",
         "src/setup/clients.ts",
         "scripts/tlc.mjs"
       ],
-      "proves": "TLC finds no way for an agent's entry, or a server the person added by hand, to start a copy that is not in place, and an uninstall of every agent leaves no copy; each seeded bug config still fails",
-      "expect": "NoDanglingEntry|UninstallLeavesNothing",
+      "proves": "TLC finds no way for an agent's entry, hand-edited server, or skill/launcher to start a copy that is not in place, and uninstall leaves no copy or orphaned launcher; all 9 seeded-bug configs still fail",
+      "bounds": "2 versions, 2 agents, 1 launcher, 1 skill",
+      "expect": "NoDanglingEntry|UninstallLeavesNothing|NoSkillWithoutLauncher",
       "failFirst": {
-        "commit": "8a588538c433611a18cec82ab1f098c4a5e6dc50",
-        "at": "2026-12-02T10:31:36.114Z",
-        "break": "setup writes an entry even when the copy failed to install",
-        "expect": "NoDanglingEntry|UninstallLeavesNothing",
-        "content": "sha256:fc23b315aee3de22b01b1f8e308200b64269b12aae054245ce415aee90ad3507"
+        "commit": "51c70643994d77222fbdcdb4086c1916675dcb9d",
+        "at": "2026-12-15T15:26:31.034Z",
+        "break": "RegisterMcp registers an agent even when the copy is missing",
+        "expect": "NoDanglingEntry|UninstallLeavesNothing|NoSkillWithoutLauncher",
+        "content": "sha256:4ae93b5a17b7e7a76afc0c8d377e135802c5bc9a5a9bde29df74b1ed1624595a",
+        "command": "node scripts/tlc.mjs specs/setup/ServerCopy.cfg specs/setup/ServerCopy.register-first.cfg specs/setup/ServerCopy.no-gate.cfg specs/setup/ServerCopy.prune-by-plan.cfg specs/setup/ServerCopy.ignore-hand.cfg specs/setup/ServerCopy.no-prune.cfg specs/setup/ServerCopy.ignore-launcher.cfg specs/setup/ServerCopy.remove-launcher-early.cfg specs/setup/ServerCopy.unrecorded-skill.cfg specs/setup/ServerCopy.no-skill-recheck.cfg",
+        "lane": "formal",
+        "bounds": "2 versions, 2 agents, 1 launcher, 1 skill",
+        "timeoutSeconds": 600
       }
     },
     {
@@ -2760,16 +2768,16 @@
         "skill/verify-anything/scripts/onscreen.mjs",
         "test/mcp-setup-prompt.test.ts"
       ],
-      "proves": "the set_up_verification prompt asks for the top 3 to 5 promises, repeat/againstRef/va formal/bounds, numbers the test computes, a restart that makes a new item, verify.sh without va, and the bundled on-screen helper by an absolute path that exists; verify_change keeps the table current and covers repeat, againstRef, and diff audit",
-      "expect": "set_up_verification prompt|verify_change prompt",
+      "proves": "the set_up_verification and verify_change prompts include top 3-5 promises, repeat/againstRef/va formal/bounds, fresh evidence, verify.sh without va, and the bundled on-screen helper by absolute path",
+      "expect": "AssertionError.*expected",
       "syncCommit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
       "syncContent": "sha256:b10befe93f3f1008809ffe1f85f2ae22cab5c5ffcef8e2c588c4b96f27c326aa",
       "failFirst": {
-        "commit": "4013135f2104e2858a1f710f857c26afe8a28fc6",
-        "at": "2026-12-15T12:15:49.061Z",
-        "break": "setup prompt drops --check <id> from the repeat command",
-        "expect": "set_up_verification prompt|verify_change prompt",
-        "content": "sha256:90c7a771e350c7940967256051039c671a36d84f3b7a99cfefe451bc65e86b2e",
+        "commit": "51c70643994d77222fbdcdb4086c1916675dcb9d",
+        "at": "2026-12-15T17:00:40.871Z",
+        "break": "setup prompt drops fresh-evidence rerun instructions",
+        "expect": "AssertionError.*expected",
+        "content": "sha256:5e83bc5a28fbf65d81661dd6266e5f8f8218cfddf50e7a0819bccb41f4ce57b9",
         "command": "npx vitest run test/mcp-setup-prompt.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -4793,6 +4801,32 @@
       }
     },
     {
+      "id": "section2-hardening",
+      "lane": "unit",
+      "command": "npx vitest run test/section2-hardening.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/setup/copy.ts",
+        "src/core/doctor.ts",
+        "src/core/report.ts",
+        "src/format.ts",
+        "src/cli.ts",
+        "test/section2-hardening.test.ts"
+      ],
+      "proves": "handwritten va mcp entries stay foreign, running from a managed copy preserves copy mode and blocks damaged self-repair, Gemini setup updates stale managed shared shadows, doctor/withManagedLauncherPath enforce managed-copy integrity, --mcp --no-skill preserves shared launcher, uninstall skips untouched unreadable configs, and va report avoids wildcard covers credit across distinct test files",
+      "expect": "AssertionError.*expected",
+      "failFirst": {
+        "commit": "51c70643994d77222fbdcdb4086c1916675dcb9d",
+        "at": "2026-12-15T19:42:09.699Z",
+        "break": "stop resolving case-insensitive Windows subprocess env var aliases under Bash",
+        "expect": "AssertionError.*expected",
+        "content": "sha256:241917ab8ce64a3cc553369741cfd4ab6282f7a6167f45ec7d2c4e816f434569",
+        "command": "npx vitest run test/section2-hardening.test.ts",
+        "lane": "unit",
+        "timeoutSeconds": 600
+      }
+    },
+    {
       "id": "setup-agent-dirs",
       "lane": "unit",
       "command": "npx vitest run test/setup-agent-dirs.test.ts",
@@ -4846,6 +4880,30 @@
         "break": "exec is main's, which finds claude with which and starts it by name",
         "expect": "expected true to be false|does not show the server",
         "content": "sha256:93f4751ccff5900dd93b3184722b39731e687255fd01786cd8caca446e9a9adc"
+      }
+    },
+    {
+      "id": "setup-cli-default",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-cli-default.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/setup/copy.ts",
+        "src/core/doctor.ts",
+        "src/cli.ts",
+        "test/setup-cli-default.test.ts"
+      ],
+      "proves": "setup defaults to CLI + skill with a digest-verified managed launcher and opt-in --mcp, preserves launcher/copy lifecycles, and rejects tampered launchers",
+      "expect": "AssertionError.*expected",
+      "failFirst": {
+        "commit": "51c70643994d77222fbdcdb4086c1916675dcb9d",
+        "at": "2026-12-15T15:31:16.385Z",
+        "break": "setup registers MCP by default instead of CLI + skill",
+        "expect": "AssertionError.*expected",
+        "content": "sha256:3a8cb74947322128bcc289a694239d6ddcc463405cb8c98471876996dad571d3",
+        "command": "npx vitest run test/setup-cli-default.test.ts",
+        "lane": "unit",
+        "timeoutSeconds": 600
       }
     },
     {
@@ -5013,6 +5071,30 @@
         "break": "planSetup and applyActions as on main: --force replaces the entry with no copy when a record already exists, and the plan still promises a first backup",
         "expect": "FAIL .*in a file setup created, keeps a copy of the entry it replaces",
         "content": "sha256:552e0423313c9e9f2f36814d42205a557fa4446b05f0375035dea49e54ffef0a"
+      }
+    },
+    {
+      "id": "setup-gemini",
+      "lane": "unit",
+      "command": "npx vitest run test/setup-gemini.test.ts",
+      "covers": [
+        "src/setup/clients.ts",
+        "src/setup/jsonEdit.ts",
+        "src/core/doctor.ts",
+        "src/core/evidence.ts",
+        "test/setup-gemini.test.ts"
+      ],
+      "proves": "Gemini CLI setup, uninstall, doctor, strict JSON editing (no trailing commas), disablement checks, shared-skill shadow detection, and stand-in home symlink isolation work safely",
+      "expect": "AssertionError.*expected",
+      "failFirst": {
+        "commit": "51c70643994d77222fbdcdb4086c1916675dcb9d",
+        "at": "2026-12-15T15:31:35.897Z",
+        "break": "Gemini CLI settings writer permits trailing commas in strict JSON",
+        "expect": "AssertionError.*expected",
+        "content": "sha256:374a454f0b028072ef98d0eb8011c17162d5db492f5985ed13d0bc0e36c8a8fa",
+        "command": "npx vitest run test/setup-gemini.test.ts",
+        "lane": "unit",
+        "timeoutSeconds": 600
       }
     },
     {
@@ -5239,16 +5321,16 @@
         "src/mcp/server.ts",
         "test/skill-cost.test.ts"
       ],
-      "proves": "the skill stays under 14,500 characters with Verify a change, promises, and evidence rules in references, tells agents to batch proofs and registrations in one shell command and read va plan's short summary, and the setup prompt asks for the same",
-      "expect": "keeps a run cheap",
+      "proves": "SKILL.md stays under 14,500 chars with references split out, batches CLI proofs, uses portable va run --timeout, and reads va plan --write summaries",
+      "expect": "AssertionError.*expected",
       "syncCommit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
       "syncContent": "sha256:b1ed195d1782af761d3ceca1896c12e0737060ef75844d97580f684246290f3b",
       "failFirst": {
-        "commit": "4013135f2104e2858a1f710f857c26afe8a28fc6",
-        "at": "2026-12-15T12:16:07.494Z",
+        "commit": "51c70643994d77222fbdcdb4086c1916675dcb9d",
+        "at": "2026-12-15T13:48:13.715Z",
         "break": "skill replaces portable va run --timeout with GNU timeout",
-        "expect": "keeps a run cheap",
-        "content": "sha256:36d30e2c02a44605da923bf7fcc5550f91a6961d7ba5e77c451e2ee50aace52a",
+        "expect": "AssertionError.*expected",
+        "content": "sha256:14879dc29ed0eee6f65d443d433e685d07b2c318f95001bb687ae71d514a1312",
         "command": "npx vitest run test/skill-cost.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -5329,20 +5411,20 @@
         ".agents/skills/**",
         "src/mcp/server.ts"
       ],
-      "proves": "every relative link and #anchor in the bundled skill and this repo's verify skill opens a file and heading that exist, and the skill's Tools table names only MCP tools the server registers",
-      "expect": "has no heading with the anchor|does not exist|does not register",
+      "proves": "every relative link and #anchor in the bundled skill and repo verify skill opens an existing file and heading, and the Tools table matches all 18 registered MCP tools in both directions",
+      "expect": "has no heading with the anchor|does not exist|does not register|omits registered MCP tool",
+      "syncCommit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
+      "syncContent": "sha256:8745cbae5228d02894e19a7dc0d84af9d6a15468402f023bf9d634a98a765742",
       "failFirst": {
-        "commit": "4013135f2104e2858a1f710f857c26afe8a28fc6",
-        "at": "2026-12-15T12:15:49.800Z",
-        "break": "a grouped Tools table row names an unregistered MCP tool",
-        "expect": "has no heading with the anchor|does not exist|does not register",
-        "content": "sha256:f3c81a38efbb12bec79c462f4a1a074c153e57162213bd4eb619d86f284a80e7",
+        "commit": "51c70643994d77222fbdcdb4086c1916675dcb9d",
+        "at": "2026-12-15T14:27:10.785Z",
+        "break": "Tools table omits registered MCP tool list_checks",
+        "expect": "has no heading with the anchor|does not exist|does not register|omits registered MCP tool",
+        "content": "sha256:3247ef7381c389e1bbe81959d98914d61bb701d7e747ab4393f5fc3e7172a977",
         "command": "node .agents/skills/verify-verifyanything/scripts/skill-links.mjs",
         "lane": "unit",
         "timeoutSeconds": 600
-      },
-      "syncCommit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
-      "syncContent": "sha256:8745cbae5228d02894e19a7dc0d84af9d6a15468402f023bf9d634a98a765742"
+      }
     },
     {
       "id": "skill-promises",
@@ -5353,16 +5435,16 @@
         "skill/verify-anything/references/promises.md",
         "test/skill-promises.test.ts"
       ],
-      "proves": "the skill's promise table scopes the first pass to top 3-5 promises, gives each row the plausible wrong rule, inputs only the promised rule passes beyond the README's example, and the can-fail break that proved its assertion, and the hand-off checks and reports it",
-      "expect": "the promise table",
+      "proves": "the promise table scopes the first pass to top 3-5 promises, names plausible wrong rules beyond README examples, proves each row with va can-fail, and checks it at hand-off",
+      "expect": "AssertionError.*expected",
       "syncCommit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
       "syncContent": "sha256:82fdf12e005dd945e6dca43764eef09aad17ed9e892e6316a558f6792b10a296",
       "failFirst": {
-        "commit": "4013135f2104e2858a1f710f857c26afe8a28fc6",
-        "at": "2026-12-15T12:15:55.493Z",
-        "break": "promises reference lets the README example stand as the test",
-        "expect": "the promise table",
-        "content": "sha256:0b2c9bc0cbb188b13405906666430b1533910c021d8509847cd77a4822d48087",
+        "commit": "51c70643994d77222fbdcdb4086c1916675dcb9d",
+        "at": "2026-12-15T13:48:18.571Z",
+        "break": "promises reference lets README example stand as the test",
+        "expect": "AssertionError.*expected",
+        "content": "sha256:1545e69896e635debed18b68c2c5ab2822a73c165586e79e79cc814237e88cba",
         "command": "npx vitest run test/skill-promises.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -5378,13 +5460,13 @@
         "test/skill-references.test.ts"
       ],
       "proves": "skill links stay inside skill/verify-anything and resolve with valid anchors, no reference runs npx in an untrusted repo or uses GNU timeout, the TLA+ seeded-bug example matches va formal's parser, and all shipped CLI capabilities are wired cleanly",
-      "expect": "bundled skill references and links",
+      "expect": "AssertionError.*expected",
       "failFirst": {
-        "commit": "4013135f2104e2858a1f710f857c26afe8a28fc6",
-        "at": "2026-12-15T12:16:13.872Z",
+        "commit": "51c70643994d77222fbdcdb4086c1916675dcb9d",
+        "at": "2026-12-15T13:48:45.386Z",
         "break": "formal reference uses wrong temporal expect directive",
-        "expect": "bundled skill references and links",
-        "content": "sha256:e4d7270d77ca2a3ba6bc8f79b662ceba2a6af38f9fa63db682e4a220e9c6c6e5",
+        "expect": "AssertionError.*expected",
+        "content": "sha256:bfd47f2be3f711645124740f53c96c06babd62e3cf17c74abe6f3a9b381543d3",
         "command": "npx vitest run test/skill-references.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600

@@ -47,7 +47,7 @@ describe("doctor's agent lines", () => {
     expect(text).toContain(`Setup cannot read ${claude.configPath}: ${claude.registrationError}`);
     expect(text).toContain(`Setup cannot edit ${codex.configPath}: ${codex.registrationError}`);
     expect(text).toContain(`${join(home, ".cursor", "mcp.json")} has a verifyanything entry that setup did not write`);
-    expect(text).toContain("npx verifyanything@latest setup --force");
+    expect(text).toContain("npx verifyanything@latest setup --mcp --force");
     // Setup cannot fix any of these three, so doctor does not close by sending the person to it.
     expect(text).not.toContain("Connect your agents");
   });
