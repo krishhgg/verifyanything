@@ -185,7 +185,7 @@ export function readFile(path: string, maxBytes: number, opts: { inside?: string
   const said = (what: string): string => (target === undefined ? what : `links to ${target}, which ${what}`);
   let real: string;
   try {
-    real = realpathSync(path);
+    real = realpathSync.native(path);
   } catch (e) {
     const code = (e as NodeJS.ErrnoException).code;
     if (code === "ENOENT" || code === "ENOTDIR") return target === undefined ? { problem: "does not exist", missing: true } : { problem: said("does not exist") };
@@ -202,7 +202,7 @@ export function readFile(path: string, maxBytes: number, opts: { inside?: string
   if (opts.inside !== undefined) {
     let folder: string;
     try {
-      folder = realpathSync(opts.inside);
+      folder = realpathSync.native(opts.inside);
     } catch {
       folder = opts.inside;
     }

@@ -211,15 +211,21 @@ function runEnd(r: OutputSummary, expectExit: number): string {
 }
 
 export function formatDeterminism(e: DeterminismEntry): string {
-  const head = e.verdict === "deterministic" ? green("deterministic") : e.verdict === "nondeterministic" ? red("not deterministic") : yellow("inconclusive");
-  const out = [`${head} ${e.reason}`];
+  const head =
+    e.verdict === "deterministic"
+      ? green(e.againstRef ? "same" : "deterministic")
+      : e.verdict === "nondeterministic"
+        ? red(e.againstRef ? "differs" : "not deterministic")
+        : yellow("inconclusive");
+  const refLine = e.againstRef ? dim(`  against ${show(e.againstRef)}${e.againstCommit ? ` (${e.againstCommit.slice(0, 10)})` : ""}`) : undefined;
+  const out = [`${head} ${show(e.reason)}`, ...(refLine ? [refLine] : [])];
   for (const r of e.runs) {
     const end = runEnd(r.result, e.expectExit ?? 0);
-    out.push(dim(`  ${r.label.padEnd(20)} ${r.digest} ${r.lines} lines${end ? ` ${end}` : ""}`));
+    out.push(dim(`  ${show(r.label).padEnd(20)} ${r.digest} ${r.lines} lines${end ? ` ${end}` : ""}`));
   }
   if (e.divergence) {
-    out.push(`  ${e.divergence.a}: ${e.divergence.aText}`);
-    out.push(`  ${e.divergence.b}: ${e.divergence.bText}`);
+    out.push(`  ${show(e.divergence.a)}: ${show(e.divergence.aText)}`);
+    out.push(`  ${show(e.divergence.b)}: ${show(e.divergence.bText)}`);
   }
   return out.join("\n");
 }

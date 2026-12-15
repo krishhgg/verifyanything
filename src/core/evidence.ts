@@ -208,6 +208,9 @@ export interface DeterminismEntry extends EntryBase {
   unexpectedExit?: number;
   /** The run that was current when the first command started, when someone closed it before the result was written. */
   startedIn?: string;
+  /** When compared against another git ref in a temporary worktree: the ref passed and its resolved commit. */
+  againstRef?: string;
+  againstCommit?: string;
 }
 
 export interface ArtifactEntry extends EntryBase {

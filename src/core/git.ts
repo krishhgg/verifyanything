@@ -1,5 +1,5 @@
 import { execGit } from "./exec.js";
-import { existsSync, lstatSync, readlinkSync, realpathSync, statSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { bare, escaped } from "./text.js";
 
@@ -248,6 +248,7 @@ export function headCommit(cwd: string): string | undefined {
 }
 
 export function resolveRef(cwd: string, ref: string): string | undefined {
+  if (!ref || ref.startsWith("-")) return undefined;
   return git(cwd, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`])?.trim() || undefined;
 }
 
@@ -312,16 +313,26 @@ const SUBMODULES = "--ignore-submodules=untracked";
 const PERSON_SCOPES = new Set(["system", "global", "command"]);
 
 /** The names of filter drivers that the config of the repo at `dir` sets in a scope of its own. */
-function repoFilterDrivers(dir: string): string[] {
+function repoFilterDrivers(dir: string, env?: NodeJS.ProcessEnv): string[] {
   const names = new Set<string>();
   const driver = (key: string): string | undefined => /^filter\.([\s\S]*)\.[^.]+$/.exec(key)?.[1];
+  // GIT_CONFIG makes `git config` read only that file instead of the repo's .git/config, which would hide
+  // repo-local filters from discovery while git checkout/status still execute them.
+  const base = env ?? process.env;
+  let queryEnv = env;
+  if (Object.keys(base).some((k) => /^GIT_CONFIG$/i.test(k))) {
+    queryEnv = {};
+    for (const [k, v] of Object.entries(base)) {
+      if (!/^GIT_CONFIG$/i.test(k)) queryEnv[k] = v;
+    }
+  }
   let out: Buffer;
   try {
-    out = execGit(["config", "--null", "--show-scope", "--name-only", "--get-regexp", "^filter\\."], { cwd: dir, stdio: ["ignore", "pipe", "ignore"] });
+    out = execGit(["config", "--null", "--show-scope", "--name-only", "--get-regexp", "^filter\\."], { cwd: dir, env: queryEnv, stdio: ["ignore", "pipe", "ignore"] });
   } catch (e) {
     // Exit 1: no filter is set. A git too old for --show-scope fails otherwise; then every driver counts.
     if ((e as { status?: number }).status === 1) return [];
-    for (const key of gitList(dir, ["config", "--null", "--name-only", "--get-regexp", "^filter\\."]) ?? []) {
+    for (const key of gitList(dir, ["config", "--null", "--name-only", "--get-regexp", "^filter\\."], queryEnv) ?? []) {
       const name = driver(key);
       if (name !== undefined) names.add(name);
     }
@@ -341,13 +352,13 @@ function repoFilterDrivers(dir: string): string[] {
  * repo's own config sets, here and in the submodules checked out under it, turned off. Undefined when
  * there are none. `staged` is `git ls-files -s -z` output the caller already has.
  */
-function workingTreeEnv(cwd: string, staged?: string[]): NodeJS.ProcessEnv | undefined {
+function workingTreeEnv(cwd: string, staged?: string[], baseEnv?: NodeJS.ProcessEnv): NodeJS.ProcessEnv | undefined {
   const names = new Set<string>();
   const visit = (dir: string, depth: number, entries?: string[]): void => {
-    for (const name of repoFilterDrivers(dir)) names.add(name);
+    for (const name of repoFilterDrivers(dir, baseEnv)) names.add(name);
     if (depth >= 8) return;
     // A gitlink's entry is "160000 <id> <stage>\t<path>". git status looks inside every one checked out.
-    for (const entry of entries ?? gitList(dir, ["ls-files", "-s", "-z"]) ?? []) {
+    for (const entry of entries ?? gitList(dir, ["ls-files", "-s", "-z"], baseEnv) ?? []) {
       const tab = entry.indexOf("\t");
       if (!entry.startsWith("160000 ") || tab === -1) continue;
       const sub = join(dir, entry.slice(tab + 1));
@@ -355,11 +366,11 @@ function workingTreeEnv(cwd: string, staged?: string[]): NodeJS.ProcessEnv | und
     }
   };
   visit(cwd, 0, staged);
-  if (!names.size) return undefined;
+  if (!names.size) return baseEnv;
   // Passed as GIT_CONFIG_COUNT pairs, which take any driver name (-c cannot take one with "="), and which
   // git hands on to the git it starts inside a submodule. A clean program left empty with required set
   // would make git fail, so required is turned off too.
-  const env: NodeJS.ProcessEnv = { ...process.env };
+  const env: NodeJS.ProcessEnv = { ...(baseEnv ?? process.env) };
   let n = Number(env.GIT_CONFIG_COUNT) || 0;
   for (const name of names) {
     for (const [key, value] of [["clean", ""], ["smudge", ""], ["process", ""], ["required", "false"]] as const) {
@@ -615,4 +626,195 @@ export function isAncestor(cwd: string, ancestor: string, descendant: string): b
     if ((e as { status?: number }).status === 1) return false;
     throw readError(cwd, args, e);
   }
+}
+
+/** Make folders (and on Windows, unshared files) under `root` writable so cleanup can remove read-only outputs; never follows symlinks or modifies hard-linked external files. */
+function makeWritableTree(root: string): void {
+  let st;
+  try {
+    st = lstatSync(root);
+  } catch {
+    return;
+  }
+  if (st.isSymbolicLink()) return;
+  if (st.isDirectory()) {
+    try {
+      chmodSync(root, st.mode | 0o700);
+    } catch {
+      // Best-effort; fall through so children can still be visited.
+    }
+    let entries: string[];
+    try {
+      entries = readdirSync(root);
+    } catch {
+      return;
+    }
+    for (const name of entries) makeWritableTree(join(root, name));
+  } else if (process.platform === "win32" && st.nlink <= 1) {
+    // On POSIX, unlinking a file requires write permission only on its parent directory, never on the file
+    // itself. On Windows, clearing the read-only attribute is needed to delete, but only for unshared files
+    // so cleanup never alters permissions on an external file reached via a hard link.
+    try {
+      chmodSync(root, st.mode | 0o600);
+    } catch {
+      // Best-effort.
+    }
+  }
+}
+
+/** Remove a temporary directory tree even when a command left read-only files or folders inside it. */
+export function removeTempDir(dir: string): void {
+  try {
+    rmSync(dir, { recursive: true, force: true });
+  } catch {
+    makeWritableTree(dir);
+    try {
+      rmSync(dir, { recursive: true, force: true });
+    } catch {
+      // Best-effort cleanup.
+    }
+  }
+}
+
+/** Git environment variables that bind git commands to a specific repository, worktree, or index. */
+const GIT_REPO_ENV = /^(?:GIT_DIR|GIT_WORK_TREE|GIT_INDEX_FILE|GIT_COMMON_DIR|GIT_OBJECT_DIRECTORY|GIT_ALTERNATE_OBJECT_DIRECTORIES|GIT_NAMESPACE|GIT_SUPER_PREFIX|GIT_PREFIX|GIT_IMPLICIT_WORK_TREE)$/i;
+
+/** A copy of `base` with repository-binding Git variables (and GIT_CONFIG) removed so linked-worktree calls stay bound to their own checkout and discover repo-local filters. */
+function withoutGitRepoEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = {};
+  for (const [k, v] of Object.entries(base)) {
+    if (!GIT_REPO_ENV.test(k) && !/^GIT_CONFIG$/i.test(k)) out[k] = v;
+  }
+  return out;
+}
+
+/** Overrides that clear any repository-binding Git variables inherited from `base` when passed as `runCommand` `opts.env`. */
+export function unsetGitRepoEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
+  const out: NodeJS.ProcessEnv = {};
+  for (const k of Object.keys(base)) {
+    if (GIT_REPO_ENV.test(k)) out[k] = undefined;
+  }
+  return out;
+}
+
+/**
+ * Check out `commit` into a new detached temporary worktree at `dir`, with hooks, fsmonitor,
+ * submodule recursion, repository-binding Git env vars, and repo-local filter drivers disabled —
+ * including filters enabled only inside linked worktrees via conditional `includeIf.gitdir` rules.
+ */
+export function createDetachedWorktree(cwd: string, dir: string, commit: string): void {
+  const cleanEnv = withoutGitRepoEnv();
+  const addArgs = ["-c", "submodule.recurse=false", "worktree", "add", "--detach", "--no-checkout", "--", dir, commit];
+  try {
+    execGit(addArgs, { cwd, env: workingTreeEnv(cwd, undefined, cleanEnv), stdio: ["ignore", "pipe", "pipe"] });
+  } catch (e) {
+    const err = readError(cwd, addArgs, e);
+    throw new Error(`Could not create a temporary worktree for ${escaped(commit)}: ${err.reason}.`);
+  }
+  const checkoutArgs = ["-c", "submodule.recurse=false", "checkout", "--force", "--detach", "HEAD"];
+  try {
+    // Discover effective filter drivers inside the new linked worktree itself (where includeIf.gitdir
+    // and worktree-scoped config apply) as well as the main checkout before populating files.
+    const names = new Set([...repoFilterDrivers(cwd, cleanEnv), ...repoFilterDrivers(dir, cleanEnv)]);
+    const env: NodeJS.ProcessEnv = { ...cleanEnv };
+    if (names.size) {
+      let n = Number(env.GIT_CONFIG_COUNT) || 0;
+      for (const name of names) {
+        for (const [key, value] of [["clean", ""], ["smudge", ""], ["process", ""], ["required", "false"]] as const) {
+          env[`GIT_CONFIG_KEY_${n}`] = `filter.${name}.${key}`;
+          env[`GIT_CONFIG_VALUE_${n}`] = value;
+          n += 1;
+        }
+      }
+      env.GIT_CONFIG_COUNT = String(n);
+    }
+    execGit(checkoutArgs, { cwd: dir, repo: cwd, env, stdio: ["ignore", "pipe", "pipe"] });
+  } catch (e) {
+    removeWorktree(cwd, dir);
+    const err = readError(dir, checkoutArgs, e);
+    throw new Error(`Could not populate a temporary worktree for ${escaped(commit)}: ${err.reason}.`);
+  }
+}
+
+function sameFsPath(a: string, b: string): boolean {
+  return process.platform === "win32" ? a.toLowerCase() === b.toLowerCase() : a === b;
+}
+
+/**
+ * Remove only the git administrative worktree entry under `<common-git-dir>/worktrees/` whose `gitdir`
+ * file points to `dir/.git`, leaving any unrelated worktree registrations untouched.
+ */
+function removeWorktreeAdminEntry(cwd: string, dir: string): void {
+  const commonRaw = onePath(git(cwd, ["rev-parse", "--git-common-dir"], { env: withoutGitRepoEnv() }));
+  if (!commonRaw) return;
+  const worktreesDir = join(resolve(cwd, commonRaw), "worktrees");
+  let st;
+  try {
+    st = lstatSync(worktreesDir);
+  } catch {
+    return;
+  }
+  if (st.isSymbolicLink() || !st.isDirectory()) return;
+  const targetResolved = resolve(dir);
+  const targetReal = real(dir);
+  let entries: string[];
+  try {
+    entries = readdirSync(worktreesDir);
+  } catch {
+    return;
+  }
+  for (const entry of entries) {
+    const adminDir = join(worktreesDir, entry);
+    let adminSt;
+    try {
+      adminSt = lstatSync(adminDir);
+    } catch {
+      continue;
+    }
+    if (adminSt.isSymbolicLink() || !adminSt.isDirectory()) continue;
+    const gitdirFile = join(adminDir, "gitdir");
+    let gitdirSt;
+    try {
+      gitdirSt = lstatSync(gitdirFile);
+    } catch {
+      continue;
+    }
+    if (gitdirSt.isSymbolicLink() || !gitdirSt.isFile()) continue;
+    let recordedRaw: string;
+    try {
+      recordedRaw = readFileSync(gitdirFile, "utf8").replace(/\r?\n$/, "");
+    } catch {
+      continue;
+    }
+    if (!recordedRaw) continue;
+    const recordedWorktree = dirname(resolve(adminDir, recordedRaw));
+    if (sameFsPath(recordedWorktree, targetResolved) || sameFsPath(real(recordedWorktree), targetReal)) {
+      removeTempDir(adminDir);
+    }
+  }
+}
+
+/** Remove a detached temporary worktree created by {@link createDetachedWorktree} and only its own git admin entry. */
+export function removeWorktree(cwd: string, dir: string): void {
+  const cleanEnv = withoutGitRepoEnv();
+  const remove = (): void => {
+    execGit(["worktree", "remove", "--force", "--", dir], { cwd, env: workingTreeEnv(cwd, undefined, cleanEnv), stdio: ["ignore", "pipe", "pipe"] });
+  };
+  try {
+    remove();
+    return;
+  } catch {
+    // A command may have left read-only directories or files in the worktree.
+  }
+  if (existsSync(dir)) {
+    makeWritableTree(dir);
+    try {
+      remove();
+      return;
+    } catch {
+      // Fall back to removing only this directory and its exact administrative entry.
+    }
+  }
+  removeTempDir(dir);
+  removeWorktreeAdminEntry(cwd, dir);
 }

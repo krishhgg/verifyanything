@@ -502,11 +502,12 @@ export function createServer(): McpServer {
     {
       title: "Check that runs repeat exactly",
       description:
-        "Run one command several times, or several commands (for example the same replay in Node and in a browser), and compare their output line by line. Use match to compare only lines such as 'frame 12 hash ab12' and ignore to drop timing lines. Reports the first differing line. Matching output counts only when every run exits with expectExit (default 0). Refuses while a check_can_fail run is active or may have left a break on disk.",
+        "Run one command several times, or several commands (for example the same replay in Node and in a browser), and compare their output line by line. Pass againstRef (for example main) to also run in a clean temporary git worktree at that ref for differential testing of a refactor. Use match to compare only lines such as 'frame 12 hash ab12' and ignore to drop timing lines. Reports the first differing line. Matching output counts only when every run exits with expectExit (default 0). Refuses while a check_can_fail run is active or may have left a break on disk.",
       inputSchema: {
         repo: repoArg,
         commands: z.array(z.string()).min(1),
         times: z.number().int().min(1).max(MAX_TIMES).optional(),
+        againstRef: z.string().optional().describe("compare the current working tree against a clean temporary git worktree checked out at this ref (e.g. main) for differential testing"),
         match: z.string().optional().describe("regex; only matching lines (or the first capture group) are compared"),
         ignore: z.array(z.string()).optional(),
         files: z.array(z.string()).optional().describe("files the command writes, repo-relative or absolute, hashed after each run; a file missing after every run, or never written, makes the verdict inconclusive"),
@@ -518,12 +519,13 @@ export function createServer(): McpServer {
     },
     async (args, extra) => {
       try {
-        const { repo, match, name, ...rest } = args;
-        const e = await cancellable(extra, () => checkDeterminism(repoOf(repo), { ...rest, match: given(match), name: given(name) }));
+        const { repo, againstRef, match, name, ...rest } = args;
+        const e = await cancellable(extra, () => checkDeterminism(repoOf(repo), { ...rest, againstRef: given(againstRef), match: given(match), name: given(name) }));
         return json({
           verdict: e.verdict,
           reason: e.reason,
           divergence: e.divergence,
+          ...(e.againstRef ? { againstRef: e.againstRef, againstCommit: e.againstCommit } : {}),
           runs: e.runs.map((r) => ({
             label: r.label,
             digest: r.digest,

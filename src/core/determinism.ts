@@ -1,15 +1,17 @@
 import { createHash } from "node:crypto";
-import { renameSync, statSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { lstatSync, mkdtempSync, realpathSync, renameSync, statSync, utimesSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, entryCode, newEntryId, saveOutputs, type DeterminismEntry, type OutputSummary } from "./evidence.js";
-import { OUTPUT_LIMIT, runCommand } from "./exec.js";
+import { killRunningCommands, OUTPUT_LIMIT, runCommand } from "./exec.js";
 import { readFile } from "./files.js";
+import { createDetachedWorktree, gitTopLevel, isGitRepo, removeTempDir, removeWorktree, resolveRef, unsetGitRepoEnv } from "./git.js";
 import { guardCheckRun } from "./canFail.js";
 import { maskSecrets } from "./secrets.js";
 
 export interface DeterminismInput {
   commands: string[];
-  /** Runs per command. Defaults to 3 for one command and 1 for several. */
+  /** Runs per command (and per side with againstRef). Defaults to 3 for a single local command, and 1 otherwise. */
   times?: number;
   /** Compare only lines matching this regex (the first capture group if it has one). */
   match?: string;
@@ -25,6 +27,11 @@ export interface DeterminismInput {
    * such as a script that reproduces a known bug.
    */
   expectExit?: number;
+  /**
+   * Compare the command(s) in the current working tree against a clean temporary git worktree
+   * checked out at this ref (for example `main`). Useful for differential testing a refactor.
+   */
+  againstRef?: string;
 }
 
 /** One run as the comparison sees it. */
@@ -41,6 +48,8 @@ export interface ComparedRun {
 export interface FileProblem {
   path: string;
   problem: "missing" | "unchanged";
+  /** Set when comparing against another ref and only one side left the file unchanged. */
+  side?: string;
 }
 
 /** The lines a run is compared on: trailing whitespace and ignored lines dropped, then `match` captures or non-blank lines. */
@@ -113,10 +122,16 @@ function filesReason(files: FileProblem[]): string | undefined {
   if (missing.length) {
     return `${listOf(missing)} did not exist after any run, so ${missing.length === 1 ? "it was" : "they were"} not compared. Check the ${missing.length === 1 ? "path" : "paths"}.`;
   }
-  const unchanged = files.filter((f) => f.problem === "unchanged").map((f) => f.path);
-  if (unchanged.length) {
-    const one = unchanged.length === 1;
-    return `${listOf(unchanged)} did not change during any run, so ${one ? "it was" : "they were"} not compared. The command may not write ${one ? "it" : "them"}. Check the ${one ? "path" : "paths"}.`;
+  const unchangedAll = files.filter((f) => f.problem === "unchanged" && !f.side).map((f) => f.path);
+  if (unchangedAll.length) {
+    const one = unchangedAll.length === 1;
+    return `${listOf(unchangedAll)} did not change during any run, so ${one ? "it was" : "they were"} not compared. The command may not write ${one ? "it" : "them"}. Check the ${one ? "path" : "paths"}.`;
+  }
+  const firstSide = files.find((f) => f.problem === "unchanged" && f.side)?.side;
+  if (firstSide) {
+    const unchangedSide = files.filter((f) => f.problem === "unchanged" && f.side === firstSide).map((f) => f.path);
+    const one = unchangedSide.length === 1;
+    return `${listOf(unchangedSide)} did not change during any run on ${firstSide}, so ${one ? "it was" : "they were"} not compared. The command on ${firstSide} may not write ${one ? "it" : "them"}. Check the ${one ? "path" : "paths"}.`;
   }
   return undefined;
 }
@@ -129,9 +144,9 @@ function filesReason(files: FileProblem[]): string | undefined {
  */
 export function judgeRuns(
   runs: ComparedRun[],
-  opts: { match?: boolean; expectExit?: number; files?: FileProblem[] } = {},
+  opts: { match?: boolean; expectExit?: number; files?: FileProblem[]; againstRef?: string; extraDivergence?: Divergence } = {},
 ): Pick<DeterminismEntry, "verdict" | "reason" | "divergence" | "unexpectedExit"> {
-  const divergence = firstDivergence(runs);
+  const divergence = firstDivergence(runs) ?? opts.extraDivergence;
   const compared = runs[0]?.lines.length ?? 0;
   // Runs that differ are nondeterministic, even when one of them printed nothing.
   if (divergence) return { verdict: "nondeterministic", reason: `${divergence.a} and ${divergence.b} differ at compared line ${divergence.line}${divergence.column ? `, character ${divergence.column}` : ""}.`, divergence };
@@ -172,7 +187,8 @@ export function judgeRuns(
     };
   }
   const exited = code === 0 ? "" : ` and each exited with code ${code}, as expected`;
-  return { verdict: "deterministic", reason: `${runs.length} runs produced identical output${exited} (${compared} compared lines, digest ${digest(first!.lines)}).` };
+  const scope = opts.againstRef ? ` (working tree against ${opts.againstRef})` : "";
+  return { verdict: "deterministic", reason: `${runs.length} runs${scope} produced identical output${exited} (${compared} compared lines, digest ${digest(first!.lines)}).` };
 }
 
 /** How a run ended, as judgeRuns reads it. */
@@ -189,36 +205,122 @@ function digest(lines: string[]): string {
 
 /**
  * A listed file's identity and timestamps, or undefined when it does not exist. Any write changes the
- * change time, so a file whose state never moves was not written by the command. A relative path is
- * from the repo root, where the command runs; an absolute one names the file itself.
+ * change time, so a file whose state never moves was not written by the command.
  */
-function fileState(repo: string, path: string): string | undefined {
+function fileState(target: string, displayPath: string): string | undefined {
   let s;
   try {
-    s = statSync(resolve(repo, path));
+    s = statSync(target, { bigint: true });
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === "ENOENT" || (e as NodeJS.ErrnoException).code === "ENOTDIR") return undefined;
     throw e;
   }
-  if (s.isDirectory()) throw new Error(`${path} is a folder, not a file. List the files inside it instead.`);
+  if (s.isDirectory()) throw new Error(`${displayPath} is a folder, not a file. List the files inside it instead.`);
   // A FIFO never ends until a writer closes it, and a device such as /dev/zero never ends: hashing either
   // would hang va or take memory until the system stopped it.
-  if (!s.isFile()) throw new Error(`${path} is not a regular file, so va same does not read it. Pass a file the command writes.`);
-  return `${s.ino}:${s.size}:${s.mtimeMs}:${s.ctimeMs}`;
+  if (!s.isFile()) throw new Error(`${displayPath} is not a regular file, so va same does not read it. Pass a file the command writes.`);
+  return `${s.ino}:${s.size}:${s.mtimeNs}:${s.ctimeNs}`;
 }
 
 /** The most bytes of one listed file va same hashes. */
 const FILE_BYTES = 256 * 1024 * 1024;
 
 /** A listed file's sha256, read as a regular file of at most FILE_BYTES, which it may have become since fileState. */
-function fileHash(repo: string, path: string): string {
-  const read = readFile(resolve(repo, path), FILE_BYTES);
-  if (!("bytes" in read)) throw new Error(`${path} ${read.problem}. Pass a regular file the command writes, of at most 256 MB.`);
+function fileHash(target: string, displayPath: string): string {
+  const read = readFile(target, FILE_BYTES);
+  if (!("bytes" in read)) throw new Error(`${displayPath} ${read.problem}. Pass a regular file the command writes, of at most 256 MB.`);
   return createHash("sha256").update(read.bytes).digest("hex");
+}
+
+function optionalFileHash(target: string): string | undefined {
+  const read = readFile(target, FILE_BYTES);
+  return "bytes" in read ? createHash("sha256").update(read.bytes).digest("hex") : undefined;
+}
+
+/** OS-native realpath resolution; returns undefined when resolution fails so containment checks fail closed. */
+function tryRealNative(path: string): string | undefined {
+  try {
+    return realpathSync.native(path);
+  } catch {
+    return undefined;
+  }
+}
+
+function real(path: string): string {
+  return tryRealNative(path) ?? path;
+}
+
+/** Component-aware containment check: true when `target` is `folder` or inside it. */
+function isWithin(folder: string, target: string): boolean {
+  const rel = relative(folder, target);
+  return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
+}
+
+const activeWorktrees = new Set<() => void>();
+const STOP_SIGNALS: NodeJS.Signals[] = process.platform === "win32" ? ["SIGINT", "SIGTERM"] : ["SIGINT", "SIGTERM", "SIGHUP"];
+const SIGNAL_EXIT: Record<string, number> = { SIGINT: 130, SIGTERM: 143, SIGHUP: 129 };
+
+function cleanupAllWorktrees(): void {
+  for (const clean of [...activeWorktrees]) {
+    activeWorktrees.delete(clean);
+    try {
+      clean();
+    } catch {
+      // Best-effort cleanup during exit or signal handling.
+    }
+  }
+}
+
+function detachWorktreeHandlers(): void {
+  process.removeListener("exit", cleanupAllWorktrees);
+  for (const s of STOP_SIGNALS) process.removeListener(s, onWorktreeSignal);
+}
+
+function onWorktreeSignal(signal: NodeJS.Signals): void {
+  killRunningCommands();
+  cleanupAllWorktrees();
+  detachWorktreeHandlers();
+  // If another listener besides exec.ts's onSignal is registered (e.g. can-fail's restore handler),
+  // let it finish its own cleanup and exit. Otherwise terminate with this signal as Node would have.
+  if (process.listeners(signal).some((fn) => fn.name !== "onSignal")) return;
+  if (process.platform === "win32") process.exit(SIGNAL_EXIT[signal] ?? 1);
+  process.kill(process.pid, signal);
+}
+
+function registerWorktreeCleanup(clean: () => void): () => void {
+  if (activeWorktrees.size === 0) {
+    process.on("exit", cleanupAllWorktrees);
+    for (const s of STOP_SIGNALS) process.on(s, onWorktreeSignal);
+  }
+  let done = false;
+  const onceClean = (): void => {
+    if (done) return;
+    done = true;
+    activeWorktrees.delete(onceClean);
+    if (activeWorktrees.size === 0) detachWorktreeHandlers();
+    clean();
+  };
+  activeWorktrees.add(onceClean);
+  return onceClean;
+}
+
+function runLabel(side: string | undefined, ci: number, cmdCount: number, runIndex: number, times: number): string {
+  if (side === undefined) {
+    return cmdCount > 1 ? `command ${ci + 1} run ${runIndex + 1}` : `run ${runIndex + 1}`;
+  }
+  const base = cmdCount > 1 ? `command ${ci + 1} (${side})` : side;
+  return times > 1 ? `${base} run ${runIndex + 1}` : base;
 }
 
 /** The most runs of each command one comparison makes. va same --times and check_determinism share it. */
 export const MAX_TIMES = 1000;
+
+interface ResolvedAgainst {
+  ref: string;
+  commit: string;
+  gitRoot: string;
+  repoSubdir: string;
+}
 
 export async function checkDeterminism(repoInput: string, input: DeterminismInput): Promise<DeterminismEntry> {
   const repo = resolve(repoInput);
@@ -226,76 +328,252 @@ export async function checkDeterminism(repoInput: string, input: DeterminismInpu
   if (input.times !== undefined && !(Number.isInteger(input.times) && input.times >= 1 && input.times <= MAX_TIMES)) {
     throw new Error(`times must be a whole number from 1 to ${MAX_TIMES}.`);
   }
-  const times = input.times ?? (input.commands.length === 1 ? 3 : 1);
-  if (input.commands.length * times < 2) throw new Error("Need at least two runs to compare. Raise times or pass a second command.");
+  let against: ResolvedAgainst | undefined;
+  if (input.againstRef !== undefined) {
+    if (!input.againstRef.trim()) throw new Error("againstRef must name a git ref, such as main.");
+    if (!isGitRepo(repo)) throw new Error("againstRef needs a git repository.");
+    const commit = resolveRef(repo, input.againstRef);
+    if (!commit) throw new Error(`Could not resolve "${input.againstRef}".`);
+    const gitRoot = gitTopLevel(repo);
+    if (!gitRoot) throw new Error("againstRef needs a git repository.");
+    const realGitRoot = real(gitRoot);
+    const realRepoPath = real(repo);
+    const repoSubdir = isWithin(realGitRoot, realRepoPath) ? relative(realGitRoot, realRepoPath) : "";
+    against = { ref: input.againstRef, commit, gitRoot, repoSubdir };
+  }
+  const sideCount = against ? 2 : 1;
+  const times = input.times ?? (input.commands.length * sideCount === 1 ? 3 : 1);
+  if (input.commands.length * sideCount * times < 2) throw new Error("Need at least two runs to compare. Raise times or pass a second command.");
   if (input.expectExit !== undefined && !Number.isInteger(input.expectExit)) throw new Error("expectExit must be a whole number.");
   const match = input.match ? new RegExp(input.match) : undefined;
   const ignore = (input.ignore ?? []).map((r) => new RegExp(r));
-  const budgetMs = input.commands.length * times * (input.timeoutSeconds ?? 600) * 1000;
+  const budgetMs = input.commands.length * sideCount * times * (input.timeoutSeconds ?? 600) * 1000;
+  const what = `va same ${input.name ?? input.commands.join(" vs ")}${against ? ` against ${against.ref}` : ""}`;
   // Registered while it runs, as va run is, so it never compares the output of a can-fail break.
-  return guardCheckRun(repo, { what: `va same ${input.name ?? input.commands.join(" vs ")}`, budgetMs }, () => compareRuns(repo, input, times, match, ignore));
+  return guardCheckRun(repo, { what, budgetMs }, () => compareRuns(repo, input, times, match, ignore, against));
 }
 
-async function compareRuns(repo: string, input: DeterminismInput, times: number, match: RegExp | undefined, ignore: RegExp[]): Promise<DeterminismEntry> {
+async function compareRuns(
+  repo: string,
+  input: DeterminismInput,
+  times: number,
+  match: RegExp | undefined,
+  ignore: RegExp[],
+  against?: ResolvedAgainst,
+): Promise<DeterminismEntry> {
   const start = currentRun(repo);
   const startedIn = start.runId;
   // The result is evidence for the code the first run started on, even if HEAD or the files change meanwhile.
   const code = entryCode(checkedOut(repo));
   const name = input.name ?? input.commands.join(" vs ");
   const files = input.files ?? [];
-  // Each listed file's state before the first run, then after the latest one.
-  const last = new Map(files.map((f) => [f, fileState(repo, f)]));
-  const seen = new Set<string>();
-  const written = new Set<string>();
+  const realRepo = real(repo);
 
-  // Each run's output is saved as soon as it finishes, so only its compared lines stay in memory.
-  const done: { label: string; command: string; lines: string[]; saved: OutputSummary; cut: string }[] = [];
-  for (const [ci, command] of input.commands.entries()) {
-    for (let i = 0; i < times; i++) {
-      const label = input.commands.length > 1 ? `command ${ci + 1} run ${i + 1}` : `run ${i + 1}`;
-      const result = await runCommand(command, { cwd: repo, timeoutMs: (input.timeoutSeconds ?? 600) * 1000 });
-      const lines = normalizeOutput(result.stdout + (input.includeStderr ? `\n${result.stderr}` : ""), match, ignore);
-      for (const f of files) {
-        const state = fileState(repo, f);
-        if (state !== undefined) seen.add(f);
-        if (state !== last.get(f)) written.add(f);
-        last.set(f, state);
-        lines.push(state === undefined ? `file ${f} missing` : `file ${f} sha256 ${fileHash(repo, f)}`);
+  const resolveFile = (sideCwd: string, f: string): { path: string; inTree: boolean } => {
+    const absInRepo = resolve(repo, f);
+    let rel: string | undefined = isWithin(repo, absInRepo) ? relative(repo, absInRepo) : undefined;
+    if (rel === undefined && isAbsolute(f) && isWithin(realRepo, f)) {
+      rel = relative(realRepo, f);
+    }
+    return rel !== undefined ? { path: resolve(sideCwd, rel), inTree: true } : { path: absInRepo, inTree: false };
+  };
+
+  let cleanupWorktree: (() => void) | undefined;
+  let realWorktreeDir: string | undefined;
+  type Side = { name: string | undefined; cwd: string; isWorktree: boolean; seen: Set<string>; written: Set<string> };
+  const sides: Side[] = [];
+
+  try {
+    if (against) {
+      const tempParent = real(mkdtempSync(join(tmpdir(), "va-same-")));
+      const worktreeDir = join(tempParent, "worktree");
+      cleanupWorktree = registerWorktreeCleanup(() => {
+        removeWorktree(against.gitRoot, worktreeDir);
+        removeTempDir(tempParent);
+      });
+      createDetachedWorktree(against.gitRoot, worktreeDir, against.commit);
+      realWorktreeDir = tryRealNative(worktreeDir);
+      if (!realWorktreeDir) throw new Error(`Could not resolve temporary worktree at "${worktreeDir}".`);
+      const worktreeCwd = against.repoSubdir ? join(worktreeDir, against.repoSubdir) : worktreeDir;
+      if (against.repoSubdir) {
+        if (!statSync(worktreeCwd, { throwIfNoEntry: false })?.isDirectory()) {
+          throw new Error(`Folder "${against.repoSubdir}" does not exist at "${against.ref}".`);
+        }
+        const realWorktreeCwd = tryRealNative(worktreeCwd);
+        if (!realWorktreeCwd || !isWithin(realWorktreeDir, realWorktreeCwd)) {
+          throw new Error(`Folder "${against.repoSubdir}" at "${against.ref}" points outside the temporary worktree through a symbolic link, so va will not run commands there.`);
+        }
       }
-      const saved = saveOutputs(start, `${name} ${label}`, result);
-      const cut = [result.stdoutTruncated ? "stdout" : "", input.includeStderr && result.stderrTruncated ? "stderr" : ""].filter(Boolean).join(" and ");
-      done.push({ label, command, lines, saved, cut });
+      sides.push(
+        { name: against.ref, cwd: worktreeCwd, isWorktree: true, seen: new Set(), written: new Set() },
+        { name: "working tree", cwd: repo, isWorktree: false, seen: new Set(), written: new Set() },
+      );
+    } else {
+      sides.push({ name: undefined, cwd: repo, isWorktree: false, seen: new Set(), written: new Set() });
     }
-  }
 
-  const fileProblems: FileProblem[] = files.flatMap((path): FileProblem[] =>
-    !seen.has(path) ? [{ path, problem: "missing" }] : !written.has(path) ? [{ path, problem: "unchanged" }] : [],
-  );
-  // The run may have been closed while the commands ran; the result goes to the run that is current now,
-  // and the saved outputs move there with it. Output file names are random, so the move never replaces one.
-  return addEntryToCurrentRun(repo, (run): DeterminismEntry => {
-    const runs: DeterminismEntry["runs"] = [];
-    const compared: ComparedRun[] = [];
-    for (const { label, command, lines, saved, cut } of done) {
-      if (run.dir !== start.dir) for (const p of [saved.stdout, saved.stderr]) renameSync(join(start.dir, p), join(run.dir, p));
-      runs.push({ label, command, digest: digest(lines), lines: lines.length, result: saved });
-      compared.push({ label, lines, exit: exitOf(saved), ...(cut ? { cut } : {}) });
+    // Validate every listed file on every tree before running any command, rejecting folders, FIFOs, and devices.
+    const checked = new Set<string>();
+    for (const side of sides) {
+      for (const f of files) {
+        const target = resolveFile(side.cwd, f);
+        if (checked.has(target.path)) continue;
+        checked.add(target.path);
+        const state = fileState(target.path, f);
+        // Freshly checked-out files in the disposable worktree can share the same coarse timestamp tick as
+        // a fast command that overwrites them immediately; shift only regular files whose real path stays
+        // inside the temporary worktree (never following symlinked parent folders to external files).
+        const realTarget = side.isWorktree && target.inTree ? tryRealNative(target.path) : undefined;
+        if (
+          state !== undefined &&
+          side.isWorktree &&
+          target.inTree &&
+          realWorktreeDir &&
+          lstatSync(target.path, { throwIfNoEntry: false })?.isFile() &&
+          realTarget !== undefined &&
+          isWithin(realWorktreeDir, realTarget)
+        ) {
+          try {
+            const earlier = Date.now() / 1000 - 2;
+            utimesSync(target.path, earlier, earlier);
+          } catch {
+            // Best-effort on read-only files.
+          }
+        }
+      }
     }
-    const { verdict, reason, divergence, unexpectedExit } = judgeRuns(compared, { match: Boolean(match), expectExit: input.expectExit, files: fileProblems });
-    return {
-      type: "determinism",
-      id: newEntryId(),
-      at: new Date().toISOString(),
-      ...code,
-      name,
-      commands: input.commands,
-      runs,
-      verdict,
-      reason,
-      divergence,
-      ...(input.expectExit ? { expectExit: input.expectExit } : {}),
-      ...(unexpectedExit !== undefined ? { unexpectedExit } : {}),
-      ...(run.runId !== startedIn ? { startedIn } : {}),
-    };
-  }).entry;
+
+    // Each run's output is saved as soon as it finishes, so only its compared lines stay in memory.
+    const done: { sideIndex: number; label: string; command: string; outputLines: string[]; fileLines: { path: string; line: string }[]; saved: OutputSummary; cut: string }[] = [];
+    for (const [sideIndex, side] of sides.entries()) {
+      // Snapshot this side's files right before its commands run so a previous side's write to a shared
+      // target (for example via symlinks in both trees to the same external file) never credits this side.
+      const sideLast = new Map<string, { stat: string; hash?: string } | undefined>();
+      for (const f of files) {
+        const target = resolveFile(side.cwd, f);
+        if (sideLast.has(target.path)) continue;
+        const state = fileState(target.path, f);
+        sideLast.set(target.path, state === undefined ? undefined : { stat: state, hash: optionalFileHash(target.path) });
+      }
+      for (const [ci, command] of input.commands.entries()) {
+        for (let i = 0; i < times; i++) {
+          const label = runLabel(side.name, ci, input.commands.length, i, times);
+          const result = await runCommand(command, {
+            cwd: side.cwd,
+            timeoutMs: (input.timeoutSeconds ?? 600) * 1000,
+            ...(side.isWorktree ? { env: unsetGitRepoEnv() } : {}),
+          });
+          const outputLines = normalizeOutput(result.stdout + (input.includeStderr ? `\n${result.stderr}` : ""), match, ignore);
+          const fileLines: { path: string; line: string }[] = [];
+          // Sample each unique target path once per run and defer updating sideLast until every alias
+          // (such as "out" and "./out") has been checked against the pre-run snapshot.
+          const sampled = new Map<string, { state: string | undefined; hash: string | undefined }>();
+          for (const f of files) {
+            const target = resolveFile(side.cwd, f);
+            let cur = sampled.get(target.path);
+            if (!cur) {
+              const state = fileState(target.path, f);
+              const hash = state === undefined ? undefined : fileHash(target.path, f);
+              cur = { state, hash };
+              sampled.set(target.path, cur);
+            }
+            const prev = sideLast.get(target.path);
+            if (cur.state !== undefined) side.seen.add(f);
+            const changed =
+              cur.state !== prev?.stat ||
+              (cur.hash !== undefined && prev?.hash !== undefined && cur.hash !== prev.hash);
+            if (changed) side.written.add(f);
+            fileLines.push({ path: f, line: cur.state === undefined ? `file ${f} missing` : `file ${f} sha256 ${cur.hash}` });
+          }
+          for (const [p, cur] of sampled) {
+            sideLast.set(p, cur.state === undefined ? undefined : { stat: cur.state, hash: cur.hash });
+          }
+          const saved = saveOutputs(start, `${name} ${label}`, result);
+          const cut = [result.stdoutTruncated ? "stdout" : "", input.includeStderr && result.stderrTruncated ? "stderr" : ""].filter(Boolean).join(" and ");
+          done.push({ sideIndex, label, command, outputLines, fileLines, saved, cut });
+        }
+      }
+    }
+
+    const fileProblems: FileProblem[] = [];
+    const staleBySide = sides.map(() => new Set<string>());
+    for (const path of files) {
+      const seenAny = sides.some((s) => s.seen.has(path));
+      if (!seenAny) {
+        fileProblems.push({ path, problem: "missing" });
+        continue;
+      }
+      const writtenAny = sides.some((s) => s.written.has(path));
+      if (!writtenAny) {
+        fileProblems.push({ path, problem: "unchanged" });
+        for (const set of staleBySide) set.add(path);
+        continue;
+      }
+      if (against) {
+        for (const [si, s] of sides.entries()) {
+          if (s.seen.has(path) && !s.written.has(path) && s.name) {
+            fileProblems.push({ path, problem: "unchanged", side: s.name });
+            staleBySide[si]!.add(path);
+          }
+        }
+      }
+    }
+    // Pre-existing files that a side never wrote are not command outputs; exclude them from cross-side
+    // comparison so differing pre-existing files across two trees report inconclusive rather than a false
+    // cross-side divergence, while still comparing runs within any side that DID write the file.
+    const unchangedPaths = new Set(fileProblems.filter((p) => p.problem === "unchanged").map((p) => p.path));
+
+    // The run may have been closed while the commands ran; the result goes to the run that is current now,
+    // and the saved outputs move there with it. Output file names are random, so the move never replaces one.
+    return addEntryToCurrentRun(repo, (run): DeterminismEntry => {
+      const runs: DeterminismEntry["runs"] = [];
+      const compared: ComparedRun[] = [];
+      const perSideRuns: { label: string; lines: string[] }[][] = sides.map(() => []);
+      for (const { sideIndex, label, command, outputLines, fileLines, saved, cut } of done) {
+        const sideStale = staleBySide[sideIndex]!;
+        const ownLines = [...outputLines, ...fileLines.filter((fl) => !sideStale.has(fl.path)).map((fl) => fl.line)];
+        const crossLines = [...outputLines, ...fileLines.filter((fl) => !unchangedPaths.has(fl.path)).map((fl) => fl.line)];
+        if (run.dir !== start.dir) for (const p of [saved.stdout, saved.stderr]) renameSync(join(start.dir, p), join(run.dir, p));
+        runs.push({ label, command, digest: digest(ownLines), lines: ownLines.length, result: saved });
+        compared.push({ label, lines: crossLines, exit: exitOf(saved), ...(cut ? { cut } : {}) });
+        perSideRuns[sideIndex]!.push({ label, lines: ownLines });
+      }
+      let extraDivergence: Divergence | undefined;
+      if (unchangedPaths.size) {
+        for (const sideRuns of perSideRuns) {
+          if (sideRuns.length < 2) continue;
+          const d = firstDivergence(sideRuns);
+          if (d) {
+            extraDivergence = d;
+            break;
+          }
+        }
+      }
+      const { verdict, reason, divergence, unexpectedExit } = judgeRuns(compared, {
+        match: Boolean(match),
+        expectExit: input.expectExit,
+        files: fileProblems,
+        againstRef: against?.ref,
+        extraDivergence,
+      });
+      return {
+        type: "determinism",
+        id: newEntryId(),
+        at: new Date().toISOString(),
+        ...code,
+        name,
+        commands: input.commands,
+        runs,
+        verdict,
+        reason,
+        divergence,
+        ...(input.expectExit ? { expectExit: input.expectExit } : {}),
+        ...(unexpectedExit !== undefined ? { unexpectedExit } : {}),
+        ...(run.runId !== startedIn ? { startedIn } : {}),
+        ...(against ? { againstRef: against.ref, againstCommit: against.commit } : {}),
+      };
+    }).entry;
+  } finally {
+    cleanupWorktree?.();
+  }
 }
