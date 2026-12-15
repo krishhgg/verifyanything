@@ -972,12 +972,18 @@ describe("what counts as a test file", () => {
         "benches/parse.rs": t,
         "src/test/java/com/acme/ParserTest.java": t,
         "src/test/java/com/acme/TestUtils.java": t,
-        "Tests/AppTests/Session.swift": t,
-        "AppTests/HistoryTests.swift": t,
         "spec/models/user_spec.rb": t,
         "spec/spec_helper.rb": t,
       }),
-    ).toEqual(["AppTests/HistoryTests.swift", "Tests/AppTests/Session.swift", "m_test.go", "spec/models/user_spec.rb", "src/test/java/com/acme/ParserTest.java", "tests/api.rs", "tests/api_test.py", "tests/test_api.py"]);
+    ).toEqual(["m_test.go", "spec/models/user_spec.rb", "src/test/java/com/acme/ParserTest.java", "tests/api.rs", "tests/api_test.py", "tests/test_api.py"]);
+    // Swift's Tests/ lives in its own fixture so it never collides with tests/ on case-insensitive filesystems (macOS, Windows).
+    expect(
+      tests({
+        "Package.swift": "// swift-tools-version: 5.9\n",
+        "Tests/AppTests/Session.swift": t,
+        "AppTests/HistoryTests.swift": t,
+      }),
+    ).toEqual(["AppTests/HistoryTests.swift", "Tests/AppTests/Session.swift"]);
   });
 
   it("keeps unittest names, tests_<kind> folders, and plain JavaScript next to another language's .test files", () => {

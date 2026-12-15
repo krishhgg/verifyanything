@@ -17,10 +17,13 @@ function appWithSubmodule(quiet: "gitmodules" | "config"): { app: string; lib: s
   const app = makeRepo({ "README.md": "x\n" });
   git(app, "-c", "protocol.file.allow=always", "submodule", "-q", "add", lib, "vendor/lib");
   git(`${app}/vendor/lib`, "checkout", "-q", "HEAD~1");
+  // Stage the downgraded gitlink before setting submodule.<name>.ignore=all, since newer git skips ignored submodules in `git add -A`.
+  git(app, "add", "vendor/lib");
   if (quiet === "gitmodules") git(app, "config", "-f", ".gitmodules", "submodule.vendor/lib.ignore", "all");
   else git(app, "config", "diff.ignoreSubmodules", "all");
   git(app, "add", "-A");
   git(app, "commit", "-q", "-m", "add lib at v1");
+  expect(git(app, "rev-parse", "HEAD:vendor/lib")).toBe(git(lib, "rev-parse", "HEAD~1"));
   upsertCheck(app, { id: "lib", lane: "unit", command: "true", covers: ["vendor/lib"], syncCommit: "HEAD" });
   git(app, "add", "-A");
   git(app, "commit", "-q", "-m", "register lib check");
@@ -35,7 +38,7 @@ describe.each(["gitmodules", "config"] as const)("a submodule bump with submodul
   it("is a change drift reports", () => {
     const { app } = appWithSubmodule(quiet);
     bump(app);
-    git(app, "add", "vendor/lib");
+    git(app, "add", "--force", "vendor/lib");
     git(app, "commit", "-q", "-m", "bump lib to v2");
     expect(git(app, "diff", "--name-only", "HEAD~1", "HEAD")).toBe("");
     const item = verificationDrift(app).checks[0]!;
@@ -46,7 +49,7 @@ describe.each(["gitmodules", "config"] as const)("a submodule bump with submodul
   it("selects the check in affected", () => {
     const { app } = appWithSubmodule(quiet);
     bump(app);
-    git(app, "add", "vendor/lib");
+    git(app, "add", "--force", "vendor/lib");
     git(app, "commit", "-q", "-m", "bump lib to v2");
     const res = affectedChecks(app, "HEAD~1");
     expect(res.changed).toEqual(["vendor/lib"]);

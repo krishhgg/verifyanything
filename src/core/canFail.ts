@@ -599,16 +599,16 @@ function tempFor(abs: string, id: string): string {
 }
 
 /**
- * The mtime for a file written over `abs`: now, or one second past the mtime of what `abs` holds, whichever
- * is later. Build caches trust mtimes. CPython reuses a .pyc while the source has the same mtime in whole
- * seconds and the same size, and make rebuilds only what is older than its sources. A break that keeps the
- * size and lands in the same second as the content it replaces would leave a cache of the old content in
- * use: the broken run would run the original, or the restored code the break. Never earlier than now, so
- * make never skips a rebuild. Undefined when nothing is at `abs`. Whole milliseconds rounded up, so the
- * second the timestamp falls in stays later however the filesystem rounds it.
+ * The mtime for a file written at `abs`: at least one whole second past both `now` and the mtime of what
+ * `abs` holds. Build caches trust mtimes: CPython reuses a .pyc while the source has the same mtime in whole
+ * seconds and the same size, and whole-second build tools such as Apple's GNU Make 3.81 on macOS rebuild
+ * only when the source's whole-second mtime is strictly newer than the artifact's. When the clean or broken
+ * pass just compiled an artifact at `now`, writing the break or restore at `now` lands in the same whole
+ * second and skips the rebuild. Adding a whole second past `max(now, old)` ensures both the break and the
+ * restore land in a strictly later whole second than both the prior file and any artifact just built.
  */
-function laterMtime(abs: string): number | undefined {
-  const times: number[] = [];
+function laterMtime(abs: string): number {
+  const times: number[] = [Date.now()];
   // A symlink's own mtime, and its target's. A symlink that leads nowhere, or to itself, has only its own.
   for (const read of [lstatSync, statSync]) {
     try {
@@ -618,7 +618,7 @@ function laterMtime(abs: string): number | undefined {
       // ELOOP, or a target va cannot read.
     }
   }
-  return times.length ? Math.max(Date.now(), ...times.map((t) => Math.ceil(t) + 1000)) : undefined;
+  return Math.max(...times.map((t) => Math.ceil(t) + 1000));
 }
 
 /**
@@ -639,8 +639,7 @@ function writeWhole(abs: string, content: Body | undefined, id: string, mode?: n
     // Private until its mode is set, so the bytes of a private file are never readable by others on the way.
     writeFileSync(tmp, content, mode === undefined ? undefined : { mode: 0o600 });
     if (mode !== undefined) chmodSync(tmp, mode);
-    const mtime = laterMtime(abs);
-    if (mtime !== undefined) utimesSync(tmp, new Date(), new Date(mtime));
+    utimesSync(tmp, new Date(), new Date(laterMtime(abs)));
   }
   step("temp-written");
   renameSync(tmp, abs);
