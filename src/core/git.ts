@@ -251,6 +251,13 @@ export function resolveRef(cwd: string, ref: string): string | undefined {
   return git(cwd, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`])?.trim() || undefined;
 }
 
+export function defaultBase(cwd: string): string | undefined {
+  for (const ref of ["origin/HEAD", "origin/main", "origin/master", "main", "master"]) {
+    if (resolveRef(cwd, ref)) return ref;
+  }
+  return undefined;
+}
+
 /**
  * The branch HEAD names, also in a repository with no commits yet, where rev-parse cannot resolve HEAD.
  * Undefined for a detached HEAD or outside git.
@@ -590,6 +597,11 @@ export function worktreeBlobs(cwd: string, wanted: (path: string) => boolean = (
     batch.forEach((f, j) => byPath.set(f.path, { ...f, id: ids[j]! }));
   }
   return [...byPath.values()];
+}
+
+/** The best common ancestor of two refs, or undefined when they share no history or git cannot tell. */
+export function mergeBase(cwd: string, a: string, b: string): string | undefined {
+  return git(cwd, ["merge-base", a, b])?.trim() || undefined;
 }
 
 /** Whether `ancestor` is in the history of `descendant`. Throws a GitReadError when git cannot tell, as for a missing commit. */
