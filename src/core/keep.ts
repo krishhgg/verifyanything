@@ -36,17 +36,18 @@ const SHOW_INSTEAD = "Evidence can be pushed to GitHub, so attach a screenshot o
 
 // Files that hold credentials by name. .env and its variants (.env.local, .env-production, docker.env,
 // .envrc), credential stores, OAuth client secrets, the sign-in files of agents and tools (Claude Code's
-// .credentials.json, Codex's and Composer's auth.json, ~/.claude.json), key files, kubeconfig files, HTTP
+// .credentials.json, Codex's and Composer's auth.json, ~/.claude.json, Gemini CLI's oauth_creds.json and
+// google_accounts.json), key files, kubeconfig files, HTTP
 // archives (.har) and a Playwright trace's network log, which hold every request's cookies and headers,
 // a browser's saved session (Playwright's storage state), and V8 heap snapshots, which hold every string
 // in memory.
 const SECRET_NAME =
-  /^(?:\.env(?:[.\-_].+)?|\.envrc|.+\.env|\.netrc|_netrc|\.npmrc|\.pypirc|\.yarnrc\.yml|\.git-credentials|\.pgpass|\.my\.cnf|\.htpasswd|\.?credentials(?:\..+)?|client_secrets?.*\.json|auth\.json|\.claude\.json|secrets?\.(?:json|ya?ml|toml|env)|id_(?:rsa|dsa|ecdsa|ed25519)(?:_sk)?|(?:.+[._-])?kubeconfig(?:[._-].+)?|.*storage[._-]?state.*\.json|.+\.(?:pem|key|p12|pfx|jks|keystore|ppk|gpg|kdbx|har|network|heapsnapshot|heaptimeline))$/i;
+  /^(?:\.env(?:[.\-_].+)?|\.envrc|.+\.env|\.netrc|_netrc|\.npmrc|\.pypirc|\.yarnrc\.yml|\.git-credentials|\.pgpass|\.my\.cnf|\.htpasswd|\.?credentials(?:\..+)?|client_secrets?.*\.json|auth\.json|oauth_creds\.json|google_accounts\.json|\.claude\.json|secrets?\.(?:json|ya?ml|toml|env)|id_(?:rsa|dsa|ecdsa|ed25519)(?:_sk)?|(?:.+[._-])?kubeconfig(?:[._-].+)?|.*storage[._-]?state.*\.json|.+\.(?:pem|key|p12|pfx|jks|keystore|ppk|gpg|kdbx|har|network|heapsnapshot|heaptimeline))$/i;
 const EXAMPLE_NAME = /\.(?:example|sample|template|dist)$/i;
 /** Copies and editor backups keep what the file held: .env~, #.env#, .#.env, .env.bak, credentials.json.orig. */
 const DECORATION = /^(?:\.?#)|(?:~|#|\.(?:bak|backup|old|orig|save|swp|swo|tmp|copy|prev))$/i;
 // Folders that hold credentials. Playwright keeps a signed-in browser's cookies in playwright/.auth.
-const SECRET_FOLDERS = new Set([".ssh", ".aws", ".gnupg", ".kube", ".docker", ".azure", "gcloud", ".git", ".codex", ".auth"]);
+const SECRET_FOLDERS = new Set([".ssh", ".aws", ".gnupg", ".kube", ".docker", ".azure", "gcloud", ".git", ".codex", ".gemini", ".auth"]);
 /** Folders that hold credentials only inside another folder: gh keeps its tokens in ~/.config/gh. */
 const SECRET_SUBFOLDERS: [string, string][] = [[".config", "gh"]];
 

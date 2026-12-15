@@ -14,7 +14,7 @@ import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 afterAll(cleanupTemp);
 
 const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
-const ISOLATED_ENV_KEYS = ["HOME", "USERPROFILE", "VA_HOME", "XDG_DATA_HOME", "LOCALAPPDATA", "CODEX_HOME", "CLAUDE_CONFIG_DIR", "PATH"] as const;
+const ISOLATED_ENV_KEYS = ["HOME", "USERPROFILE", "VA_HOME", "XDG_DATA_HOME", "LOCALAPPDATA", "CODEX_HOME", "CLAUDE_CONFIG_DIR", "GEMINI_CLI_HOME", "PATH"] as const;
 
 function withIsolatedRealHome<T>(home: string, extra: Partial<Record<(typeof ISOLATED_ENV_KEYS)[number], string | undefined>>, fn: () => T): T {
   const saved: Record<string, string | undefined> = {};
@@ -26,6 +26,7 @@ function withIsolatedRealHome<T>(home: string, extra: Partial<Record<(typeof ISO
   delete process.env.LOCALAPPDATA;
   delete process.env.CODEX_HOME;
   delete process.env.CLAUDE_CONFIG_DIR;
+  delete process.env.GEMINI_CLI_HOME;
   for (const [k, v] of Object.entries(extra)) {
     if (v === undefined) delete process.env[k];
     else process.env[k] = v;
@@ -58,6 +59,7 @@ function vaCli(home: string, args: string[], extraEnv: NodeJS.ProcessEnv = {}): 
     LOCALAPPDATA: undefined,
     CLAUDE_CONFIG_DIR: undefined,
     CODEX_HOME: undefined,
+    GEMINI_CLI_HOME: undefined,
     ...extraEnv,
   };
   const r = spawnSync(process.execPath, [CLI, ...args, "--home", home], { encoding: "utf8", env });
@@ -117,11 +119,12 @@ describe("CLI + skill default setup and managed launcher", () => {
 
     // Skills record the launcher in .verifyanything.json without altering SKILL.md edit detection.
     const ctx = makeContext({ home, launcher: "copy" });
-    for (const s of clientStatus(ctx)) {
+    for (const s of clientStatus(ctx).filter((c) => ["claude-code", "codex", "cursor"].includes(c.id))) {
       expect(s).toMatchObject({ registration: "none", skill: "ours", skillCurrent: true, skillEdited: false });
       const marker = JSON.parse(readFileSync(join(s.skillPath, ".verifyanything.json"), "utf8")) as { launcher?: string };
       expect(marker.launcher).toBe(launcher);
     }
+    expect(clientStatus(ctx).find((c) => c.id === "gemini-cli")).toMatchObject({ detected: false, registration: "none", skill: "none" });
 
     // Full uninstall removes skills, launcher, copy, and empty data dirs.
     const un = vaCli(home, ["uninstall", "--yes"]);

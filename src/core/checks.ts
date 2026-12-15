@@ -873,7 +873,7 @@ function verifySkillIssues(repo: string, checks: CheckDef[]): FeatureMapIssue[] 
   const issues: FeatureMapIssue[] = [];
   // A skill file may be a dangling link, a folder, a link to a device, or not readable at all. Each is a
   // problem with that skill, not a reason to drop the drift report for every check.
-  for (const root of [".agents/skills", ".cursor/skills", ".claude/skills", ".codex/skills"]) {
+  for (const root of [".agents/skills", ".cursor/skills", ".claude/skills", ".codex/skills", ".gemini/skills"]) {
     const dir = join(repo, root);
     // A root that is missing, a file, or a dangling link holds no skills.
     const entries = listFolder(dir);

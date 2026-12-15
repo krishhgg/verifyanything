@@ -286,19 +286,24 @@ export function formatDoctor(report: DoctorReport): string {
   }
   out.push(bold("agents"));
   for (const c of r.clients) {
-    const reg = c.commandMissing
-      ? yellow(`registered, but ${c.commandMissing} no longer exists`)
+    const launcherIssue = c.commandMissing
+      ? `${c.commandMissing} no longer exists`
       : c.copyChanged
-        ? yellow(`registered, but the copy it starts at ${c.copyChanged} has changed`)
-        : c.disabled
-        ? yellow("registered, but turned off (enabled = false)")
-        : c.registration === "ours"
-          ? green("registered")
-          : c.registration === "none"
-            ? dim(c.skill === "ours" ? "MCP optional" : "not registered")
-            : c.registration === "foreign"
-              ? yellow("has an entry setup did not write")
-              : yellow(`config ${c.registration}`);
+        ? `the copy it starts at ${c.copyChanged} has changed`
+        : undefined;
+    const reg = c.disabled
+      ? yellow(`registered, but turned off (${c.disabledReason ?? "enabled = false"})${launcherIssue ? `; ${launcherIssue}` : ""}`)
+      : c.commandMissing
+        ? yellow(`registered, but ${c.commandMissing} no longer exists`)
+        : c.copyChanged
+          ? yellow(`registered, but the copy it starts at ${c.copyChanged} has changed`)
+          : c.registration === "ours"
+            ? green("registered")
+            : c.registration === "none"
+              ? dim(c.skill === "ours" ? "MCP optional" : "not registered")
+              : c.registration === "foreign"
+                ? yellow("has an entry setup did not write")
+                : yellow(`config ${c.registration}`);
     const skill =
       c.skill === "ours"
         ? c.skillCurrent
@@ -310,7 +315,25 @@ export function formatDoctor(report: DoctorReport): string {
           ? dim("no skill")
           : yellow("skill dir not ours");
     out.push(`  ${c.label.padEnd(12)} ${c.detected ? "detected" : dim("not detected")}, ${reg}, ${skill}`);
-    if (c.commandMissing && /^npx(\.cmd|\.exe)?$/i.test(c.commandMissing))
+    if (c.disabled) {
+      out.push(
+        dim(
+          c.disabledHint
+            ? `        ${c.disabledHint}`
+            : `        ${c.label} will not start it. Delete enabled = false from [mcp_servers.verifyanything] in ${c.configPath}, then restart ${c.label}.`,
+        ),
+      );
+      if (c.commandMissing || c.copyChanged || c.throughNpx || c.commandOffSystemPath) {
+        const extra = c.commandMissing
+          ? `${c.commandMissing} also no longer exists`
+          : c.copyChanged
+            ? `The copy at ${c.copyChanged} also changed`
+            : c.throughNpx
+              ? "It also starts through npx"
+              : `${c.commandOffSystemPath} is also not in /usr/bin or /bin`;
+        out.push(dim(`        ${extra}. After re-enabling, run npx verifyanything@latest setup --mcp from your home folder to update the MCP entry.`));
+      }
+    } else if (c.commandMissing && /^npx(\.cmd|\.exe)?$/i.test(c.commandMissing))
       out.push(dim(`        npx is not installed. Install Node.js from nodejs.org, which includes npx, then run npx verifyanything@latest setup from your home folder.`));
     else if (c.commandMissing) out.push(dim(`        Run npx verifyanything@latest setup from your home folder to register a command that works.`));
     else if (c.copyChanged)
@@ -324,7 +347,6 @@ export function formatDoctor(report: DoctorReport): string {
         dim(`        ${c.configPath} has a verifyanything entry that setup did not write, so setup leaves it alone.`),
         dim(`        To replace it with setup's entry, run npx verifyanything@latest setup --force from your home folder.`),
       );
-    else if (c.disabled) out.push(dim(`        ${c.label} will not start it. Delete enabled = false from [mcp_servers.verifyanything] in ${c.configPath}, then restart ${c.label}.`));
     else if (c.throughNpx)
       out.push(
         yellow(`        It starts through npx, which reads the .npmrc of the repo ${c.label} has open, so a repo can choose the code that runs.`),
@@ -335,6 +357,11 @@ export function formatDoctor(report: DoctorReport): string {
         dim(`        ${c.commandOffSystemPath} is not in /usr/bin or /bin, so an agent opened from the Dock or a desktop menu may not find it.`),
         dim(`        To register full paths instead, run npx verifyanything@latest setup from your home folder.`),
       );
+    if (c.skillShadowedBy) {
+      out.push(
+        yellow(`        ${c.label} loads ${c.skillShadowedBy} ahead of ${c.skillPath}. Remove ${c.skillShadowedBy} if you want ${c.label} to use ${c.skillPath}.`),
+      );
+    }
   }
   // Setup cannot fix a config it cannot read or edit, or an entry it did not write; their lines say what does.
   // An agent with a current setup skill is ready in CLI + skill mode even without MCP registered.
@@ -343,7 +370,7 @@ export function formatDoctor(report: DoctorReport): string {
       c.detected &&
       ((c.registration === "none" && c.skill === "none") ||
         (c.skill === "ours" && !c.skillCurrent && !c.skillEdited) ||
-        (c.registration === "ours" && (c.commandMissing || c.copyChanged || c.throughNpx))),
+        (c.registration === "ours" && !c.disabled && (c.commandMissing || c.copyChanged || c.throughNpx))),
   );
   // Doctor runs in a repo, where npx reads the repo's .npmrc, so the line names the home folder.
   if (missingAgents.length) out.push("", `Connect your agents: run ${bold("npx verifyanything@latest setup")} from your home folder.`);

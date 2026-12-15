@@ -1,12 +1,13 @@
-import { type Stats, chmodSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync, copyFileSync } from "node:fs";
+import { type Stats, chmodSync, closeSync, constants, cpSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep, win32 } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, join, parse, relative, resolve, sep, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import { execProgram, findWindowsProgram, fullWindowsPath, repoFolder, which, windowsShell } from "../core/exec.js";
-import { findServer, hasServers, nodeValue, readJsonConfig, removeServer, setServer, updateServer } from "./jsonEdit.js";
+import { findServer, hasServers, nodeValue, readJsonConfig, removeServer, setServer, updateServer, type JsonEditOptions } from "./jsonEdit.js";
+import type { Node } from "jsonc-parser";
 import {
   clearStaleLockFile,
   copiesIn,
@@ -53,8 +54,8 @@ import {
   type CopyPlan,
 } from "./copy.js";
 
-export type ClientId = "claude-code" | "codex" | "cursor";
-export const CLIENT_IDS: ClientId[] = ["claude-code", "codex", "cursor"];
+export type ClientId = "claude-code" | "codex" | "cursor" | "gemini-cli";
+export const CLIENT_IDS: ClientId[] = ["claude-code", "codex", "cursor", "gemini-cli"];
 export const SERVER_NAME = "verifyanything";
 export const SKILL_NAME = "verify-anything";
 const MARKER = ".verifyanything.json";
@@ -287,7 +288,7 @@ export interface SetupContext {
  * The home setup acts on: --home, then VA_HOME, then the real one. An empty --home is a mistake, and an
  * empty VA_HOME counts as unset; either would make the current folder the home. A folder that does not
  * exist is refused, so a typo never becomes a new home. A path that is the real home, however it is
- * spelled, is the real home, so CODEX_HOME and CLAUDE_CONFIG_DIR still apply.
+ * spelled, is the real home, so CODEX_HOME, CLAUDE_CONFIG_DIR, and GEMINI_CLI_HOME still apply.
  */
 export function resolveHome(given?: string): { home: string; realHome: boolean } {
   if (given === "") throw new Error("--home needs a folder, such as --home /tmp/test-home. Leave it out to use your home folder.");
@@ -310,10 +311,19 @@ export function makeContext(opts: { home?: string; launcher?: LauncherMode } = {
   return { ...place, launcher: resolveLauncher(opts.launcher, thisNode(), place) };
 }
 
+interface DisabledInfo {
+  /** Short label shown in parentheses in `va doctor` (e.g. "enabled = false", "listed in mcp.excluded"). */
+  reason: string;
+  /** Message shown when explicit `va setup --mcp` is blocked. */
+  setupMessage: string;
+  /** Remedy line shown by `va doctor` (when omitted, `formatDoctor` uses the Codex default). */
+  doctorHint?: string;
+}
+
 type Registration =
-  | { state: "none" }
-  | { state: "ours"; entry: unknown }
-  | { state: "foreign"; entry: unknown }
+  | { state: "none"; disabled?: DisabledInfo }
+  | { state: "ours"; entry: unknown; disabled?: DisabledInfo }
+  | { state: "foreign"; entry: unknown; disabled?: DisabledInfo }
   | { state: "unreadable"; error: string }
   | { state: "uneditable"; error: string };
 
@@ -325,6 +335,8 @@ interface ClientDef {
   format: "json" | "toml";
   /** JSON path to the servers map. */
   serversKey?: string;
+  /** Whether trailing commas are valid in this JSON config (default true; Gemini CLI rejects them). */
+  allowTrailingComma?: boolean;
   bin?: string;
   detectPaths(ctx: SetupContext): string[];
   entry(launcher: Launcher): unknown;
@@ -334,14 +346,14 @@ interface ClientDef {
  * The folder an agent's own variable names, such as $CODEX_HOME, on the real home only. A stand-in
  * home ignores it, so a test with --home never touches the config of the person running it.
  */
-function envDir(ctx: SetupContext, name: "CODEX_HOME" | "CLAUDE_CONFIG_DIR"): string | undefined {
+function envDir(ctx: SetupContext, name: "CODEX_HOME" | "CLAUDE_CONFIG_DIR" | "GEMINI_CLI_HOME"): string | undefined {
   const dir = process.env[name];
   return ctx.realHome && dir ? resolve(dir) : undefined;
 }
 
 /** The agent variables that are set but ignored because setup acts on a stand-in home. */
 export function ignoredAgentVariables(ctx: SetupContext): string[] {
-  return ctx.realHome ? [] : (["CLAUDE_CONFIG_DIR", "CODEX_HOME"] as const).filter((name) => process.env[name]);
+  return ctx.realHome ? [] : (["CLAUDE_CONFIG_DIR", "CODEX_HOME", "GEMINI_CLI_HOME"] as const).filter((name) => process.env[name]);
 }
 
 /** Where Claude Code keeps its files: $CLAUDE_CONFIG_DIR, or ~/.claude with the config at ~/.claude.json. */
@@ -385,6 +397,9 @@ function claudeConfig(ctx: SetupContext): string {
 }
 /** Where Codex keeps its config and skills: $CODEX_HOME, or ~/.codex. */
 const codexDir = (ctx: SetupContext): string => envDir(ctx, "CODEX_HOME") ?? join(ctx.home, ".codex");
+/** Where Gemini CLI keeps its home folder: $GEMINI_CLI_HOME, or ~; its config and skills sit in <geminiHome>/.gemini. */
+const geminiHome = (ctx: SetupContext): string => envDir(ctx, "GEMINI_CLI_HOME") ?? ctx.home;
+const geminiDir = (ctx: SetupContext): string => join(geminiHome(ctx), ".gemini");
 
 const CLIENTS: Record<ClientId, ClientDef> = {
   "claude-code": {
@@ -419,11 +434,30 @@ const CLIENTS: Record<ClientId, ClientDef> = {
     detectPaths: (ctx) => [join(ctx.home, ".cursor")],
     entry: (l) => ({ command: l.command, args: l.args }),
   },
+  "gemini-cli": {
+    id: "gemini-cli",
+    label: "Gemini CLI",
+    configPath: (ctx) => join(geminiDir(ctx), "settings.json"),
+    skillRoot: (ctx) => join(geminiDir(ctx), "skills"),
+    format: "json",
+    serversKey: "mcpServers",
+    allowTrailingComma: false,
+    bin: "gemini",
+    detectPaths: (ctx) => [geminiDir(ctx)],
+    // Never write trust: true — let Gemini CLI prompt the user for tool trust as configured.
+    entry: (l) => ({ command: l.command, args: l.args }),
+  },
 };
+
+function jsonOpts(def: ClientDef): JsonEditOptions {
+  return { allowTrailingComma: def.allowTrailingComma ?? true };
+}
 
 /** The folders each agent loads skills from, setup's own skill folder aside: for doctor to look for other skills. */
 export function skillRoots(ctx: SetupContext): string[] {
-  return [...CLIENT_IDS.map((id) => CLIENTS[id].skillRoot(ctx)), join(ctx.home, ".agents", "skills")];
+  const roots = [...CLIENT_IDS.map((id) => CLIENTS[id].skillRoot(ctx)), join(ctx.home, ".agents", "skills")];
+  const gAgents = join(geminiHome(ctx), ".agents", "skills");
+  return roots.includes(gAgents) ? roots : [...roots, gAgents];
 }
 
 export function clientLabel(id: ClientId | "agents" | "server"): string {
@@ -680,7 +714,10 @@ function scanToml(text: string): TomlScan {
 
 function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
   const path = def.configPath(ctx);
-  if (!existsSync(path)) return { state: "none" };
+  if (!existsSync(path)) {
+    const disabled = def.id === "gemini-cli" ? geminiDisabledInfo(ctx, path, undefined) : undefined;
+    return { state: "none", disabled };
+  }
   let text: string;
   try {
     text = readFileSync(path, "utf8");
@@ -688,14 +725,15 @@ function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
     return { state: "unreadable", error: (e as Error).message };
   }
   if (def.format === "json") {
-    const config = readJsonConfig(text);
+    const config = readJsonConfig(text, jsonOpts(def));
     if (config.problem) return { state: "unreadable", error: config.problem };
     const found = findServer(config.root, def.serversKey!, SERVER_NAME);
     if ("problem" in found) return { state: "uneditable", error: found.problem };
-    if (!found.entry) return { state: "none" };
+    const disabled = def.id === "gemini-cli" ? geminiDisabledInfo(ctx, path, config.root) : undefined;
+    if (!found.entry) return { state: "none", disabled };
     const entry = nodeValue(found.entry);
     const fields = typeof entry === "object" && entry !== null ? (entry as { command?: unknown; args?: unknown }) : {};
-    return isOurs(fields, ctx.launcher) ? { state: "ours", entry } : { state: "foreign", entry };
+    return isOurs(fields, ctx.launcher) ? { state: "ours", entry, disabled } : { state: "foreign", entry, disabled };
   }
   const scan = scanToml(text);
   if (scan.problem) return { state: "uneditable", error: scan.problem };
@@ -703,23 +741,150 @@ function readRegistration(def: ClientDef, ctx: SetupContext): Registration {
   if (!block) return { state: "none" };
   // Only the table's own keys: a sub-table such as [mcp_servers.verifyanything.env] may hold any key.
   const body = scan.lines.slice(block.start, block.main).join("\n");
-  return isOurs(parseTomlEntry(body), ctx.launcher) ? { state: "ours", entry: body } : { state: "foreign", entry: body };
+  return isOurs(parseTomlEntry(body), ctx.launcher)
+    ? {
+        state: "ours",
+        entry: body,
+        disabled: turnedOffToml(body)
+          ? {
+              reason: "enabled = false",
+              setupMessage: `${path} has enabled = false in [mcp_servers.${SERVER_NAME}], so ${def.label} will not start the server. Setup keeps the settings you added, so it leaves that line alone. Delete it, or set it to true, then rerun setup.`,
+            }
+          : undefined,
+      }
+    : { state: "foreign", entry: body };
 }
 
-/** Whether setup's entry tells the agent not to start it: `enabled = false` in the Codex table. */
-function turnedOff(def: ClientDef, entry: unknown): boolean {
-  if (def.format !== "toml") return false;
-  const scan = scanToml(String(entry));
+function normalizeGeminiServerName(name: string): string {
+  return name.trim().toLowerCase();
+}
+
+/** Reads Gemini CLI's persistent enablement file (`<geminiDir>/mcp-server-enablement.json`) and checks whether verifyanything is disabled. */
+function geminiEnablementDisabled(ctx: SetupContext): { path: string; disabled: boolean } {
+  const file = join(geminiDir(ctx), "mcp-server-enablement.json");
+  if (!existsSync(file)) return { path: file, disabled: false };
+  try {
+    const parsed = JSON.parse(readFileSync(file, "utf8")) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { path: file, disabled: false };
+    const map = parsed as Record<string, unknown>;
+    const check = (entry: unknown): boolean => Boolean(entry && typeof entry === "object" && !Array.isArray(entry) && (entry as Record<string, unknown>).enabled === false);
+    if (Object.prototype.hasOwnProperty.call(map, SERVER_NAME)) {
+      return { path: file, disabled: check(map[SERVER_NAME]) };
+    }
+    for (const [k, v] of Object.entries(map)) {
+      if (normalizeGeminiServerName(k) === SERVER_NAME && check(v)) {
+        return { path: file, disabled: true };
+      }
+    }
+  } catch {
+    // Gemini CLI falls back to empty enablement state when the file cannot be read or parsed.
+  }
+  return { path: file, disabled: false };
+}
+
+/**
+ * Checks Gemini CLI's MCP disablement sources:
+ * - `mcp.excluded` in settings.json (normalized name match, matching Gemini's enablement manager)
+ * - `mcp.allowed` in settings.json (exact match required; empty `[]` and whitespace/case-only matches are flagged as ambiguous)
+ * - `mcp-server-enablement.json` (`{ verifyanything: { enabled: false } }`)
+ */
+function geminiDisabledInfo(ctx: SetupContext, settingsPath: string, root: Node | undefined): DisabledInfo | undefined {
+  let excluded = false;
+  let notAllowed = false;
+  let emptyAllowed = false;
+  let ambiguousAllowed = false;
+  if (root) {
+    const val = nodeValue(root);
+    if (val && typeof val === "object" && !Array.isArray(val)) {
+      const mcp = (val as Record<string, unknown>).mcp;
+      if (mcp && typeof mcp === "object" && !Array.isArray(mcp)) {
+        const cfg = mcp as Record<string, unknown>;
+        if (Array.isArray(cfg.excluded)) {
+          excluded = cfg.excluded.some((x) => typeof x === "string" && normalizeGeminiServerName(x) === SERVER_NAME);
+        }
+        if (Array.isArray(cfg.allowed)) {
+          if (cfg.allowed.length === 0) {
+            emptyAllowed = true;
+          } else if (!cfg.allowed.includes(SERVER_NAME)) {
+            if (cfg.allowed.some((x) => typeof x === "string" && normalizeGeminiServerName(x) === SERVER_NAME)) {
+              ambiguousAllowed = true;
+            } else {
+              notAllowed = true;
+            }
+          }
+        }
+      }
+    }
+  }
+  const enablement = geminiEnablementDisabled(ctx);
+  const enablementDisabled = enablement.disabled;
+
+  const reasons: string[] = [];
+  if (enablementDisabled) reasons.push("disabled in mcp-server-enablement.json");
+  if (excluded) reasons.push("listed in mcp.excluded");
+  if (emptyAllowed) reasons.push("mcp.allowed is empty ([])");
+  else if (ambiguousAllowed) reasons.push("mcp.allowed lists verifyanything with different case or whitespace");
+  else if (notAllowed) reasons.push("not listed in mcp.allowed");
+  if (!reasons.length) return undefined;
+
+  const reason = reasons.join("; ");
+  const definitelyBlocked = enablementDisabled || excluded || notAllowed;
+  const allowNote = "listing a server in mcp.allowed authorizes Gemini CLI to create automatic allow rules for its tools";
+
+  const setupCauses: string[] = [];
+  if (enablementDisabled) setupCauses.push(`${enablement.path} disables "${SERVER_NAME}" (enabled: false)`);
+  if (excluded) setupCauses.push(`${settingsPath} lists "${SERVER_NAME}" in mcp.excluded`);
+  if (emptyAllowed) setupCauses.push(`${settingsPath} sets mcp.allowed to an empty list ([]) (which blocks "${SERVER_NAME}" in Gemini CLI's enablement checks, while empty allowlists are handled inconsistently across Gemini CLI)`);
+  else if (ambiguousAllowed) setupCauses.push(`${settingsPath} lists "${SERVER_NAME}" in mcp.allowed with different case or surrounding whitespace (which Gemini CLI's server manager may reject)`);
+  else if (notAllowed) setupCauses.push(`${settingsPath} sets mcp.allowed without "${SERVER_NAME}"`);
+
+  const setupSteps: string[] = [];
+  const doctorSteps: string[] = [];
+  if (enablementDisabled) {
+    setupSteps.push(`run \`gemini mcp enable ${SERVER_NAME}\` (or update ${enablement.path})`);
+    doctorSteps.push(`Run \`gemini mcp enable ${SERVER_NAME}\` (or update ${enablement.path})`);
+  }
+  if (excluded) {
+    setupSteps.push(`review mcp.excluded in ${settingsPath} and remove "${SERVER_NAME}" if you want to enable it`);
+    doctorSteps.push(`Review mcp.excluded in ${settingsPath} and remove "${SERVER_NAME}" if you want to enable it`);
+  }
+  if (emptyAllowed) {
+    setupSteps.push(`review your mcp.allowed policy in ${settingsPath} (${allowNote}) and update it to reflect the policy you want`);
+    doctorSteps.push(`Review your mcp.allowed policy in ${settingsPath} (${allowNote}) and update it to reflect the policy you want`);
+  } else if (ambiguousAllowed) {
+    setupSteps.push(`review your mcp.allowed policy in ${settingsPath} (${allowNote}) and use the exact name "${SERVER_NAME}" if you want to enable it`);
+    doctorSteps.push(`Review your mcp.allowed policy in ${settingsPath} (${allowNote}) and use the exact name "${SERVER_NAME}" if you want to enable it`);
+  } else if (notAllowed) {
+    setupSteps.push(`review your mcp.allowed policy in ${settingsPath} (${allowNote}) and add "${SERVER_NAME}" if you want to enable it`);
+    doctorSteps.push(`Review your mcp.allowed policy in ${settingsPath} (${allowNote}) and add "${SERVER_NAME}" if you want to enable it`);
+  }
+
+  const effect = definitelyBlocked
+    ? "so Gemini CLI will not start the server."
+    : emptyAllowed
+      ? "so Gemini CLI's enablement checks treat it as disabled."
+      : "so Gemini CLI may not start the server.";
+  const setupMessage = `${setupCauses.join("; ")}, ${effect} Setup leaves your Gemini CLI MCP policy and enablement state alone. ${setupSteps.map((s, i) => (i === 0 ? s[0]!.toUpperCase() + s.slice(1) : s)).join("; ")}, then rerun setup.`;
+
+  const doctorLead = definitelyBlocked
+    ? "Gemini CLI will not start it."
+    : emptyAllowed
+      ? `Gemini CLI's enablement checks block it because mcp.allowed is empty ([]) in ${settingsPath} (empty allowlists are handled inconsistently across Gemini CLI).`
+      : `mcp.allowed in ${settingsPath} lists "${SERVER_NAME}" with different case or surrounding whitespace, which Gemini CLI's server manager may reject.`;
+  const doctorHint = `${doctorLead} ${doctorSteps.join(". ")}, then restart Gemini CLI.`;
+
+  return { reason, setupMessage, doctorHint };
+}
+
+/** Whether setup's entry tells Codex not to start it: `enabled = false` in the Codex table. */
+function turnedOffToml(entry: string): boolean {
+  const scan = scanToml(entry);
   for (const [i, key] of scan.keys) {
     if (key.length !== 1 || key[0] !== "enabled") continue;
     const value = TOML_KEY_LINE.exec(scan.lines[i]!.replace(/\r$/, ""))![2]!;
     return /^\s*false\s*(?:#.*)?$/.test(value);
   }
   return false;
-}
-
-function offMessage(def: ClientDef, path: string): string {
-  return `${path} has enabled = false in [mcp_servers.${SERVER_NAME}], so ${def.label} will not start the server. Setup keeps the settings you added, so it leaves that line alone. Delete it, or set it to true, then rerun setup.`;
 }
 
 function hashDir(dir: string): string {
@@ -855,12 +1020,13 @@ function skillsMounted(dest: string): boolean {
 }
 
 /**
- * Makes a work folder next to the skills folder, or inside it when the folder above cannot be used.
- * Only this account can open it, so no one else can put files or links in the copy while setup builds it.
+ * Makes a work folder next to the skills folder, or inside it when the folder above cannot be used
+ * (or would sit outside a stand-in home). Only this account can open it, so no one else can put
+ * files or links in the copy while setup builds it.
  */
-function makeWorkDir(dest: string): string {
+function makeWorkDir(dest: string, stayInside?: string): string {
   const [outside, inside] = skillWorkDirs(dest, "tmp");
-  if (skillsMounted(dest)) {
+  if (skillsMounted(dest) || (stayInside && !sameOrWithin(stayInside, dirname(outside)))) {
     mkdirSync(inside, { mode: 0o700 });
     return inside;
   }
@@ -875,9 +1041,9 @@ function makeWorkDir(dest: string): string {
 }
 
 /** Moves `dir` aside to a work folder, next to the skills folder or inside it, and returns where it went. */
-function moveAside(dir: string, dest: string): string {
+function moveAside(dir: string, dest: string, stayInside?: string): string {
   const [outside, inside] = skillWorkDirs(dest, "old");
-  if (skillsMounted(dest)) {
+  if (skillsMounted(dest) || (stayInside && !sameOrWithin(stayInside, dirname(outside)))) {
     renameSync(dir, inside);
     return inside;
   }
@@ -903,16 +1069,17 @@ function running(pid: number): boolean {
 /**
  * Work folders a killed run left for `dest`, in either place: from a process that is gone, or from
  * this one, which holds none between actions. Their names say they are setup's, even once a delete
- * took the marker.
+ * took the marker. When `stayInside` is set (stand-in homes), never scan outside `stayInside`.
  */
-function staleWorkDirs(dest: string): string[] {
+function staleWorkDirs(dest: string, stayInside?: string): string[] {
   const root = realpathOr(dirname(dest));
   const esc = (t: string): string => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const tail = String.raw`\.va\.(?:tmp|old)-(\d+)-[0-9a-f]{8}$`;
-  const places: [string, RegExp][] = [
+  const candidates: [string, RegExp][] = [
     [dirname(root), new RegExp(`^${esc(basename(root))}\\.${esc(basename(dest))}${tail}`)],
     [root, new RegExp(`^${esc(basename(dest))}${tail}`)],
   ];
+  const places = stayInside ? candidates.filter(([dir]) => sameOrWithin(stayInside, dir)) : candidates;
   return places.flatMap(([dir, pattern]) => {
     let names: string[];
     try {
@@ -928,8 +1095,8 @@ function staleWorkDirs(dest: string): string[] {
 }
 
 /** Deletes a folder by moving it aside first, so a kill partway through never leaves part of it at `dir`. */
-function removeDirAside(dir: string, dest: string): void {
-  rmSync(moveAside(dir, dest), { recursive: true, force: true });
+function removeDirAside(dir: string, dest: string, stayInside?: string): void {
+  rmSync(moveAside(dir, dest, stayInside), { recursive: true, force: true });
 }
 
 /**
@@ -937,12 +1104,12 @@ function removeDirAside(dir: string, dest: string): void {
  * copy there in between, so try a few times; each rename is whole, so `dest` is always a full copy or
  * nothing.
  */
-function renameIntoPlace(tmp: string, dest: string): void {
+function renameIntoPlace(tmp: string, dest: string, stayInside?: string): void {
   const old: string[] = [];
   for (let attempt = 0; ; attempt++) {
     if (existsSync(dest)) {
       try {
-        old.push(moveAside(dest, dest));
+        old.push(moveAside(dest, dest, stayInside));
       } catch (e) {
         // Another run moved it first.
         if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e;
@@ -982,6 +1149,12 @@ export interface ClientStatus {
   copyChanged?: string;
   /** Setup's entry is there, but turned off, so the agent will not start the server. */
   disabled?: boolean;
+  /** Why the agent will not start (or blocks) the registered MCP entry (e.g. "enabled = false", "listed in mcp.excluded"). */
+  disabledReason?: string;
+  /** Actionable doctor remedy for `disabledReason` when different from Codex's default. */
+  disabledHint?: string;
+  /** Another skill directory that takes precedence over `skillPath` for this agent (e.g. ~/.agents/skills for Gemini CLI). */
+  skillShadowedBy?: string;
   /**
    * A bare command, such as npx, that is not in the system folders an app opened from the Dock or a
    * desktop menu searches. A terminal finds it; such an app may not.
@@ -1036,6 +1209,109 @@ function changedCopy(def: ClientDef, entry: unknown, checked: Map<string, boolea
   return checked.get(dir) ? dir : undefined;
 }
 
+/** Unquotes a single-line YAML scalar value (stripping matching quotes and any trailing `#` comment). */
+function yamlScalar(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed || trimmed.startsWith("#")) return "";
+  if (trimmed.startsWith('"')) {
+    const m = /^"((?:[^"\\]|\\.)*)"(?:\s+#.*)?$/.exec(trimmed);
+    if (m) {
+      try {
+        return (JSON.parse(`"${m[1]!}"`) as string).trim();
+      } catch {
+        return m[1]!.trim();
+      }
+    }
+  }
+  if (trimmed.startsWith("'")) {
+    const m = /^'((?:[^']|'')*)'(?:\s+#.*)?$/.exec(trimmed);
+    if (m) return m[1]!.replace(/''/g, "'").trim();
+  }
+  // Reject unquoted YAML flow collections (`[a, b]`, `{k: v}`): they are not scalar strings (S16).
+  if (trimmed.startsWith("[") || trimmed.startsWith("{")) return "";
+  return trimmed.replace(/\s+#.*$/, "").trim();
+}
+
+/**
+ * Checks whether `skillFile` is a readable regular file with YAML frontmatter that Gemini CLI's
+ * skill loader accepts for `verify-anything` (both `name: verify-anything` and a non-empty `description`).
+ */
+function hasValidGeminiSkillFrontmatter(skillFile: string): boolean {
+  let st;
+  try {
+    st = statSync(skillFile);
+  } catch {
+    return false;
+  }
+  if (!st.isFile() || st.size > 256 * 1024) return false;
+  let text: string;
+  try {
+    text = readFileSync(skillFile, "utf8");
+  } catch {
+    return false;
+  }
+  const clean = text.replace(/^\uFEFF/, "");
+  const fm = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(clean);
+  if (!fm) return false;
+  const lines = fm[1]!.split(/\r?\n/);
+  const readIndentedValue = (startIndex: number, blockScalar: boolean): string => {
+    const parts: string[] = [];
+    for (let j = startIndex + 1; j < lines.length; j++) {
+      const next = lines[j]!;
+      if (/^[ \t]*$/.test(next)) continue;
+      if (!/^[ \t]+/.test(next)) break;
+      if (blockScalar) {
+        if (next.trim().length > 0) parts.push(next.trim());
+        continue;
+      }
+      const t = next.trim();
+      if (t.startsWith("#")) continue;
+      if (/^-[ \t]/.test(t) || /^[A-Za-z0-9_-]+[ \t]*:(?:[ \t]|$)/.test(t) || /^[[{]/.test(t)) return "";
+      const val = yamlScalar(t);
+      if (val) parts.push(val);
+    }
+    return parts.join(" ").trim();
+  };
+  let name: string | undefined;
+  let hasDescription = false;
+  for (let i = 0; i < lines.length; i++) {
+    const m = /^([A-Za-z0-9_-]+)[ \t]*:(.*)$/.exec(lines[i]!);
+    if (!m) continue;
+    const key = m[1]!;
+    const rest = m[2]!.trim();
+    const isBlockScalar = /^[>|][-+]?(?:\s+#.*)?$/.test(rest);
+    const startsFlow = /^[[{]/.test(rest);
+    if (key === "name") {
+      if (isBlockScalar) {
+        name = readIndentedValue(i, true);
+      } else if (startsFlow) {
+        name = undefined;
+      } else {
+        const inline = yamlScalar(rest);
+        name = inline || readIndentedValue(i, false);
+      }
+    } else if (key === "description") {
+      if (isBlockScalar) {
+        if (readIndentedValue(i, true).length > 0) hasDescription = true;
+      } else if (!startsFlow && (yamlScalar(rest).length > 0 || readIndentedValue(i, false).length > 0)) {
+        hasDescription = true;
+      }
+    }
+  }
+  return name === SKILL_NAME && hasDescription;
+}
+
+/** Returns `<geminiHome>/.agents/skills/verify-anything` when it validly shadows Gemini CLI's `.gemini/skills/verify-anything`. */
+function geminiSkillShadow(ctx: SetupContext, skillPath: string): string | undefined {
+  const shared = join(geminiHome(ctx), ".agents", "skills", SKILL_NAME);
+  const sharedFile = join(shared, "SKILL.md");
+  const ownFile = join(skillPath, "SKILL.md");
+  if (!hasValidGeminiSkillFrontmatter(sharedFile)) return undefined;
+  if (realpathAncestors(shared) === realpathAncestors(skillPath)) return undefined;
+  if (existsSync(ownFile) && realpathAncestors(sharedFile) === realpathAncestors(ownFile)) return undefined;
+  return shared;
+}
+
 /** Each agent's entry and skill. `checkCopies` also hashes the copy each entry starts, which reads every file in it, so only doctor asks. */
 export function clientStatus(ctx: SetupContext, opts: { checkCopies?: boolean } = {}): ClientStatus[] {
   // Agents usually start the same copy, so each is hashed once.
@@ -1047,6 +1323,8 @@ export function clientStatus(ctx: SetupContext, opts: { checkCopies?: boolean } 
     const skillPath = join(def.skillRoot(ctx), SKILL_NAME);
     const skill = skillState(skillPath);
     const missing = reg.state === "ours" ? missingCommand(def, reg.entry, ctx) : undefined;
+    const disabled = reg.state === "ours" ? reg.disabled : undefined;
+    const skillShadowedBy = def.id === "gemini-cli" && skill.state === "ours" ? geminiSkillShadow(ctx, skillPath) : undefined;
     return {
       id: def.id,
       label: def.label,
@@ -1061,10 +1339,13 @@ export function clientStatus(ctx: SetupContext, opts: { checkCopies?: boolean } 
       skillEdited: skill.state === "ours" ? skill.edited : undefined,
       commandMissing: reg.state === "ours" ? missing : undefined,
       copyChanged: opts.checkCopies && reg.state === "ours" && !missing ? changedCopy(def, reg.entry, checked) : undefined,
-      disabled: reg.state === "ours" && turnedOff(def, reg.entry) ? true : undefined,
+      disabled: disabled ? true : undefined,
+      disabledReason: disabled?.reason,
+      disabledHint: disabled?.doctorHint,
+      skillShadowedBy,
       commandOffSystemPath: reg.state === "ours" ? offSystemPath(def, reg.entry) : undefined,
       throughNpx: reg.state === "ours" && runsNpx(def, reg.entry) ? true : undefined,
-      refreshableMcp: reg.state === "ours" && !turnedOff(def, reg.entry) && isRecognizedRefreshEntry(def, reg.entry, ctx.launcher) ? true : undefined,
+      refreshableMcp: reg.state === "ours" && !disabled && isRecognizedRefreshEntry(def, reg.entry, ctx.launcher) ? true : undefined,
     };
   });
 }
@@ -1136,11 +1417,32 @@ function needsReplacedCopy(path: string): boolean {
   return existsSync(createdPath(path));
 }
 
+/**
+ * Writes `data` to a fresh temp file at `tmp` without ever following a pre-existing symlink:
+ * unlinks any prior entry at `tmp`, then opens with O_CREAT | O_EXCL.
+ */
+function writeExclusiveTemp(tmp: string, data: string | Buffer, mode?: number): void {
+  rmSync(tmp, { force: true });
+  const fd = openSync(tmp, constants.O_WRONLY | constants.O_CREAT | constants.O_EXCL, mode ?? 0o666);
+  try {
+    writeFileSync(fd, data);
+  } finally {
+    closeSync(fd);
+  }
+  if (mode !== undefined) chmodSync(tmp, mode);
+}
+
+/** Copies `src`'s bytes and permissions into a fresh temp file at `tmp` without following a symlink at `tmp`. */
+function copyToExclusiveTemp(src: string, tmp: string): void {
+  const mode = statSync(src).mode & 0o7777;
+  writeExclusiveTemp(tmp, readFileSync(src), mode);
+}
+
 /** Copies the file to its .va.replaced path, through a temp file, with the file's permissions. */
 function keepReplacedCopy(path: string): string {
   const replaced = replacedPath(path);
   if (present(replaced)) throw new Error(`${replaced} holds a copy from an earlier run, so setup cannot keep another copy of your entry there. Nothing was changed. Move it, then rerun.`);
-  copyFileSync(path, `${replaced}.tmp`);
+  copyToExclusiveTemp(path, `${replaced}.tmp`);
   renameSync(`${replaced}.tmp`, replaced);
   return replaced;
 }
@@ -1151,11 +1453,150 @@ function inside(home: string, path: string): boolean {
 }
 
 /**
+ * Resolves `p` following symlinks left-to-right (even through nonexistent/dangling tails), using
+ * `realpathSync.native` when the target exists so nested symlinks match OS path lookup.
+ */
+function resolvePathFollowingSymlinks(p: string): string {
+  const abs = resolve(p);
+  try {
+    return realpathSync.native(abs);
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    if (code === "ELOOP") throw new Error(`${p} is a chain of more than 40 symbolic links.`);
+    // Propagate ENOTDIR and all non-ENOENT errors immediately so traversing through a regular file is never masked (S10).
+    if (code !== "ENOENT") throw e;
+  }
+  const segSep = process.platform === "win32" ? /[\\/]+/ : /\/+/;
+  const parsed = parse(abs);
+  let cur = parsed.root;
+  const queue = abs
+    .slice(parsed.root.length)
+    .split(segSep)
+    .filter(Boolean);
+  let hops = 0;
+  let missingAncestor: string | undefined;
+  while (queue.length > 0) {
+    const seg = queue.shift()!;
+    if (seg === ".") continue;
+    if (seg === "..") {
+      if (missingAncestor) {
+        // Collapsing `..` after a nonexistent directory produces a target the OS will not actually
+        // resolve through this link (S10, S15).
+        throw new Error(`${p} traverses ".." through a missing directory (${missingAncestor}).`);
+      }
+      cur = dirname(cur);
+      continue;
+    }
+    const next = join(cur, seg);
+    if (missingAncestor) {
+      cur = next;
+      continue;
+    }
+    let st;
+    try {
+      st = lstatSync(next);
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if (code === "ENOENT") {
+        missingAncestor = next;
+        cur = next;
+        continue;
+      }
+      throw e;
+    }
+    if (st.isSymbolicLink()) {
+      if (++hops > 40) throw new Error(`${p} is a chain of more than 40 symbolic links.`);
+      const target = readlinkSync(next);
+      if (process.platform === "win32" ? win32.isAbsolute(target) : isAbsolute(target)) {
+        const tp = parse(target);
+        cur = tp.root;
+        queue.unshift(
+          ...target
+            .slice(tp.root.length)
+            .split(segSep)
+            .filter(Boolean),
+        );
+      } else {
+        queue.unshift(...target.split(segSep).filter(Boolean));
+      }
+    } else {
+      if (queue.length > 0 && !st.isDirectory()) {
+        throw new Error(`${p} traverses a non-directory path component at ${next}.`);
+      }
+      cur = next;
+    }
+  }
+  return cur;
+}
+
+/**
+ * Checks that `path` resolves unambiguously (no non-directory intermediate component, no `..`
+ * through a missing directory, no symlink loop) and that an inaccessible `path` does not point at
+ * an already-existing target file (S10, S15).
+ */
+function configLinkProblem(path: string): string | undefined {
+  let target: string;
+  try {
+    target = linkTarget(path);
+  } catch (e) {
+    return `${path} cannot be resolved (${(e as Error).message}). Fix or remove the link, then rerun setup.`;
+  }
+  if (!existsSync(path) && present(target)) {
+    return `${path} is not accessible, but its resolved target ${target} already exists. Fix or remove the link, then rerun setup.`;
+  }
+  return undefined;
+}
+
+/** Real path of `ctx.home` for stand-in home containment checks, or undefined on the real home. */
+function standInRealHome(ctx: SetupContext): string | undefined {
+  return ctx.realHome ? undefined : realpathAncestors(ctx.home);
+}
+
+/**
+ * On a stand-in home (`--home` / `VA_HOME`), verifies that `targetPath` (and its parent directory)
+ * resolve inside the real stand-in home so symlinks cannot escape outside it.
+ */
+function standInEscape(ctx: SetupContext, targetPath: string, opts: { followLeaf?: boolean } = {}): string | undefined {
+  const realHome = standInRealHome(ctx);
+  if (!realHome) return undefined;
+  let parentResolved: string;
+  try {
+    parentResolved = resolvePathFollowingSymlinks(dirname(targetPath));
+  } catch (e) {
+    return `${targetPath} cannot be used inside stand-in home ${ctx.home} (${(e as Error).message}).`;
+  }
+  if (!sameOrWithin(realHome, parentResolved)) {
+    return `${targetPath}'s folder resolves to ${parentResolved}, which is outside stand-in home ${ctx.home}. Setup refuses to change anything outside a stand-in home.`;
+  }
+  if (opts.followLeaf !== false) {
+    let resolved: string;
+    try {
+      resolved = resolvePathFollowingSymlinks(targetPath);
+    } catch (e) {
+      return `${targetPath} cannot be used inside stand-in home ${ctx.home} (${(e as Error).message}).`;
+    }
+    if (!sameOrWithin(realHome, resolved)) {
+      return `${targetPath} resolves to ${resolved}, which is outside stand-in home ${ctx.home}. Setup refuses to change anything outside a stand-in home.`;
+    }
+  }
+  return undefined;
+}
+
+/**
  * Whether setup may record, and uninstall may remove once empty, a folder setup made: one in the home,
- * or one on the way to an agent's config or skills folder that CODEX_HOME or CLAUDE_CONFIG_DIR puts
- * outside the home. The home and the folders above it never count.
+ * or one on the way to an agent's config or skills folder that CODEX_HOME, CLAUDE_CONFIG_DIR, or
+ * GEMINI_CLI_HOME puts outside the home. The home and the folders above it never count.
  */
 function ownable(ctx: SetupContext, dir: string): boolean {
+  const realHome = standInRealHome(ctx);
+  if (realHome) {
+    try {
+      const resolved = resolvePathFollowingSymlinks(dir);
+      return resolved !== realHome && sameOrWithin(realHome, resolved);
+    } catch {
+      return false;
+    }
+  }
   if (inside(ctx.home, dir)) return true;
   const d = resolve(dir);
   if (d === dirname(d) || d === resolve(ctx.home) || inside(d, ctx.home)) return false;
@@ -1203,7 +1644,7 @@ function journal(ctx: SetupContext, dirs: string[]): void {
   if (!add.length) return;
   const file = journalPath(ctx);
   const note = `A va setup or uninstall run was working on these folders. The next run records them, or removes them if they are empty, and deletes this file.`;
-  writeFileSync(`${file}.tmp`, JSON.stringify({ note, folders: [...known, ...add] }, null, 2) + "\n");
+  writeExclusiveTemp(`${file}.tmp`, JSON.stringify({ note, folders: [...known, ...add] }, null, 2) + "\n");
   renameSync(`${file}.tmp`, file);
 }
 
@@ -1312,6 +1753,7 @@ function knownSkillPaths(ctx: SetupContext): string[] {
     join(ctx.home, ".claude", "skills", SKILL_NAME),
     join(ctx.home, ".codex", "skills", SKILL_NAME),
     join(ctx.home, ".cursor", "skills", SKILL_NAME),
+    join(ctx.home, ".gemini", "skills", SKILL_NAME),
     sharedSkillPath(ctx),
   ];
   const current = CLIENT_IDS.map((id) => join(CLIENTS[id].skillRoot(ctx), SKILL_NAME));
@@ -1321,7 +1763,7 @@ function knownSkillPaths(ctx: SetupContext): string[] {
 
 /** Currently installed setup-owned skill directories in this home. */
 function installedSkillPaths(ctx: SetupContext): string[] {
-  return knownSkillPaths(ctx).filter((p) => skillState(p).state === "ours");
+  return knownSkillPaths(ctx).filter((p) => !standInEscape(ctx, p, { followLeaf: false }) && skillState(p).state === "ours");
 }
 
 /**
@@ -1537,7 +1979,10 @@ function launcherAction(ctx: SetupContext, opts: { force?: boolean }, copy?: Set
       renderError = (e as Error).message;
     }
   }
-  if (ctx.launcher.problem) {
+  const escapedLauncher = standInEscape(ctx, path);
+  if (escapedLauncher) {
+    action.blocked = escapedLauncher;
+  } else if (ctx.launcher.problem) {
     action.blocked = ctx.launcher.problem;
   } else if (!target) {
     action.blocked = "Setup could not determine the Node and CLI script paths for the va launcher.";
@@ -1582,7 +2027,7 @@ export function planSetup(ctx: SetupContext, opts: PlanSetupOptions): SetupActio
     const def = CLIENTS[id];
     const reg = readRegistration(def, ctx);
     // Explicit --mcp registers every selected agent; default mode only refreshes recognized active setup MCP entries.
-    if (opts.mcp === true || (reg.state === "ours" && !turnedOff(def, reg.entry) && isRecognizedRefreshEntry(def, reg.entry, ctx.launcher))) {
+    if (opts.mcp === true || (reg.state === "ours" && !reg.disabled && isRecognizedRefreshEntry(def, reg.entry, ctx.launcher))) {
       mcpClients.push(id);
     }
   }
@@ -1617,23 +2062,29 @@ export function planSetup(ctx: SetupContext, opts: PlanSetupOptions): SetupActio
                 : `Update the ${SKILL_NAME} skill at ${dest}`,
         force: opts.force,
       };
+      const escapedSkill = standInEscape(ctx, dest, { followLeaf: false }) ?? standInEscape(ctx, backup, { followLeaf: false });
       if (holdsWork(st)) action.backup = backup;
-      if (st.state === "foreign" && !opts.force) action.blocked = `${dest} exists and was not installed by setup. Move it, or rerun with --force to move it to ${backup}.`;
+      if (escapedSkill) action.blocked = escapedSkill;
+      else if (st.state === "foreign" && !opts.force) action.blocked = `${dest} exists and was not installed by setup. Move it, or rerun with --force to move it to ${backup}.`;
       else if (holdsWork(st) && !opts.force) action.blocked = `${dest} has changes made after setup installed it. Move what you want to keep, or rerun with --force to move your copy to ${backup}.`;
       else if (holdsWork(st) && present(backup)) action.blocked = `${backup} holds a copy from an earlier run, so setup cannot keep one there. Move it, then rerun.`;
       const markerLauncher = readMarker(dest).launcher;
       const launcherMatches = !wantLauncher || markerLauncher === launcherPath;
-      if (st.state === "ours" && st.current && launcherMatches) {
+      if (!action.blocked && st.state === "ours" && st.current && launcherMatches) {
         action.upToDate = true;
         action.summary = `The ${SKILL_NAME} skill at ${dest} is already current.`;
-      } else if (st.state === "ours" && st.current && !launcherMatches) {
+      } else if (!action.blocked && st.state === "ours" && st.current && !launcherMatches) {
         action.summary = `Update the ${SKILL_NAME} skill at ${dest} to record the va CLI launcher at ${launcherPath}`;
       }
       skillActions.push(action);
       // An install clears the copies killed runs left. When there is no install to run, clear them here,
       // since one inside the skills folder is a second copy of the skill to an agent.
-      if (action.upToDate || action.blocked) {
-        for (const path of staleWorkDirs(dest)) staleSkillRemovals.push({ client: t.client, kind: "remove-skill", method: "remove-dir", path, summary: `Remove the unfinished copy of the ${SKILL_NAME} skill a killed run left at ${path}` });
+      if (!escapedSkill && (action.upToDate || action.blocked)) {
+        for (const path of staleWorkDirs(dest, standInRealHome(ctx))) {
+          if (!standInEscape(ctx, path, { followLeaf: false })) {
+            staleSkillRemovals.push({ client: t.client, kind: "remove-skill", method: "remove-dir", path, summary: `Remove the unfinished copy of the ${SKILL_NAME} skill a killed run left at ${path}` });
+          }
+        }
       }
     }
   }
@@ -1651,8 +2102,12 @@ export function planSetup(ctx: SetupContext, opts: PlanSetupOptions): SetupActio
     actions.push(launcherStep);
     if (launcherStep.upToDate || launcherStep.blocked) {
       const binDir = dirname(launcherPath);
-      for (const stale of [...staleLauncherWork(binDir), ...staleLauncherLocks(binDir)]) {
-        actions.push({ client: "server", kind: "remove-leftovers", method: "remove-file", path: stale, summary: `Delete ${stale}, a temp file a setup run left when it was stopped` });
+      if (!standInEscape(ctx, launcherPath, { followLeaf: false })) {
+        for (const stale of [...staleLauncherWork(binDir), ...staleLauncherLocks(binDir)]) {
+          if (!standInEscape(ctx, stale, { followLeaf: false })) {
+            actions.push({ client: "server", kind: "remove-leftovers", method: "remove-file", path: stale, summary: `Delete ${stale}, a temp file a setup run left when it was stopped` });
+          }
+        }
       }
     }
   }
@@ -1676,7 +2131,11 @@ export function planSetup(ctx: SetupContext, opts: PlanSetupOptions): SetupActio
       force: opts.force,
       refreshOnly: opts.mcp === undefined ? true : undefined,
     };
-    if (reg.state === "unreadable") {
+    const escapedConfig = standInEscape(ctx, path);
+    const linkProblem = escapedConfig ?? configLinkProblem(path);
+    if (linkProblem) {
+      action.blocked = linkProblem;
+    } else if (reg.state === "unreadable") {
       action.blocked = `${path} could not be read (${reg.error}). Fix or move the file, then rerun setup.`;
     } else if (reg.state === "uneditable") {
       action.blocked =
@@ -1689,13 +2148,16 @@ export function planSetup(ctx: SetupContext, opts: PlanSetupOptions): SetupActio
       action.blocked = ctx.launcher.problem;
     } else if (copy?.blocked) {
       action.blocked = `The copy of Verify Anything this entry would start cannot be installed. Fix what the Verify Anything line says, then rerun setup.`;
-    } else if (reg.state === "ours" && turnedOff(def, reg.entry)) {
-      action.blocked = offMessage(def, path);
+    } else if ("disabled" in reg && reg.disabled) {
+      action.blocked = reg.disabled.setupMessage;
     }
     const verb = reg.state === "none" ? "Add" : "Update";
-    if (reg.state === "ours" && sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), desired)) {
+    const matchesDesired = reg.state === "ours" && sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), desired);
+    if (!action.blocked && matchesDesired) {
       action.upToDate = true;
       action.summary = `${def.label} already runs the "${SERVER_NAME}" MCP server with this launcher.`;
+    } else if (action.blocked && matchesDesired) {
+      action.summary = `Configure the "${SERVER_NAME}" MCP server for ${def.label}`;
     } else {
       action.summary = `${verb} the "${SERVER_NAME}" MCP server for ${def.label}: ${launchText}`;
       const keeps = keptSettings(def, reg, ctx);
@@ -1758,6 +2220,12 @@ function copyAction(ctx: SetupContext): SetupAction | undefined {
     action.blocked = `Setup cannot copy itself to ${c.dir}: ${plan.problem} Run npx verifyanything@latest setup from your home folder.`;
     return action;
   }
+  const escapedCopy = standInEscape(ctx, c.dir);
+  if (escapedCopy) {
+    action.summary = `Install Verify Anything ${plan.version} at ${c.dir}`;
+    action.blocked = escapedCopy;
+    return action;
+  }
   const open = othersCanChange(c.dir);
   if (open) {
     action.summary = `Install Verify Anything ${plan.version} at ${c.dir}`;
@@ -1782,13 +2250,19 @@ function copyAction(ctx: SetupContext): SetupAction | undefined {
 
 /**
  * Every file in this home that the agents setup knows may read MCP servers from, Claude Code's two
- * included: where CLAUDE_CONFIG_DIR and CODEX_HOME point now, the default places, which still start a
- * copy while a variable points elsewhere, and every config setup registered one of its copies in, which
- * may sit under another CLAUDE_CONFIG_DIR or CODEX_HOME.
+ * included: where CLAUDE_CONFIG_DIR, CODEX_HOME, and GEMINI_CLI_HOME point now, the default places,
+ * which still start a copy while a variable points elsewhere, and every config setup registered one
+ * of its copies in, which may sit under another CLAUDE_CONFIG_DIR, CODEX_HOME, or GEMINI_CLI_HOME.
  */
 function configFiles(ctx: SetupContext): string[] {
   const claude = [join(claudeDir(ctx), ".config.json"), join(envDir(ctx, "CLAUDE_CONFIG_DIR") ?? ctx.home, ".claude.json")];
-  const defaults = [join(ctx.home, ".claude", ".config.json"), join(ctx.home, ".claude.json"), join(ctx.home, ".codex", "config.toml")];
+  const defaults = [
+    join(ctx.home, ".claude", ".config.json"),
+    join(ctx.home, ".claude.json"),
+    join(ctx.home, ".codex", "config.toml"),
+    join(ctx.home, ".cursor", "mcp.json"),
+    join(ctx.home, ".gemini", "settings.json"),
+  ];
   const base = copyBase(ctx.home, ctx.realHome);
   const recorded = [...copiesIn(base), ...movedAside(base).map((m) => m.from)].flatMap(copyConfigs);
   return [...new Set([...claude, ...CLIENT_IDS.map((id) => CLIENTS[id].configPath(ctx)), ...defaults, ...recorded])];
@@ -1813,9 +2287,11 @@ function copyRemovals(
       opts.launcher &&
         (pathMatchesDir(d, JSON.stringify([opts.launcher.command, ...opts.launcher.args])) || (target && pathMatchesDir(d, target.script, true))),
     );
-  const copies = copiesIn(base).filter((d) => !runs(d));
-  const actions: SetupAction[] = staleCopyWork(base).map((path) => ({ client: "server", kind: "remove-copy", method: "remove-dir", path, summary: `Remove the unfinished copy a killed run left at ${path}` }));
-  const aside = movedAside(base);
+  const copies = copiesIn(base).filter((d) => !runs(d) && !standInEscape(ctx, d, { followLeaf: false }));
+  const actions: SetupAction[] = staleCopyWork(base)
+    .filter((p) => !standInEscape(ctx, p, { followLeaf: false }))
+    .map((path) => ({ client: "server", kind: "remove-copy", method: "remove-dir", path, summary: `Remove the unfinished copy a killed run left at ${path}` }));
+  const aside = movedAside(base).filter(({ from, to }) => !standInEscape(ctx, from, { followLeaf: false }) && !standInEscape(ctx, to, { followLeaf: false }));
   if (!copies.length && !aside.length) return actions;
   // A config or launcher setup cannot read may start any copy, so then no copy goes.
   let unknown = false;
@@ -1890,7 +2366,7 @@ function sharedSkillPath(ctx: SetupContext): string {
 
 /** Whether uninstall has a copy of the skill in ~/.agents/skills to remove. */
 export function sharedSkillInstalled(ctx: SetupContext): boolean {
-  return skillRemoval("agents", sharedSkillPath(ctx)).length > 0;
+  return skillRemoval("agents", sharedSkillPath(ctx), ctx).length > 0;
 }
 
 /**
@@ -1900,10 +2376,24 @@ export function sharedSkillInstalled(ctx: SetupContext): boolean {
 function launcherRemoval(ctx: SetupContext, removingSkills: readonly string[], removeLauncher: boolean, changingMcp: readonly ClientId[] = []): SetupAction[] {
   const path = managedLauncherPath(ctx.home, ctx.realHome);
   const dir = dirname(path);
+  const escaped = standInEscape(ctx, path);
   const st = inspectManagedLauncher(path);
   const backup = backupPath(path);
   const actions: SetupAction[] = [];
   const remainingUser = launcherUser(ctx, removingSkills, changingMcp);
+  if (escaped) {
+    if (removeLauncher && (st.state === "ours" || present(backup))) {
+      actions.push({
+        client: "server",
+        kind: "remove-launcher",
+        method: "remove-file",
+        path,
+        summary: `Remove the va CLI launcher at ${path}`,
+        blocked: escaped,
+      });
+    }
+    return actions;
+  }
   if (removeLauncher && st.state === "ours" && !remainingUser) {
     actions.push({
       client: "server",
@@ -1962,8 +2452,20 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[], opts: { ag
     const def = CLIENTS[id];
     const path = def.configPath(ctx);
     if (mcp) {
+      const escaped = standInEscape(ctx, path);
       const reg = readRegistration(def, ctx);
-      if (reg.state === "ours") {
+      if (escaped) {
+        if (reg.state !== "none" || present(path)) {
+          actions.push({
+            client: id,
+            kind: "remove-mcp",
+            method: def.format === "json" ? "edit-json" : "edit-toml",
+            path,
+            summary: `Remove the "${SERVER_NAME}" MCP server from ${def.label}`,
+            blocked: escaped,
+          });
+        }
+      } else if (reg.state === "ours") {
         const useCli = def.id === "claude-code" && ctx.realHome && which(def.bin!) !== undefined;
         actions.push({
           client: id,
@@ -2004,13 +2506,17 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[], opts: { ag
           });
         }
       }
-      for (const tmp of strayTemps(path)) {
-        actions.push({ client: id, kind: "remove-leftovers", method: "remove-file", path: tmp, summary: `Delete ${tmp}, a temp file a setup run left when it was stopped` });
+      if (!escaped) {
+        for (const tmp of strayTemps(path)) {
+          if (!standInEscape(ctx, tmp, { followLeaf: false })) {
+            actions.push({ client: id, kind: "remove-leftovers", method: "remove-file", path: tmp, summary: `Delete ${tmp}, a temp file a setup run left when it was stopped` });
+          }
+        }
       }
     }
-    if (skill) actions.push(...skillRemoval(id, join(def.skillRoot(ctx), SKILL_NAME)));
+    if (skill) actions.push(...skillRemoval(id, join(def.skillRoot(ctx), SKILL_NAME), ctx));
   }
-  if (opts.agents && skill) actions.push(...skillRemoval("agents", sharedSkillPath(ctx)));
+  if (opts.agents && skill) actions.push(...skillRemoval("agents", sharedSkillPath(ctx), ctx));
   const changing = actions.filter((a) => a.kind === "remove-mcp" && !a.blocked).map((a) => a.client as ClientId);
   const removingSkills = actions
     .filter((a) => a.kind === "remove-skill" && !a.blocked && !/\.va\.(?:tmp|old)(?:-\d+-[0-9a-f]{8})?$/.test(a.path))
@@ -2028,8 +2534,9 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[], opts: { ag
  */
 function stagingIsForeign(dest: string): boolean {
   const tmp = `${dest}.va.tmp`;
-  if (!existsSync(tmp)) return false;
+  if (!present(tmp)) return false;
   try {
+    if (lstatSync(tmp).isSymbolicLink()) return true;
     return !existsSync(join(tmp, MARKER)) && readdirSync(tmp).length > 0;
   } catch {
     return true;
@@ -2040,10 +2547,19 @@ function stagingIsForeign(dest: string): boolean {
  * Removes the skill setup installed at `dest` and the unfinished copies killed runs left near it, and
  * puts back a folder of the person's that a killed run had moved aside.
  */
-function skillRemoval(client: ClientId | "agents", dest: string): SetupAction[] {
+function skillRemoval(client: ClientId | "agents", dest: string, ctx: SetupContext): SetupAction[] {
   const actions: SetupAction[] = [];
   const st = skillState(dest);
   const backup = skillBackupPath(dest);
+  const escaped = standInEscape(ctx, dest, { followLeaf: false }) ?? standInEscape(ctx, backup, { followLeaf: false });
+  if (escaped) {
+    if (st.state === "ours") {
+      actions.push({ client, kind: "remove-skill", method: "remove-dir", path: dest, summary: `Remove the ${SKILL_NAME} skill from ${dest}`, blocked: escaped });
+    } else if (st.state === "none" && present(backup) && !isEditedCopy(backup)) {
+      actions.push({ client, kind: "restore-skill", method: "move-dir", path: dest, summary: `Put back your own folder at ${dest} from ${backup}`, blocked: escaped });
+    }
+    return actions;
+  }
   if (st.state === "ours") {
     // Uninstall takes out setup's folder whole. Say so when the person changed it.
     const what = st.edited ? `the ${SKILL_NAME} skill from ${dest}, with the changes made in it after setup installed it` : `the ${SKILL_NAME} skill from ${dest}`;
@@ -2056,8 +2572,12 @@ function skillRemoval(client: ClientId | "agents", dest: string): SetupAction[] 
   }
   const tmp = `${dest}.va.tmp`;
   // The legacy staging folder goes with setup's folder when that is there; on its own it needs the marker.
-  const leftovers = [...(st.state !== "ours" && existsSync(join(tmp, MARKER)) ? [tmp] : []), ...staleWorkDirs(dest)];
-  for (const path of leftovers) actions.push({ client, kind: "remove-skill", method: "remove-dir", path, summary: `Remove the unfinished copy of the ${SKILL_NAME} skill a killed run left at ${path}` });
+  const leftovers = [...(st.state !== "ours" && !stagingIsForeign(dest) && existsSync(join(tmp, MARKER)) ? [tmp] : []), ...staleWorkDirs(dest, standInRealHome(ctx))];
+  for (const path of leftovers) {
+    if (!standInEscape(ctx, path, { followLeaf: false })) {
+      actions.push({ client, kind: "remove-skill", method: "remove-dir", path, summary: `Remove the unfinished copy of the ${SKILL_NAME} skill a killed run left at ${path}` });
+    }
+  }
   // A run killed after it moved the person's folder aside, before its own copy was in place.
   if (st.state === "none" && present(backup) && !isEditedCopy(backup)) {
     actions.push({ client, kind: "restore-skill", method: "move-dir", path: dest, summary: `Put back your own folder at ${dest} from ${backup}` });
@@ -2189,36 +2709,18 @@ function takeFirstRecord(ctx: SetupContext, action: SetupAction): void {
     mkdirSync(dir, { recursive: true });
     mkdirSync(dirname(action.path), { recursive: true });
     const note = { note: `va setup created ${action.path}. va uninstall deletes it, this record, and these folders if they are empty.`, folders };
-    writeFileSync(`${created}.tmp`, JSON.stringify(note, null, 2) + "\n");
+    writeExclusiveTemp(`${created}.tmp`, JSON.stringify(note, null, 2) + "\n");
     renameSync(`${created}.tmp`, created);
     return;
   }
   if (readRegistration(CLIENTS[action.client as ClientId], ctx).state === "ours") return;
-  copyFileSync(action.path, `${backup}.tmp`);
+  copyToExclusiveTemp(action.path, `${backup}.tmp`);
   renameSync(`${backup}.tmp`, backup);
 }
 
 /** The file a path names after following symlinks, even to a file that does not exist yet. */
 function linkTarget(path: string): string {
-  let p = path;
-  for (let hops = 0; hops < 40; hops++) {
-    // The system reads a relative link from the folder the link really sits in, so resolve the
-    // folders first: with ~/.cursor -> dotfiles/cursor, "../shared.json" is dotfiles/shared.json.
-    try {
-      p = join(realpathSync(dirname(p)), basename(p));
-    } catch {
-      // The folder does not exist yet: nothing above it is a link to follow.
-    }
-    let link: string;
-    try {
-      if (!lstatSync(p).isSymbolicLink()) return p;
-      link = readlinkSync(p);
-    } catch {
-      return p;
-    }
-    p = resolve(dirname(p), link);
-  }
-  throw new Error(`${path} is a chain of more than 40 symbolic links.`);
+  return resolvePathFollowingSymlinks(path);
 }
 
 /**
@@ -2233,16 +2735,14 @@ function atomicWrite(path: string, text: string | Buffer): void {
   const tmp = `${target}.va.tmp`;
   const mode = existsSync(target) ? statSync(target).mode & 0o7777 : undefined;
   // Create the temp file with the final permissions, so secrets are never readable by others, even briefly.
-  rmSync(tmp, { force: true });
-  writeFileSync(tmp, text, mode === undefined ? {} : { mode });
-  if (mode !== undefined) chmodSync(tmp, mode);
+  writeExclusiveTemp(tmp, text, mode);
   renameSync(tmp, target);
 }
 
 /** Adds or replaces setup's entry, and changes no other byte. */
-function editJson(path: string, key: string, entry: unknown): void {
+function editJson(path: string, key: string, entry: unknown, opts: JsonEditOptions): void {
   const text = existsSync(path) ? readFileSync(path, "utf8") : "";
-  atomicWrite(path, setServer(text, key, SERVER_NAME, entry));
+  atomicWrite(path, setServer(text, key, SERVER_NAME, entry, opts));
 }
 
 /**
@@ -2254,7 +2754,7 @@ function relaunch(def: ClientDef, path: string, launcher: Launcher): void {
   let next: string;
   try {
     const { command, args, ...defaults } = def.entry(launcher) as Record<string, unknown>;
-    next = def.format === "json" ? updateServer(text, def.serversKey!, SERVER_NAME, { command, args }, defaults) : tomlRelaunched(text, launcher);
+    next = def.format === "json" ? updateServer(text, def.serversKey!, SERVER_NAME, { command, args }, defaults, jsonOpts(def)) : tomlRelaunched(text, launcher);
   } catch (e) {
     throw new Error(`${path} ${(e as Error).message}`);
   }
@@ -2406,15 +2906,16 @@ function tomlEdited(text: string, replacement: string[] | undefined): string {
 
 /** The config text with setup's entry taken out, and with a servers object setup created, if it is now empty. */
 function withoutEntry(def: ClientDef, text: string, dropServers: boolean): string {
-  return def.format === "json" ? removeServer(text, def.serversKey!, SERVER_NAME, { dropEmptyServers: dropServers }) : tomlEdited(text, undefined);
+  return def.format === "json" ? removeServer(text, def.serversKey!, SERVER_NAME, { dropEmptyServers: dropServers, ...jsonOpts(def) }) : tomlEdited(text, undefined);
 }
 
 /** What setup would write into `original`, given the entry `text` holds now. */
 function withEntryFrom(def: ClientDef, original: string, text: string): string | undefined {
   try {
     if (def.format === "json") {
-      const found = findServer(readJsonConfig(text).root, def.serversKey!, SERVER_NAME);
-      return "entry" in found && found.entry ? setServer(original, def.serversKey!, SERVER_NAME, nodeValue(found.entry)) : undefined;
+      const opts = jsonOpts(def);
+      const found = findServer(readJsonConfig(text, opts).root, def.serversKey!, SERVER_NAME);
+      return "entry" in found && found.entry ? setServer(original, def.serversKey!, SERVER_NAME, nodeValue(found.entry), opts) : undefined;
     }
     const scan = scanToml(text);
     if (!scan.block) return undefined;
@@ -2437,7 +2938,7 @@ function removeEntry(ctx: SetupContext, def: ClientDef, path: string, sweep: (di
   const madeFile = !original && existsSync(created);
   const originalText = original?.toString("utf8");
   // A servers object is setup's when the file had none before setup, or setup created the file.
-  const dropServers = madeFile || (originalText !== undefined && def.format === "json" && !hasServers(originalText, def.serversKey!));
+  const dropServers = madeFile || (originalText !== undefined && def.format === "json" && !hasServers(originalText, def.serversKey!, jsonOpts(def)));
   let next: string;
   try {
     next = withoutEntry(def, text, dropServers);
@@ -2453,7 +2954,7 @@ function removeEntry(ctx: SetupContext, def: ClientDef, path: string, sweep: (di
     // The record is the only list of the agent's folder setup made, such as ~/.codex. Setup's skill may
     // still sit in it (uninstall --no-skill): its marker takes the folder over, so the skill's own
     // uninstall removes it later.
-    handFoldersToSkill(join(def.skillRoot(ctx), SKILL_NAME), folders);
+    handFoldersToSkill(ctx, join(def.skillRoot(ctx), SKILL_NAME), folders);
     rmSync(created, { force: true });
     return `removed, and deleted ${path}: setup had created it`;
   }
@@ -2472,7 +2973,8 @@ function removeEntry(ctx: SetupContext, def: ClientDef, path: string, sweep: (di
 }
 
 /** Adds the folders among `folders` that hold setup's skill at `dest` to its marker, written whole through a temp file beside the skill folder. */
-function handFoldersToSkill(dest: string, folders: string[]): void {
+function handFoldersToSkill(ctx: SetupContext, dest: string, folders: string[]): void {
+  if (standInEscape(ctx, dest, { followLeaf: false })) return;
   const holding = folders.filter((d) => dest.startsWith(d + sep));
   if (!holding.length || skillState(dest).state !== "ours") return;
   const marker = join(dest, MARKER);
@@ -2482,7 +2984,7 @@ function handFoldersToSkill(dest: string, folders: string[]): void {
     record.folders = [...new Set([...holding, ...known])];
     // The temp file sits next to the skill folder: one left inside it would read as a change to the skill.
     const tmp = join(dirname(dest), `.${basename(dest)}.marker.va.tmp`);
-    writeFileSync(tmp, JSON.stringify(record, null, 2) + "\n");
+    writeExclusiveTemp(tmp, JSON.stringify(record, null, 2) + "\n");
     renameSync(tmp, marker);
   } catch {
     // A marker setup cannot read or write: the folder stays, as before.
@@ -2526,7 +3028,34 @@ type Recheck = { stop: { ok: boolean; message: string } } | { reg?: Registration
  * The person may take minutes to approve a plan, and may edit the files meanwhile. Decide again from
  * what is on disk now, so apply never acts on a file the plan did not see.
  */
+function actionEscape(ctx: SetupContext, action: SetupAction): string | undefined {
+  if (ctx.realHome) return undefined;
+  switch (action.kind) {
+    case "register-mcp":
+    case "remove-mcp":
+    case "install-launcher":
+    case "remove-launcher":
+    case "restore-launcher":
+    case "install-copy":
+      return standInEscape(ctx, action.path);
+    case "install-skill":
+    case "remove-skill":
+    case "restore-skill": {
+      const work = /\.va\.(?:tmp|old)-\d+-[0-9a-f]{8}$/.test(action.path);
+      return work
+        ? standInEscape(ctx, action.path, { followLeaf: false })
+        : (standInEscape(ctx, action.path, { followLeaf: false }) ?? standInEscape(ctx, skillBackupPath(action.path), { followLeaf: false }));
+    }
+    case "remove-copy":
+    case "restore-copy":
+    case "remove-leftovers":
+      return standInEscape(ctx, action.path, { followLeaf: false });
+  }
+}
+
 function recheck(ctx: SetupContext, action: SetupAction): Recheck {
+  const escaped = actionEscape(ctx, action);
+  if (escaped) return { stop: { ok: false, message: escaped } };
   if (action.kind === "register-mcp" || action.kind === "remove-mcp") {
     const def = CLIENTS[action.client as ClientId];
     const currentPath = def.configPath(ctx);
@@ -2543,12 +3072,16 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
         },
       };
     }
+    if (action.kind === "register-mcp" && !action.refreshOnly) {
+      const linkProblem = configLinkProblem(action.path);
+      if (linkProblem) return { stop: { ok: false, message: linkProblem } };
+    }
     const reg = readRegistration(def, ctx);
     if (action.kind === "register-mcp" && action.refreshOnly) {
       if ("error" in reg) return { stop: { ok: true, message: `skipped: ${action.path} changed after the plan and was left untouched` } };
       if (reg.state === "none") return { stop: { ok: true, message: "skipped: MCP entry was removed after the plan" } };
       if (reg.state === "foreign") return { stop: { ok: true, message: `skipped: "${SERVER_NAME}" in ${action.path} changed after the plan and setup did not create it` } };
-      if (turnedOff(def, reg.entry)) return { stop: { ok: true, message: `skipped: "${SERVER_NAME}" in ${action.path} was turned off after the plan` } };
+      if (reg.disabled) return { stop: { ok: true, message: `skipped: "${SERVER_NAME}" in ${action.path} was turned off after the plan` } };
       if (!isRecognizedRefreshEntry(def, reg.entry, ctx.launcher)) {
         return { stop: { ok: true, message: `skipped: "${SERVER_NAME}" in ${action.path} is not a standard setup launch command` } };
       }
@@ -2571,7 +3104,7 @@ function recheck(ctx: SetupContext, action: SetupAction): Recheck {
     if (reg.state === "foreign" && !action.force) {
       return { stop: { ok: false, message: `After the plan was shown, ${action.path} gained a "${SERVER_NAME}" server that setup did not create. Nothing was changed. Rerun setup to see it.` } };
     }
-    if (reg.state === "ours" && turnedOff(def, reg.entry)) return { stop: { ok: false, message: `After the plan was shown, ${offMessage(def, action.path)} Nothing was changed.` } };
+    if ("disabled" in reg && reg.disabled) return { stop: { ok: false, message: `After the plan was shown, ${reg.disabled.setupMessage} Nothing was changed.` } };
     if (reg.state === "ours" && sameEntry(def.format === "json" ? reg.entry : parseTomlEntry(String(reg.entry)), def.entry(ctx.launcher))) {
       return { stop: { ok: true, message: "already up to date" } };
     }
@@ -2676,6 +3209,13 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
       continue;
     }
     if (action.upToDate) {
+      const escapedUpToDate = actionEscape(ctx, action);
+      if (escapedUpToDate) {
+        if (action.kind === "install-copy") copyReady = false;
+        if (action.kind === "install-launcher") launcherReady = false;
+        results.push({ action, ok: false, message: escapedUpToDate });
+        continue;
+      }
       if (action.kind === "install-copy") {
         if (!copyIntact(ctx, action.path)) {
           copyReady = false;
@@ -2785,9 +3325,15 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
           const state = now.reg?.state ?? "none";
           // What the file held before this write, to put back if the readback below fails.
           const direct = state === "ours" || !usesCli(def, ctx);
+          const resolvedTarget = direct ? linkTarget(action.path) : undefined;
+          const targetExistedBefore = resolvedTarget !== undefined && present(resolvedTarget);
+          const pathAccessible = existsSync(action.path);
+          if (direct && !pathAccessible && targetExistedBefore) {
+            throw new Error(`${action.path} is not accessible, but its resolved target ${resolvedTarget} already exists. Nothing was changed.`);
+          }
           // --force over the person's entry, which no record holds: copy the file before replacing it.
           const replaced = state === "foreign" && needsReplacedCopy(action.path) ? keepReplacedCopy(action.path) : undefined;
-          const before = direct && existsSync(action.path) ? readFileSync(action.path) : undefined;
+          const before = direct && pathAccessible ? readFileSync(action.path) : undefined;
           if (state === "ours") {
             relaunch(def, action.path, ctx.launcher);
           } else if (usesCli(def, ctx)) {
@@ -2800,7 +3346,7 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
               }
             }
           } else if (def.format === "json") {
-            editJson(action.path, def.serversKey!, def.entry(ctx.launcher));
+            editJson(action.path, def.serversKey!, def.entry(ctx.launcher), jsonOpts(def));
           } else {
             editToml(action.path, tomlBlockText(ctx.launcher));
           }
@@ -2810,7 +3356,7 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
             const where = action.backup && existsSync(action.backup) ? ` The backup from before setup's first change is at ${action.backup}.` : "";
             if (!direct) throw new Error(`after claude mcp add, ${action.path} does not show the server.${where}`);
             if (before) atomicWrite(action.path, before);
-            else rmSync(linkTarget(action.path), { force: true });
+            else if (!targetExistedBefore && resolvedTarget) rmSync(resolvedTarget, { force: true });
             throw new Error(`after writing, ${action.path} did not show the server, so setup put ${action.path} back as it was.${where} Check the file, then rerun setup.`);
           }
           // The copy's marker lists this config, so a later run that sees other agent variables still knows it starts the copy.
@@ -2975,9 +3521,10 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
           if (!existsSync(src)) throw new Error(`bundled skill missing at ${src}`);
           // The folders setup makes for the skill go in its marker, so uninstall can remove them. An
           // update keeps the list from the first install, or from a copy a killed run left.
+          const stayInside = standInRealHome(ctx);
           const parent = dirname(action.path);
           const legacy = `${action.path}.va.tmp`;
-          const stale = staleWorkDirs(action.path);
+          const stale = staleWorkDirs(action.path, stayInside);
           const folders = [
             ...new Set([
               ...recordedDirs(join(action.path, MARKER), ctx),
@@ -2992,7 +3539,7 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
           // Build the skill in a work folder of this run's own, marker first, then rename it into place.
           // A run killed mid-copy leaves that folder, never a skill folder without a marker that later
           // runs would take for the person's own.
-          const tmp = makeWorkDir(action.path);
+          const tmp = makeWorkDir(action.path, stayInside);
           const lp = managedLauncherPath(ctx.home, ctx.realHome);
           const lpDir = dirname(lp);
           const preLive = managedLauncherLive(ctx);
@@ -3033,7 +3580,7 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
               }
               recordLauncherSkill(lpDir, action.path);
               if (backup) moveEntry(action.path, backup);
-              renameIntoPlace(tmp, action.path);
+              renameIntoPlace(tmp, action.path, stayInside);
             });
           } catch (e) {
             rmSync(tmp, { recursive: true, force: true });
@@ -3053,10 +3600,10 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
             results.push({ action, ok: true, message: "removed" });
             break;
           }
-          if (!existsSync(join(action.path, MARKER))) throw new Error("not installed by setup; left in place");
+          if (!present(action.path) || lstatSync(action.path).isSymbolicLink() || !existsSync(join(action.path, MARKER))) throw new Error("not installed by setup; left in place");
           sweep(recordedDirs(join(action.path, MARKER), ctx));
           // Moved aside first, so a kill partway through the delete leaves no files without the marker.
-          removeDirAside(action.path, dest);
+          removeDirAside(action.path, dest, standInRealHome(ctx));
           if (!stagingIsForeign(action.path)) rmSync(`${action.path}.va.tmp`, { recursive: true, force: true });
           // A folder of the person's that setup --force replaced goes back. A copy of setup's skill with
           // their edits stays where it is: it is theirs to keep or delete. An unfinished copy has neither.
@@ -3077,6 +3624,8 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
           const plan: CopyPlan = planCopy(c.root, c.base);
           const state = copyState(plan);
           if (state === "foreign") throw new Error(`After the plan was shown, ${c.dir} appeared and setup did not make it. Nothing was changed. Move it, then rerun setup.`);
+          const escapedCopy = standInEscape(ctx, c.dir);
+          if (escapedCopy) throw new Error(escapedCopy);
           const open = othersCanChange(c.dir);
           if (open) throw new Error(othersMessage(open));
           if (state === "current") {
@@ -3139,7 +3688,7 @@ function applyActionsLocked(ctx: SetupContext, actions: SetupAction[]): ActionRe
       results.push({ action, ok: false, message: (e as Error).message });
     }
   }
-  removeEmptyDirs([...sweepList, ...pending]);
+  removeEmptyDirs([...sweepList, ...pending].filter((d) => ownable(ctx, d)));
   // Every folder this run made is in a record now, and every one it freed is gone if empty.
   rmSync(journalPath(ctx), { force: true });
   rmSync(`${journalPath(ctx)}.tmp`, { force: true });

@@ -9,6 +9,16 @@ import { cleanupTemp, otherContext, tempDir } from "./helpers.js";
 const crash = vi.hoisted(() => ({ armed: false, dir: false, garble: false, tamper: false, stagingMode: -1 }));
 vi.mock("node:fs", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:fs")>();
+  const opened = new Map<number, string>();
+  const openSync: typeof real.openSync = (path, flags, mode) => {
+    const fd = real.openSync(path, flags, mode);
+    opened.set(fd, String(path));
+    return fd;
+  };
+  const closeSync: typeof real.closeSync = (fd) => {
+    opened.delete(fd);
+    real.closeSync(fd);
+  };
   const copyFileSync: typeof real.copyFileSync = (src, dest, mode) => {
     if (crash.armed) {
       crash.armed = false;
@@ -35,16 +45,31 @@ vi.mock("node:fs", async (importOriginal) => {
     }
     real.cpSync(src, dest, opts);
   };
-  // A write that lands wrong, so the readback after it does not find the server.
+  // A write that lands wrong or dies halfway (whether via path or an exclusively opened fd).
   const writeFileSync: typeof real.writeFileSync = (file, data, opts) => {
-    if (crash.garble && String(file).endsWith(".va.tmp")) {
+    const target = typeof file === "number" ? opened.get(file) : String(file);
+    if (crash.armed && target?.endsWith(".va.backup.tmp")) {
+      crash.armed = false;
+      const bytes = Buffer.isBuffer(data) ? data : Buffer.from(String(data));
+      real.writeFileSync(file, bytes.subarray(0, Math.floor(bytes.length / 2)), opts);
+      throw new Error("killed during the backup copy");
+    }
+    if (crash.garble && target?.endsWith(".va.tmp")) {
       crash.garble = false;
       real.writeFileSync(file, "{ not json", opts);
       return;
     }
     real.writeFileSync(file, data, opts);
   };
-  return { ...real, copyFileSync, cpSync, writeFileSync, default: { ...real, copyFileSync, cpSync, writeFileSync } };
+  return {
+    ...real,
+    openSync,
+    closeSync,
+    copyFileSync,
+    cpSync,
+    writeFileSync,
+    default: { ...real, openSync, closeSync, copyFileSync, cpSync, writeFileSync },
+  };
 });
 
 afterAll(cleanupTemp);

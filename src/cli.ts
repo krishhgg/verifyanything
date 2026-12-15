@@ -63,7 +63,7 @@ Point your coding agent at any repo. It sets up the checks that prove a change w
 
 Connect your agent
   va setup                 choose agents, review the plan, approve (installs the skill and va CLI launcher)
-      [--client claude-code|codex|cursor]... [--all-detected]   which agents, without the questions
+      [--client claude-code|codex|cursor|gemini-cli]... [--all-detected]   which agents, without the questions
       [--mcp]              also register the optional MCP server (default: off; existing entries still update)
       [--no-mcp]           do not register or update any MCP server entry
       [--no-skill]         with --mcp: register the MCP server only (same as --skill false)
@@ -294,8 +294,9 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
   }
   const statuses = clientStatus(ctx);
   const ignored = ignoredAgentVariables(ctx);
-  // Said first, so a person who set CODEX_HOME knows why setup writes into the stand-in home instead.
-  const homeNote = ignored.length ? dim(`${ctx.home} is a stand-in home, so setup ignores ${ignored.join(" and ")} and changes nothing outside it.`) : undefined;
+  // Said first, so a person who set CODEX_HOME, CLAUDE_CONFIG_DIR, or GEMINI_CLI_HOME knows why setup writes into the stand-in home instead.
+  const joinList = (items: string[]): string => (items.length <= 2 ? items.join(" and ") : `${items.slice(0, -1).join(", ")}, and ${items.at(-1)}`);
+  const homeNote = ignored.length ? dim(`${ctx.home} is a stand-in home, so setup ignores ${joinList(ignored)} and changes nothing outside it.`) : undefined;
   for (const c of values.client ?? []) if (!CLIENT_IDS.includes(c as ClientId)) die(`Unknown client "${c}". Use one of: ${CLIENT_IDS.join(", ")}.`);
   let clients = new Set<ClientId>((values.client ?? []) as ClientId[]);
   if (values["all-detected"]) for (const s of statuses) if (s.detected) clients.add(s.id);

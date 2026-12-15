@@ -9,7 +9,7 @@
 // 2. Same files. Every file git does not ignore has the same content and mode as when the command started,
 //    on any commit: a commit that changes no file, or a squash merge, keeps a result. Two kinds of file do
 //    not count: va's own state under .verify/ (checks.json, the plan, runs/), and notes for agents
-//    (AGENTS.md and CLAUDE.md in any folder, the Markdown files under .agents/skills/ and .claude/skills/,
+//    (AGENTS.md, CLAUDE.md, and GEMINI.md in any folder, the Markdown files under .agents/skills/, .claude/skills/, and .gemini/skills/,
 //    and .verify/PROMISES.md), unless the check's covers name them. A skill's scripts count like any file.
 //    Covers say which code a check is about, not every file its result depends on, so a change to a
 //    check's own test file, package.json, or a lockfile counts.

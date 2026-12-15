@@ -26,6 +26,7 @@ describe("setup", () => {
       ["claude-code", true, "none"],
       ["codex", true, "none"],
       ["cursor", true, "none"],
+      ["gemini-cli", false, "none"],
     ]);
   });
 

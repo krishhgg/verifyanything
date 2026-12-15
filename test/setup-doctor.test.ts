@@ -69,7 +69,12 @@ describe.skipIf(process.platform === "win32")("doctor with a stand-in home", () 
     const r = runDoctor();
     expect(probe(r, "skill-statechart").detail).toBe(join(tools, ".claude", "skills", "statechart"));
     expect(probe(r, "tla2tools").detail).toBe(join(tools, ".cache", "verifyanything", "tla2tools.jar"));
-    expect(r.clients.map((c) => c.configPath)).toEqual([join(tools, ".claude.json"), join(tools, ".codex", "config.toml"), join(tools, ".cursor", "mcp.json")]);
+    expect(r.clients.map((c) => c.configPath)).toEqual([
+      join(tools, ".claude.json"),
+      join(tools, ".codex", "config.toml"),
+      join(tools, ".cursor", "mcp.json"),
+      join(tools, ".gemini", "settings.json"),
+    ]);
   });
 });
 

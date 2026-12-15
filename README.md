@@ -27,7 +27,7 @@ With Node.js 20.12 or newer installed, open a new terminal, which starts in your
 npx verifyanything setup
 ```
 
-Choose your agents (Claude Code, Codex, Cursor), review the exact changes, and approve. The agents setup finds on your computer start out selected: press Space to change a choice, then Enter. By default, setup installs the `verify-anything` skill (the method your agent follows) and a fixed per-user `va` CLI launcher so your agent can run `va` directly without adding MCP tools to every prompt. Pass `--mcp` (or answer Yes when prompted) if you also want the optional `verifyanything` MCP server registered. Setup backs up every config file it edits and changes nothing until you approve. Then restart your agent.
+Choose your agents (Claude Code, Codex, Cursor, Gemini CLI), review the exact changes, and approve. The agents setup finds on your computer start out selected: press Space to change a choice, then Enter. By default, setup installs the `verify-anything` skill (the method your agent follows) and a fixed per-user `va` CLI launcher so your agent can run `va` directly without adding MCP tools to every prompt. Pass `--mcp` (or answer Yes when prompted) if you also want the optional `verifyanything` MCP server registered. Setup backs up every config file it edits and changes nothing until you approve. Then restart your agent.
 
 Open a repo and ask:
 
@@ -128,7 +128,7 @@ The `va` launcher (and any optional MCP server entry) starts a copy of Verify An
 
 When you opt into MCP with `--mcp`, setup adds one MCP server entry named `verifyanything` in each selected agent's config, editing the config as text so your comments, order, and spacing stay as they were. You can add your own settings to that entry, such as env vars or a longer timeout. When you run setup again, it changes only the command that starts the server and keeps your settings. The plan lists the ones it keeps.
 
-If you set `CODEX_HOME` or `CLAUDE_CONFIG_DIR`, setup uses those folders, as Codex and Claude Code do. If Claude Code keeps its settings in the older `~/.claude/.config.json`, setup edits that file, as Claude Code does. An empty `.config.json` next to a `~/.claude.json` is not in use, so setup leaves it empty and edits `~/.claude.json`. With `--home`, setup ignores both variables and changes nothing outside that folder. The folder must already exist.
+If you set `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, or `GEMINI_CLI_HOME`, setup uses those folders, as Codex, Claude Code, and Gemini CLI do. If Claude Code keeps its settings in the older `~/.claude/.config.json`, setup edits that file, as Claude Code does. An empty `.config.json` next to a `~/.claude.json` is not in use, so setup leaves it empty and edits `~/.claude.json`. With `--home`, setup ignores all three variables and changes nothing outside that folder. The folder must already exist.
 
 If the skill folder or managed `va` launcher path holds changes you made, or is a file or folder of your own, setup leaves it alone unless you pass `--force`. With `--force`, it moves your skill folder next to the skills folder (`skills.verify-anything.va.backup`, where agents do not load it) or moves your file next to the launcher (`va.va.backup`). `va uninstall` puts a file or folder of your own back.
 
@@ -143,7 +143,7 @@ In a repo, only what you or your agent ask for: `.verify/` (plan, check registry
 <details>
 <summary><strong>Which agents work with it?</strong></summary>
 
-Setup configures Claude Code, Codex, and Cursor. Any agent that supports local MCP servers can use it with Node and the CLI's script, both by full path. Install the CLI with `npm install --global verifyanything`, then use the paths `which node` and `npm root -g` print, from a terminal outside any repo:
+Setup configures Claude Code, Codex, Cursor, and Gemini CLI. Any agent that supports local MCP servers can use it with Node and the CLI's script, both by full path. Install the CLI with `npm install --global verifyanything`, then use the paths `which node` and `npm root -g` print, from a terminal outside any repo:
 
 ```json
 { "mcpServers": { "verifyanything": { "command": "/usr/local/bin/node", "args": ["/usr/local/lib/node_modules/verifyanything/dist/cli.js", "mcp"] } } }
