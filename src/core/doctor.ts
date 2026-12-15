@@ -165,7 +165,7 @@ function neededFolders(core: string): { version: string; engines: { engine: stri
 
 function skillInstalled(name: string, ctx: SetupContext): string | undefined {
   const home = ctx.home;
-  // The folders setup installs skills to, which follow $CLAUDE_CONFIG_DIR and $CODEX_HOME on the real home.
+  // The folders setup installs skills to, which follow $CLAUDE_CONFIG_DIR, $CODEX_HOME, and $GEMINI_CLI_HOME on the real home.
   for (const r of skillRoots(ctx)) if (existsSync(join(r, name, "SKILL.md"))) return join(r, name);
   // Cursor marketplace plugins live in a cache with versioned folders.
   const pluginCache = join(home, ".cursor", "plugins");

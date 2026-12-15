@@ -11,7 +11,7 @@ import { cleanupTemp, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
-const ENV = ["HOME", "PATH", "VA_HOME", "CODEX_HOME", "CLAUDE_CONFIG_DIR"] as const;
+const ENV = ["HOME", "PATH", "VA_HOME", "CODEX_HOME", "CLAUDE_CONFIG_DIR", "GEMINI_CLI_HOME"] as const;
 let saved: Partial<Record<(typeof ENV)[number], string>> = {};
 let home = "";
 let codexDir = "";
@@ -28,6 +28,7 @@ beforeEach(() => {
   process.env.PATH = [join(home, "bin"), "/usr/bin", "/bin"].join(":");
   process.env.CODEX_HOME = codexDir;
   process.env.CLAUDE_CONFIG_DIR = claudeDir;
+  delete process.env.GEMINI_CLI_HOME;
   delete process.env.VA_HOME;
 });
 afterEach(() => {

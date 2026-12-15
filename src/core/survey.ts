@@ -1406,7 +1406,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
 
   // Existing verification
   // verify-anything is this tool's own skill, not a verify skill for the app.
-  const verifySkills = files.filter((f) => /^\.(agents|cursor|claude|codex)\/skills\/verify-[^/]+\/SKILL\.md$/.test(f) && !/\/verify-anything\//.test(f));
+  const verifySkills = files.filter((f) => /^\.(agents|cursor|claude|codex|gemini)\/skills\/verify-[^/]+\/SKILL\.md$/.test(f) && !/\/verify-anything\//.test(f));
   // .verify is left out of the file list, so the registry is looked for by name.
   const registry = exists(root, ".verify/checks.json") ? ".verify/checks.json" : undefined;
   // As drift reads them: a verify-<area>-formal skill, or one a registered check outside the e2e lane names,
@@ -1441,7 +1441,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
       evidence: [{ path: s }],
     });
   }
-  const otherSkills = files.filter((f) => /^\.(agents|cursor|claude|codex)\/skills\/[^/]+\/SKILL\.md$/.test(f) && !verifySkills.includes(f) && !/\/verify-anything\//.test(f));
+  const otherSkills = files.filter((f) => /^\.(agents|cursor|claude|codex|gemini)\/skills\/[^/]+\/SKILL\.md$/.test(f) && !verifySkills.includes(f) && !/\/verify-anything\//.test(f));
   for (const s of otherSkills) {
     const text = readText(root, s, 64 * 1024) ?? "";
     if (FORMAL_SKILL.test(text)) {

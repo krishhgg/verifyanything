@@ -153,8 +153,10 @@ export const DEFAULT_KEEP = [
   ".claude/**",
   ".cursor/**",
   ".codex/**",
+  ".gemini/**",
   "AGENTS.md",
   "CLAUDE.md",
+  "GEMINI.md",
   ...SETTINGS_KEEP,
 ];
 

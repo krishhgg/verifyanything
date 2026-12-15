@@ -11,11 +11,11 @@ import { cleanupTemp, tempDir } from "./helpers.js";
 afterAll(cleanupTemp);
 
 const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
-const ENV = ["HOME", "PATH", "VA_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME"] as const;
+const ENV = ["HOME", "PATH", "VA_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "GEMINI_CLI_HOME"] as const;
 let saved: Partial<Record<(typeof ENV)[number], string>> = {};
 beforeEach(() => {
   saved = Object.fromEntries(ENV.map((k) => [k, process.env[k]]));
-  for (const k of ["VA_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME"] as const) delete process.env[k];
+  for (const k of ["VA_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "GEMINI_CLI_HOME"] as const) delete process.env[k];
 });
 afterEach(() => {
   for (const k of ENV) {
@@ -180,7 +180,7 @@ fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
 describe("the home setup acts on", () => {
   const run = (cwd: string, args: string[], env: NodeJS.ProcessEnv = {}) => {
     const all: NodeJS.ProcessEnv = { ...process.env };
-    for (const k of ["VA_HOME", "CODEX_HOME", "CLAUDE_CONFIG_DIR"]) delete all[k];
+    for (const k of ["VA_HOME", "CODEX_HOME", "CLAUDE_CONFIG_DIR", "GEMINI_CLI_HOME"]) delete all[k];
     return spawnSync(process.execPath, [CLI, ...args], { cwd, encoding: "utf8", env: { ...all, ...env } });
   };
 

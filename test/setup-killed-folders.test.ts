@@ -25,7 +25,7 @@ function killAtRename(suffix: string): string {
 }
 
 function va(home: string, args: string[], preload?: string, extra: NodeJS.ProcessEnv = {}) {
-  const env = { ...process.env, VA_HOME: home, CLAUDE_CONFIG_DIR: undefined, CODEX_HOME: undefined, NO_COLOR: "1", ...extra };
+  const env = { ...process.env, VA_HOME: home, CLAUDE_CONFIG_DIR: undefined, CODEX_HOME: undefined, GEMINI_CLI_HOME: undefined, NO_COLOR: "1", ...extra };
   const r = spawnSync(process.execPath, [...(preload ? ["-r", preload] : []), CLI, ...args], { encoding: "utf8", env });
   return { code: r.status, signal: r.signal, out: `${r.stdout}${r.stderr}` };
 }

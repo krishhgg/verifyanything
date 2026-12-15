@@ -12,11 +12,16 @@ export interface JsonConfig {
   problem?: string;
 }
 
-/** Reads a config. Comments and trailing commas are allowed, as in the editors' own JSON files. */
-export function readJsonConfig(text: string): JsonConfig {
+export interface JsonEditOptions {
+  /** Whether trailing commas are valid in this config format (default true; Gemini CLI rejects them). */
+  allowTrailingComma?: boolean;
+}
+
+/** Reads a config. Comments are allowed; trailing commas follow `opts.allowTrailingComma` (default true). */
+export function readJsonConfig(text: string, opts: JsonEditOptions = {}): JsonConfig {
   if (!text.trim()) return {};
   const errors: ParseError[] = [];
-  const root = parseTree(text, errors, { allowTrailingComma: true, disallowComments: false });
+  const root = parseTree(text, errors, { allowTrailingComma: opts.allowTrailingComma ?? true, disallowComments: false });
   const first = errors[0];
   if (first) {
     const line = text.slice(0, first.offset).split("\n").length;
@@ -182,7 +187,11 @@ function insertMember(text: string, obj: Node, key: string, value: unknown): str
   return apply(text, [{ offset: insertAt, length: 0, content: comma + member }]);
 }
 
-function removeMember(text: string, obj: Node, prop: Node): string {
+function hasComment(text: string): boolean {
+  return /\/[/*]/.test(text);
+}
+
+function removeMember(text: string, obj: Node, prop: Node, opts: JsonEditOptions = {}): string {
   const children = obj.children ?? [];
   const k = children.indexOf(prop);
   const start = prop.offset;
@@ -193,12 +202,13 @@ function removeMember(text: string, obj: Node, prop: Node): string {
   const stop = ownComma ? after.offset + 1 : end;
   const hasNext = k < children.length - 1;
   const prev = children[k - 1];
+  const commentBeforeOwnComma = ownComma && hasComment(text.slice(end, after.offset));
   // A member on its own line goes with the line break before it, the one insertMember adds, so a
   // file with mixed line endings keeps each of its own.
   const ownLine = startsLine(text, start);
   const first = lineStart(text, start);
   const from = ownLine ? first - (text.startsWith("\r\n", first - 2) ? 2 : 1) : start;
-  const lineEnd = ownLine ? endOfLine(text, stop) : -1;
+  const lineEnd = ownLine && !commentBeforeOwnComma ? endOfLine(text, stop) : -1;
   if (lineEnd !== -1) {
     // Whole lines, with a comment at the end of the member's last line.
     const edits: Edit[] = [{ offset: from, length: lineEnd - from, content: "" }];
@@ -210,11 +220,51 @@ function removeMember(text: string, obj: Node, prop: Node): string {
     const out = apply(text, edits);
     return children.length === 1 ? collapseEmpty(out, obj.offset) : out;
   }
-  // More JSON shares the member's line.
-  if (prev) return apply(text, [{ offset: prev.offset + prev.length, length: end - (prev.offset + prev.length), content: "" }]);
-  if (hasNext) return apply(text, [{ offset: start, length: children[1]!.offset - start, content: "" }]);
+  // More JSON shares the member's line (or a comment sits between the member and its comma).
+  if (hasNext) {
+    const next = children[k + 1]!;
+    if (!hasComment(text.slice(end, next.offset))) {
+      return apply(text, [{ offset: start, length: next.offset - start, content: "" }]);
+    }
+    if (!commentBeforeOwnComma) {
+      return apply(text, [{ offset: start, length: stop - start, content: "" }]);
+    }
+    return apply(text, [
+      { offset: start, length: end - start, content: "" },
+      { offset: after.offset, length: 1, content: "" },
+    ]);
+  }
+  if (prev) {
+    const prevEnd = prev.offset + prev.length;
+    const comma = nextToken(text, prevEnd);
+    if (!hasComment(text.slice(prevEnd, start))) {
+      return apply(text, [{ offset: prevEnd, length: end - prevEnd, content: "" }]);
+    }
+    const edits: Edit[] = [];
+    if (!ownComma && comma.kind === SyntaxKind.CommaToken) {
+      if (!hasComment(text.slice(comma.offset + 1, start))) {
+        edits.push({ offset: comma.offset, length: end - comma.offset, content: "" });
+      } else {
+        edits.push({ offset: comma.offset, length: 1, content: "" }, { offset: start, length: end - start, content: "" });
+      }
+    } else if (!commentBeforeOwnComma) {
+      edits.push({ offset: start, length: stop - start, content: "" });
+    } else {
+      edits.push({ offset: start, length: end - start, content: "" }, { offset: after.offset, length: 1, content: "" });
+    }
+    return apply(text, edits);
+  }
+  if (commentBeforeOwnComma) {
+    return collapseEmpty(
+      apply(text, [
+        { offset: start, length: end - start, content: "" },
+        { offset: after.offset, length: 1, content: "" },
+      ]),
+      obj.offset,
+    );
+  }
   const joined = collapseEmpty(apply(text, [{ offset: from, length: stop - from, content: "" }]), obj.offset);
-  if (!ownLine || !readJsonConfig(joined).problem) return joined;
+  if (!ownLine || !readJsonConfig(joined, opts).problem) return joined;
   // The line above ends in a // comment, which would swallow the closing braces that follow the
   // member on its line: keep that line break.
   return collapseEmpty(apply(text, [{ offset: first, length: stop - first, content: "" }]), obj.offset);
@@ -233,8 +283,8 @@ function replaceValue(text: string, obj: Node, value: Node, next: unknown): stri
 }
 
 /** Sets `<serversKey>.<name>` to `entry`, creating the servers object if needed. */
-export function setServer(text: string, serversKey: string, name: string, entry: unknown): string {
-  const { root, problem } = readJsonConfig(text);
+export function setServer(text: string, serversKey: string, name: string, entry: unknown, opts: JsonEditOptions = {}): string {
+  const { root, problem } = readJsonConfig(text, opts);
   if (problem) throw new Error(problem);
   if (!root) return JSON.stringify({ [serversKey]: { [name]: entry } }, null, 2) + "\n";
   const found = findServer(root, serversKey, name);
@@ -244,10 +294,16 @@ export function setServer(text: string, serversKey: string, name: string, entry:
     : found.entry
       ? replaceValue(text, found.servers, found.entry, entry)
       : insertMember(text, found.servers, name, entry);
-  return checked(text, out, (value) => {
-    const servers = value[serversKey];
-    value[serversKey] = { ...(servers && typeof servers === "object" ? servers : {}), [name]: entry };
-  });
+  return checked(
+    text,
+    out,
+    (value) => {
+      const servers = value[serversKey];
+      value[serversKey] = { ...(servers && typeof servers === "object" ? servers : {}), [name]: entry };
+    },
+    undefined,
+    opts,
+  );
 }
 
 /**
@@ -255,9 +311,9 @@ export function setServer(text: string, serversKey: string, name: string, entry:
  * other member: an update to a new launcher must not drop the env vars or other settings the person
  * added to the entry.
  */
-export function updateServer(text: string, serversKey: string, name: string, fields: Record<string, unknown>, defaults: Record<string, unknown> = {}): string {
+export function updateServer(text: string, serversKey: string, name: string, fields: Record<string, unknown>, defaults: Record<string, unknown> = {}, opts: JsonEditOptions = {}): string {
   const lookup = (t: string): Node => {
-    const { root, problem } = readJsonConfig(t);
+    const { root, problem } = readJsonConfig(t, opts);
     if (problem) throw new Error(problem);
     const found = findServer(root, serversKey, name);
     if ("problem" in found) throw new Error(found.problem);
@@ -274,36 +330,42 @@ export function updateServer(text: string, serversKey: string, name: string, fie
     const prop = props[0]?.children?.[1];
     out = prop ? replaceValue(out, entry, prop, value) : insertMember(out, entry, key, value);
   }
-  return checked(text, out, (value) => {
-    Object.assign((value[serversKey] as Record<string, Record<string, unknown>>)[name]!, set);
-  });
+  return checked(
+    text,
+    out,
+    (value) => {
+      Object.assign((value[serversKey] as Record<string, Record<string, unknown>>)[name]!, set);
+    },
+    undefined,
+    opts,
+  );
 }
 
 /**
  * Removes `<serversKey>.<name>`, if present. With `dropEmptyServers`, a servers object left with
  * nothing in it, not even a comment, goes too: setup created it.
  */
-export function removeServer(text: string, serversKey: string, name: string, opts: { dropEmptyServers?: boolean } = {}): string {
-  const { root, problem } = readJsonConfig(text);
+export function removeServer(text: string, serversKey: string, name: string, opts: { dropEmptyServers?: boolean } & JsonEditOptions = {}): string {
+  const { root, problem } = readJsonConfig(text, opts);
   if (problem) throw new Error(problem);
   const found = findServer(root, serversKey, name);
   if ("problem" in found) throw new Error(found.problem);
   if (!found.servers || !found.entry) return text;
-  let out = removeMember(text, found.servers, found.entry.parent!);
-  const after = readJsonConfig(out).root;
+  let out = removeMember(text, found.servers, found.entry.parent!, opts);
+  const after = readJsonConfig(out, opts).root;
   const servers = after && members(after, serversKey)[0];
-  if (opts.dropEmptyServers && servers && spans(out, servers.children![1]!) === "{}") out = removeMember(out, after, servers);
+  if (opts.dropEmptyServers && servers && spans(out, servers.children![1]!) === "{}") out = removeMember(out, after, servers, opts);
   // A servers object setup created may stay, empty, when a comment inside it keeps it open.
-  return checked(text, out, (value) => delete (value[serversKey] as Record<string, unknown>)[name], opts.dropEmptyServers ? serversKey : undefined);
+  return checked(text, out, (value) => delete (value[serversKey] as Record<string, unknown>)[name], opts.dropEmptyServers ? serversKey : undefined, opts);
 }
 
 /**
  * Returns `after` only if it parses to exactly what `before` holds with `change` applied. A text edit
  * that would break the file, or change anything else, throws, and the caller writes nothing.
  */
-export function checked(before: string, after: string, change: (value: Record<string, unknown>) => void, emptyMayGo?: string): string {
+export function checked(before: string, after: string, change: (value: Record<string, unknown>) => void, emptyMayGo?: string, opts: JsonEditOptions = {}): string {
   const value = (text: string): Record<string, unknown> | undefined => {
-    const { root, problem } = readJsonConfig(text);
+    const { root, problem } = readJsonConfig(text, opts);
     if (problem) return undefined;
     const v = JSON.parse(JSON.stringify(root ? getNodeValue(root) : {})) as Record<string, unknown>;
     const e = emptyMayGo === undefined ? undefined : v[emptyMayGo];
@@ -320,7 +382,7 @@ export function checked(before: string, after: string, change: (value: Record<st
 }
 
 /** True when the config has a `<serversKey>` member. */
-export function hasServers(text: string, serversKey: string): boolean {
-  const { root } = readJsonConfig(text);
+export function hasServers(text: string, serversKey: string, opts: JsonEditOptions = {}): boolean {
+  const { root } = readJsonConfig(text, opts);
   return root !== undefined && members(root, serversKey).length > 0;
 }
