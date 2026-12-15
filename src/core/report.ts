@@ -446,7 +446,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       // A row for a command the check no longer runs names that command, as the row does.
       ...rows.map(({ shown: e }) => ({ ...e, name: mdCode(e.checkId ?? e.name) + (standing(e, subject) === "redefined" ? ` (${mdCode(e.command)})` : "") })),
       ...proofs.map((e) => ({ ...e, name: `${mdCode(e.checkId ?? e.name)} fail-first`, place: proofStanding(e) })),
-      ...det.map((e) => ({ ...e, name: `${mdCode(e.name)} repeat runs` })),
+      ...det.map((e) => ({ ...e, name: `${mdCode(e.name)} ${e.againstRef ? `against ${mdCode(e.againstRef)}` : "repeat runs"}` })),
       ...artifacts.map((e) => ({ ...e, name: mdLabel(e.label) || "(no label)" })),
     ]),
     "",
@@ -564,12 +564,16 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     out.push("### Repeatable", "");
     for (const d of det) {
       const cmds = d.commands.map((c) => mdCode(c)).join(" and ");
-      if (d.verdict === "deterministic") out.push(`- ${cmds}: ${mdText(d.reason)}`);
+      const against = d.againstRef
+        ? ` against ${mdCode(d.againstRef)}${d.againstCommit ? ` (${mdCode(d.againstCommit.slice(0, 10))})` : ""}`
+        : "";
+      if (d.verdict === "deterministic") out.push(`- ${cmds}${against}: ${mdText(d.reason)}`);
       else if (d.verdict === "nondeterministic" && d.divergence) {
         const v = d.divergence;
         const shown = differingSpans(v.aText, v.bText, v.column);
-        out.push(`- **${cmds} is not deterministic.** ${mdText(v.a)} printed ${shown.a} where ${mdText(v.b)} printed ${shown.b} (compared line ${v.line}${shown.column ? `, column ${shown.column}` : ""}).`);
-      } else out.push(`- ${cmds}: inconclusive. ${mdText(d.reason)}`);
+        const lead = d.againstRef ? `**${cmds}${against} did not match.**` : `**${cmds} is not deterministic.**`;
+        out.push(`- ${lead} ${mdText(v.a)} printed ${shown.a} where ${mdText(v.b)} printed ${shown.b} (compared line ${v.line}${shown.column ? `, column ${shown.column}` : ""}).`);
+      } else out.push(`- ${cmds}${against}: inconclusive. ${mdText(d.reason)}`);
     }
     out.push("");
   }

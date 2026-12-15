@@ -113,7 +113,8 @@ Proof
       -- <command> in place of --check runs a command that is not registered.
       --all replaces every match of --find instead of requiring exactly one.
       --keep: files --against leaves as they are now (default: test files, and dependency and test-runner files such as package.json). .verify/ always stays as it is.
-  va same [--times 3] [--match regex] -- <command>   [--also "<other command>"]
+  va same [--times 3] [--match regex] [--against ref] -- <command>   [--also "<other command>"]
+      [--against ref]      also run in a clean temporary worktree at this ref and compare outputs (differential testing)
       [--ignore regex]...  drop matching lines (timings, PIDs) before comparing
       [--file path]...     also compare these files, which the command writes, after each run (a relative path starts at the current folder)
       [--stderr]           compare stderr too
@@ -749,6 +750,7 @@ async function main(argv: string[]): Promise<void> {
         before,
         {
           times: { type: "string" },
+          against: { type: "string" },
           match: { type: "string" },
           ignore: { type: "string", multiple: true },
           file: { type: "string", multiple: true },
@@ -776,11 +778,12 @@ async function main(argv: string[]): Promise<void> {
         } else break;
       }
       const commands = [...(command.length ? [shellJoin(command)] : []), ...(values.also ?? []), ...trailingAlso];
-      if (!commands.length) die("Usage: va same [--times 3] -- <command> [--also \"<other command>\"]");
+      if (!commands.length) die("Usage: va same [--times 3] [--against ref] -- <command> [--also \"<other command>\"]");
       const repo = repoFrom(values);
       const e = await checkDeterminism(repo, {
         commands,
         times: wholeNumber("--times", values.times, MAX_TIMES, "", 3),
+        againstRef: values.against,
         match: values.match,
         ignore: values.ignore,
         // From the current folder, as --edit, --patch, and va attach read their files. A file in the repo
