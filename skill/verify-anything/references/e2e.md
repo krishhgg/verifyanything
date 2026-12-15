@@ -4,13 +4,13 @@ An end-to-end check starts the app the way a user does and uses it the way a use
 
 ## The first drive
 
-One script that starts the app, does the main thing a user does, checks the result, and stops the app. Keep it under a minute; it runs on every change, and a proof runs it six times.
+One script that starts the app, does the main thing a user does, checks the result, and stops the app. Keep it under a minute; it runs on every change, and a `--times 3` proof runs it seven times.
 
 1. **Start it the way the README says.** Use the documented command (`npm start`, `python -m app`, the built binary) with the default settings: no `PORT`, no test flags, no env overrides the README does not tell users to set. If the default port can be taken on this machine, check it is free first and fail with a clear message, rather than moving to another port. A check that always overrides the port never notices that the default start is broken.
 2. **Wait until it is usable, not just running.** Poll the page, the health route, or the prompt until it answers with real content, with a deadline (30 seconds is plenty for most apps). Then fail with the last thing you saw.
 3. **Do the main action through the real interface.** Click the button in the browser, call the endpoint over HTTP, run the command in a terminal. Use what the README promises: add an item, check out, convert a file.
 4. **Check what the user sees and what was stored.** Assert the exact text, count, or total on screen or in the response, against a value the test computes itself ([below](#numbers-the-page-shows)). Then read the side effect back through a second path: reload the page, `GET` the record, read the file written.
-5. **Stop what you started**, by the PID you recorded, also when the check fails (`trap` in shell, `finally` in code), and also when va stops the check. A check that runs past its timeout gets SIGTERM, then SIGKILL 5 seconds later. A `finally` block does not run on SIGTERM in Node or Python, so stop the server from a SIGTERM handler too (`process.on("SIGTERM", ...)` in Node, `signal.signal(signal.SIGTERM, ...)` in Python, `trap stop EXIT TERM` in shell).
+5. **Stop what you started**, by the PID you recorded, also when the check fails (`trap` in shell, `finally` in code), and also when va stops the check. On Linux and macOS, a check that runs past its timeout gets SIGTERM, then SIGKILL 5 seconds later; a `finally` block does not run on SIGTERM in Node or Python, so stop the server from a SIGTERM handler too (`process.on("SIGTERM", ...)` in Node, `signal.signal(signal.SIGTERM, ...)` in Python, `trap stop EXIT TERM` in shell). On Windows, va terminates the process tree directly (`taskkill /T /F`), so keep scratch state in a temp folder and clean up stale artifacts on startup. For ad-hoc runs with a deadline, use `va run --timeout <seconds> -- <cmd>` (or the runtime's own timer inside `verify.sh`) rather than GNU `timeout`, which is missing on macOS.
 
 Starting points by surface:
 
@@ -22,7 +22,7 @@ Starting points by surface:
 | CLI or library users install | The installed copy: pack it, install it into a fresh prefix or venv, and run the installed command, or import it from a scratch project, the way the README shows ([recipes](#installed-the-way-users-get-it)). |
 | Game or simulation | Run the documented replay or scenario command and compare its output against a recorded baseline. |
 
-Register it with `register_check --lane e2e`, add it to the gate, and prove it with `check_can_fail`, `times: 3`, and `expect` set to the assertion a user would see fail, using a break a user would notice: a handler that no longer saves, a renamed button.
+Register it with `va checks add <id> --lane e2e ...` (`register_check`), add it to the gate, and prove it with `va can-fail --check <id> --times 3 --expect "<assertion>" ...` (`check_can_fail`), using a break a user would notice: a handler that no longer saves, a renamed button.
 
 ### A web UI gets a browser drive
 
@@ -234,7 +234,7 @@ Answer these from the code. Ask the person only what you cannot observe.
 
 | Question | Where to look | What it decides |
 | --- | --- | --- |
-| Surface | `survey_repo` surfaces, README, routes, `bin`, menus | One skill per primary surface. Name the others for a later run. |
+| Surface | `va survey` (`survey_repo`) surfaces, README, routes, `bin`, menus | One skill per primary surface. Name the others for a later run. |
 | Run | dev and start scripts, Makefile, README quick start, Dockerfile, Procfile | The Launch command. Prefer a production build when a dev server compiles routes on first visit, since that reads as broken to an agent. Launch must reach a usable state from an empty data directory, including migrations and seed data. |
 | Drive | existing Playwright, Cypress, or e2e specs; PTY helpers; debug ports; curl-able endpoints | Existing harnesses first: their selectors, seeds, and sign-in steps are the best source. Then a generic recipe from the table below. |
 | Observe | screenshots, video, traces, terminal output, response bodies, logs, DB rows, files written | What the Evidence section captures and where. |
@@ -247,7 +247,7 @@ If a `verify-<app>` skill already exists, read it before writing. Keep its files
 
 | Surface | Drive with | Evidence |
 | --- | --- | --- |
-| Web app | The repo's Playwright or Cypress setup if present. Otherwise Playwright for scripted drives, installed in its own folder as [A web UI gets a browser drive](#a-web-ui-gets-a-browser-drive) says, or TesterArmy e2e (the `e2e` package, installed the same way, then `tests/e2e/node_modules/.bin/e2e init`) for plain-English `agent.act` steps with exact `expect` assertions and an MCP server for live driving. | Screenshot after each meaningful step, a video of the journey (`video: 'on'`), and the side effect (row, request, file). Keep the trace on this machine for debugging: it holds every request's cookies and headers, so `record_artifact` refuses it. |
+| Web app | The repo's Playwright or Cypress setup if present. Otherwise Playwright for scripted drives, installed in its own folder as [A web UI gets a browser drive](#a-web-ui-gets-a-browser-drive) says, or TesterArmy e2e (the `e2e` package, installed the same way, then `tests/e2e/node_modules/.bin/e2e init`) for plain-English `agent.act` steps with exact `expect` assertions and an MCP server for live driving. | Screenshot after each meaningful step, a video of the journey (`video: 'on'`), and the side effect (row, request, file). Keep the trace on this machine for debugging: it holds every request's cookies and headers, so `va attach` (`record_artifact`) refuses it. |
 | Browser game or canvas app | A test harness route such as `/?harness` that exposes pause, step one frame, place an entity at exact coordinates, set a seed or CPU level, and read a state hash. Drive it with Playwright `page.evaluate`. Add test-only stages or levels that never ship, such as a hazard testbed with one of each hazard. | Screenshots at named frames, a short video, and the state hash at each step. |
 | HTTP API or service | Start it with the documented command, wait for the health route, then call real endpoints with `curl` or `fetch`. TesterArmy e2e's `web()` target can start and stop it for you. | Request, response status and body, and the side effect in the database or queue, read back through a second path. |
 | MCP server | Build once, then start the server with its launch command and connect an MCP client, the way an agent does. From the shell: install the inspector in its own folder, the way the browser drive installs Playwright (`T=$(mktemp -d) && npm install --prefix "$T" --ignore-scripts @modelcontextprotocol/inspector && mkdir -p tests && mkdir tests/e2e && cp -R "$T"/. tests/e2e/`), run `tests/e2e/node_modules/.bin/mcp-inspector --cli <launch command> --method tools/list`, then `--method tools/call --tool-name <tool> --tool-arg key=value` for each tool. In a script: the TypeScript SDK's `Client` with `StdioClientTransport`, or the Python SDK's `ClientSession` with `stdio_client`. For a server over HTTP, connect to its URL instead (`--transport http`). Call each tool with real arguments, and once with a bad one. | The tool list, each request and response as JSON, the error a bad argument returns, and the side effect a tool claims (a file written, a row, an outside API call), read back another way. |
@@ -262,7 +262,7 @@ Prefer stable handles: ARIA roles and accessible names, labels, `data-testid`, r
 
 ### 3. Write the skill
 
-Write `.agents/skills/verify-<app>/SKILL.md`. If the repo has `.claude/skills/`, add a relative symlink `.claude/skills/verify-<app>` pointing at `../../.agents/skills/verify-<app>` so Claude Code finds it too. Use [verify-skill-template.md](verify-skill-template.md) as the shape. Every section says what the interview found; no placeholders survive.
+Write `.agents/skills/verify-<app>/SKILL.md`. If the repo has `.claude/skills/` or `.gemini/skills/`, add a relative symlink pointing at `../../.agents/skills/verify-<app>` so Claude Code and Gemini CLI find it there too (Codex, Cursor, and Gemini CLI also read `.agents/skills/` directly). Use [verify-skill-template.md](verify-skill-template.md) as the shape. Every section says what the interview found; no placeholders survive.
 
 - **Frontmatter.** `name: verify-<app>` and a `description` that names the app, the surface, and when to use it. Without frontmatter the skill never registers.
 - **Launch.** The exact command, the ports and env it needs, what seeds the data, and the line or request that shows it is ready. Ready means usable, not just that a process answers: a database health check can pass while its init scripts still run. Include teardown. For a short-lived CLI, launch means build once, then a fresh isolated session per drive.
@@ -287,22 +287,22 @@ If the seed data lacks a precondition a journey needs, the journey reports a fai
 
 ### 5. Prove the skill once
 
-Follow it end to end as the next agent would: Launch, Doctor, drive one mapped feature, capture evidence with `record_artifact`, Cleanup, then confirm the evidence still exists at its named location. A cleanup that eats the proof fails this step. Run Cleanup after every failed attempt too, so broken runs do not strand ports and processes. A skill that was never executed is a draft.
+Follow it end to end as the next agent would: Launch, Doctor, drive one mapped feature, capture evidence with `va attach` (`record_artifact`), Cleanup, then confirm the evidence still exists at its named location. A cleanup that eats the proof fails this step. Run Cleanup after every failed attempt too, so broken runs do not strand ports and processes. A skill that was never executed is a draft.
 
 If you proved it in a stand-in (a container instead of a fresh VM, a local stack instead of staging), list every setup step the stand-in did that the real target will not. Those stay unverified until a run on the real target.
 
-Register any scripted drive (a smoke spec, a replay, a harness script) with `register_check --lane e2e`, add it to the gate, then `check_can_fail` it with a break a user would notice, `times: 3`, and `expect` set to the failure a user would see.
+Register any scripted drive (a smoke spec, a replay, a harness script) with `va checks add <id> --lane e2e ...` (`register_check`), add it to the gate, verify stability with `va run --check <id> --repeat 3`, then `va can-fail` (`check_can_fail`) it with a break a user would notice, `--times 3`, and `--expect` set to the failure a user would see.
 
 ## Flaky checks
 
 A flaky check passes and fails on the same code. Its result is not evidence either way: a pass can be luck, and a failure can be noise. At Google, about 84% of the pass-to-fail transitions in CI involved a flaky test, so people learn to ignore red, and real bugs go with it.
 
 - **A pass that needed a retry is not a pass.** Collect evidence with retries off (`--retries 0` in Playwright and TesterArmy e2e). Where CI retries, add `--fail-on-flaky-tests` (Playwright 1.52 and later) so a pass on retry fails the run, or report every test the runner marks flaky.
-- **Measure before you register.** In Luo et al.'s study of flaky tests, 78% were flaky from the day they were written. A proof with `times: 3` runs the check six times. For a check you suspect, run it ten times first, with the runner installed in the repo, by path: `node_modules/.bin/playwright test tests/checkout.spec.ts --repeat-each 10 --retries 0`, or `node_modules/.bin/e2e run <file> --repeat-each 10 --retries 0`. Ten passes out of ten is the bar. Nine is a flaky check.
+- **Measure before you register.** In Luo et al.'s study of flaky tests, 78% were flaky from the day they were written. A proof with `--times 3` runs the check seven times (three clean, three broken, and one final check after restoring). Before registering a new or suspect check, measure its pass rate directly with `va run --repeat 10 -- <command>` (or `--repeat 5` for slow drives); once registered, use `va run --check <id> --repeat 10` (`run_check` with `repeat` in MCP). `va run --repeat` prints the pass rate, exits non-zero if any attempt fails or disagrees, and flags the check as flaky in `va report` even if a later single run passes. You can also repeat inside the test runner by path (`node_modules/.bin/playwright test tests/checkout.spec.ts --repeat-each 10 --retries 0`, or `node_modules/.bin/e2e run <file> --repeat-each 10 --retries 0`). Ten passes out of ten is the bar. Nine is a flaky check.
 - **Find the cause; do not add a sleep.** The most common causes are a fixed delay where the test should wait for a condition, concurrency, and dependence on test order. Wait for the element or value you are about to use (`await expect(locator).toBeVisible()`, `await expect.poll(() => read()).toBe(want)`), give each test its own data, and make each test pass when run alone.
 - **An agent judgment is not a check.** A step that asks a model whether the screen looks right can answer differently next run. Pair it with an exact assertion, and register only runs that call no model, or that replay recorded steps with e2e's `--strict-cache`.
-- **Never quarantine, skip, or retry a check into green.** Google warns that quarantining "could easily mask a real race condition or some other bug in the code." Take a flaky check out of the gate, report it as a finding with its pass rate (`record_note`), and do not count it as evidence.
-- **Re-prove a test a healer agent changed.** Playwright's healer replays a failing test, patches locators, waits, or data, and "Re-runs the test until it passes or until guardrails stop the loop." A healed test can pass for the wrong reason, so run `check_can_fail` on it again with the break it is meant to catch. The healer can also mark a test skipped "if the healer believes that functionality is broken." A skipped test is a claim that the app is broken: reproduce it and report it, and do not count it as passing.
+- **Never quarantine, skip, or retry a check into green.** Google warns that quarantining "could easily mask a real race condition or some other bug in the code." Take a flaky check out of the gate, report it as a finding with its pass rate (`va note --kind finding ...` / `record_note`), and do not count it as evidence.
+- **Re-prove a test a healer agent changed.** Playwright's healer replays a failing test, patches locators, waits, or data, and "Re-runs the test until it passes or until guardrails stop the loop." A healed test can pass for the wrong reason, so run `va can-fail` (`check_can_fail`) on it again with the break it is meant to catch. The healer can also mark a test skipped "if the healer believes that functionality is broken." A skipped test is a claim that the app is broken: reproduce it and report it, and do not count it as passing.
 
 ## Converting video to a GIF for a PR
 
@@ -310,4 +310,4 @@ A flaky check passes and fails on the same code. Its result is not evidence eith
 ffmpeg -y -i run.webm -vf "fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen[p];[b][p]paletteuse" run.gif
 ```
 
-Then `record_artifact` the GIF. GitHub renders GIFs inline in PR bodies; it links videos.
+Then `va attach` (`record_artifact`) the GIF. GitHub renders GIFs inline in PR bodies; it links videos.

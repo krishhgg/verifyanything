@@ -79,6 +79,12 @@ for (const dir of dirs) {
   }
 }
 
+/** Splits a Markdown table row into trimmed cells, keeping escaped pipes (\|) inside cells. */
+function tableCells(row) {
+  const inner = row.trim().replace(/^\|/, "").replace(/(?<!\\)\|$/, "");
+  return inner.split(/(?<!\\)\|/).map((c) => c.replaceAll("\\|", "|").trim());
+}
+
 // The Tools table's MCP column names tools agents will call. Each must be one the server registers.
 const skill = resolve(root, "skill/verify-anything/SKILL.md");
 const server = resolve(root, "src/mcp/server.ts");
@@ -86,14 +92,21 @@ let tools = 0;
 if (existsSync(skill) && existsSync(server)) {
   const registered = new Set([...readFileSync(server, "utf8").matchAll(/registerTool\(\s*"([a-z_]+)"/g)].map((m) => m[1]));
   const table = readFileSync(skill, "utf8").split("## Tools")[1]?.split("\n## ")[0] ?? "";
-  for (const row of table.split("\n").filter((l) => l.startsWith("|"))) {
-    // The first name in the MCP column is the tool; later ones are its arguments ("register_check with reproduces").
-    const m = /`([a-z_]+)`/.exec(row.split("|")[2] ?? "");
-    if (!m) continue;
-    tools++;
-    if (!registered.has(m[1])) problems.push(`skill/verify-anything/SKILL.md: the Tools table names the MCP tool ${m[1]}, which src/mcp/server.ts does not register`);
+  const rows = table.split("\n").filter((l) => l.startsWith("|"));
+  const header = rows[0] ? tableCells(rows[0]) : [];
+  const mcpCol = header.findIndex((h) => /\bmcp\b/i.test(h));
+  if (mcpCol === -1) {
+    problems.push("skill/verify-anything/SKILL.md: Tools table has no MCP column");
+  } else {
+    for (const row of rows.slice(2)) {
+      const cell = tableCells(row)[mcpCol] ?? "";
+      for (const m of cell.matchAll(/`([a-z][a-z0-9_]*)`/g)) {
+        tools++;
+        if (!registered.has(m[1])) problems.push(`skill/verify-anything/SKILL.md: the Tools table names the MCP tool ${m[1]}, which src/mcp/server.ts does not register`);
+      }
+    }
+    if (!tools) problems.push("skill/verify-anything/SKILL.md: found no MCP tools in the Tools table");
   }
-  if (!tools) problems.push("skill/verify-anything/SKILL.md: found no MCP tools in the Tools table");
 }
 
 if (problems.length) {

@@ -13,7 +13,7 @@ Start from the plan's property evidence (parsers, encoders, math, dates, money, 
 
 Writing the rule by reading the implementation proves nothing: it only checks the code agrees with itself.
 
-When a bug needs several calls in a row, as in a cache, a queue, a store, a session, or an undo stack, test sequences of operations against a model instead. See [Sequences of operations](#sequences-of-operations).
+When a bug needs several calls in a row, as in a cache, a queue, a store, a session, or an undo stack, test sequences of operations against a model instead (`va plan` flags these stateful hotspots automatically). See [Sequences of operations](#sequences-of-operations).
 
 ## Libraries
 
@@ -30,7 +30,7 @@ When a bug needs several calls in a row, as in a cache, a queue, a store, a sess
 
 ## Run it well
 
-- Fix the seed in CI, or print it, so a failure reproduces. Raise the run count for the target (fast-check `numRuns`, Hypothesis `max_examples`) until the run takes a few seconds.
+- Fix the seed in CI, or print it, so a failure reproduces. Raise the run count for the target (fast-check `numRuns`, Hypothesis `max_examples`) until the run takes a few seconds. If an unseeded property passes sporadically, measure it with `va run --check <id> --repeat 5` and stabilize or fix the bug.
 - Check that the generator reaches the case the property exists for. A property passes when the bad input never comes up. Label what each run covered and read the shares: `fc.statistics(arbitrary, (value) => label, { numRuns: 10000 })` in fast-check, or `event("label")` inside the test and `pytest --hypothesis-show-statistics` in Hypothesis. If that case comes up in fewer than about 1 run in 100, a few hundred runs can miss it. Narrow the generator until it comes up often: fewer distinct values, longer sequences, more weight on the operation that matters.
 - When a property fails, copy the shrunk counterexample into an ordinary example test so it stays covered even if the generator changes.
 - Register each property file: `va checks add leap-property --lane property --covers 'src/date/**' --proves "isLeapYear agrees with the calendar module for years 1 to 9999" --sync -- npm test -- leap.property`. Add the same command to the gate.
@@ -134,7 +134,7 @@ TestStoreModel = StoreModel.TestCase
 
 On the same planted bug, Hypothesis shrinks the failure to five steps: `put(key='a', value='0')`, `flush()`, `put(key='a', value='')`, `flush()`, `compact()`. Copy that sequence into an ordinary test.
 
-Register the test like any property, and prove it with a break in the background work, not only in the public calls: `va can-fail --check store-model --edit src/store.ts --find "for (const seg of this.segments)" --replace "for (const seg of [...this.segments].reverse())" --describe "compaction lets an older value win"`.
+Register the test like any property, and prove it with a break in the background work, not only in the public calls: `va can-fail --check store-model --edit src/store.ts --find "for (const seg of this.segments)" --replace "for (const seg of [...this.segments].reverse())" --expect "AssertionError.*get\\(" --describe "compaction lets an older value win"`.
 
 ## Reference vectors
 

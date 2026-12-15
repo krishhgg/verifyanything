@@ -4,9 +4,9 @@ A long-running agent thread gets messy, and a fresh agent starts with nothing. P
 
 ## AGENTS.md
 
-Codex, Cursor, and most agents read `AGENTS.md`. Claude Code reads `CLAUDE.md`; a `CLAUDE.md` containing the single line `@AGENTS.md` makes it read the same file.
+Codex, Cursor, and most agents read `AGENTS.md`. Claude Code reads `CLAUDE.md` and Gemini CLI reads `GEMINI.md`; a `CLAUDE.md` (or `GEMINI.md`) containing the single line `@AGENTS.md` makes them read the same file.
 
-`plan_verification` returns a draft `rulesSection` built from the repo's real commands. Start from it, keep only what exists, and add the hard rules this project needs. A finished section looks like this:
+`va plan --write` (or `plan_verification`) writes a draft Verification section (`rulesSection`) built from the repo's real commands. Start from it, keep only what exists, and add the hard rules this project needs. A finished section looks like this:
 
 ```markdown
 ## Verification

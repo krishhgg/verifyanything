@@ -8,17 +8,17 @@ Edit only verification: the gate script (`verify.sh`), verify skills and their f
 
 ## Pass
 
-1. **Find what is stale.** Run `verification_drift` (`va drift`). For each check it reports one of:
+1. **Find what is stale.** Run `va drift` (`verification_drift`; use `va drift --strict` in CI to exit 1 unless every check is in sync and proven on current covered code). For each check it reports one of:
    - `in-sync`: no covered file changed since the sync commit.
    - `needs-review`: covered files changed in commits since the sync commit. It lists the files and commits.
-   - `uncommitted`: covered files changed, but only in the working tree, so there are no commits to read yet. Review the diff instead (`git diff -- <files>`). Once the change is committed, rerun the check and `sync_check` it.
+   - `uncommitted`: covered files changed, but only in the working tree, so there are no commits to read yet. Review the diff instead (`git diff -- <files>`). Once the change is committed, rerun the check and run `va checks sync <id>` (`sync_check`).
    - `unknown`: no sync commit, no covers, or no cover that matches a file. Read the check, fix its covers if the code moved, and set a sync commit once you have confirmed it describes the code.
 
-   A squash merge or rebase leaves the sync commit out of HEAD's history. Drift then compares the covered files with their content at the sync: the same content reads `in-sync`, changed content `needs-review`, and a check synced before drift kept that content reads `unknown`. Rerun such a check, and once it describes the code, `sync_check` it at the current commit.
+   A squash merge or rebase leaves the sync commit out of HEAD's history. Drift then compares the covered files with their content at the sync: the same content reads `in-sync`, changed content `needs-review`, and a check synced before drift kept that content reads `unknown`. Rerun such a check, and once it describes the code, run `va checks sync <id>` (`sync_check`) at the current commit.
 
    A check registered with a sync commit before its own files were committed reads `needs-review` once they are, and lists its own files. Confirm the commit only adds the check, rerun it, and sync it.
 
-   Drift also names covers that match no file, checks never seen failing, checks whose only fail-first proof ran on older code (`failFirstOn: "older-code"`, shown as "seen failing on older code"; prove them again with `check_can_fail`), checks whose command, expect, or reproduces in checks.json changed since their proof (`failFirst: "redefined"`; read the change, then prove them again), and structural problems in verify skills (missing sections, feature files not in the index, links to missing files).
+   Drift also names covers that match no file, checks never seen failing, checks whose only fail-first proof ran on older code (`failFirstOn: "older-code"`, shown as "seen failing on older code"; prove them again with `va can-fail` / `check_can_fail`), checks whose command, expect, or reproduces in checks.json changed since their proof (`failFirst: "redefined"`; read the change, then prove them again), and structural problems in verify skills (missing sections, feature files not in the index, links to missing files).
 2. **Run each check as it is,** before changing anything, and record the result. A pass here does not mean the code is correct; it means the old description still holds. A failure can be drift or a bug. Do not decide which yet.
 3. **Read every change to covered code** since the sync commit, including commit messages. Look for moved code too: a covered function renamed, split, or moved is still covered. Look for new code that touches the guarded state. Classify each change:
    - **No effect** on what the verification describes. Check this against the model or harness, not the commit message.
@@ -27,10 +27,10 @@ Edit only verification: the gate script (`verify.sh`), verify skills and their f
    - **The promise may be broken.** The code changed and nothing says the promise did. Treat a failure that follows as a bug candidate.
 4. **Update from the code, not from the result.** Write the update before you rerun, and do not shape it by what makes the check pass. Keep bounds unless the change makes them wrong; if you must reduce one, say so.
 5. **Rerun and judge.**
-   - **Pass:** prove it can still fail with `check_can_fail`, breaking the new code the way the property guards against.
+   - **Pass:** prove it can still fail with `va can-fail` (`check_can_fail`), breaking the new code the way the property guards against.
    - **Fail:** replay the counterexample against the real code step by step. If a step cannot happen in the code, the verification is wrong; fix it and say what was wrong. If every step can happen, it is a bug: name the commit that introduced it, tell the counterexample in the code's words, and state the harm in one sentence.
 6. **Live pass for verify skills.** Drive every mapped feature at least once. Run Doctor before the first drive and after any failed drive. Evidence must survive every cleanup. A feature that cannot be reached is `verified-unreachable` only with the concrete prerequisite and the route attempted. Fix doc drift and harness gaps under the edit scope; record product regressions for the person.
-7. **Sync.** `sync_check` (`va checks sync <id>`) only for checks you reran and confirmed at the current commit. Leave the sync commit alone for a blocked check, and say so.
+7. **Sync.** Run `va checks sync <id>` (`sync_check`) only for checks you reran and confirmed at the current commit. Leave the sync commit alone for a blocked check, and say so.
 
 ## Report
 

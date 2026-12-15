@@ -27,21 +27,31 @@ async function setupPrompt(): Promise<string> {
 }
 
 describe("the skill keeps a run cheap", () => {
-  it("stays short enough to read on every turn: under 27,000 characters, with Verify a change and the evidence rules in references", () => {
-    expect(SKILL.length).toBeLessThan(27_000);
+  it("stays short enough to read on every turn: under 14,500 characters, with Verify a change, promises, and evidence rules in references", () => {
+    expect(SKILL.length).toBeLessThan(14_500);
     expect(SKILL).toContain("references/verify-change.md");
     expect(SKILL).toContain("references/evidence.md");
+    expect(SKILL).toContain("references/promises.md");
   });
 
   it("batches proofs and registrations in one shell command, and reads the plan's short summary", () => {
-    const cheap = SKILL.slice(SKILL.indexOf("### Keep the run cheap"), SKILL.indexOf("| Need | MCP tool | CLI |"));
+    const cheapStart = SKILL.indexOf("### Keep the run cheap");
+    const tableStart = SKILL.indexOf("| Need | CLI | MCP tool |");
+    expect(cheapStart).toBeGreaterThan(-1);
+    expect(tableStart).toBeGreaterThan(cheapStart);
+    const cheap = SKILL.slice(cheapStart, tableStart);
     expect(cheap).toMatch(/one shell command[^\n]*`va can-fail \.\.\. && va can-fail \.\.\.`/);
     expect(cheap).toMatch(/`va plan --write` prints a summary/);
     expect(cheap).toMatch(/Open a reference only when you start its lane/);
     expect(cheap).toMatch(/Wait for a batch in the foreground[^\n]*checked on costs a call per look/);
+    expect(cheap).toMatch(/va run --timeout/);
     // A pipe into tail exits with tail's status, so without pipefail a failing test reads as a pass.
     for (const line of cheap.split("\n").filter((l) => /\| tail\b|through `tail/.test(l))) expect(line, line).toMatch(/pipefail/);
-    const deepen = SKILL.slice(SKILL.indexOf("### 4. Deepen"), SKILL.indexOf("1. **Every promise"));
+    const deepenStart = SKILL.indexOf("### 4. Deepen");
+    const promisesStart = SKILL.indexOf("1. **Every promise");
+    expect(deepenStart).toBeGreaterThan(-1);
+    expect(promisesStart).toBeGreaterThan(deepenStart);
+    const deepen = SKILL.slice(deepenStart, promisesStart);
     expect(deepen).toMatch(/^Run `va plan --write`/m);
     expect(deepen).not.toMatch(/Call `plan_verification`/);
   });

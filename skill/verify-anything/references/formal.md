@@ -13,13 +13,14 @@ Write two plain sentences before any tool: the property, and the harm when it br
 | Question | Tool |
 | --- | --- |
 | Can events happen in a bad order? Retries, crashes, timers, concurrent workers, recovery jobs. | TLA+ with the TLC model checker over a small model of the design. The default in any language. Quint is the same semantics with friendlier syntax. |
-| Does this Rust code behave for every input up to a bound (overflow, panics, unsafe memory, assertions)? | Kani on the real code. `loom` for concurrent Rust tests under every allowed interleaving. |
+| Does this Rust code behave for every input up to a bound (overflow, panics, unsafe memory, assertions)? | Kani (`#[kani::proof]`) on the real code. `loom` for concurrent Rust tests under every allowed interleaving. |
+| Must this Rust code satisfy a specification for every input, without a bound? | Verus (`verus! { ... }`) on the real code. |
 | Does this C code stay memory safe? | CBMC. |
 | Does this Python function meet its contract for all inputs? | CrossHair on the real code. |
 | Must a claim hold at every size, where a bound is not enough? | A proof in Lean 4 (or Dafny). The checker decides whether each step is valid, so you trust the checker, not the agent. |
 | None of the above runs on this language | Say so, and test the real code with generated inputs (property tests) rather than a hand-written model of a function. |
 
-Prefer a tool the repo's developers can install and run. Tell the person why you chose it. `va doctor` shows what is installed; TLC needs Java 11+ and `tla2tools.jar`.
+Prefer a tool the repo's developers can install and run. Tell the person why you chose it. `va doctor` shows what is installed; `va formal` runs TLC with Java 11+ or falls back to Docker automatically, downloading and SHA-256-verifying a pinned `tla2tools.jar`.
 
 ## Keep the model true to the code
 
@@ -76,6 +77,15 @@ AwakeDuringSession == (active /\ minutesLeft > 0) => sleepDisabled
 
 \* Law 2: once time runs out, sleep is eventually restored.
 EventuallySleeps == [](minutesLeft = 0 /\ sleepDisabled => <>~sleepDisabled)
+
+\* Seeded-bug variant: recovery skips laptops on a hotspot (breaks EventuallySleeps).
+RecoverBug == /\ ~appUp /\ sleepDisabled /\ minutesLeft = 0 /\ ~onHotspot
+              /\ sleepDisabled' = FALSE /\ active' = FALSE
+              /\ UNCHANGED <<minutesLeft, appUp, onHotspot>>
+
+NextBug == Start \/ Tick \/ WifiDrops \/ End \/ Crash \/ RecoverBug
+
+SpecBug == Init /\ [][NextBug]_vars /\ WF_vars(Tick) /\ WF_vars(End) /\ WF_vars(RecoverBug)
 ====
 ```
 
@@ -90,7 +100,24 @@ PROPERTY EventuallySleeps
 CHECK_DEADLOCK FALSE
 ```
 
-Run it:
+Run it interactively with `va formal`, which discovers `.cfg` files (default `specs/`), maps `<Module>.*.cfg` to `<Module>.tla`, picks Java 11+ or Docker (`--runner auto|java|docker`), verifies the pinned `tla2tools.jar` checksum (`--no-download` disables download), and checks seeded-bug configs too:
+
+```bash
+va formal specs/                    # or: va formal Session.cfg --workers auto --timeout 600
+```
+
+To verify a seeded-bug config in the same `va formal` run, name it `<Module>.<variant>.cfg` (here `Session.bug.cfg`, so `va formal` pairs it with `Session.tla`) and add a header comment stating the expected TLC outcome — `\* expect: violation <InvariantName>` for an invariant or action property, `\* expect: violation temporal` for a `PROPERTY` temporal violation, `\* expect: deadlock` for deadlock, or `\* expect: pass` when passing:
+
+```
+\* expect: violation temporal
+SPECIFICATION SpecBug
+CONSTANT MaxMinutes = 2
+INVARIANT AwakeDuringSession
+PROPERTY EventuallySleeps
+CHECK_DEADLOCK FALSE
+```
+
+`va formal` fails if a seeded-bug config passes or fails with a different outcome. Use `va formal` for interactive runs; in `verify.sh` and registered formal checks, always call a repo-owned TLC command (such as `./scripts/tlc.sh` or `java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC ...`), never `va formal`, so CI and fresh clones need no `va`:
 
 ```bash
 java -XX:+UseParallelGC -cp tla2tools.jar tlc2.TLC -workers auto -config Session.cfg Session.tla
@@ -110,7 +137,7 @@ TLC visits every reachable state, but only of the model at the sizes the config 
 2. **Bound the data, not the number of steps.** TLC explores every reachable state, so it finds long traces on its own: Amazon's DynamoDB bug needed 35 steps. A `CONSTRAINT` that caps steps or time cuts off every bug that needs more. If you need one to stop a counter that grows forever, set it well above the longest trace you expect, and say so.
 3. **Raise the bounds** until one run takes about as long as the team will wait on every relevant change, often a minute or two. Keep those, and record the number of distinct states TLC reports at them.
 4. **Prove each planted break fails at the bounds you keep,** not only at larger ones. A break your configured bounds cannot reach is a break your check does not catch.
-5. **Write the bounds down where the result is read:** in the config, in the check's `--proves` text ("for two workers and three retries"), and in the hand-off.
+5. **Write the bounds down where the result is read:** in the config, in the check's `--bounds` flag (`va checks add ... --lane formal --bounds "MaxMinutes=2, 2 workers"`, which `va report` prints next to the check's result), in `--proves`, and in the hand-off.
 
 An example. Workers claim a job by reading "is it free?" and then writing "mine" in a second step. With `Workers = {w1}`, TLC finds no error in 3 states. With `Workers = {w1, w2}`, it reports a 4-step trace in which both workers own the job. With two workers and a `CONSTRAINT` of at most 2 steps, TLC again finds no error. (TLC still checks the invariant on states one step past the cap, so a cap of 3 does catch this 4-step bug.) Both passes are true statements about a model too small to hold the bug.
 
@@ -125,7 +152,7 @@ A check that you have never seen fail proves nothing. For each property, break t
 - Add a guard that skips recovery on the hotspot (`/\ ~onHotspot` in `Recover`): law 2 must fail with a trace that ends with sleep disabled forever.
 - Remove the `Crash` action: the planted hotspot bug goes undetected, which shows why the crash step must stay.
 
-Then drop the break and confirm the check passes again. When the check is registered, `va can-fail --check <id> --edit <spec> --find ... --replace ...` records this proof.
+Then drop the break and confirm the check passes again. You can keep seeded-bug `<Module>.<variant>.cfg` files with `\* expect: violation <InvariantName|temporal>` so `va formal` checks them interactively, and run `va can-fail --check <id> --edit <spec> --find ... --replace ... --expect "<Invariant or Temporal properties were violated>"` to record the fail-first proof in `.verify/checks.json`.
 
 ## Findings stay findings
 
@@ -179,7 +206,7 @@ TraceLog == << [worker |-> "w1", owner |-> {"w1"}],
 
 `ClaimTrace.cfg` is `SPECIFICATION TraceSpec`, the same `CONSTANT` lines as the model's config, and `CHECK_DEADLOCK TRUE`. TLC exits 0 with `No error has been found.` when the spec can produce every line. It reports `Deadlock reached.` when it cannot, and the last state it prints has `i` set to the first log line the spec cannot produce. In this example, the model says a claim is one atomic step, and it passes its invariant that at most one worker owns the job. The real code reads, awaits, then writes, so two concurrent claims both succeed, and trace validation stops at line 2. The model did not describe the code.
 
-Register the harness and the TLC run as one command, and prove it with a break in the code, not the log: `va can-fail --check claim-trace --edit src/claim.ts --find "if (db.owner.size === 0) take(worker);" --replace "const free = db.owner.size === 0; await tick(); if (free) take(worker);" --describe "a claim reads, yields, then writes"`.
+Register the harness and the TLC run as one command, and prove it with a break in the code, not the log: `va can-fail --check claim-trace --edit src/claim.ts --find "if (db.owner.size === 0) take(worker);" --replace "const free = db.owner.size === 0; await tick(); if (free) take(worker);" --expect "Deadlock reached" --describe "a claim reads, yields, then writes"`.
 
 When the model is far more abstract than the code, so the code has nothing to log that matches the model's variables, generate tests from the model instead. MongoDB found trace checking "impractical for testing that the Server conformed to a highly abstract specification", while generating tests from a model was "highly successful" for its Realm Sync product. `tlc2.TLC -dump dot,actionlabels states.dot ...` writes the state graph; turn each path through it into a test that drives the code through the same actions and checks the state after each one.
 
@@ -196,7 +223,7 @@ Write `.agents/skills/verify-<area>-formal/SKILL.md` with frontmatter naming the
 - tell a real bug from a modeling error (replay the trace against the code);
 - update the model when a change is intended, and move the sync commit forward only after confirming the model describes the code at the new commit.
 
-Register it so drift tracking works: `va checks add session-tla --lane formal --covers 'Sources/App/Core/Session*.swift,Sources/App/System/Recovery*.swift' --skill .agents/skills/verify-session-formal/SKILL.md --proves "sleep is always restored after a session ends, across crashes and network failover, for sessions up to 2 minutes" --sync -- ./scripts/tlc.sh Session`.
+Register it so drift tracking and report bounds work: `va checks add session-tla --lane formal --bounds "MaxMinutes=2, 1 app, crash + failover" --covers 'Sources/App/Core/Session*.swift,Sources/App/System/Recovery*.swift' --skill .agents/skills/verify-session-formal/SKILL.md --proves "sleep is always restored after a session ends, across crashes and network failover, for sessions up to 2 minutes" --sync -- ./scripts/tlc.sh Session`.
 
 ## Prove it before you hand off
 
