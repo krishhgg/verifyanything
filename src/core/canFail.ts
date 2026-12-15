@@ -2082,6 +2082,7 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
   // An expect given for this run when the check has another: the broken runs must match it too.
   let narrower: string | undefined;
   let lane: string | undefined;
+  let bounds: string | undefined;
   // Before anything is read or written under .verify: a link or a submodule there leads outside the repo.
   ownLockDir(repo);
   if (input.checkId) {
@@ -2089,6 +2090,7 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
     covers = check.covers;
     registeredExpect = check.expect;
     lane = check.lane;
+    bounds = check.bounds;
     command = check.command;
     timeoutSeconds ??= check.timeoutSeconds;
     // The check's expect is the failure it exists to report, and a proof that did not match it is none.
@@ -2129,7 +2131,7 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
     for (const other of related) assertRootClear(repo, other, "can-fail");
     // A check that started before the lock was taken would see the break. New ones refuse while the lock is held.
     await waitForCheckRuns(repo, related, lock.trace, opts.onWait);
-    return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir, { covers, expect: registeredExpect, lane }, narrower, opts.onStop);
+    return await breakAndRun(repo, input, command, timeoutSeconds, lock, held, run, backupDir, { covers, expect: registeredExpect, lane, bounds }, narrower, opts.onStop);
   } finally {
     releaseLock(lock, held.state, held.snapshots);
   }
@@ -2145,7 +2147,7 @@ async function breakAndRun(
   run: ReturnType<typeof currentRun>,
   backupDir: string,
   /** The registered check as checkCanFail read it, for the proof. */
-  check: { covers?: string[]; expect?: string; lane?: string },
+  check: { covers?: string[]; expect?: string; lane?: string; bounds?: string },
   /** An expect given for this run besides the check's own, which the broken runs must match too. */
   narrower: string | undefined,
   onStop?: (message: string) => void,
@@ -2451,6 +2453,10 @@ async function breakAndRun(
       checkId: input.checkId,
       command,
       ...code,
+      ...(check.covers !== undefined ? { covers: check.covers } : {}),
+      ...(check.lane ? { lane: check.lane } : {}),
+      ...(check.bounds ? { bounds: check.bounds } : {}),
+      timeoutSeconds: timeoutSeconds ?? 600,
       verdict,
       breakDescription: description ?? "unspecified break",
       brokenFiles: writes.map((w) => w.path),

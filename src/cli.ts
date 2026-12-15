@@ -126,9 +126,10 @@ Proof
       [--no-download]              refuse to download tla2tools.jar if not already cached
   va attach <file> --label text [--feature id] [--proves text]
   va note <text> [--kind not-verified|finding|note]   default not-verified, which the report lists as a gap
-  va report [--not-verified text]... [--finding text]... [--run id] [--close]   PR-ready Markdown
+  va report [--not-verified text]... [--finding text]... [--base ref] [--run id] [--close]   PR-ready Markdown
+      --base compares test and check files against this ref instead of the default base branch.
       --close starts a fresh evidence run after writing the report, if the run reported is the current one.
-  va publish [--remote origin] [--run id]   show what would be pushed to a GitHub branch so images render in the PR
+  va publish [--remote origin] [--base ref] [--run id]   show what would be pushed to a GitHub branch so images render in the PR
       --yes --plan fingerprint   push it, only if the evidence still matches the plan va publish showed
       Publishing a run again adds a commit on top of the earlier push.
   va new-run                                 start a fresh evidence run
@@ -849,23 +850,25 @@ async function main(argv: string[]): Promise<void> {
       const { values } = parse(rest, {
         "not-verified": { type: "string", multiple: true },
         finding: { type: "string", multiple: true },
+        base: { type: "string" },
         close: { type: "boolean" },
         run: { type: "string" },
       });
       if ([...(values["not-verified"] ?? []), ...(values.finding ?? [])].some((t) => !t.trim())) die("--not-verified and --finding need text. Write what was not verified, or the finding.");
-      const r = buildReport(repoFrom(values), { runId: values.run, notVerified: values["not-verified"], findings: values.finding, close: values.close });
+      const r = buildReport(repoFrom(values), { runId: values.run, base: values.base, notVerified: values["not-verified"], findings: values.finding, close: values.close });
       const closed = closeLine(r, values.close);
       out({ path: r.path, markdown: r.markdown, entries: r.entries, ...(r.next ? { next: r.next } : {}) }, Boolean(values.json), () => `${showLines(r.markdown)}\n${dim(`Written to ${show(r.path)}`)}${closed ? `\n${show(closed)}` : ""}`);
       return;
     }
     case "publish": {
-      const { values } = parse(rest, { remote: { type: "string" }, run: { type: "string" }, yes: { type: "boolean", short: "y" }, plan: { type: "string" } });
+      const { values } = parse(rest, { remote: { type: "string" }, base: { type: "string" }, run: { type: "string" }, yes: { type: "boolean", short: "y" }, plan: { type: "string" } });
       const repo = repoFrom(values);
-      // An empty --run or --remote means the default, as va report reads --run "".
+      // An empty --run, --remote, or --base means the default, as va report reads --run "".
       const runId = values.run?.trim() ? values.run : undefined;
       const remote = values.remote?.trim() ? values.remote : undefined;
+      const base = values.base?.trim() ? values.base : undefined;
       if (!values.yes) {
-        const plan = planPublish(repo, { runId, remote });
+        const plan = planPublish(repo, { runId, remote, base });
         // The person approves what this prints, so a file name must not be able to move the cursor or hide lines.
         const p = showAll(plan);
         const size = (n: number): string => (n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} KB` : `${(n / (1024 * 1024)).toFixed(1)} MB`);
@@ -894,7 +897,7 @@ async function main(argv: string[]): Promise<void> {
       }
       // The person approves a plan, and the push is bound to it, as publish_evidence requires.
       if (!values.plan) die("Pushing needs the plan's fingerprint. Run va publish, show the person the plan, then run va publish --yes --plan <fingerprint>.");
-      const r = await publishEvidence(repo, { runId, remote, fingerprint: values.plan });
+      const r = await publishEvidence(repo, { runId, remote, base, fingerprint: values.plan });
       const pushed =
         r.status === "unchanged"
           ? `Nothing new since the earlier push. ${r.branch} is still at ${r.commit.slice(0, 10)}.`

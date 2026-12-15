@@ -4,6 +4,7 @@ import { homedir, hostname } from "node:os";
 import { join, resolve, relative, extname, basename, dirname, isAbsolute, posix, sep } from "node:path";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { assertNoBreakOnDisk } from "./canFail.js";
+import { collectDiffChecks, type DiffCheckFile, type DiffChecks } from "./diffChecks.js";
 import { fileShare, shareSum } from "./freshness.js";
 import { currentBranch, dirtyFiles, hasRawBytes, headCommit, isGitRepo, nameBytes, namePath, treeBlobs, untrackedFiles, worktreeBlobs } from "./git.js";
 import { execGit, pidAlive, tail, type CommandResult, passed } from "./exec.js";
@@ -47,7 +48,11 @@ export interface Checkout {
   baseNotes?: Record<string, string>;
   /** For each registered check with results in the run, the definition its results and proofs are judged by (see freshness.ts). */
   checks?: Record<string, CheckShape>;
+  /** Test and check files changed in the diff, for the report's changed-tests visibility section. */
+  diffChecks?: DiffChecks;
 }
+
+export type { DiffCheckFile, DiffChecks };
 
 /** What decides whether a registered check's result or proof is still about the check: see freshness.ts. */
 export interface CheckShape {
@@ -55,6 +60,9 @@ export interface CheckShape {
   covers: string[];
   expect?: string;
   reproduces?: string;
+  lane?: string;
+  bounds?: string;
+  timeoutSeconds?: number;
 }
 
 export interface RunInfo extends Checkout {
@@ -179,6 +187,10 @@ export interface CanFailEntry extends EntryBase {
   times?: number;
   cleanPasses?: number;
   brokenPasses?: number;
+  /** Proof-time lane, bounds, and effective timeout so registry edits to those fields do not inherit old credit. */
+  lane?: string;
+  bounds?: string;
+  timeoutSeconds?: number;
 }
 
 export interface DeterminismEntry extends EntryBase {
@@ -714,7 +726,14 @@ export function startRun(repoInput: string, opts: { closedAs?: Checkout; reporte
       // A current run whose run.json is broken cannot be closed. Leave it on disk and start a fresh one.
       if (!(e instanceof BrokenRunFile)) throw e;
     }
-    if (open && !open.closed) markClosed(repo, open, opts.closedAs ?? { ...checkedOut(repo), checks: checkShapes(repo, checkIds(readEntries(open))) });
+    if (open && !open.closed) {
+      let as = opts.closedAs;
+      if (!as) {
+        const diffChecks = collectDiffChecks(repo);
+        as = { ...checkedOut(repo), checks: checkShapes(repo, checkIds(readEntries(open))), ...(diffChecks ? { diffChecks } : {}) };
+      }
+      markClosed(repo, open, as);
+    }
     return createRun(repo, opts.reported && open ? { after: open.runId } : {});
   });
 }
@@ -931,7 +950,15 @@ export function checkShapes(repo: string, ids: Iterable<string>): Record<string,
     const c = checks.find((x) => x.id === id);
     if (!c || typeof c.command !== "string") continue;
     const covers = Array.isArray(c.covers) && c.covers.every((g) => typeof g === "string") ? (c.covers as string[]) : [];
-    out[id] = { command: c.command, covers, ...(typeof c.expect === "string" ? { expect: c.expect } : {}), ...(typeof c.reproduces === "string" ? { reproduces: c.reproduces } : {}) };
+    out[id] = {
+      command: c.command,
+      covers,
+      ...(typeof c.expect === "string" ? { expect: c.expect } : {}),
+      ...(typeof c.reproduces === "string" ? { reproduces: c.reproduces } : {}),
+      ...(typeof c.lane === "string" ? { lane: c.lane } : {}),
+      ...(typeof c.bounds === "string" ? { bounds: c.bounds } : {}),
+      ...(typeof c.timeoutSeconds === "number" ? { timeoutSeconds: c.timeoutSeconds } : {}),
+    };
   }
   return out;
 }
@@ -1151,9 +1178,9 @@ export function addEntry(run: RunInfo, entry: Entry): void {
     const wrote = wroteSince(run.repo, entry.untrackedBlobs);
     if (wrote.length) entry.wrote = wrote;
   }
-  if ((entry.type === "check" || entry.type === "can-fail") && entry.checkId !== undefined) {
+  if ((entry.type === "check" || entry.type === "can-fail") && entry.checkId !== undefined && entry.covers === undefined) {
     const covers = checkShapes(run.repo, [entry.checkId])[entry.checkId]?.covers;
-    if (covers?.length) entry.covers = covers;
+    if (covers !== undefined) entry.covers = covers;
   }
   for (const key of ["head", "dirty", "changes"] as const) if (entry[key] === undefined) delete entry[key];
   // A sequence number keeps entries in the order they were recorded; timestamps alone tie within a millisecond.

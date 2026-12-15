@@ -586,14 +586,15 @@ export function createServer(): McpServer {
       inputSchema: {
         repo: repoArg,
         runId: z.string().optional(),
+        base: z.string().optional(),
         notVerified: z.array(z.string()).optional(),
         findings: z.array(z.string()).optional(),
         close: z.boolean().optional(),
       },
     },
-    async ({ repo, runId, ...rest }) => {
+    async ({ repo, runId, base, ...rest }) => {
       try {
-        const opts = { ...rest, runId: given(runId) };
+        const opts = { ...rest, runId: given(runId), base: given(base) };
         const r = buildReport(repoOf(repo), opts);
         const closed = closeLine(r, opts.close);
         return text(`Report written to ${r.path} (${r.entries} entries).${closed ? ` ${closed}` : ""}\n\n${r.markdown}`, r.path);
@@ -629,18 +630,20 @@ export function createServer(): McpServer {
         repo: repoArg,
         runId: z.string().optional(),
         remote: z.string().optional(),
+        base: z.string().optional(),
         confirm: z.boolean().optional(),
         fingerprint: z.string().optional().describe("the fingerprint of the plan the person approved; required with confirm"),
       },
       annotations: { openWorldHint: true },
     },
-    async ({ repo, runId: runArg, remote: remoteArg, confirm, fingerprint }, extra) => {
+    async ({ repo, runId: runArg, remote: remoteArg, base: baseArg, confirm, fingerprint }, extra) => {
       try {
         const root = repoOf(repo);
         const runId = given(runArg);
         const remote = given(remoteArg);
+        const base = given(baseArg);
         if (!confirm) {
-          const plan = planPublish(root, { runId, remote });
+          const plan = planPublish(root, { runId, remote, base });
           const result = {
             plan,
             next: `Show the person the remote, the branch, and every artifact with its source. Name each artifact in unmasked with its why: va cannot vouch that it holds no credential (an image or video it cannot read, or text, whose masking covers common formats, not every one), so the person decides whether it can be shared. If they agree, call again with confirm: true and fingerprint: "${plan.fingerprint}".`,
@@ -658,7 +661,7 @@ export function createServer(): McpServer {
         }
         if (!fingerprint) return fail(new Error("Pass the fingerprint of the plan the person approved. Call publish_evidence without confirm to get the plan, and show it to them first."));
         // Cancelling the call, or the client going away, stops git push.
-        const r = await cancellable(extra, () => publishEvidence(root, { runId, remote, fingerprint }));
+        const r = await cancellable(extra, () => publishEvidence(root, { runId, remote, base, fingerprint }));
         const pushed =
           r.status === "unchanged"
             ? `Nothing new since the earlier push. ${r.branch} on ${r.remote} is still at ${r.commit.slice(0, 10)}.`

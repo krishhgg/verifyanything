@@ -294,7 +294,7 @@ function sha256(data: string | Buffer): string {
   return createHash("sha256").update(data).digest("hex");
 }
 
-function snapshot(repo: string, runId: string | undefined, remote: string): Snapshot {
+function snapshot(repo: string, runId: string | undefined, remote: string, base?: string): Snapshot {
   if (!isGitRepo(repo)) throw new Error("Publishing evidence needs a git repository with a GitHub remote.");
   // Planning must not write anything, so it never starts a run.
   const id = runId ?? defaultRun(repo);
@@ -381,7 +381,7 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
       why: `the report, which quotes lines of program output from ${quoting.join(", ")}, with credentials masked by rules for common formats, not every one`,
     });
   }
-  const subject = reportSubject(repo, run);
+  const subject = reportSubject(repo, run, entries, base);
   const report = renderReport(run, entries, undefined, subject);
   const branch = `verify-evidence/${run.runId}`;
   const previous = previousPush(run, shown);
@@ -407,8 +407,8 @@ function snapshot(repo: string, runId: string | undefined, remote: string): Snap
   return { plan, run, github, pushUrl: urls.push[0]!, shown, entries, report, bytes, subject };
 }
 
-export function planPublish(repoInput: string, opts: { runId?: string; remote?: string } = {}): PublishPlan {
-  return snapshot(resolve(repoInput), opts.runId, opts.remote ?? "origin").plan;
+export function planPublish(repoInput: string, opts: { runId?: string; remote?: string; base?: string } = {}): PublishPlan {
+  return snapshot(resolve(repoInput), opts.runId, opts.remote ?? "origin", opts.base).plan;
 }
 
 /**
@@ -417,7 +417,7 @@ export function planPublish(repoInput: string, opts: { runId?: string; remote?: 
  * With `fingerprint`, it pushes only if the evidence still matches the plan that carried it. git runs
  * as a child process the call can cancel (see withCancel), so a cancelled publish stops the push.
  */
-export async function publishEvidence(repoInput: string, opts: { runId?: string; remote?: string; fingerprint?: string } = {}): Promise<PublishResult> {
+export async function publishEvidence(repoInput: string, opts: { runId?: string; remote?: string; base?: string; fingerprint?: string } = {}): Promise<PublishResult> {
   const repo = resolve(repoInput);
   // Pick the run once: a new run started meanwhile must not be published under this run's lock.
   const runId = opts.runId ?? defaultRun(repo);
@@ -437,8 +437,8 @@ async function gitRemote(repo: string, args: string[], remote: string, branch: s
   return r.stdout;
 }
 
-async function publishLocked(repo: string, opts: { runId?: string; remote?: string; fingerprint?: string }): Promise<PublishResult> {
-  const { plan, run, github, pushUrl, shown, entries, report, bytes, subject } = snapshot(repo, opts.runId, opts.remote ?? "origin");
+async function publishLocked(repo: string, opts: { runId?: string; remote?: string; base?: string; fingerprint?: string }): Promise<PublishResult> {
+  const { plan, run, github, pushUrl, shown, entries, report, bytes, subject } = snapshot(repo, opts.runId, opts.remote ?? "origin", opts.base);
   if (opts.fingerprint !== undefined && opts.fingerprint !== plan.fingerprint) {
     throw new Error(
       `The evidence changed since the plan ${opts.fingerprint} was shown, so nothing was pushed. Show the person the new plan (${plan.fingerprint}) and publish with it once they agree.`,
