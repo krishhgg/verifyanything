@@ -1,11 +1,12 @@
-import { existsSync, lstatSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { accessSync, constants, existsSync, lstatSync, readdirSync, realpathSync, statSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep, win32 } from "node:path";
 import { probe, probeProgram, programFile } from "./exec.js";
 import { readFileText } from "./files.js";
 import { findTlaJar, inspectTlaJar, probeDocker, probeJava, TLC_JAR_VERSION } from "./formal.js";
 import { KANI_INSTALL, ownFolderInstall, pipInstall, QUINT_INSTALL } from "./installs.js";
 import { clientStatus, makeContext, resolveHome, skillRoots, type ClientStatus, type SetupContext } from "../setup/clients.js";
+import { copyChanged, copyHasValidHash, inspectManagedLauncher, isCopy, isExecutableFile, isReadableFile, launcherBinPathIssue, managedLauncherPath, othersCanChange, othersMessage } from "../setup/copy.js";
 
 export { findTlaJar };
 
@@ -290,6 +291,47 @@ function basePython(venv: string, repo: string): string | undefined {
   return candidates.find((p): p is string => p !== undefined && isAbsolute(p) && existsSync(p) && !within(p, repo));
 }
 
+/** Whether any folder on PATH inside `repo` holds an executable `va` that could shadow the real CLI. */
+function realpathOrDoctor(p: string): string {
+  try {
+    return realpathSync(p);
+  } catch {
+    return p;
+  }
+}
+
+/** Whether any PATH entry (including POSIX empty or relative entries resolved from `repo`) holds an executable `va` inside `avoid`. */
+function repoPathVa(repo: string | undefined, avoid: readonly string[], launcherPath: string): string | undefined {
+  if (!repo || !avoid.length) return undefined;
+  const windows = process.platform === "win32";
+  const pathKey = Object.keys(process.env).find((k) => (windows ? k.toUpperCase() === "PATH" : k === "PATH"));
+  const raw = pathKey ? process.env[pathKey] : undefined;
+  if (raw === undefined || (windows && !raw)) return undefined;
+  const pathextKey = windows ? Object.keys(process.env).find((k) => k.toUpperCase() === "PATHEXT") : undefined;
+  const exts = windows ? (pathextKey && process.env[pathextKey] ? process.env[pathextKey]! : ".COM;.EXE;.BAT;.CMD").split(";").map((e) => e.trim()).filter(Boolean) : [];
+  const names = windows ? exts.map((e) => `va${e.toLowerCase()}`) : ["va"];
+  const realLauncher = realpathOrDoctor(launcherPath);
+  for (const entry of raw.split(delimiter)) {
+    const dir = windows ? entry.trim().replace(/^"(.*)"$/, "$1") : entry;
+    if (windows && !dir) continue;
+    // On POSIX an empty PATH segment means the command's working directory (the repo root).
+    const resolvedDir = dir === "" ? resolve(repo) : isAbsolute(dir) ? resolve(dir) : resolve(repo, dir);
+    if (!avoid.some((a) => resolvedDir === resolve(a) || within(resolvedDir, a))) continue;
+    for (const name of names) {
+      const candidate = windows ? win32.join(resolvedDir, name) : join(resolvedDir, name);
+      try {
+        if (!statSync(candidate).isFile()) continue;
+        if (!windows) accessSync(candidate, constants.X_OK);
+        if (realpathOrDoctor(candidate) === realLauncher) continue;
+        return candidate;
+      } catch {
+        // Not present or not executable.
+      }
+    }
+  }
+  return undefined;
+}
+
 /**
  * Which tools each lane needs and whether they are installed. It only looks: no program from the repo
  * runs, and no tool reads the repo's config. Probes run from an empty folder of their own, with the
@@ -311,6 +353,150 @@ export function runDoctor(repoInput?: string, opts: { home?: string } = {}): Doc
   add({ id: "node", area: "core", label: "Node.js 20.12+", ok: nodeOk, detail: `Node ${process.versions.node}`, remedy: nodeOk ? undefined : "Install Node.js 20.12 or newer." });
   const git = probe("git", ["--version"], { avoid });
   add({ id: "git", area: "core", label: "git", ok: git.ok, detail: git.ok ? git.output : "not found", remedy: git.ok ? undefined : "Install git. Fail-first runs, affected checks, and drift need it." });
+
+  // va CLI / managed launcher
+  const launcherPath = managedLauncherPath(home, ctx.realHome);
+  const managed = inspectManagedLauncher(launcherPath);
+  const pathVa = ctx.realHome ? programFile("va", avoid) : undefined;
+  const repoVa = repoPathVa(repo, avoid, launcherPath);
+  if (managed.state === "ours") {
+    const missingNode = !existsSync(managed.node);
+    const badNode = !missingNode && !isExecutableFile(managed.node);
+    const missingScript = !existsSync(managed.script);
+    const badScript = !missingScript && !isReadableFile(managed.script);
+    const copyDir = dirname(dirname(managed.script));
+    const changed = !missingScript && isCopy(copyDir) && (!copyHasValidHash(copyDir) || copyChanged(copyDir));
+    const open = othersCanChange(launcherPath);
+    const pathIssue = launcherBinPathIssue(dirname(launcherPath));
+    if (missingNode) {
+      add({
+        id: "cli",
+        area: "core",
+        label: "va CLI",
+        ok: false,
+        detail: `${launcherPath}, but ${managed.node} no longer exists`,
+        remedy: "From your home folder, rerun va setup to repair the va launcher.",
+      });
+    } else if (badNode) {
+      add({
+        id: "cli",
+        area: "core",
+        label: "va CLI",
+        ok: false,
+        detail: `${launcherPath}, but ${managed.node} is not executable`,
+        remedy: "From your home folder, rerun va setup to repair the va launcher.",
+      });
+    } else if (missingScript) {
+      add({
+        id: "cli",
+        area: "core",
+        label: "va CLI",
+        ok: false,
+        detail: `${launcherPath}, but ${managed.script} no longer exists`,
+        remedy: "From your home folder, rerun va setup to repair the va launcher.",
+      });
+    } else if (badScript) {
+      add({
+        id: "cli",
+        area: "core",
+        label: "va CLI",
+        ok: false,
+        detail: `${launcherPath}, but ${managed.script} is not readable`,
+        remedy: "From your home folder, rerun va setup to repair the va launcher.",
+      });
+    } else if (changed) {
+      add({
+        id: "cli",
+        area: "core",
+        label: "va CLI",
+        ok: false,
+        detail: `${launcherPath}, but the copy it starts at ${copyDir} has changed`,
+        remedy: "Files in the copy were deleted or changed after setup made it. From your home folder, rerun va setup so setup replaces the copy.",
+      });
+    } else if (open) {
+      add({
+        id: "cli",
+        area: "core",
+        label: "va CLI",
+        ok: false,
+        detail: `${launcherPath} (${open} can be changed by other users)`,
+        remedy: othersMessage(open),
+      });
+    } else if (!managed.executable) {
+      add({
+        id: "cli",
+        area: "core",
+        label: "va CLI",
+        ok: false,
+        detail: `${launcherPath} is not executable`,
+        remedy: "From your home folder, rerun va setup to repair the va launcher.",
+      });
+    } else if (pathIssue) {
+      add({
+        id: "cli",
+        area: "core",
+        label: "va CLI",
+        ok: false,
+        detail: `${launcherPath} (${pathIssue})`,
+        remedy: "Invoke the launcher by full path, or set XDG_DATA_HOME / LOCALAPPDATA to a folder without the PATH delimiter and rerun va setup.",
+      });
+    } else if (repoVa) {
+      add({
+        id: "cli",
+        area: "core",
+        label: "va CLI",
+        ok: false,
+        detail: `${launcherPath}, but PATH also resolves va inside this repo (${repoVa})`,
+        remedy: "Remove repo folders from PATH or invoke the managed launcher by full path.",
+      });
+    } else {
+      add({
+        id: "cli",
+        area: "core",
+        label: "va CLI",
+        ok: true,
+        detail: pathVa && pathVa !== launcherPath ? `${launcherPath} (also on PATH: ${pathVa})` : launcherPath,
+      });
+    }
+  } else if (managed.state === "foreign") {
+    add({
+      id: "cli",
+      area: "core",
+      label: "va CLI",
+      ok: false,
+      detail: `${launcherPath} (not created by setup)`,
+      remedy: `Move ${launcherPath}, or from your home folder run va setup --force to replace it.`,
+    });
+  } else if (managed.state === "unreadable") {
+    add({
+      id: "cli",
+      area: "core",
+      label: "va CLI",
+      ok: false,
+      detail: `${launcherPath} could not be read (${managed.error})`,
+      remedy: `Fix or move ${launcherPath}, then from your home folder rerun va setup.`,
+    });
+  } else if (repoVa) {
+    add({
+      id: "cli",
+      area: "core",
+      label: "va CLI",
+      ok: false,
+      detail: `PATH resolves va inside this repo (${repoVa})`,
+      remedy: "Do not run va from inside an untrusted repo. From your home folder, run va setup to install the managed launcher.",
+    });
+  } else if (pathVa) {
+    add({ id: "cli", area: "core", label: "va CLI", ok: true, detail: pathVa });
+  } else {
+    add({
+      id: "cli",
+      area: "core",
+      label: "va CLI",
+      ok: false,
+      detail: "not installed",
+      remedy: "From your home folder, run va setup to install the skill and va launcher.",
+    });
+  }
 
   // e2e
   const localBin = (bin: string): string | undefined => {

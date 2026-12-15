@@ -19,7 +19,7 @@ function home(): string {
 }
 
 const ctx = (h: string) => makeContext({ home: h, launcher: "local" });
-const plan = (h: string, client: ClientId, force: boolean) => planSetup(ctx(h), { clients: [client], skill: false, force });
+const plan = (h: string, client: ClientId, force: boolean) => planSetup(ctx(h), { clients: [client], skill: false, mcp: true, force });
 
 const MINE = {
   cursor: '{\n  "mcpServers": {\n    "verifyanything": { "command": "/opt/my-fork/bin/server", "args": ["--port", "9"], "env": { "API_TOKEN": "s3cret" } },\n    "github": { "command": "gh-mcp" }\n  }\n}\n',

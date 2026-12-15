@@ -158,7 +158,7 @@ describe("CLI", () => {
     expect(existsSync(join(home, ".cursor", "mcp.json"))).toBe(false);
     const dry = va(home, "setup", "--home", home, "--client", "cursor", "--dry-run", "--json");
     expect(JSON.parse(dry.out).status).toBe("planned");
-    const applied = va(home, "setup", "--home", home, "--client", "cursor", "--launcher", "local", "--yes");
+    const applied = va(home, "setup", "--home", home, "--client", "cursor", "--mcp", "--launcher", "local", "--yes");
     expect(applied.code).toBe(0);
     const cfg = JSON.parse(readFileSync(join(home, ".cursor", "mcp.json"), "utf8"));
     expect(cfg.mcpServers.verifyanything.args).toEqual([CLI, "mcp"]);

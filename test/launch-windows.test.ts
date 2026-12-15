@@ -339,7 +339,7 @@ describe("setup with an npm-installed Claude Code on Windows", () => {
       writeFileSync(config, JSON.stringify(cfg, null, 2));
     };
 
-    const plan = planSetup(ctx, { clients: ["claude-code"], skill: false });
+    const plan = planSetup(ctx, { clients: ["claude-code"], skill: false, mcp: true });
     expect(plan[0]).toMatchObject({ method: "client-cli" });
     // What setup shows the person stays the plain command.
     expect(plan[0]!.commands).toEqual([["claude", "mcp", "add", "--scope", "user", "verifyanything", "--", launcher.command, ...launcher.args]]);

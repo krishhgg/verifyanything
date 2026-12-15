@@ -28,7 +28,7 @@ function roundTrip(client: "claude-code" | "cursor", text: string): { written: s
   const path = PATHS[client](h);
   writeFileSync(path, text);
   const ctx = makeContext({ home: h, launcher: "local" });
-  const setup = applyActions(ctx, planSetup(ctx, { clients: [client as ClientId], skill: false }));
+  const setup = applyActions(ctx, planSetup(ctx, { clients: [client as ClientId], skill: false, mcp: true }));
   expect(setup.map((r) => r.message)).toEqual([expect.stringMatching(/^done/)]);
   const written = readFileSync(path, "utf8");
   expect(applyActions(ctx, planUninstall(ctx, [client])).every((r) => r.ok)).toBe(true);
@@ -90,7 +90,7 @@ describe("setup edits JSON configs as text", () => {
       const path = PATHS.cursor(h);
       writeFileSync(path, text);
       const ctx = makeContext({ home: h, launcher: "local" });
-      const [result] = applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false }));
+      const [result] = applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true }));
       expect(result!.ok).toBe(false);
       expect(result!.message).toMatch(/more than once/);
       expect(readFileSync(path, "utf8")).toBe(text);
@@ -105,7 +105,7 @@ describe("setup edits JSON configs as text", () => {
     symlinkSync(target, link);
     const ctx = makeContext({ home: h, launcher: "local" });
 
-    expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false })).every((r) => r.ok)).toBe(true);
+    expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true })).every((r) => r.ok)).toBe(true);
     expect(lstatSync(link).isSymbolicLink()).toBe(true);
     expect(readlinkSync(link)).toBe(target);
     expect(existsSync(target)).toBe(true);
@@ -127,7 +127,7 @@ describe("setup edits JSON configs as text", () => {
       writeFileSync(join(h, "shared.json"), "not a config\n");
       const ctx = makeContext({ home: h, launcher: "local" });
 
-      expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false })).every((r) => r.ok)).toBe(true);
+      expect(applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true })).every((r) => r.ok)).toBe(true);
       expect(readFileSync(join(h, "shared.json"), "utf8")).toBe("not a config\n");
       expect(JSON.parse(readFileSync(shared, "utf8")).mcpServers).toHaveProperty(SERVER_NAME);
       expect(lstatSync(join(dot, "mcp.json")).isSymbolicLink()).toBe(true);

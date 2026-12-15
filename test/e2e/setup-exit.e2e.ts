@@ -37,7 +37,7 @@ describe("an interactive plan whose only changes are blocked", () => {
     mkdirSync(join(home, ".cursor"));
     writeFileSync(join(home, ".cursor", "mcp.json"), '{"mcpServers": {');
     const r = runInPty({
-      argv: [process.execPath, CLI, "setup", "--no-skill"],
+      argv: [process.execPath, CLI, "setup", "--mcp", "--no-skill"],
       env: terminalEnv(home),
       cols: 300,
       steps: [{ expect: "◼ Cursor" }, { send: KEY.enter }, { expect: "Some changes are blocked; see above." }],
@@ -66,13 +66,11 @@ describe.skipIf(process.getuid?.() === 0)("interactive setup and uninstall when 
     mkdirSync(join(home, ".cursor"));
     lock(join(home, ".cursor"));
     const r = runInPty({
-      argv: [process.execPath, CLI, "setup"],
+      argv: [process.execPath, CLI, "setup", "--mcp"],
       env: terminalEnv(home),
       cols: 300,
       steps: [
         { expect: "◼ Cursor" },
-        { send: KEY.enter },
-        { expect: "Also install the verify-anything skill" },
         { send: KEY.enter },
         { expect: "Apply these changes?" },
         { send: KEY.enter },
@@ -100,11 +98,13 @@ describe.skipIf(process.getuid?.() === 0)("interactive setup and uninstall when 
         { send: KEY.enter },
         { expect: "Apply these changes?" },
         { send: KEY.enter },
-        { expect: "changes failed. Fix what the fail lines say, then rerun." },
+        { expect: "1 change failed. Fix what the fail line says, then rerun." },
       ],
     });
     expect(r.error, r.screen).toBeNull();
     expect(r.exitCode).toBe(1);
+    expect(r.screen).toContain("kept:");
     expect(r.screen).not.toContain("Done.");
+    expect(r.screen).not.toContain("Restart");
   });
 });

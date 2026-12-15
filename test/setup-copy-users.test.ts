@@ -40,7 +40,7 @@ function run(h: string, kind: "setup" | "uninstall", clients: ClientId[], env: {
   }
   const ctx = makeContext({ home: h, launcher: "copy" });
   expect(ctx.realHome).toBe(true);
-  const plan = kind === "setup" ? planSetup(ctx, { clients, skill: false }) : planUninstall(ctx, clients, { skill: false });
+  const plan = kind === "setup" ? planSetup(ctx, { clients, skill: false, mcp: true }) : planUninstall(ctx, clients, { skill: false });
   const results = applyActions(ctx, plan);
   expect(results.filter((r) => !r.ok).map((r) => r.message)).toEqual([]);
   for (const k of ["CLAUDE_CONFIG_DIR", "CODEX_HOME"] as const) delete process.env[k];

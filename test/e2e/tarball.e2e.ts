@@ -130,7 +130,7 @@ describe("the packed tarball", () => {
   it("sets up an agent from the installed package and uninstalls it cleanly", () => {
     const home = standInHome();
     const before = hashTree(home);
-    const setup = va(["setup", "--home", home, "--client", "cursor", "--yes"]);
+    const setup = va(["setup", "--home", home, "--client", "cursor", "--mcp", "--yes"]);
     expect(setup.code, setup.out + setup.err).toBe(0);
 
     // The server entry points at the copy setup keeps in the home's data folder, not at the install.
@@ -170,7 +170,7 @@ describe("the packed tarball", () => {
   it("registers a copy it keeps, not npx, when run through npx, so a repo's .npmrc cannot pick the code that runs", async () => {
     const home = standInHome();
     const before = hashTree(home);
-    const r = sh("npm", ["exec", "--yes", `--package=${tarball}`, "--", "verifyanything", "setup", "--home", home, "--client", "cursor", "--no-skill", "--yes"], {
+    const r = sh("npm", ["exec", "--yes", `--package=${tarball}`, "--", "verifyanything", "setup", "--home", home, "--client", "cursor", "--mcp", "--no-skill", "--yes"], {
       env: { npm_config_cache: npmCache, npm_config_update_notifier: "false" },
     });
     expect(r.code, r.out + r.err).toBe(0);
@@ -197,7 +197,7 @@ describe("the packed tarball", () => {
     const install = sh("npm", ["install", tarball, "--no-audit", "--no-fund"], { cwd: project, env: { ...unset, npm_config_cache: npmCache, npm_config_userconfig: userconfig } });
     expect(install.code, install.err).toBe(0);
     const home = standInHome();
-    const r = sh(join(project, "node_modules", ".bin", "verifyanything"), ["setup", "--home", home, "--client", "cursor", "--no-skill", "--yes"], { cwd: project });
+    const r = sh(join(project, "node_modules", ".bin", "verifyanything"), ["setup", "--home", home, "--client", "cursor", "--mcp", "--no-skill", "--yes"], { cwd: project });
     expect(r.code, r.out + r.err).toBe(0);
     const entry = JSON.parse(readFileSync(join(home, ".cursor", "mcp.json"), "utf8")).mcpServers.verifyanything as { command: string; args: string[] };
     expect(entry.args[0]).toBe(join(copyBase(home, false), VERSION, "dist", "cli.js"));
@@ -212,7 +212,7 @@ describe("the packed tarball", () => {
       env: { npm_config_cache: npmCache, npm_config_update_notifier: "false", NO_COLOR: "1" },
     });
     expect(r.code, r.err).toBe(1);
-    expect(r.out).toContain("To connect Claude Code, Codex, Cursor, rerun with --all-detected");
+    expect(r.out).toContain("To set up Claude Code, Codex, Cursor, rerun with --all-detected");
     expect(r.out.trimEnd().split("\n").at(-1)).toBe("Rerun with --yes to apply, or run npx verifyanything setup in a terminal to choose interactively.");
   });
 });

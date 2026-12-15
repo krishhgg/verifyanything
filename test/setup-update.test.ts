@@ -24,7 +24,7 @@ const OTHER_TEXT = [OTHER_LAUNCHER.command, ...OTHER_LAUNCHER.args].join(" ");
 
 const run = (h: string, clients: ClientId[], launcher: "local" | "other") => {
   const ctx = contextFor(h, launcher);
-  const plan = planSetup(ctx, { clients, skill: false });
+  const plan = planSetup(ctx, { clients, skill: false, mcp: true });
   return { plan, results: applyActions(ctx, plan) };
 };
 
@@ -94,7 +94,7 @@ describe("updating setup's entry to a new launcher", () => {
     expect(readFileSync(path, "utf8")).toContain(`args = ${JSON.stringify(OTHER_LAUNCHER.args)} # note`);
     // The next run finds it current, and uninstall still takes it out.
     const ctx = otherContext(h);
-    expect(planSetup(ctx, { clients: ["codex"], skill: false })[0]!.upToDate).toBe(true);
+    expect(planSetup(ctx, { clients: ["codex"], skill: false, mcp: true })[0]!.upToDate).toBe(true);
     expect(applyActions(ctx, planUninstall(ctx, ["codex"])).map((r) => r.ok)).toEqual([true]);
     expect(readFileSync(path, "utf8")).not.toContain(SERVER_NAME);
   });
@@ -170,7 +170,7 @@ describe("updating setup's entry, on generated configs", () => {
 
         const next = d.launcher === "local" ? "other" : "local";
         const ctx = contextFor(h, next);
-        const plan = planSetup(ctx, { clients: ["codex"], skill: false });
+        const plan = planSetup(ctx, { clients: ["codex"], skill: false, mcp: true });
         expect(applyActions(ctx, plan).map((r) => r.message)).toEqual([expect.stringMatching(/^done/)]);
         const written = readFileSync(path, "utf8");
         const after = parseToml(written) as { mcp_servers: Record<string, Record<string, unknown>> };
@@ -187,7 +187,7 @@ describe("updating setup's entry, on generated configs", () => {
         // The plan names the settings it keeps, and the next run finds nothing to change.
         const kept = [...new Set([...settings.map(([k]) => k), ...(d.envTable ? ["env"] : [])])];
         expect(new Set(plan[0]!.keeps ?? [])).toEqual(new Set(kept));
-        expect(planSetup(ctx, { clients: ["codex"], skill: false })[0]!.upToDate).toBe(true);
+        expect(planSetup(ctx, { clients: ["codex"], skill: false, mcp: true })[0]!.upToDate).toBe(true);
       }),
       { numRuns: RUNS },
     );
@@ -211,7 +211,7 @@ describe("updating setup's entry, on generated configs", () => {
           const text = JSON.stringify(config, null, d.indent) + "\n";
           writeFileSync(path, text);
           const ctx = contextFor(h, d.launcher === "local" ? "other" : "local");
-          expect(applyActions(ctx, planSetup(ctx, { clients: [client], skill: false })).map((r) => r.message)).toEqual([expect.stringMatching(/^done/)]);
+          expect(applyActions(ctx, planSetup(ctx, { clients: [client], skill: false, mcp: true })).map((r) => r.message)).toEqual([expect.stringMatching(/^done/)]);
           const after = JSON.parse(readFileSync(path, "utf8")) as typeof config;
           const defaults = client === "claude-code" ? { type: "stdio", env: {} } : {};
           expect(after).toEqual({ ...config, mcpServers: { ...config.mcpServers, [SERVER_NAME]: { ...defaults, ...config.mcpServers[SERVER_NAME], command: ctx.launcher.command, args: ctx.launcher.args } } });

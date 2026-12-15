@@ -34,7 +34,7 @@ const copy = (h: string): SetupContext => {
   const dir = join(h, ".local", "share", "verifyanything", "0.0.1");
   return { home: h, realHome: false, launcher: { kind: "copy", command: process.execPath, args: [join(dir, "dist", "cli.js"), "mcp"] } };
 };
-const setup = (c: SetupContext, client: ClientId, force = false) => applyActions(c, planSetup(c, { clients: [client], skill: false, force }));
+const setup = (c: SetupContext, client: ClientId, force = false) => applyActions(c, planSetup(c, { clients: [client], skill: false, mcp: true, force }));
 const state = (c: SetupContext, client: ClientId) => clientStatus(c).find((s) => s.id === client)!.registration;
 
 const CONFIGS = [
@@ -90,7 +90,7 @@ describe("ownership after a launcher switch", () => {
     rmSync(old, { recursive: true, force: true });
 
     expect(state(copy(h), "cursor")).toBe("foreign");
-    expect(planSetup(copy(h), { clients: ["cursor"], skill: false })[0]!.blocked).toMatch(/did not create/);
+    expect(planSetup(copy(h), { clients: ["cursor"], skill: false, mcp: true })[0]!.blocked).toMatch(/did not create/);
     expect(planUninstall(copy(h), ["cursor"]).filter((a) => a.kind === "remove-mcp")).toEqual([]);
     expect(entry("cursor", path)).toMatchObject({ env: { VA_LOCK_TIMEOUT_MS: "60000" } });
   });
@@ -112,11 +112,13 @@ describe("ownership after a launcher switch", () => {
   it.each(CONFIGS)("%s: Node running another package's dist/cli.js is still the person's", (client, rel) => {
     const h = home();
     const path = join(h, rel);
-    const other = local(h, checkout("other-tool"));
-    // Written as setup would write it, but the checkout it runs is another package.
+    const root = checkout();
+    const other = local(h, root);
+    // Written as setup would write it, then the checkout it runs turns out to be another package.
     expect(setup(other, client).every((r) => r.ok)).toBe(true);
+    writeFileSync(join(root, "package.json"), JSON.stringify({ name: "other-tool", version: "1.0.0" }));
     expect(state(copy(h), client)).toBe("foreign");
-    expect(planSetup(copy(h), { clients: [client], skill: false })[0]!.blocked).toMatch(/did not create/);
+    expect(planSetup(copy(h), { clients: [client], skill: false, mcp: true })[0]!.blocked).toMatch(/did not create/);
     expect(planUninstall(copy(h), [client]).filter((a) => a.kind === "remove-mcp")).toEqual([]);
     expect(entry(client, path)).toBeDefined();
   });

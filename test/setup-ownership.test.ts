@@ -26,7 +26,7 @@ describe("setup ownership", () => {
     const c = ctx(h);
     expect(clientStatus(c).find((s) => s.id === "codex")!.registration).toBe("foreign");
 
-    const plan = planSetup(c, { clients: ["codex"], skill: false });
+    const plan = planSetup(c, { clients: ["codex"], skill: false, mcp: true });
     expect(plan[0]!.blocked).toMatch(/did not create/);
     applyActions(c, plan);
     expect(readFileSync(path, "utf8")).toBe(mine);
@@ -40,7 +40,7 @@ describe("setup ownership", () => {
     const path = join(h, ".cursor", "mcp.json");
     writeFileSync(path, JSON.stringify({ mcpServers: { other: { command: "other" } } }));
     const c = ctx(h);
-    const results = applyActions(c, planSetup(c, { clients: ["cursor"], skill: false }));
+    const results = applyActions(c, planSetup(c, { clients: ["cursor"], skill: false, mcp: true }));
     expect(results.map((r) => r.message)).toEqual([expect.stringMatching(/^done/)]);
     expect(clientStatus(c).find((s) => s.id === "cursor")!.registration).toBe("ours");
 

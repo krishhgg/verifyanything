@@ -24,7 +24,7 @@ function home(): string {
   return h;
 }
 
-const setup = (ctx: SetupContext, client: ClientId, force = false) => applyActions(ctx, planSetup(ctx, { clients: [client], skill: false, force }));
+const setup = (ctx: SetupContext, client: ClientId, force = false) => applyActions(ctx, planSetup(ctx, { clients: [client], skill: false, mcp: true, force }));
 const uninstall = (ctx: SetupContext, client: ClientId) => applyActions(ctx, planUninstall(ctx, [client]));
 
 /** An entry an older setup wrote with the npx launcher. Setup should replace it; uninstall should remove it. */

@@ -62,18 +62,21 @@ const HELP = `Verify Anything ${packageVersion()}
 Point your coding agent at any repo. It sets up the checks that prove a change works, runs them, and brings back proof.
 
 Connect your agent
-  va setup                 choose agents, review the plan, approve (registers the MCP server and installs the skill)
+  va setup                 choose agents, review the plan, approve (installs the skill and va CLI launcher)
       [--client claude-code|codex|cursor]... [--all-detected]   which agents, without the questions
-      [--no-skill]         register the MCP server only (same as --skill false)
+      [--mcp]              also register the optional MCP server (default: off; existing entries still update)
+      [--no-mcp]           do not register or update any MCP server entry
+      [--no-skill]         with --mcp: register the MCP server only (same as --skill false)
       [--dry-run]          show the plan and write nothing
       [--yes]              apply without asking (-y)
-      [--force]            replace an MCP entry or skill folder that setup did not create
-      [--launcher auto|copy|local]   what agents start: a copy setup keeps (copy) or this package where it is
+      [--force]            replace an MCP entry, CLI launcher, or skill folder that setup did not create
+      [--launcher auto|copy|local]   what va starts: a copy setup keeps (copy) or this package where it is
                            (local). Default auto: local for a checkout, copy otherwise
       [--home <dir>]       act on this folder as the home directory instead of yours (or set VA_HOME)
   va uninstall             remove what setup added
       [--client <id>]... [--all-detected] [--dry-run] [--yes] [--home <dir>]
-      [--no-skill]         remove the MCP server only and keep the skill (same as --skill false)
+      [--no-skill]         remove the MCP server only and keep the skill and CLI launcher (same as --skill false)
+      [--no-mcp]           remove the skill (and CLI launcher if unused) and keep the MCP server
   va doctor [repo] [--home <dir>]   which verification tools are ready, and how to install the rest
   va mcp                   run the MCP server on stdio (agents start this for you)
   va version               print the version (also va --version or va -v)
@@ -267,6 +270,8 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
   const { values } = parse(args, {
     client: { type: "string", multiple: true },
     "all-detected": { type: "boolean" },
+    mcp: { type: "boolean" },
+    "no-mcp": { type: "boolean" },
     skill: { type: "string" },
     "no-skill": { type: "boolean" },
     "dry-run": { type: "boolean" },
@@ -275,6 +280,7 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     launcher: { type: "string" },
     home: { type: "string" },
   });
+  if (values.mcp && values["no-mcp"]) die("Pass --mcp or --no-mcp, not both.");
   const launcher = (values.launcher ?? "auto") as LauncherMode;
   if (values.launcher === "npx") {
     die("--launcher npx is gone: npx reads the .npmrc of the repo the agent has open, so a repo could choose the code that runs as the server. Leave out --launcher, and setup installs a copy of itself that the agents start with Node.");
@@ -295,8 +301,11 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
   if (values["all-detected"]) for (const s of statuses) if (s.detected) clients.add(s.id);
   const skill = values.skill?.toLowerCase();
   if (skill !== undefined && !["true", "false", "yes", "no", "on", "off", "1", "0"].includes(skill)) die(`--skill must be true or false, not ${JSON.stringify(values.skill)}.`);
-  let withSkill = !(values["no-skill"] || ["false", "no", "off", "0"].includes(skill ?? ""));
-  const skillChosen = values["no-skill"] || values.skill !== undefined;
+  const withSkill = !(values["no-skill"] || ["false", "no", "off", "0"].includes(skill ?? ""));
+  let mcpMode: boolean | undefined = values.mcp ? true : values["no-mcp"] ? false : undefined;
+  const mcpChosen = Boolean(values.mcp || values["no-mcp"]);
+  if (uninstall && !withSkill && mcpMode === false) die("Nothing to remove: leave out --no-skill or --no-mcp.");
+  if (!uninstall && !withSkill && mcpMode === false) die("Nothing to install: leave out --no-skill or pass --mcp to register the MCP server.");
   const command = `${cliName()} ${uninstall ? "uninstall" : "setup"}`;
   const interactive = process.stdin.isTTY && process.stdout.isTTY && process.stderr.isTTY && !values.json && !values.yes && clients.size === 0 && !values["all-detected"];
 
@@ -310,6 +319,7 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     // edited (the plan says why, and the run fails as with --yes), or setup's skill.
     const blockedConfig = (s: ClientStatus): boolean => s.registration === "unreadable" || s.registration === "uneditable";
     const skillLeft = (s: ClientStatus): boolean => uninstall && withSkill && s.skill === "ours";
+    const mcpLeft = (s: ClientStatus): boolean => uninstall && mcpMode !== false && (s.registration === "ours" || blockedConfig(s));
     const selected = await p.multiselect<ClientId | "agents">({
       message: uninstall ? "Remove Verify Anything from which agents?" : "Which agents should get Verify Anything?",
       options: [
@@ -318,19 +328,19 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
           label: s.label,
           hint: [
             s.detected ? "detected" : "not detected",
-            s.registration === "ours" ? "already registered" : "",
-            uninstall && blockedConfig(s) ? "config needs a fix" : "",
-            skillLeft(s) ? "skill installed" : "",
+            s.skill === "ours" ? "skill installed" : "",
+            s.registration === "ours" ? "MCP registered" : "",
+            uninstall && mcpMode !== false && blockedConfig(s) ? "config needs a fix" : "",
           ]
             .filter(Boolean)
             .join(", "),
         })),
         ...(shared ? [{ value: "agents" as const, label: "Other agents (~/.agents/skills)", hint: "skill installed" }] : []),
       ],
-      // Setup starts with every agent found on this machine selected, so Enter connects them. Uninstall
+      // Setup starts with every agent found on this machine selected, so Enter sets them up. Uninstall
       // starts with every agent that still has something of setup's, so Enter removes all of it.
       initialValues: [
-        ...statuses.filter((s) => s.registration === "ours" || (uninstall ? blockedConfig(s) || skillLeft(s) : s.detected)).map((s) => s.id),
+        ...statuses.filter((s) => (uninstall ? mcpLeft(s) || skillLeft(s) : s.registration === "ours" || s.skill === "ours" || s.detected)).map((s) => s.id),
         ...(shared ? ["agents" as const] : []),
       ],
       required: false,
@@ -341,15 +351,34 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     }
     const removeShared = selected.includes("agents");
     clients = new Set(selected.filter((c): c is ClientId => c !== "agents"));
-    if (!uninstall && !skillChosen) {
-      const skillAnswer = await p.confirm({ message: "Also install the verify-anything skill (the method your agent follows)?", initialValue: true });
-      if (p.isCancel(skillAnswer)) {
+    if (!uninstall && !mcpChosen && clients.size > 0) {
+      const existingMcpCount = [...clients].filter((id) => {
+        const st = statuses.find((s) => s.id === id);
+        return Boolean(st?.refreshableMcp);
+      }).length;
+      const allExistingMcp = existingMcpCount === clients.size;
+      const mixedExistingMcp = existingMcpCount > 0 && !allExistingMcp;
+      const mcpAnswer = await p.confirm({
+        message: !withSkill
+          ? "Register the optional MCP server for these agents?"
+          : mixedExistingMcp
+            ? "Also register the optional MCP server for the new agents (existing MCP entries still update)?"
+            : allExistingMcp
+              ? "Also register the optional MCP server (all selected agents already have it)?"
+              : "Also register the optional MCP server (not needed — agents use the va CLI and skill directly)?",
+        initialValue: !withSkill || allExistingMcp,
+      });
+      if (p.isCancel(mcpAnswer)) {
         cancelled(p.cancel);
         return;
       }
-      withSkill = skillAnswer;
+      // For mixed selections, declining leaves mcpMode undefined (refresh-only) so existing MCP entries still
+      // update without adding MCP to newly selected agents — matching non-interactive default setup.
+      mcpMode = withSkill && mixedExistingMcp && !mcpAnswer ? undefined : mcpAnswer;
     }
-    const actions = uninstall ? planUninstall(ctx, [...clients], { agents: removeShared, skill: withSkill }) : planSetup(ctx, { clients: [...clients], skill: withSkill, force: values.force });
+    const actions = uninstall
+      ? planUninstall(ctx, [...clients], { agents: removeShared, skill: withSkill, mcp: mcpMode !== false })
+      : planSetup(ctx, { clients: [...clients], skill: withSkill, mcp: mcpMode, force: values.force });
     if (!actions.length) {
       p.outro("Nothing to change.");
       return;
@@ -375,9 +404,9 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     // As with --yes: a change that failed fails the run.
     if (!results.every((r) => r.ok)) process.exitCode = 1;
     const failed = failedLine(results);
-    const changed = results.filter((r) => r.ok && !r.action.upToDate);
-    const labels = [...new Set(changed.filter((r) => r.action.client !== "agents").map((r) => statuses.find((s) => s.id === r.action.client)?.label))].filter(Boolean);
-    const connected = results.some((r) => r.ok && r.action.kind === "register-mcp");
+    const changed = results.filter((r) => r.ok && !noChange(r));
+    const labels = [...new Set(changed.filter((r) => CLIENT_IDS.includes(r.action.client as ClientId)).map((r) => statuses.find((s) => s.id === r.action.client)?.label))].filter(Boolean);
+    const connected = results.some((r) => r.ok && (r.action.kind === "install-skill" || r.action.kind === "register-mcp") && CLIENT_IDS.includes(r.action.client as ClientId));
     const lines = [failed];
     if (uninstall) {
       // "Done" only when nothing failed, and a restart only for an agent that changed.
@@ -386,19 +415,22 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
       lines.push(`Restart ${labels.join(", ") || "your agent"}, open a repo, and ask:\n  "Set up verification for this repo and show me the proof."\nLater, on any change:\n  "Verify this change and put the evidence in the PR."`);
     } else if (clients.size === 0) {
       // Pressing Space helps only when no agent was selected; a selected agent that failed is named above.
-      lines.push(agentsSkillLine(results), `No agent got the MCP server. To connect one, run ${command} again and press Space on the agent before Enter.`);
+      lines.push(agentsSkillLine(results), `No agent selected. To set up an agent, run ${command} again and press Space on the agent before Enter.`);
     } else lines.push(agentsSkillLine(results));
     p.outro(lines.filter(Boolean).join("\n") || "Nothing changed.");
     return;
   }
 
+  if (!uninstall && !withSkill && mcpMode !== true) {
+    die("Nothing to install: setup defaults to the skill and va CLI. Pass --mcp to register the MCP server, or leave out --no-skill.");
+  }
   if (clients.size === 0 && !uninstall && !withSkill) die("Nothing selected. Pass --client <id> or --all-detected.");
   const actions = uninstall
     ? // Naming no agent removes everything setup added, the skill in ~/.agents/skills too.
       values.client || values["all-detected"]
-      ? planUninstall(ctx, [...clients], { skill: withSkill })
-      : planUninstall(ctx, CLIENT_IDS, { agents: true, skill: withSkill })
-    : planSetup(ctx, { clients: [...clients], skill: withSkill, force: values.force });
+      ? planUninstall(ctx, [...clients], { skill: withSkill, mcp: mcpMode !== false })
+      : planUninstall(ctx, CLIENT_IDS, { agents: true, skill: withSkill, mcp: mcpMode !== false })
+    : planSetup(ctx, { clients: [...clients], skill: withSkill, mcp: mcpMode, force: values.force });
   const nothing = uninstall ? "Nothing to remove." : "Nothing to change.";
   if (values["dry-run"] || !values.yes) {
     const status = values["dry-run"] ? "planned" : "needs_confirmation";
@@ -413,7 +445,7 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
             ? "Everything is already set up."
             : undefined;
     // With no agent named, setup only installs the skill for other agents. Say how to connect the ones it found.
-    const noAgent = !uninstall && clients.size === 0 ? pickAgentLine(statuses) : undefined;
+    const noAgent = !uninstall && clients.size === 0 ? pickAgentLine(statuses, false) : undefined;
     out({ status, actions, clients: statuses, ignoredVariables: ignored }, Boolean(values.json), () =>
       [...(homeNote ? [homeNote, ""] : []), actions.length ? formatSetupPlan(actions) : nothing, ...(noAgent ? ["", noAgent] : []), ...(next ? ["", next] : [])].join("\n"),
     );
@@ -423,7 +455,7 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
   }
   const results = applyActions(ctx, actions);
   out({ status: results.every((r) => r.ok) ? "applied" : "partial", results, ignoredVariables: ignored }, Boolean(values.json), () =>
-    [...(homeNote ? [homeNote, ""] : []), results.length ? `${formatSetupResults(results)}\n\n${closingLine(results, uninstall, statuses)}` : nothing].join("\n"),
+    [...(homeNote ? [homeNote, ""] : []), results.length ? `${formatSetupResults(results)}\n\n${closingLine(results, uninstall, statuses, clients.size === 0)}` : nothing].join("\n"),
   );
   if (!results.every((r) => r.ok)) process.exitCode = 1;
 }
@@ -447,19 +479,28 @@ function agentsSkillLine(results: ActionResult[]): string | undefined {
     : undefined;
 }
 
-/** How to connect an agent, for a setup run that named none. */
-function pickAgentLine(statuses: ClientStatus[]): string {
+/** How to set up an agent, for a setup run that named none. */
+function pickAgentLine(statuses: ClientStatus[], applied: boolean): string {
   const found = statuses.filter((s) => s.detected).map((s) => s.label);
+  const lead = applied
+    ? "No agent selected, so the skill went only to ~/.agents/skills."
+    : "No agent selected, so setup will install the skill only to ~/.agents/skills.";
   return found.length
-    ? `No agent selected, so no agent gets the MCP server. To connect ${found.join(", ")}, rerun with ${bold("--all-detected")}, or pick one with ${bold("--client <id>")}.`
-    : `No agent selected, so no agent gets the MCP server. To connect one, rerun with ${bold(`--client ${CLIENT_IDS.join("|")}`)}.`;
+    ? `${lead} To set up ${found.join(", ")}, rerun with ${bold("--all-detected")}, or pick one with ${bold("--client <id>")}.`
+    : `${lead} To set up an agent, rerun with ${bold(`--client ${CLIENT_IDS.join("|")}`)}.`;
+}
+
+/** True when an ok action made no on-disk change (already current, already gone, skipped, or intentionally kept). */
+function noChange(r: ActionResult): boolean {
+  return Boolean(r.action.upToDate) || /^(?:kept:|skipped:|already |nothing to put back)/.test(r.message);
 }
 
 /** The last thing setup or uninstall prints: what to do now, based on what actually happened. */
-function closingLine(results: ActionResult[], uninstall: boolean, statuses: ClientStatus[]): string {
+function closingLine(results: ActionResult[], uninstall: boolean, statuses: ClientStatus[], noAgentSelected: boolean): string {
   const lines = [failedLine(results)];
-  const changed = results.filter((r) => r.ok && !r.action.upToDate);
-  if (!uninstall && changed.length && !changed.some((r) => r.action.client !== "agents")) lines.push(agentsSkillLine(results), pickAgentLine(statuses));
+  const changed = results.filter((r) => r.ok && !noChange(r));
+  const agentChanged = changed.some((r) => CLIENT_IDS.includes(r.action.client as ClientId));
+  if (!uninstall && changed.length && noAgentSelected && !agentChanged) lines.push(agentsSkillLine(results), pickAgentLine(statuses, true));
   else if (changed.length) lines.push("Restart your agents so they load the change.");
   return lines.filter(Boolean).join("\n") || "Everything is already set up.";
 }

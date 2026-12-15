@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { passed, runCommand, type CommandResult } from "./exec.js";
+import { withManagedLauncherPath } from "../setup/copy.js";
 import { loadCrash } from "./crash.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, defaultBase, dirtyFiles, GitReadError, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
 import { readFile } from "./files.js";
@@ -433,7 +434,7 @@ export async function runAndRecord(
     let chosenFailed = false;
     let chosenPriority = 0; // repro checks: 1 = reproduced, 2 = passed, 3 = notRepro
     for (let i = 0; i < repeat; i++) {
-      const r = await runCommand(command!, { cwd: repo, timeoutMs, env: opts.env });
+      const r = await runCommand(command!, { cwd: repo, timeoutMs, env: withManagedLauncherPath(opts.env) });
       const ok = passed(r);
       if (ok) passes += 1;
       if (reproduces) {

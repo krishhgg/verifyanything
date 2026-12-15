@@ -103,7 +103,7 @@ describe("va setup --skill", () => {
     ["true", true],
     ["yes", true],
   ])("reads --skill %s as %s", (value, installs) => {
-    const r = va(tempDir(), ["setup", "--client", "codex", "--skill", value, "--dry-run"], home());
+    const r = va(tempDir(), ["setup", "--client", "codex", "--mcp", "--skill", value, "--dry-run"], home());
     expect(r.code, r.err).toBe(0);
     expect(r.out.includes("Install the verify-anything skill")).toBe(installs);
   });

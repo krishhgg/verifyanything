@@ -13,8 +13,8 @@ Write everything you generate for the next agent, who will read it cold, mid-tas
 
 The `verifyanything` MCP server and the `va` CLI do the same things. Use the MCP tools for single steps when they are connected, and the CLI where [Keep the run cheap](#keep-the-run-cheap) says. Run the CLI the first way that works:
 
-- From the repo root, `va <command>`, when `va` is installed (`npm install --global verifyanything`).
-- From the repo root, the copy setup installed, with Node: `node <copy>/dist/cli.js <command>`. The copy is the version folder in `~/.local/share/verifyanything/` on Linux (`$XDG_DATA_HOME/verifyanything/` when that is set), `~/Library/Application Support/verifyanything/` on macOS, or `%LOCALAPPDATA%\verifyanything\` on Windows. When the MCP server is connected, its instructions give the exact command.
+- From the repo root, `va <command>`, when `va` is on PATH (`npm install --global verifyanything`).
+- Otherwise, setup's managed launcher by full path: read `"launcher"` from `.verifyanything.json` next to this `SKILL.md` (or use `~/.local/share/verifyanything/bin/va` on Linux, `~/Library/Application Support/verifyanything/bin/va` on macOS, or `%LOCALAPPDATA%\verifyanything\bin\va.cmd` on Windows), e.g. `"$VA" <command>`.
 - From your home folder, npx, with the repo and every file given by absolute path: `(cd ~ && npx -y verifyanything@latest --repo <repo root> <command>)`. `--repo` goes before the command, so it never lands after a `--`.
 
 Never run `npx verifyanything` inside a repo. npx reads the repo's `.npmrc`, which can name the registry, and so the code, that runs. On Windows, Command Prompt runs a program from the current folder before PATH, so a repo could ship its own `va.cmd` or `node.exe`: use PowerShell, or give Node by its full path, such as `"C:\Program Files\nodejs\node.exe"`.

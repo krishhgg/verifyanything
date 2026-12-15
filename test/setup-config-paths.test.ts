@@ -55,7 +55,7 @@ describe("Claude Code's legacy ~/.claude/.config.json", () => {
     const { h, legacy, main } = legacyHome();
     writeFileSync(main, '{\n  "theme": "dark"\n}\n');
     const ctx = makeContext({ home: h, launcher: "local" });
-    const plan = planSetup(ctx, { clients: ["claude-code"], skill: false });
+    const plan = planSetup(ctx, { clients: ["claude-code"], skill: false, mcp: true });
     expect(plan[0]!.path).toBe(legacy);
     expect(applyActions(ctx, plan).map((r) => r.ok)).toEqual([true]);
     expect(servers(legacy)).toHaveProperty(SERVER_NAME);
@@ -95,11 +95,11 @@ fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
     const { h, legacy, main } = legacyHome();
     standInClaude(h);
     const ctx = realHome(h);
-    const plan = planSetup(ctx, { clients: ["claude-code"], skill: false });
+    const plan = planSetup(ctx, { clients: ["claude-code"], skill: false, mcp: true });
     expect(plan[0]).toMatchObject({ method: "client-cli", path: legacy });
     expect(applyActions(ctx, plan).map((r) => [r.ok, r.message])).toEqual([[true, expect.stringMatching(/^done/)]]);
     expect(existsSync(main)).toBe(false);
-    expect(planSetup(ctx, { clients: ["claude-code"], skill: false })[0]!.upToDate).toBe(true);
+    expect(planSetup(ctx, { clients: ["claude-code"], skill: false, mcp: true })[0]!.upToDate).toBe(true);
     expect(applyActions(ctx, planUninstall(ctx, ["claude-code"])).map((r) => r.ok)).toEqual([true]);
     expect(servers(legacy)).not.toHaveProperty(SERVER_NAME);
   });
@@ -118,7 +118,7 @@ fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
       writeFileSync(legacy, "", { mode });
       writeFileSync(main, MINE);
       const ctx = makeContext({ home: h, launcher: "local" });
-      const plan = planSetup(ctx, { clients: ["claude-code"], skill: false });
+      const plan = planSetup(ctx, { clients: ["claude-code"], skill: false, mcp: true });
       expect(plan[0]!.path).toBe(main);
       expect(applyActions(ctx, plan).map((r) => r.ok)).toEqual([true]);
       expect(statSync(legacy).size).toBe(0);
@@ -146,7 +146,7 @@ fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
       if (c.legacy) writeFileSync(legacy, c.legacy[0], { mode: c.legacy[1] });
       if (c.main) writeFileSync(main, c.main[0], { mode: c.main[1] });
       const ctx = makeContext({ home: h, launcher: "local" });
-      expect([c.name, planSetup(ctx, { clients: ["claude-code"], skill: false })[0]!.path]).toEqual([c.name, c.picks === "legacy" ? legacy : main]);
+      expect([c.name, planSetup(ctx, { clients: ["claude-code"], skill: false, mcp: true })[0]!.path]).toEqual([c.name, c.picks === "legacy" ? legacy : main]);
     }
   });
 
@@ -160,7 +160,7 @@ fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
     writeFileSync(main, MINE);
     standInClaude(h);
     const ctx = realHome(h);
-    const plan = planSetup(ctx, { clients: ["claude-code"], skill: false });
+    const plan = planSetup(ctx, { clients: ["claude-code"], skill: false, mcp: true });
     expect(plan[0]).toMatchObject({ method: "client-cli", path: main });
     expect(applyActions(ctx, plan).map((r) => [r.ok, r.message])).toEqual([[true, expect.stringMatching(/^done/)]]);
     expect(statSync(legacy).size).toBe(0);
@@ -173,7 +173,7 @@ fs.writeFileSync(file, JSON.stringify(cfg, null, 2));
     const h = tempDir("va-legacy-dir-");
     mkdirSync(join(h, ".claude", ".config.json"), { recursive: true });
     const ctx = makeContext({ home: h, launcher: "local" });
-    expect(planSetup(ctx, { clients: ["claude-code"], skill: false })[0]!.path).toBe(join(h, ".claude.json"));
+    expect(planSetup(ctx, { clients: ["claude-code"], skill: false, mcp: true })[0]!.path).toBe(join(h, ".claude.json"));
   });
 });
 
@@ -223,7 +223,7 @@ describe("the home setup acts on", () => {
     for (const spelled of [fake, `${fake}/`, join(fake, ".", "x", "..")]) {
       const ctx = makeContext({ home: spelled, launcher: "local" });
       expect(ctx.realHome).toBe(true);
-      expect(planSetup(ctx, { clients: ["codex"], skill: false })[0]!.path).toBe(join(fake, "codex-elsewhere", "config.toml"));
+      expect(planSetup(ctx, { clients: ["codex"], skill: false, mcp: true })[0]!.path).toBe(join(fake, "codex-elsewhere", "config.toml"));
     }
   });
 });

@@ -41,8 +41,8 @@ describe.skipIf(process.platform === "win32")("setup on the real home with CODEX
   it("writes Codex's server entry and skill into $CODEX_HOME, where Codex reads them, and doctor checks there", () => {
     const ctx = makeContext({ launcher: "local" });
     expect(ctx.realHome).toBe(true);
-    const results = applyActions(ctx, planSetup(ctx, { clients: ["codex"], skill: true }));
-    expect(results.map((r) => r.ok)).toEqual([true, true]);
+    const results = applyActions(ctx, planSetup(ctx, { clients: ["codex"], skill: true, mcp: true }));
+    expect(results.every((r) => r.ok)).toBe(true);
     expect(readFileSync(join(codexDir, "config.toml"), "utf8")).toContain(`[mcp_servers.${SERVER_NAME}]`);
     expect(existsSync(join(codexDir, "skills", "verify-anything", "SKILL.md"))).toBe(true);
     expect(existsSync(join(home, ".codex"))).toBe(false);
@@ -58,8 +58,8 @@ describe.skipIf(process.platform === "win32")("setup on the real home with CODEX
 
   it("installs the Claude Code skill into $CLAUDE_CONFIG_DIR/skills, next to the .claude.json setup edits", () => {
     const ctx = makeContext({ launcher: "local" });
-    const plan = planSetup(ctx, { clients: ["claude-code"], skill: true });
-    expect(plan.map((a) => a.path)).toEqual([join(claudeDir, ".claude.json"), join(claudeDir, "skills", "verify-anything")]);
+    const plan = planSetup(ctx, { clients: ["claude-code"], skill: true, mcp: true });
+    expect(plan.filter((a) => a.client === "claude-code").map((a) => a.path)).toEqual([join(claudeDir, ".claude.json"), join(claudeDir, "skills", "verify-anything")]);
     expect(applyActions(ctx, plan).every((r) => r.ok)).toBe(true);
     expect(existsSync(join(home, ".claude"))).toBe(false);
     const claude = clientStatus(ctx).find((s) => s.id === "claude-code")!;
@@ -79,7 +79,7 @@ describe.skipIf(process.platform === "win32")("setup on the real home with CODEX
   it("ignores both variables for a stand-in home, so a test with --home never reaches the person's own agent config", () => {
     const stand = tempDir("va-stand-in-");
     const ctx = makeContext({ home: stand, launcher: "local" });
-    expect(applyActions(ctx, planSetup(ctx, { clients: ["codex", "claude-code"], skill: true })).every((r) => r.ok)).toBe(true);
+    expect(applyActions(ctx, planSetup(ctx, { clients: ["codex", "claude-code"], skill: true, mcp: true })).every((r) => r.ok)).toBe(true);
     expect(existsSync(join(stand, ".codex", "config.toml"))).toBe(true);
     expect(existsSync(join(stand, ".codex", "skills", "verify-anything"))).toBe(true);
     expect(existsSync(join(stand, ".claude", "skills", "verify-anything"))).toBe(true);

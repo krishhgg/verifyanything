@@ -22,7 +22,7 @@ describe("apply rechecks what the plan saw", () => {
     const path = join(h, ".cursor", "mcp.json");
     writeFileSync(path, JSON.stringify({ mcpServers: {} }));
     const ctx = makeContext({ home: h, launcher: "local" });
-    const plan = planSetup(ctx, { clients: ["cursor"], skill: false });
+    const plan = planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true });
     expect(plan[0]!.blocked).toBeUndefined();
 
     const theirs = JSON.stringify({ mcpServers: { [SERVER_NAME]: { command: "their-server" } } });
@@ -37,7 +37,7 @@ describe("apply rechecks what the plan saw", () => {
     const h = home();
     const path = join(h, ".cursor", "mcp.json");
     const ctx = makeContext({ home: h, launcher: "local" });
-    applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false }));
+    applyActions(ctx, planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true }));
     const plan = planUninstall(ctx, ["cursor"]);
     expect(plan.map((a) => a.kind)).toEqual(["remove-mcp"]);
 
@@ -66,7 +66,7 @@ describe("apply rechecks what the plan saw", () => {
     const path = join(h, ".cursor", "mcp.json");
     writeFileSync(path, JSON.stringify({ mcpServers: { [SERVER_NAME]: { command: "their-server" } } }));
     const ctx = makeContext({ home: h, launcher: "local" });
-    const plan = planSetup(ctx, { clients: ["cursor"], skill: false, force: true });
+    const plan = planSetup(ctx, { clients: ["cursor"], skill: false, mcp: true, force: true });
     expect(applyActions(ctx, plan).every((r) => r.ok)).toBe(true);
     expect(JSON.parse(readFileSync(path, "utf8")).mcpServers[SERVER_NAME].command).toBe(stableNodePath());
   });

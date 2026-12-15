@@ -40,7 +40,7 @@ function home(files: Record<string, string>, dirs: string[] = []): string {
 
 const setup = (h: string, clients: ClientId[], launcher: "local" | "copy" = "local") => {
   const ctx = makeContext({ home: h, launcher });
-  return applyActions(ctx, planSetup(ctx, { clients, skill: false }));
+  return applyActions(ctx, planSetup(ctx, { clients, skill: false, mcp: true }));
 };
 /** As `va uninstall` runs it: every agent and the ~/.agents skill when no client is named, only the named ones otherwise. */
 const uninstall = (h: string, clients?: ClientId[]) => {
@@ -184,7 +184,7 @@ describe("uninstall removes the skill folders setup created", () => {
     withSkill(h, ["cursor"]);
     const shared = join(h, ".agents", "skills", "verify-anything", "SKILL.md");
     const results = uninstall(h, ["cursor"]);
-    expect(results.map((r) => `${r.action.client} ${r.action.kind}`)).toEqual(["cursor remove-mcp", "cursor remove-skill"]);
+    expect(results.map((r) => `${r.action.client} ${r.action.kind}`)).toEqual(["cursor remove-skill"]);
     expect(existsSync(shared)).toBe(true);
     expect(existsSync(join(h, ".cursor", "skills", "verify-anything"))).toBe(false);
     // With no agent named, uninstall takes out everything setup added, the shared skill too.
@@ -237,7 +237,7 @@ describe("va uninstall --no-skill", () => {
   it("then a full uninstall removes the agents' folders setup created, so the agents no longer count as found", () => {
     const h = home({});
     const before = snapshot(h);
-    expect(va(h, "setup", "--home", h, "--client", "cursor", "--client", "codex", "--launcher", "local", "--yes").code).toBe(0);
+    expect(va(h, "setup", "--home", h, "--client", "cursor", "--client", "codex", "--mcp", "--launcher", "local", "--yes").code).toBe(0);
     expect(va(h, "uninstall", "--home", h, "--no-skill", "--yes").code).toBe(0);
     expect(existsSync(join(h, ".codex", "skills", "verify-anything", "SKILL.md"))).toBe(true);
     expect(va(h, "uninstall", "--home", h, "--yes").code).toBe(0);
@@ -249,7 +249,7 @@ describe("va uninstall --no-skill", () => {
   for (const flag of [["--no-skill"], ["--skill", "false"]]) {
     it(`removes the MCP entry and keeps the skill with ${flag.join(" ")}`, () => {
       const h = home({ ".cursor/mcp.json": '{"theme":"dark"}' });
-      expect(va(h, "setup", "--home", h, "--client", "cursor", "--launcher", "local", "--yes").code).toBe(0);
+      expect(va(h, "setup", "--home", h, "--client", "cursor", "--mcp", "--launcher", "local", "--yes").code).toBe(0);
       const skill = join(h, ".cursor", "skills", "verify-anything", "SKILL.md");
       const skillBytes = readFileSync(skill, "utf8");
       const plan = va(h, "uninstall", "--home", h, ...flag, "--dry-run");

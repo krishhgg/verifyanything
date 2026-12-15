@@ -6,6 +6,7 @@ import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
 import { CommandCancelled, currentCancelSignal, execGit, killRunningCommands, passed, pidAlive, programFile, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
+import { withManagedLauncherPath } from "../setup/copy.js";
 import { TOOL_DIRS } from "./files.js";
 import { gitTopLevel, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
@@ -2299,7 +2300,7 @@ async function breakAndRun(
   const strays = new Map<string, string>();
   const pass = async (side: "unbroken" | "broken", i: number): Promise<Pass> => {
     const before = side === "broken" ? processesIn(repo) : undefined;
-    const result = await runCommand(command, { cwd: repo, timeoutMs });
+    const result = await runCommand(command, { cwd: repo, timeoutMs, env: withManagedLauncherPath() });
     if (before) for (const [key, cmd] of processesIn(repo) ?? []) if (!before.has(key)) strays.set(key, cmd);
     return { label: times > 1 ? `${name} (${side} ${i + 1} of ${times})` : `${name} (${side})`, result, passed: passed(result), output: `${result.stdout}\n${result.stderr}` };
   };
@@ -2432,7 +2433,7 @@ async function breakAndRun(
   let rerun: Pass | undefined;
   let rebuilt: Pass | undefined;
   if (restored && verdict !== "error") {
-    const result = await runCommand(command, { cwd: repo, timeoutMs });
+    const result = await runCommand(command, { cwd: repo, timeoutMs, env: withManagedLauncherPath() });
     const again = { label: `${name} (unbroken, after the restore)`, result, passed: passed(result), output: `${result.stdout}\n${result.stderr}` };
     if (verdict === "can-fail" || verdict === "reproduces") {
       rerun = again;
