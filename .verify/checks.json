@@ -2760,17 +2760,20 @@
         "skill/verify-anything/scripts/onscreen.mjs",
         "test/mcp-setup-prompt.test.ts"
       ],
-      "proves": "the set_up_verification prompt asks for the promise table, numbers the test computes, and a restart that makes a new item, and names the bundled on-screen helper by an absolute path that exists; verify_change keeps the table current",
-      "expect": "does not exist|names no onscreen",
-      "failFirst": {
-        "commit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
-        "at": "2026-12-06T06:31:40.519Z",
-        "break": "the prompt no longer says verify.sh must not call va",
-        "expect": "own command, never va",
-        "content": "sha256:b10befe93f3f1008809ffe1f85f2ae22cab5c5ffcef8e2c588c4b96f27c326aa"
-      },
+      "proves": "the set_up_verification prompt asks for the top 3 to 5 promises, repeat/againstRef/va formal/bounds, numbers the test computes, a restart that makes a new item, verify.sh without va, and the bundled on-screen helper by an absolute path that exists; verify_change keeps the table current and covers repeat, againstRef, and diff audit",
+      "expect": "set_up_verification prompt|verify_change prompt",
       "syncCommit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
-      "syncContent": "sha256:b10befe93f3f1008809ffe1f85f2ae22cab5c5ffcef8e2c588c4b96f27c326aa"
+      "syncContent": "sha256:b10befe93f3f1008809ffe1f85f2ae22cab5c5ffcef8e2c588c4b96f27c326aa",
+      "failFirst": {
+        "commit": "4013135f2104e2858a1f710f857c26afe8a28fc6",
+        "at": "2026-12-15T12:15:49.061Z",
+        "break": "setup prompt drops --check <id> from the repeat command",
+        "expect": "set_up_verification prompt|verify_change prompt",
+        "content": "sha256:90c7a771e350c7940967256051039c671a36d84f3b7a99cfefe451bc65e86b2e",
+        "command": "npx vitest run test/mcp-setup-prompt.test.ts",
+        "lane": "unit",
+        "timeoutSeconds": 600
+      }
     },
     {
       "id": "module-load",
@@ -5236,17 +5239,20 @@
         "src/mcp/server.ts",
         "test/skill-cost.test.ts"
       ],
-      "proves": "the skill stays under 27,000 characters with Verify a change and the evidence rules in references, tells agents to batch proofs and registrations in one shell command and read va plan's short summary, and the setup prompt asks for the same",
+      "proves": "the skill stays under 14,500 characters with Verify a change, promises, and evidence rules in references, tells agents to batch proofs and registrations in one shell command and read va plan's short summary, and the setup prompt asks for the same",
       "expect": "keeps a run cheap",
-      "failFirst": {
-        "commit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
-        "at": "2026-12-06T06:32:16.705Z",
-        "break": "the skill sends agents back to the plan's full JSON",
-        "expect": "Call .plan_verification.",
-        "content": "sha256:b1ed195d1782af761d3ceca1896c12e0737060ef75844d97580f684246290f3b"
-      },
       "syncCommit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
-      "syncContent": "sha256:b1ed195d1782af761d3ceca1896c12e0737060ef75844d97580f684246290f3b"
+      "syncContent": "sha256:b1ed195d1782af761d3ceca1896c12e0737060ef75844d97580f684246290f3b",
+      "failFirst": {
+        "commit": "4013135f2104e2858a1f710f857c26afe8a28fc6",
+        "at": "2026-12-15T12:16:07.494Z",
+        "break": "skill replaces portable va run --timeout with GNU timeout",
+        "expect": "keeps a run cheap",
+        "content": "sha256:36d30e2c02a44605da923bf7fcc5550f91a6961d7ba5e77c451e2ee50aace52a",
+        "command": "npx vitest run test/skill-cost.test.ts",
+        "lane": "unit",
+        "timeoutSeconds": 600
+      }
     },
     {
       "id": "skill-fast-path",
@@ -5276,19 +5282,23 @@
         "skill/verify-anything/SKILL.md",
         "skill/verify-anything/references/repo-rules.md",
         "skill/verify-anything/references/e2e.md",
+        "skill/verify-anything/references/formal.md",
         "test/skill-recipes.test.ts"
       ],
       "proves": "the skill never tells an agent to put a va command in verify.sh, and its gate examples call commands directly, so the gate runs where va is not installed",
       "expect": "put a va command in verify.sh|call commands directly",
-      "failFirst": {
-        "commit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
-        "at": "2026-12-06T06:31:22.037Z",
-        "break": "the skill tells agents to add va run to verify.sh again",
-        "expect": "put a va command in verify.sh",
-        "content": "sha256:0ac062869ea832acc344e2b81b2bc772ded5cc381f78a3d37a9054f17598f309"
-      },
       "syncCommit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
-      "syncContent": "sha256:0ac062869ea832acc344e2b81b2bc772ded5cc381f78a3d37a9054f17598f309"
+      "syncContent": "sha256:69f229fd88d20474c1f90bcd02fcc52bcf322891d18cfa26e279087043b81a9a",
+      "failFirst": {
+        "commit": "4013135f2104e2858a1f710f857c26afe8a28fc6",
+        "at": "2026-12-15T12:16:00.882Z",
+        "break": "formal reference tells agents to put va formal in verify.sh",
+        "expect": "put a va command in verify.sh|call commands directly",
+        "content": "sha256:be85447e2f3836adf98add7e4d7cf65905655b827b5b4fb547021fc6d05d2e5c",
+        "command": "npx vitest run test/skill-recipes.test.ts -t 'gate needs no va'",
+        "lane": "unit",
+        "timeoutSeconds": 600
+      }
     },
     {
       "id": "skill-install-recipes",
@@ -5322,11 +5332,14 @@
       "proves": "every relative link and #anchor in the bundled skill and this repo's verify skill opens a file and heading that exist, and the skill's Tools table names only MCP tools the server registers",
       "expect": "has no heading with the anchor|does not exist|does not register",
       "failFirst": {
-        "commit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
-        "at": "2026-12-06T06:31:22.687Z",
-        "break": "a link in SKILL.md points at a file that does not exist",
+        "commit": "4013135f2104e2858a1f710f857c26afe8a28fc6",
+        "at": "2026-12-15T12:15:49.800Z",
+        "break": "a grouped Tools table row names an unregistered MCP tool",
         "expect": "has no heading with the anchor|does not exist|does not register",
-        "content": "sha256:8745cbae5228d02894e19a7dc0d84af9d6a15468402f023bf9d634a98a765742"
+        "content": "sha256:f3c81a38efbb12bec79c462f4a1a074c153e57162213bd4eb619d86f284a80e7",
+        "command": "node .agents/skills/verify-verifyanything/scripts/skill-links.mjs",
+        "lane": "unit",
+        "timeoutSeconds": 600
       },
       "syncCommit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
       "syncContent": "sha256:8745cbae5228d02894e19a7dc0d84af9d6a15468402f023bf9d634a98a765742"
@@ -5337,19 +5350,45 @@
       "command": "npx vitest run test/skill-promises.test.ts",
       "covers": [
         "skill/verify-anything/SKILL.md",
+        "skill/verify-anything/references/promises.md",
         "test/skill-promises.test.ts"
       ],
-      "proves": "the skill's promise table gives each row the plausible wrong rule, inputs only the promised rule passes beyond the README's example, and the can-fail break that proved its assertion, and the hand-off checks and reports it",
+      "proves": "the skill's promise table scopes the first pass to top 3-5 promises, gives each row the plausible wrong rule, inputs only the promised rule passes beyond the README's example, and the can-fail break that proved its assertion, and the hand-off checks and reports it",
       "expect": "the promise table",
-      "failFirst": {
-        "commit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
-        "at": "2026-12-06T06:32:10.664Z",
-        "break": "the skill lets the README's example stand as the test",
-        "expect": "A README example is a starting point",
-        "content": "sha256:82fdf12e005dd945e6dca43764eef09aad17ed9e892e6316a558f6792b10a296"
-      },
       "syncCommit": "eb2c0cf8afe47c398d66a810a76c37c395074d8c",
-      "syncContent": "sha256:82fdf12e005dd945e6dca43764eef09aad17ed9e892e6316a558f6792b10a296"
+      "syncContent": "sha256:82fdf12e005dd945e6dca43764eef09aad17ed9e892e6316a558f6792b10a296",
+      "failFirst": {
+        "commit": "4013135f2104e2858a1f710f857c26afe8a28fc6",
+        "at": "2026-12-15T12:15:55.493Z",
+        "break": "promises reference lets the README example stand as the test",
+        "expect": "the promise table",
+        "content": "sha256:0b2c9bc0cbb188b13405906666430b1533910c021d8509847cd77a4822d48087",
+        "command": "npx vitest run test/skill-promises.test.ts",
+        "lane": "unit",
+        "timeoutSeconds": 600
+      }
+    },
+    {
+      "id": "skill-references",
+      "lane": "unit",
+      "command": "npx vitest run test/skill-references.test.ts",
+      "covers": [
+        "skill/verify-anything/**",
+        "src/core/formal.ts",
+        "test/skill-references.test.ts"
+      ],
+      "proves": "skill links stay inside skill/verify-anything and resolve with valid anchors, no reference runs npx in an untrusted repo or uses GNU timeout, the TLA+ seeded-bug example matches va formal's parser, and all shipped CLI capabilities are wired cleanly",
+      "expect": "bundled skill references and links",
+      "failFirst": {
+        "commit": "4013135f2104e2858a1f710f857c26afe8a28fc6",
+        "at": "2026-12-15T12:16:13.872Z",
+        "break": "formal reference uses wrong temporal expect directive",
+        "expect": "bundled skill references and links",
+        "content": "sha256:e4d7270d77ca2a3ba6bc8f79b662ceba2a6af38f9fa63db682e4a220e9c6c6e5",
+        "command": "npx vitest run test/skill-references.test.ts",
+        "lane": "unit",
+        "timeoutSeconds": 600
+      }
     },
     {
       "id": "skill-repro-wrapper",

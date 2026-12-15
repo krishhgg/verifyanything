@@ -52,6 +52,14 @@ describe("set_up_verification prompt", () => {
     expect(text).toMatch(/restart/i);
     expect(text).toMatch(/id is new/);
   });
+
+  it("scopes the first promise pass to top 3 to 5 promises and wires repeat, againstRef, va formal, and bounds", async () => {
+    const text = await prompt("set_up_verification");
+    expect(text).toMatch(/top 3 to 5 user-facing promises/);
+    expect(text).toMatch(/run_check using repeat \(va run --check <id> --repeat 5\)/);
+    expect(text).toMatch(/check_determinism[^\n]*againstRef/);
+    expect(text).toMatch(/va formal[^\n]*repo-owned TLC command[^\n]*bounds/);
+  });
 });
 
 describe("set_up_verification prompt, the gate without va", () => {
@@ -88,8 +96,12 @@ describe("set_up_verification prompt, the fast path's drives", () => {
 });
 
 describe("verify_change prompt", () => {
-  it("keeps the promise table in step with the change", async () => {
-    expect(await prompt("verify_change")).toContain(".verify/PROMISES.md");
-    expect(await prompt("verify_change")).toMatch(/prove the row again with its break/);
+  it("keeps the promise table in step with the change and covers repeat, againstRef, and diff audit", async () => {
+    const text = await prompt("verify_change", { base: "main" });
+    expect(text).toContain(".verify/PROMISES.md");
+    expect(text).toMatch(/prove the row again with its break/);
+    expect(text).toMatch(/run_check using repeat/);
+    expect(text).toMatch(/check_determinism using againstRef/);
+    expect(text).toMatch(/lists detected test files and substantive check changes in the diff/);
   });
 });

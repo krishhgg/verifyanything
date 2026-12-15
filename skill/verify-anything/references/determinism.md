@@ -46,3 +46,13 @@ I/O at the edges (rendering, audio, network) can stay nondeterministic. The logi
 5. Show it can fail: `va can-fail --check replay --edit src/sim/step.ts --find "rng()" --replace "Math.random()" --describe "the step uses an unseeded random number" --expect "differs at frame"`. It must come back `can-fail`.
 
 When it fails for real, the first differing frame and seed is the bug report. Save that seed as a regression scenario.
+
+## Differential testing for refactors
+
+When refactoring code whose behavior must stay identical, compare the working tree directly against a base commit without writing a baseline file:
+
+```bash
+va same --against main -- node scripts/replay.mjs
+```
+
+`va same --against <ref>` (`check_determinism` with `againstRef`) checks out `<ref>` in a clean temporary worktree, runs the command there and in the current working tree, and compares stdout (add `--stderr`, `--file <path>` for written artifacts, `--ignore <regex>` for timings or PIDs, or `--expect-exit <code>` for expected failures). Any difference names the first diverging line so you can verify whether a refactor changed observable output.

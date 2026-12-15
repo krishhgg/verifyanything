@@ -6,8 +6,8 @@ Every source below was opened and its claims checked against the source itself o
 
 Each section ends with a recommendation. It is one of three kinds:
 
-- Skill: a change to `skill/verify-anything/`. Each one ships as its own small PR.
-- Tool: a change to the CLI or MCP server. These are proposals for the maintainers. None is built yet.
+- Skill: a change to `skill/verify-anything/`. Each shipped as its own small PR.
+- Tool: a change to the CLI or MCP server. All seven tool recommendations (#7–#13) have now shipped.
 - Nothing to change: the method already does what the source recommends.
 
 ## Summary
@@ -20,13 +20,13 @@ Each section ends with a recommendation. It is one of three kinds:
 | 4 | Tie a model to the code: replay counterexamples, validate traces, and inject crashes | Skill: `references/formal.md` ([#20](https://github.com/krishhgg/verifyanything/pull/20)) | Cirstea et al., Howard et al., Davis et al., ShardStore |
 | 5 | Treat a flaky check as no evidence, measure flakiness before registering, and re-prove any test a healer agent changed | Skill: `references/e2e.md` ([#25](https://github.com/krishhgg/verifyanything/pull/25)) | Google, Luo et al., Playwright, TesterArmy e2e |
 | 6 | A check counts only if it fails for the reason it claims, and an agent never edits a test to get a pass | Skill: `SKILL.md` ([#26](https://github.com/krishhgg/verifyanything/pull/26)) | pstack, TesterArmy e2e, ImpossibleBench |
-| 7 | `can-fail --expect <regex>`: the broken run's output must match, so a build error is not counted as a catch | Tool | pstack, TesterArmy e2e, `specs/README.md` |
-| 8 | `can-fail --times <n>` and `run --repeat <n>`: run a check several times and report a flaky result as flaky, not as a pass or a catch | Tool | Google, Luo et al., Meta TestGen-LLM |
-| 9 | `report` lists test and check files changed in the diff, and whether each was re-proven with `can-fail` | Tool | ImpossibleBench, Konstantinou et al. |
-| 10 | `same --against <ref>`: run one command on the base commit in a temporary worktree and on the working tree, and compare (differential testing for refactors) | Tool | McKeeman, Wang et al. |
-| 11 | The plan's property lane names stateful tests when the survey finds stores, caches, or state machines; the unit lane names a mutation tool; the formal lane adds Verus for Rust | Tool: `src/core/plan.ts` | The property, mutation, and formal-spec sections below |
-| 12 | A `bounds` field on formal checks, printed in the report next to the result | Tool | Jackson, Newcombe et al. |
-| 13 | `can-fail --patch` retries with `git apply -p0` when a diff has no `a/` and `b/` prefixes, as `mutmut show` prints them | Tool | The mutation testing section |
+| 7 | `can-fail --expect <regex>`: the broken run's output must match, so a build error is not counted as a catch | Tool ([#71](https://github.com/krishhgg/verifyanything/pull/71)) | pstack, TesterArmy e2e, `specs/README.md` |
+| 8 | `can-fail --times <n>` and `run --repeat <n>`: run a check several times and report a flaky result as flaky, not as a pass or a catch | Tool ([#71](https://github.com/krishhgg/verifyanything/pull/71), [#325](https://github.com/krishhgg/verifyanything/pull/325), [#326](https://github.com/krishhgg/verifyanything/pull/326)) | Google, Luo et al., Meta TestGen-LLM |
+| 9 | `report` lists test and check files changed in the diff, and whether each was re-proven with `can-fail` | Tool ([#323](https://github.com/krishhgg/verifyanything/pull/323)) | ImpossibleBench, Konstantinou et al. |
+| 10 | `same --against <ref>`: run one command on the base commit in a temporary worktree and on the working tree, and compare (differential testing for refactors) | Tool ([#324](https://github.com/krishhgg/verifyanything/pull/324)) | McKeeman, Wang et al. |
+| 11 | The plan's property lane names stateful tests when the survey finds stores, caches, or state machines; the unit lane names a mutation tool; the formal lane adds Verus for Rust | Tool: `src/core/plan.ts` ([#325](https://github.com/krishhgg/verifyanything/pull/325)) | The property, mutation, and formal-spec sections below |
+| 12 | A `bounds` field on formal checks, printed in the report next to the result (shipped alongside the built-in `va formal` TLC runner) | Tool ([#321](https://github.com/krishhgg/verifyanything/pull/321)) | Jackson, Newcombe et al. |
+| 13 | `can-fail --patch` chooses `-p0` vs `-p1` from the patch headers, accepting both `a/`/`b/` diffs and root-relative diffs such as `mutmut show` (without unsafe `-p1` → `-p0` retry) | Tool ([#72](https://github.com/krishhgg/verifyanything/pull/72)) | The mutation testing section |
 
 ## Lauren Tan's pstack and talks
 
@@ -52,7 +52,7 @@ The talk page summarizes the talk this way: "When an agent makes the same mistak
 
 - Nothing to change for the verify skill, the feature map, the maintenance loop, or the sync commit. The skill already follows them, and `va drift` and `.verify/checks.json` already carry "executable check, not prose" into the tool.
 - Skill (6): the proof bar says a check counts once it fails on a break. pstack's tdd skill adds "for the intended reason". A test that fails because the planted break stops the build proves the test runs, not that it checks the behavior. `SKILL.md` should say so.
-- Tool (7): `va can-fail` decides its verdict from whether each run exited 0 without timing out (`passed` in `src/core/exec.ts`). A break that makes the code fail to load, or loop until the timeout, counts as a catch. Seen at commit `86b0d19`: with a check `node t.js` that asserts `double(2) === 4`, replacing `x * 2` with `x * 2 +` (a syntax error) gives "It can catch this break." An optional `--expect <regex>` that the broken run's output must match would let it check the reason too.
+- Tool (7) — **Shipped ([#71](https://github.com/krishhgg/verifyanything/pull/71)):** `va can-fail` originally decided its verdict only from whether each run exited 0 without timing out (`passed` in `src/core/exec.ts`), so a break that caused a load error or timeout counted as a catch (seen at commit `86b0d19`: replacing `x * 2` with `x * 2 +` gave "It can catch this break."). `--expect <regex>` now requires the broken run's output to match, and timeouts (plus recognized crashes when `--expect` is omitted or does not match) come back `wrong-reason`.
 
 ## TesterArmy e2e
 
@@ -140,7 +140,7 @@ The lesson for an agent: a model that passes is evidence about the model. Three 
 ### Recommendation
 
 - Skill (3): `references/formal.md` should tell the agent how to choose bounds: the smallest values where every bug the property guards against can still happen (at least two of whatever races, at least two attempts of whatever retries, enough steps for a crash between any two writes), then larger values until the run takes about as long as the team will wait on every change. It should say to record the bounds and the number of distinct states TLC reports, to put the bounds in the check's `proves` text, and to show that each seeded bug still breaks at the chosen bounds.
-- Tool (12): a `bounds` field on formal checks, shown next to the result in `va report`, would keep the scope attached to every pass.
+- Tool (12) — **Shipped ([#321](https://github.com/krishhgg/verifyanything/pull/321)):** a `bounds` field on formal checks (`--bounds`), shown next to the result in `va report`, keeps the scope attached to every pass (shipped alongside the built-in `va formal` TLC runner).
 
 ## Deterministic simulation
 
@@ -183,7 +183,7 @@ The current `references/property.md` covers single-call properties well: oracles
 ### Recommendation
 
 - Skill (1): add stateful testing to `references/property.md`: a model that is much simpler than the code (a map, a list, a counter), an operation alphabet that includes background work and failures, invariants checked after every step, and the shrunk sequence kept as a regular test. Add the reach check from the Antithesis section.
-- Tool (11): the plan's property lane could name stateful tests when the survey finds state machines, caches, or stores among the hotspots.
+- Tool (11) — **Shipped ([#325](https://github.com/krishhgg/verifyanything/pull/325)):** the plan's property lane now recommends stateful tests when the survey finds state machines, caches, or stores among the hotspots.
 
 ## Mutation testing
 
@@ -207,8 +207,8 @@ The current `references/property.md` covers single-call properties well: oracles
 ### Recommendation
 
 - Skill (2): a new `references/mutation.md`, linked from the unit and property lanes. Run the repo's mutation tool on the files the change touched. For each surviving mutant, decide: equivalent (say why), not worth a test (say why), or a gap. For a gap, write the test, then prove it with `va can-fail --check <id> --patch <mutant.diff>`, so the mutant becomes a recorded fail-first proof. Never gate on a mutation score, for the same reason the skill never gates on coverage.
-- Tool (13): `mutmut show <name>` prints a diff with paths like `src/cart/__init__.py`, without the `a/` and `b/` prefixes. `va can-fail --patch` passes it to `git apply`, which strips one path segment and fails with `cart/__init__.py: No such file or directory`. Trying `-p0` when `-p1` fails would accept these diffs. Until then, the skill uses `--edit --find --replace` for mutants.
-- Tool (11): the plan's unit lane could name the mutation tool for the repo's language. The survey already detects Stryker (`src/core/signatures.ts`); PIT, mutmut, and cargo-mutants could be added.
+- Tool (13) — **Shipped ([#72](https://github.com/krishhgg/verifyanything/pull/72)):** `mutmut show <name>` prints a diff with root-relative paths like `src/cart/__init__.py`, without `a/` and `b/` prefixes. `va can-fail --patch` now inspects the patch headers (`stripLevel` in `src/core/canFail.ts`) to choose `-p0` vs `-p1` directly — explicitly avoiding blind `-p0` retry after `-p1` fails, since a git patch that rightly fails `-p1` could otherwise apply to the wrong path under `-p0`.
+- Tool (11) — **Shipped ([#325](https://github.com/krishhgg/verifyanything/pull/325)):** the plan's unit lane now names the mutation tool for the repo's language, and the survey detects Stryker, PIT, mutmut, and cargo-mutants (`src/core/signatures.ts`).
 
 ## Metamorphic and differential testing
 
@@ -227,7 +227,7 @@ The current `references/property.md` covers single-call properties well: oracles
 ### Recommendation
 
 - Nothing to change for metamorphic relations: `references/property.md` already lists them as a property kind.
-- Tool (10): for a refactor that must not change behavior, the code before the change is the best oracle there is. `va same` compares commands in one tree. A `--against <ref>` option that runs the command again in a temporary worktree at the base commit, and compares, would make differential testing one command.
+- Tool (10) — **Shipped ([#324](https://github.com/krishhgg/verifyanything/pull/324)):** for a refactor that must not change behavior, the code before the change is the best oracle there is. `va same --against <ref>` now runs the command in a clean temporary worktree at `<ref>` and on the working tree, comparing outputs in one command.
 
 ## Playwright's agents and MCP, and e2e flakiness
 
@@ -256,7 +256,7 @@ The current `references/property.md` covers single-call properties well: oracles
   - Fix the common causes: wait for a condition, not a time; give each test its own data; do not depend on test order.
   - Never quarantine or skip a check to get a green run; report it.
   - A test changed by a healer agent goes through `va can-fail` again.
-- Tool (8): `va can-fail` runs the clean and the broken version once each. A flaky check can come back `can-fail` by luck. Seen at commit `86b0d19`: a Playwright check that passes about one run in five, given a break that changes nothing (a trailing space in an unrelated string), came back `can-fail` in 3 of 10 runs, and `va checks` then listed it as `seen failing`. A `--times <n>` option that needs every clean run to pass and every broken run to fail would close that gap, and `va run --repeat <n>` would measure a check's pass rate.
+- Tool (8) — **Shipped ([#71](https://github.com/krishhgg/verifyanything/pull/71), [#325](https://github.com/krishhgg/verifyanything/pull/325), [#326](https://github.com/krishhgg/verifyanything/pull/326)):** `va can-fail` originally ran the clean and broken versions once each, so a flaky check could come back `can-fail` by luck (seen at commit `86b0d19`: a ~20% pass-rate Playwright check came back `can-fail` in 3 of 10 runs on a no-op edit). `va can-fail --times <n>` now requires every clean run to pass and every broken run to fail, and `va run --repeat <n>` measures a check's pass rate and surfaces measured flakes in `va report`.
 
 ## Verifying agent-written code
 
@@ -278,7 +278,7 @@ The current `references/property.md` covers single-call properties well: oracles
 - Nothing to change for "check against something the agent did not write": `SKILL.md`, `references/property.md`, and the reference lane already require an outside oracle, and Konstantinou et al. is the evidence for it.
 - Nothing to change for stating each property and its harm in plain sentences (`references/formal.md`). That is the part of Kleppmann's argument this tool can act on: the person reads the sentence and decides whether it is the property they care about.
 - Skill (6): add to the proof bar that an agent never deletes, skips, or loosens an existing test or check to get a pass. If a test is wrong, the agent says why and changes it in its own commit, and the changed test is proven again with `va can-fail`.
-- Tool (9): `va report` could list every test or check file the diff changed and whether each was re-proven, so a reviewer sees a weakened test without reading the whole diff.
+- Tool (9) — **Shipped ([#323](https://github.com/krishhgg/verifyanything/pull/323)):** `va report` now lists detected test and check files changed in the diff and whether each was re-proven with `va can-fail`, so a reviewer sees a weakened test without reading the whole diff.
 
 ## Agents writing formal specs and proofs
 
@@ -305,7 +305,7 @@ The current `references/property.md` covers single-call properties well: oracles
 
 - Nothing to change for "prove each property can fail" on models: Endres et al. support it, and `specs/README.md` already enforces it with seeded-bug configs.
 - Skill (4): SysMoBench scores conformance to the code separately from whether a model parses and passes the checker. An agent's own model needs the same separate check, and replaying counterexamples and validating traces are how the skill gets it.
-- Tool (11): proofs about Rust code are within reach for agents today (Verus at 44% on vericoding and over 90% on AutoVerus's tasks). The formal lane lists Kani and loom for Rust; it could list Verus for claims that must hold for every input. Lean proofs about real code are still rare (VERINA's 4.9%), so the skill's current framing of Lean, for claims where a bound is not enough, stays right.
+- Tool (11) — **Shipped ([#325](https://github.com/krishhgg/verifyanything/pull/325)):** proofs about Rust code are within reach for agents today (Verus at 44% on vericoding and over 90% on AutoVerus's tasks). The formal lane now detects and recommends Verus alongside Kani and loom for Rust when claims must hold for every input. Lean proofs about real code are still rare (VERINA's 4.9%), so the skill's current framing of Lean, for claims where a bound is not enough, stays right.
 
 ## Sources found but not used
 

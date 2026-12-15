@@ -1,6 +1,6 @@
 # Mutation testing
 
-`check_can_fail` proves a check catches one break you chose. When you also wrote the code and the test, you tend to choose a break you already know the test catches. A mutation tool plants many small breaks you did not choose: it flips `>=` to `>`, drops a branch, returns a constant. It runs the tests against each one and lists the mutants no test caught. Each survivor is a change in behavior the tests would let through.
+`va can-fail` (`check_can_fail`) proves a check catches one break you chose. When you also wrote the code and the test, you tend to choose a break you already know the test catches. A mutation tool plants many small breaks you did not choose: it flips `>=` to `>`, drops a branch, returns a constant. It runs the tests against each one and lists the mutants no test caught. Each survivor is a change in behavior the tests would let through.
 
 Use it in the unit and property lanes, on the code a change touches.
 
@@ -10,7 +10,7 @@ Mutating a whole repo is slow and buries you in survivors. Google runs mutation 
 
 | Language | Tool | Mutate only what changed |
 | --- | --- | --- |
-| JavaScript, TypeScript | StrykerJS | `npx stryker run --testRunner command --mutate src/cart.ts` runs `npm test` against each mutant of that file. `--mutate src/cart.ts:10-24` mutates only those lines. Install the runner plugin for the repo's test framework when a run is slow. |
+| JavaScript, TypeScript | StrykerJS | `./node_modules/.bin/stryker run --testRunner command --mutate src/cart.ts` runs `npm test` against each mutant of that file (`--mutate src/cart.ts:10-24` limits to lines; add `--incremental` for fast reruns). Add `@stryker-mutator/core` as a dev dependency only in a repo whose tests you would run — never run `npx stryker` inside an untrusted repo, because npx reads the repo's `.npmrc`. |
 | Java, Kotlin | PIT | Set `targetClasses` in the `pitest-maven` plugin config to the changed classes, then `mvn test-compile org.pitest:pitest-maven:mutationCoverage`. The report lands in `target/pit-reports/`. PIT has no built-in mode for changed lines. |
 | Python | mutmut | Set `source_paths = ["src/cart/"]` under `[tool.mutmut]` in `pyproject.toml`, then `mutmut run`. `mutmut results` lists survivors and `mutmut show <name>` prints one. |
 | Rust | cargo-mutants | `git diff main > change.diff`, then `cargo mutants --in-diff change.diff` tests only mutants in the changed lines. `cargo mutants -f src/cart.rs` limits it to one file. |
@@ -30,6 +30,7 @@ Read each surviving mutant next to the code and put it in one group. Write down 
 
    ```bash
    va can-fail --check unit --edit src/cart.ts --find "subtotal >= 100" --replace "subtotal > 100" \
+     --expect "order of 100 pays no shipping" \
      --describe "free shipping starts above 100 instead of at 100"
    ```
 
@@ -46,4 +47,4 @@ Mutation testing measures property tests as well as example tests. A property th
 
 ## Report
 
-In the evidence, list the files mutated, how many mutants were killed and how many survived, and each survivor with its group and reason. Record every gap you did not close with `record_note` (`va note --kind not-verified "<the mutant and why it has no test>"`).
+In the evidence, list the files mutated, how many mutants were killed and how many survived, and each survivor with its group and reason. Record every gap you did not close with `va note --kind not-verified "<the mutant and why it has no test>"` (`record_note`).

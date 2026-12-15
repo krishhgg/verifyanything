@@ -75,7 +75,7 @@ describe.skipIf(process.platform === "win32")("the repro wrapper in SKILL.md", (
 describe("the gate needs no va", () => {
   it("the skill never tells an agent to put a va command in verify.sh", () => {
     const bad: string[] = [];
-    for (const file of ["SKILL.md", "references/repo-rules.md", "references/e2e.md"]) {
+    for (const file of ["SKILL.md", "references/repo-rules.md", "references/e2e.md", "references/formal.md"]) {
       for (const block of read(file).split(/\n\s*\n/)) {
         if (/`va [a-z-]+[^`]*` (?:to|in(?:to)?) `?(?:\.\/)?verify\.sh/i.test(block)) bad.push(`${file}: ${block.trim().slice(0, 160)}`);
       }
