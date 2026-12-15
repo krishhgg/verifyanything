@@ -501,8 +501,14 @@ function closingLine(results: ActionResult[], uninstall: boolean, statuses: Clie
   const lines = [failedLine(results)];
   const changed = results.filter((r) => r.ok && !noChange(r));
   const agentChanged = changed.some((r) => CLIENT_IDS.includes(r.action.client as ClientId));
-  if (!uninstall && changed.length && noAgentSelected && !agentChanged) lines.push(agentsSkillLine(results), pickAgentLine(statuses, true));
-  else if (changed.length) lines.push("Restart your agents so they load the change.");
+  const launcherRes = !uninstall ? results.find((r) => r.ok && r.action.kind === "install-launcher") : undefined;
+  if (!uninstall && changed.length) {
+    if (launcherRes) lines.push(`va CLI launcher: ${launcherRes.action.path}`);
+    if (noAgentSelected && !agentChanged) lines.push(agentsSkillLine(results), pickAgentLine(statuses, true));
+    else lines.push("Restart your agents so they load the change.");
+  } else if (changed.length) {
+    lines.push("Restart your agents so they load the change.");
+  }
   return lines.filter(Boolean).join("\n") || "Everything is already set up.";
 }
 
@@ -658,10 +664,14 @@ async function main(argv: string[]): Promise<void> {
         if (!lane || !LANES.includes(lane)) die(`--lane must be one of: ${LANES.join(", ")}`);
         // Without --covers, an update keeps the check's covered files; only a new check starts with none.
         const covers = values.covers?.flatMap(splitGlobList);
+        const command = shellJoin(after);
+        if (!values.json && /^\s*(?:va|npx\s+(?:-y\s+)?verifyanything)\b/.test(command)) {
+          process.stderr.write(`Warning: check "${id}" invokes va (${command}). Registered checks and ./verify.sh should call repo-owned commands so CI and fresh clones without va do not fail.\n`);
+        }
         const res = upsertCheck(repoFrom(values), {
           id,
           lane,
-          command: shellJoin(after),
+          command,
           covers,
           proves: values.proves,
           bounds: values.bounds,

@@ -53,6 +53,7 @@ for (const [bin, use] of [
   ["claude", "reads the Claude Code config setup wrote"],
   ["codex", "reads the Codex config setup wrote"],
   ["cursor-agent", "reads the Cursor config setup wrote"],
+  ["gemini", "reads the Gemini CLI config setup wrote"],
 ]) {
   const found = spawnSync("sh", ["-c", `command -v ${bin}`], { encoding: "utf8" });
   add(bin, found.status === 0, found.status === 0 ? `${found.stdout.trim()} (${use})` : `not found (${use})`, `Optional. Without it, report that step as not verified.`, false);

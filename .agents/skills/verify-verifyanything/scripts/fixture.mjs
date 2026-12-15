@@ -55,6 +55,7 @@ const HOME_FILES = {
   ".claude.json": JSON.stringify({ numStartups: 4, mcpServers: { other: { type: "stdio", command: "other-server", args: [], env: {} } } }, null, 2) + "\n",
   ".codex/config.toml": 'model = "gpt-5"\n\n[mcp_servers.other]\ncommand = "other-server"\nargs = []\n',
   ".cursor/mcp.json": JSON.stringify({ mcpServers: { other: { command: "other-server", args: [] } } }, null, 2) + "\n",
+  ".gemini/settings.json": JSON.stringify({ mcpServers: { other: { command: "other-server", args: [] } } }, null, 2) + "\n",
 };
 
 function write(root, files) {

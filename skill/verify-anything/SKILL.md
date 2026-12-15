@@ -11,11 +11,11 @@ Leave this repo able to catch the next change that breaks what users rely on, an
 
 Use the `va` CLI by default (if the optional `verifyanything` MCP server is connected, its tools call the same core). Run `va` the first way that works:
 
-- `va <command>` from the repo root if `va` is on PATH.
-- Setup's managed launcher by full path: `"launcher"` in `.verifyanything.json` next to this `SKILL.md` (or `~/.local/share/verifyanything/bin/va`, `~/Library/Application Support/verifyanything/bin/va`, `%LOCALAPPDATA%\verifyanything\bin\va.cmd`).
-- From your home folder, with the repo and every file given by absolute path (since `--edit`, `--patch`, `--file`, and `attach` resolve relative paths against the calling directory): `(cd ~ && npx -y verifyanything@latest --repo <repo root> <command>)` (`--repo` before the command, never after `--`).
+- Setup's managed launcher by full path (preferred — avoids PATH lookup and stale/repo binaries): read `"launcher"` from `.verifyanything.json` next to this `SKILL.md` (defaults: `~/.local/share/verifyanything/bin/va`, `~/Library/Application Support/verifyanything/bin/va` — quote `"$HOME/Library/Application Support/verifyanything/bin/va"`, `%LOCALAPPDATA%\verifyanything\bin\va.cmd`). On PowerShell, run `& "<node>" "<script>" <cmd>` from `.verifyanything.json` so `<=`/`|` bypass `cmd.exe`.
+- `va <command>` from the repo root if globally on PATH.
+- From your home folder (give repo and every file by absolute path; `--edit`/`--patch`/`--file`/`attach` resolve against cwd): `(cd ~ && npx -y verifyanything@latest --repo <repo root> <command>)` (`--repo` before the command).
 
-Never run `npx verifyanything` inside a repo (npx reads the repo's `.npmrc`). On Windows, avoid `cmd.exe` (it searches `.` before PATH); use PowerShell or Node by full path. If `va` is missing, tell the person to run `npx verifyanything setup` in a new terminal (their home folder), and continue with the CLI meanwhile.
+Never run `npx verifyanything` inside a repo (reads its `.npmrc`). Avoid `cmd.exe` on Windows (searches `.` before PATH). If `va` is missing, tell the person to run `npx verifyanything setup` in a new terminal (their home folder), and continue with the CLI meanwhile.
 
 ### Keep the run cheap
 
@@ -31,7 +31,7 @@ Every tool call resends the conversation:
 | Need | CLI | MCP tool |
 | --- | --- | --- |
 | Survey / plan / doctor | `va survey` / `va plan --write` / `va doctor` | `survey_repo` / `plan_verification` / `doctor` |
-| Add, remove, or sync check | `va checks add <id> --lane <l> --covers <g> [--bounds <t>] [--reproduces <bug>] -- <cmd>` / `rm\|sync` | `register_check` / `remove_check` / `sync_check` |
+| List, add, remove, or sync check | `va checks` / `va checks add <id> --lane <l> --covers <g> [--bounds <t>] [--reproduces <bug>] -- <cmd>` / `rm\|sync` | `list_checks` / `register_check` / `remove_check` / `sync_check` |
 | Run check or affected checks | `va run --check <id> [--repeat N] [--timeout N]` / `va affected --run` | `run_check` / `run_affected_checks` |
 | Prove fail-first (or recover) | `va can-fail --check <id> --edit\|--patch\|--against ... --expect <re>` / `va restore` | `check_can_fail` / `restore_interrupted_break` |
 | Determinism or refactor diff | `va same [--times 3] [--against <ref>] -- <cmd>` | `check_determinism` |
@@ -128,7 +128,7 @@ When a check fails because the product is wrong, keep the finding and keep the g
 
 Start by 25 of 30 minutes (or same share of another budget):
 
-1. **Green gate.** Run `./verify.sh` twice (drop and report flakes). Confirm `git status` shows only intended edits.
+1. **Green gate & fresh evidence.** Run `./verify.sh` twice (drop/report flakes). After the last edit to tests or `verify.sh`, rerun affected checks and any invalidated proofs via `va` so evidence matches final files (or list stale proofs in `--not-verified`). Check `git status`.
 2. **Repo rules.** Add `## Verification` to `AGENTS.md` from `.verify/PLAN.md` (`./verify.sh` first, real commands only); add `CLAUDE.md` (and `GEMINI.md` if used) containing `@AGENTS.md` when missing ([references/repo-rules.md](references/repo-rules.md)).
 3. **Verify skill.** Write `.agents/skills/verify-<app>/` from the first drive ([references/e2e.md#write-the-verify-skill](references/e2e.md#write-the-verify-skill)).
 4. **Promise table.** Confirm every check in `.verify/PROMISES.md` is registered and in `verify.sh`, and every row with an assertion names the break that proved it. Run `va attach .verify/PROMISES.md --label "Promise table"`.

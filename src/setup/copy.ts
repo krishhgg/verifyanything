@@ -291,6 +291,84 @@ export function groupHasOthers(gid: number, who: { uid: number; user: string } =
   }
 }
 
+function isDirectChildOf(dir: string, base: string, platform: NodeJS.Platform): boolean {
+  const windows = platform === "win32";
+  const stripPrefix = (p: string): string => (windows ? p.replace(/^\\\\\?\\UNC\\/i, "\\\\").replace(/^(?:\\\\\?\\|\\\?\?\\)/, "") : p);
+  const norm = (p: string): string => {
+    const stripped = stripPrefix(p);
+    const collapsed = windows ? win32.normalize(stripped).replace(/\\/g, "/").toLowerCase() : resolve(stripped);
+    return collapsed.length > 1 ? collapsed.replace(/\/+$/, "") : collapsed;
+  };
+  const b = norm(base);
+  const d = norm(dir);
+  if (d === b || !d.startsWith(b === "/" ? "/" : `${b}/`)) return false;
+  const tail = d.slice(b === "/" ? 1 : b.length + 1);
+  return tail.length > 0 && !tail.includes("/") && tail.toLowerCase() !== "bin";
+}
+
+/**
+ * Whether `dir` is a direct version child inside `base` (e.g. `<copyBase>/0.1.0`), even if its
+ * `.verifyanything-copy.json` marker was deleted or its version-directory leaf was replaced by a symlink.
+ */
+export function isManagedCopyDir(dir: string, base: string, platform: NodeJS.Platform = process.platform): boolean {
+  if (isDirectChildOf(dir, base, platform)) return true;
+  const realBase = realpathOrCopy(base);
+  const realParent = realpathOrCopy(dirname(dir));
+  const withRealParent = realParent === dirname(dir) ? dir : join(realParent, basename(dir));
+  if (isDirectChildOf(withRealParent, realBase, platform)) return true;
+  return isDirectChildOf(realpathOrCopy(dir), realBase, platform);
+}
+
+export type ManagedCopyProblem = "symlink" | "open" | "missing-marker" | "changed";
+
+export type ManagedCopyCheck =
+  | { managed: false }
+  | { managed: true; ok: true }
+  | { managed: true; ok: false; kind: ManagedCopyProblem; openPath?: string; reason: string };
+
+/**
+ * Shared integrity and permission check for a managed copy directory. Any folder inside `base`
+ * (or carrying `.verifyanything-copy.json`) is treated as a managed copy and must not be a symlink,
+ * must have safe permissions on the copy directory, its ancestors, and `dist/cli.js`, and must have
+ * a valid marker hash with unchanged files.
+ */
+export function inspectManagedCopy(dir: string, base: string, platform: NodeJS.Platform = process.platform): ManagedCopyCheck {
+  const managed = isCopy(dir) || isManagedCopyDir(dir, base, platform);
+  if (!managed) return { managed: false };
+  try {
+    if (lstatSync(dir).isSymbolicLink()) {
+      return {
+        managed: true,
+        ok: false,
+        kind: "symlink",
+        reason: `${dir} is a symbolic link rather than a copy setup made`,
+      };
+    }
+  } catch {
+    // Missing or unreadable directory falls through to missing-marker below.
+  }
+  const cliScript = join(dir, "dist", "cli.js");
+  const openPath = othersCanChange(dir) ?? (existsSync(cliScript) ? othersCanChange(cliScript) : undefined);
+  if (openPath) return { managed: true, ok: false, kind: "open", openPath, reason: othersMessage(openPath) };
+  if (!isCopy(dir)) {
+    return {
+      managed: true,
+      ok: false,
+      kind: "missing-marker",
+      reason: `the copy at ${dir} is missing its setup marker (${COPY_MARKER})`,
+    };
+  }
+  if (!copyHasValidHash(dir) || copyChanged(dir)) {
+    return {
+      managed: true,
+      ok: false,
+      kind: "changed",
+      reason: `the copy at ${dir} has changed since setup installed it`,
+    };
+  }
+  return { managed: true, ok: true };
+}
+
 /** Whether `dir` is a copy setup made: a real folder, not a link, with setup's marker in it. */
 export function isCopy(dir: string): boolean {
   try {
@@ -1100,6 +1178,9 @@ export function removeManagedLauncher(path: string, platform: NodeJS.Platform = 
     rmSync(path, { force: true });
     rmSync(join(dir, LAUNCHER_META), { force: true });
     for (const stale of staleLauncherWork(dir)) rmSync(stale, { force: true });
+    for (const staleLock of staleLauncherLocks(dir)) {
+      if (staleLock.endsWith(".recover")) rmSync(staleLock, { force: true });
+    }
   });
 }
 
@@ -1139,6 +1220,9 @@ export function withManagedLauncherPath(optsEnv?: NodeJS.ProcessEnv): NodeJS.Pro
   const path = managedLauncherPath(home, realHome, process.platform, env);
   const st = inspectManagedLauncher(path, process.platform);
   if (st.state !== "ours" || !st.executable || othersCanChange(path)) return optsEnv;
+  if (!isExecutableFile(st.node) || !isReadableFile(st.script)) return optsEnv;
+  const copyCheck = inspectManagedCopy(dirname(dirname(st.script)), copyBase(home, realHome, process.platform, env), process.platform);
+  if (copyCheck.managed && !copyCheck.ok) return optsEnv;
   const dir = dirname(path);
   if (launcherBinPathIssue(dir, process.platform)) return optsEnv;
   const pathKey = Object.keys(env).find((k) => (windows ? k.toUpperCase() === "PATH" : k === "PATH")) ?? "PATH";
