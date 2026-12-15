@@ -179,8 +179,8 @@ const SHELL_SYNTAX = /[;&|<>#`$()\\\n\r]/;
 const SCRIPT_INTERPRETERS = new Set(["sh", "bash", "zsh", "node", "python", "python3", "ruby", "perl", "tsx"]);
 /** Flags of `va formal` that take a following argument value (--repo redirects to another repo and is rejected). */
 const FORMAL_VALUE_FLAGS = new Set(["--runner", "--workers", "--timeout"]);
-/** Boolean flags of `va formal`. Any unknown flag disqualifies direct attribution. */
-const FORMAL_BOOL_FLAGS = new Set(["--no-download", "--json", "--help", "-h"]);
+/** Boolean flags of `va formal`. Help and unknown flags disqualify direct attribution. */
+const FORMAL_BOOL_FLAGS = new Set(["--no-download", "--json"]);
 /** Directories `va formal` skips when walking a directory target (matches formal.ts). */
 const FORMAL_SKIP_DIRS = new Set([".git", ...TOOL_DIRS]);
 
@@ -257,9 +257,9 @@ function matchesRegistryShape(proof: CanFailEntry, shape: ReportSubject["checks"
   if (!shape) return false;
   if (!sameCovers(proof.covers, shape.covers)) return false;
   if (!shape.lane || proof.lane !== shape.lane) return false;
-  if ((proof.bounds ?? null) !== (shape.bounds ?? null)) return false;
+  if ((proof.bounds || null) !== (shape.bounds || null)) return false;
   const effectiveTimeout = shape.timeoutSeconds ?? 600;
-  if (proof.timeoutSeconds !== effectiveTimeout) return false;
+  if (proof.timeoutSeconds === undefined || proof.timeoutSeconds > effectiveTimeout) return false;
   return true;
 }
 
@@ -287,31 +287,52 @@ function proofTargetsFile(proof: CanFailEntry, file: string): boolean {
   if (SCRIPT_INTERPRETERS.has(exe) && tokens[1] && !tokens[1].startsWith("-") && normRel(tokens[1]) === file) {
     return true;
   }
-  // `va formal [known flags] <path>...` discovers lowercase `.cfg` files only, skipping .git and TOOL_DIRS.
-  if (exe === "va" && tokens[1] === "formal" && file.endsWith(".cfg")) {
-    const paths: string[] = [];
-    for (let i = 2; i < tokens.length; i++) {
-      const t = tokens[i]!;
-      if (t === "--") {
-        paths.push(...tokens.slice(i + 1));
-        break;
-      }
-      if (FORMAL_VALUE_FLAGS.has(t)) {
-        i++;
+  // `va [global flags] formal [known flags] <path>...` or `node <copy>/dist/cli.js [global flags] formal ...`
+  // discovers lowercase `.cfg` files only, skipping .git and TOOL_DIRS.
+  const isVaExe = exe === "va" || exe === "va.cmd";
+  const isNodeVa = (exe === "node" || exe === "node.exe") && Boolean(tokens[1] && /(?:^|[\\/])dist[\\/]cli\.js$/.test(tokens[1]));
+  if ((isVaExe || isNodeVa) && file.endsWith(".cfg")) {
+    let idx = isNodeVa ? 2 : 1;
+    // Allow global `--json` before `formal`, but reject `--repo` / `--help` / unknown flags.
+    while (idx < tokens.length && tokens[idx]!.startsWith("-")) {
+      if (tokens[idx] === "--json") {
+        idx++;
         continue;
       }
-      if (FORMAL_BOOL_FLAGS.has(t)) continue;
-      if (t.startsWith("-")) return false; // Unknown flag or --repo redirect: do not attribute to this repo.
-      paths.push(t);
+      return false;
     }
-    const targets = paths.length ? paths : ["specs"];
-    for (const raw of targets) {
-      const p = normRel(raw);
-      if (!p || p.split("/").includes("..")) continue;
-      if (file === p) return true;
-      if (file.startsWith(`${p}/`)) {
-        const subDirs = file.slice(p.length + 1).split("/").slice(0, -1);
-        if (!subDirs.some((d) => FORMAL_SKIP_DIRS.has(d))) return true;
+    if (tokens[idx] === "formal") {
+      const paths: string[] = [];
+      for (let i = idx + 1; i < tokens.length; i++) {
+        const t = tokens[i]!;
+        if (t === "--") {
+          paths.push(...tokens.slice(i + 1));
+          break;
+        }
+        if (FORMAL_VALUE_FLAGS.has(t)) {
+          i++;
+          continue;
+        }
+        const eq = t.indexOf("=");
+        if (eq > 0 && FORMAL_VALUE_FLAGS.has(t.slice(0, eq))) continue;
+        if (FORMAL_BOOL_FLAGS.has(t)) continue;
+        if (t.startsWith("-")) return false; // Unknown flag, --help, or --repo redirect: do not attribute to this repo.
+        paths.push(t);
+      }
+      const targets = paths.length ? paths : ["specs"];
+      for (const raw of targets) {
+        const p = normRel(raw);
+        if (p.split("/").includes("..")) continue;
+        if (p === "" || p === ".") {
+          const subDirs = file.split("/").slice(0, -1);
+          if (!subDirs.some((d) => FORMAL_SKIP_DIRS.has(d))) return true;
+          continue;
+        }
+        if (file === p) return true;
+        if (file.startsWith(`${p}/`)) {
+          const subDirs = file.slice(p.length + 1).split("/").slice(0, -1);
+          if (!subDirs.some((d) => FORMAL_SKIP_DIRS.has(d))) return true;
+        }
       }
     }
   }
@@ -461,29 +482,61 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     return true;
   });
 
+  const flakyCheckKeys = new Set<string>();
   if (rows.length) {
     out.push("| Check | Result | Time |", "| --- | --- | --- |");
     for (const { shown: c, all } of rows) {
       const command = mdCode(c.command, { table: true });
       const label = c.checkId ? `${mdText(c.checkId)}: ${command}` : c.name !== c.command ? `${mdText(c.name)}: ${command}` : command;
       const failed = c.result.timedOut ? "**timed out**" : c.result.spawnError ? "**could not start**" : `**FAIL** (exit ${c.result.exitCode ?? c.result.signal})`;
-      const status = c.flaky
-        ? c.reproduces
-          ? `**flaky** (reproduced ${c.reproduced ?? 0} of ${c.repeat}, passed ${c.passes ?? 0} of ${c.repeat}${c.notReproduced ? `; not the bug: ${mdText(c.notReproduced)}` : ""})`
-          : `**flaky** (passed ${c.passes ?? 0} of ${c.repeat}${c.result.passed ? "" : `; ${failed}`})`
-        : c.reproduces && c.result.passed
-          ? `${c.repeat && c.repeat > 1 ? `pass (${c.passes ?? c.repeat} of ${c.repeat})` : "pass"}, **the bug looks fixed**: clear \`reproduces\` and re-prove it`
-          : showsBug(c)
-            ? `reproduces the bug${c.repeat && c.repeat > 1 ? ` (${c.reproduced ?? c.repeat} of ${c.repeat})` : ""}`
-            : c.result.passed
-              ? `pass${c.repeat && c.repeat > 1 ? ` (${c.passes ?? c.repeat} of ${c.repeat})` : ""}`
-              : c.notReproduced
-                ? `${failed}${c.repeat && c.repeat > 1 ? ` (0 of ${c.repeat} reproduced)` : ""}, not the bug: ${mdText(c.notReproduced)}`
-                : `${failed}${c.repeat && c.repeat > 1 ? ` (0 of ${c.repeat} passed)` : ""}`;
       // Runs on the same files as the one shown; runs on other files are not attempts at this result.
       const covers = c.checkId !== undefined ? subject.checks?.[c.checkId]?.covers : undefined;
-      const runs = all.filter((a) => filesKey(a, covers, subject.outputs) === filesKey(c, covers, subject.outputs)).length;
-      const tries = runs > 1 ? ` (${runs} runs, latest shown)` : "";
+      const shownFiles = filesKey(c, covers, subject.outputs);
+      const sameFiles = all.filter((a) => filesKey(a, covers, subject.outputs) === shownFiles);
+      const runs = sameFiles.length;
+      const sameDef = sameFiles.filter(
+        (a) =>
+          a.command === c.command &&
+          (a.reproduces ?? "") === (c.reproduces ?? "") &&
+          (a.timeoutSeconds ?? null) === (c.timeoutSeconds ?? null),
+      );
+      const anyFlaky = sameDef.some((a) => Boolean(a.flaky));
+      const anyRepeated = sameDef.some((a) => (a.repeat ?? 1) > 1);
+      let totalAttempts = 0;
+      let totalPasses = 0;
+      let totalReproduced = 0;
+      for (const a of sameDef) {
+        const rep = a.repeat && a.repeat > 1 ? a.repeat : 1;
+        totalAttempts += rep;
+        totalPasses += a.repeat && a.repeat > 1 ? (a.passes ?? 0) : a.result.passed ? 1 : 0;
+        if (c.reproduces) {
+          totalReproduced += a.repeat && a.repeat > 1 ? (a.reproduced ?? 0) : showsBug(a) ? 1 : 0;
+        }
+      }
+      const mixed = c.reproduces
+        ? (totalReproduced > 0 && totalReproduced < totalAttempts) || (totalPasses > 0 && totalPasses < totalAttempts)
+        : totalPasses > 0 && totalPasses < totalAttempts;
+      // Never let a single passing rerun hide a measured flake on the exact same unchanged files.
+      const multiFlaky = sameDef.length > 1 && (anyFlaky || (anyRepeated && mixed));
+      if (c.flaky || multiFlaky) flakyCheckKeys.add(checkKey(c));
+      const status = multiFlaky
+        ? c.reproduces
+          ? `**flaky** (reproduced ${totalReproduced} of ${totalAttempts}, passed ${totalPasses} of ${totalAttempts} across ${sameDef.length} runs)`
+          : `**flaky** (passed ${totalPasses} of ${totalAttempts} across ${sameDef.length} runs)`
+        : c.flaky
+          ? c.reproduces
+            ? `**flaky** (reproduced ${c.reproduced ?? 0} of ${c.repeat}, passed ${c.passes ?? 0} of ${c.repeat}${c.notReproduced ? `; not the bug: ${mdText(c.notReproduced)}` : ""})`
+            : `**flaky** (passed ${c.passes ?? 0} of ${c.repeat}${c.result.passed ? "" : `; ${failed}`})`
+          : c.reproduces && c.result.passed
+            ? `${c.repeat && c.repeat > 1 ? `pass (${c.passes ?? c.repeat} of ${c.repeat})` : "pass"}, **the bug looks fixed**: clear \`reproduces\` and re-prove it`
+            : showsBug(c)
+              ? `reproduces the bug${c.repeat && c.repeat > 1 ? ` (${c.reproduced ?? c.repeat} of ${c.repeat})` : ""}`
+              : c.result.passed
+                ? `pass${c.repeat && c.repeat > 1 ? ` (${c.passes ?? c.repeat} of ${c.repeat})` : ""}`
+                : c.notReproduced
+                  ? `${failed}${c.repeat && c.repeat > 1 ? ` (0 of ${c.repeat} reproduced)` : ""}, not the bug: ${mdText(c.notReproduced)}`
+                  : `${failed}${c.repeat && c.repeat > 1 ? ` (0 of ${c.repeat} passed)` : ""}`;
+      const tries = !multiFlaky && runs > 1 ? ` (${runs} runs, latest shown)` : "";
       const bounds = c.bounds ? ` (bounds: ${mdText(c.bounds)})` : "";
       out.push(`| ${label} | ${status}${bounds}${tries} | ${seconds(c.result.durationMs)} |`);
     }
@@ -500,7 +553,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   }
   for (const { shown: c } of rows) {
     const who = c.checkId ?? c.name;
-    if (showsBug(c) && !reproduced.has(who)) reproduced.set(who, `${mdText(bare(c.reproduces ?? ""))}. ${onThisCode(c, subject) ? "Fails on this code" : "Failed on other code"}.`);
+    if (showsBug(c) && !flakyCheckKeys.has(checkKey(c)) && !reproduced.has(who)) reproduced.set(who, `${mdText(bare(c.reproduces ?? ""))}. ${onThisCode(c, subject) ? "Fails on this code" : "Failed on other code"}.`);
   }
   if (reproduced.size) {
     out.push("### Reproduced bugs", "");
@@ -575,7 +628,13 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
         const v = d.divergence;
         const shown = differingSpans(v.aText, v.bText, v.column);
         const lead = d.againstRef ? `**${cmds}${against} did not match.**` : `**${cmds} is not deterministic.**`;
-        out.push(`- ${lead} ${mdText(v.a)} printed ${shown.a} where ${mdText(v.b)} printed ${shown.b} (compared line ${v.line}${shown.column ? `, column ${shown.column}` : ""}).`);
+        const runA = d.runs.find((r) => r.label === v.a);
+        const runB = d.runs.find((r) => r.label === v.b);
+        const exitNote =
+          runA && runB && runA.result.exitCode !== runB.result.exitCode
+            ? ` (exit ${runA.result.exitCode ?? runA.result.signal} vs ${runB.result.exitCode ?? runB.result.signal})`
+            : "";
+        out.push(`- ${lead} ${mdText(v.a)} printed ${shown.a} where ${mdText(v.b)} printed ${shown.b} (compared line ${v.line}${shown.column ? `, column ${shown.column}` : ""})${exitNote}.`);
       } else out.push(`- ${cmds}${against}: inconclusive. ${mdText(d.reason)}`);
     }
     out.push("");
@@ -809,17 +868,26 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
  */
 export function presentEntries(run: RunInfo, entries: Entry[]): Entry[] {
   let reproducing: Map<string, boolean> | undefined;
-  try {
-    reproducing = new Map(loadRegistry(run.repo).checks.map((c) => [c.id, Boolean(c.reproduces)]));
-  } catch {
-    reproducing = undefined; // A registry that cannot be read changes nothing here; va checks says what is wrong with it.
+  if (run.closed) {
+    // Closed runs are frozen at close time: use their frozen check definitions rather than mutating
+    // historical reproduction evidence when the live registry later changes.
+    if (run.closed.checks) {
+      reproducing = new Map(Object.entries(run.closed.checks).map(([id, shape]) => [id, Boolean(shape.reproduces)]));
+    }
+  } else {
+    try {
+      reproducing = new Map(loadRegistry(run.repo).checks.map((c) => [c.id, Boolean(c.reproduces)]));
+    } catch {
+      reproducing = undefined; // A registry that cannot be read changes nothing here; va checks says what is wrong with it.
+    }
   }
   return entries.flatMap((e): Entry[] => {
     // A file that is gone, or that a link stands in for, is left out: the report links only files va kept.
     if (e.type === "artifact" && !runFile(run, e.path)) return [];
     if (e.type === "check" && e.reproduces && e.checkId !== undefined && reproducing?.get(e.checkId) === false) {
-      const { reproduces: _r, notReproduced: _n, reproduced: _rc, ...plain } = e;
-      return [plain];
+      const { reproduces: _r, notReproduced: _n, reproduced: _rc, flaky: _f, ...plain } = e;
+      const plainFlaky = Boolean(plain.repeat && plain.repeat > 1 && (plain.passes ?? 0) > 0 && (plain.passes ?? 0) < plain.repeat);
+      return [plainFlaky ? { ...plain, flaky: true } : plain];
     }
     return [e];
   });

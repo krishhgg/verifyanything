@@ -61,6 +61,9 @@ export interface Recorded {
   /** For a proof: the regular expression its broken runs matched, and the finding a repro check reproduces. */
   expect?: string;
   reproduces?: string;
+  lane?: string;
+  bounds?: string;
+  timeoutSeconds?: number;
   head?: string;
   dirty?: number;
   changes?: string;
@@ -80,7 +83,13 @@ export const isCurrent = (s: Standing): boolean => s === "here" || s === "uncomm
  */
 export function sameCheck(e: Recorded, check: Omit<CheckShape, "covers">): boolean {
   if (e.command !== check.command) return false;
-  return e.type !== "can-fail" || ((e.reproduces ?? "") === (check.reproduces ?? "") && (check.expect === undefined || check.expect === e.expect));
+  if (e.type !== "can-fail") return true;
+  if ((e.reproduces ?? "") !== (check.reproduces ?? "")) return false;
+  if (check.expect !== undefined && check.expect !== e.expect) return false;
+  if (e.lane !== undefined && check.lane !== undefined && e.lane !== check.lane) return false;
+  if ((e.bounds || undefined) !== (check.bounds || undefined)) return false;
+  if (e.timeoutSeconds !== undefined && e.timeoutSeconds > (check.timeoutSeconds ?? 600)) return false;
+  return true;
 }
 
 export function standing(e: Recorded, now: Checkout): Standing {

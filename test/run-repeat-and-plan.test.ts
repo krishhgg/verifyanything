@@ -462,14 +462,17 @@ describe("smarter va plan (stateful property tests, mutation tools, Verus for Ru
     expect(verusSurvey.verification.map((v) => v.claim)).toContain("Verus formal proofs");
     expect(planVerification(verusSurvey).lanes.find((l) => l.lane === "formal")!.verdict).toBe("present");
 
-    // Detecting vstd in Cargo.toml also marks formal present
+    // Detecting vstd in Cargo.toml records Verus under verification (not unit test frameworks) without claiming formal checks already exist until actual proofs are present.
     const rsVstd = makeRepo({
       "Cargo.toml": "[package]\nname = 'verified2'\nversion = '0.1.0'\n[dependencies]\nvstd = '0.0.1'\n",
       "src/lib.rs": "pub fn f() {}\n",
     });
     writeFileSync(join(rsVstd, "src/extra.rs"), "pub fn g() {}\n");
     const vstdSurvey = surveyRepo(rsVstd);
-    expect(vstdSurvey.testing.frameworks.map((f) => f.claim)).toContain("Verus (formal verification)");
-    expect(planVerification(vstdSurvey).lanes.find((l) => l.lane === "formal")!.verdict).toBe("present");
+    expect(vstdSurvey.verification.map((v) => v.claim)).toContain("Verus dependency in Cargo.toml");
+    expect(vstdSurvey.testing.frameworks.map((f) => f.claim)).not.toContain("Verus (formal verification)");
+    const vstdPlan = planVerification(vstdSurvey);
+    expect(vstdPlan.lanes.find((l) => l.lane === "unit")!.tools.map((t) => t.name).join("\n")).not.toMatch(/Verus/i);
+    expect(vstdPlan.lanes.find((l) => l.lane === "formal")!.verdict).not.toBe("present");
   });
 });

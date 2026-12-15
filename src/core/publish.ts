@@ -59,6 +59,8 @@ export interface PublishPlan {
   remote: string;
   remoteUrl: string;
   branch: string;
+  /** The base ref REPORT.md compared test and check file changes against, when applicable. */
+  base?: string;
   /** Every file the push adds: REPORT.md, then each artifact. */
   files: string[];
   artifacts: PlannedArtifact[];
@@ -394,6 +396,7 @@ function snapshot(repo: string, runId: string | undefined, remote: string, base?
     remote,
     remoteUrl: url,
     branch,
+    ...(subject.diffChecks?.base ? { base: subject.diffChecks.base } : {}),
     files: ["REPORT.md", ...artifacts.map((a) => a.file)],
     artifacts,
     fingerprint,

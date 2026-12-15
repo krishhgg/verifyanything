@@ -930,6 +930,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
 
   const frameworks: Fact[] = [];
   const testFrameworks: Fact[] = [];
+  const verification: Fact[] = [];
   const surfaceEvidence = new Map<SurfaceKind, { claims: string[]; evidence: (Evidence & { inferred: boolean })[] }>();
   const addSurface = (kind: SurfaceKind, claim: string, evidence: Evidence, inferred = false): void => {
     const cur = surfaceEvidence.get(kind) ?? { claims: [], evidence: [] };
@@ -1072,7 +1073,7 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
       const toml = withoutHashComments(raw);
       const verusLine = cargoDependencyLine(toml, /^(?:vstd|verus_builtin|verus_builtin_macros)$/);
       if (verusLine !== undefined) {
-        addFact(testFrameworks, { kind: "observed", claim: "Verus (formal verification)", evidence: [{ path: m, line: verusLine, note: "Verus (formal verification)" }] });
+        addFact(verification, { kind: "observed", claim: "Verus dependency in Cargo.toml", evidence: [{ path: m, line: verusLine, note: "Verus dependency in Cargo.toml" }] });
       }
       const mutantsLine = findLine(toml, /^\s*\[package\.metadata\.mutants\]/m) ?? cargoDependencyLine(toml, /^cargo-mutants$/);
       if (mutantsLine !== undefined) {
@@ -1404,7 +1405,6 @@ export function surveyRepo(rootInput: string, opts: { maxWalkFiles?: number } = 
   if (testFiles.length === 0) unknowns.push("No test files found.");
 
   // Existing verification
-  const verification: Fact[] = [];
   // verify-anything is this tool's own skill, not a verify skill for the app.
   const verifySkills = files.filter((f) => /^\.(agents|cursor|claude|codex)\/skills\/verify-[^/]+\/SKILL\.md$/.test(f) && !/\/verify-anything\//.test(f));
   // .verify is left out of the file list, so the registry is looked for by name.

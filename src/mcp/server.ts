@@ -7,7 +7,7 @@ import { planVerification, writePlan, type VerificationPlan } from "../core/plan
 import { affectedChecks, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
 import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "../core/determinism.js";
-import { recordArtifact, recordNote, showsBug, startRun, type OutputSummary } from "../core/evidence.js";
+import { gatePassed, recordArtifact, recordNote, showsBug, startRun, type OutputSummary } from "../core/evidence.js";
 import { buildReport, closeLine } from "../core/report.js";
 import { planPublish, publishEvidence } from "../core/publish.js";
 import { runDoctor } from "../core/doctor.js";
@@ -44,6 +44,7 @@ Typical flows:
 - Set up verification: a green gate first. survey_repo, run the existing tests, write ./verify.sh that runs every check, add one real drive of the app's entry point, register_check each, and prove each with check_can_fail. Then plan_verification, write .verify/PROMISES.md with the check and assertion behind each promise users rely on, and deepen lane by lane as time allows.
 - Verify a change: new_evidence_run, run_affected_checks, drive the changed feature with the repo's verify skill and record_artifact the proof, check_can_fail for new tests, evidence_report with close: true for the PR body, then publish_evidence only after the person approves its plan.
 - Maintain: verification_drift lists checks whose covered code changed since they were last confirmed.
+- Formal TLA+ specs: run \`va formal [dir-or-cfg...]\` via the CLI (uses Java 11+ or Docker fallback, checks \`\\* expect: violation <Name>\` seeded-bug configs, and pairs with \`register_check\` \`bounds\`).
 
 Rules: a check counts only after it has been seen failing; say what was not verified; coverage is a hint, never a gate. The verify-anything skill holds the full method.
 
@@ -382,17 +383,19 @@ export function createServer(): McpServer {
     async ({ repo, checkId, command, name, repeat, timeoutSeconds }, extra) => {
       try {
         const entry = await cancellable(extra, () => runAndRecord(repoOf(repo), { checkId: given(checkId), command: given(command), name: given(name), repeat, timeoutSeconds }));
+        const ok = gatePassed(entry);
         if (entry.flaky) {
           const detail = entry.reproduces
             ? `reproduced ${entry.reproduced ?? 0} of ${entry.repeat} runs (passed ${entry.passes ?? 0} of ${entry.repeat})`
             : `passed ${entry.passes ?? 0} of ${entry.repeat} runs`;
           return json({
             ...entry,
+            gatePassed: ok,
             next: `This check is flaky (${detail}), so it fails the gate. Fix the flake (async wait, shared state, or test order) rather than retrying or skipping.`,
           });
         }
         // A repro check that passes fails the gate until it is converted, as va run and the skill's repro wrapper say.
-        return json(entry.reproduces && entry.result.passed ? { ...entry, next: "The bug looks fixed, so this check now fails the gate. Clear reproduces with register_check (reproduces: \"\"), then prove it again with check_can_fail." } : entry);
+        return json(entry.reproduces && entry.result.passed ? { ...entry, gatePassed: ok, next: "The bug looks fixed, so this check now fails the gate. Clear reproduces with register_check (reproduces: \"\"), then prove it again with check_can_fail." } : { ...entry, gatePassed: ok });
       } catch (e) {
         return fail(e);
       }
@@ -594,11 +597,11 @@ export function createServer(): McpServer {
     "evidence_report",
     {
       title: "Write the PR evidence report",
-      description: "Build a Markdown report from the current evidence run: check results, fail-first proofs, determinism results, screenshots and videos, findings, and what was not verified. Writes REPORT.md in the run folder and returns the Markdown for the PR body. close: true starts a fresh run afterwards when the run reported is the current one. Right after a close, while the new run is empty, it reports the run just closed again, so notVerified or findings passed then join those results. Passing the same notVerified or findings again does not list them twice.",
+      description: "Build a Markdown report from the current evidence run: check results, fail-first proofs, determinism results, screenshots and videos, findings, changed test and check files (with re-proof status against base), and what was not verified. Writes REPORT.md in the run folder and returns the Markdown for the PR body. close: true starts a fresh run afterwards when the run reported is the current one. Right after a close, while the new run is empty, it reports the run just closed again, so notVerified or findings passed then join those results. Passing the same notVerified or findings again does not list them twice.",
       inputSchema: {
         repo: repoArg,
         runId: z.string().optional(),
-        base: z.string().optional(),
+        base: z.string().optional().describe("base ref (e.g. main) to compare changed test and check files against"),
         notVerified: z.array(z.string()).optional(),
         findings: z.array(z.string()).optional(),
         close: z.boolean().optional(),
@@ -707,7 +710,7 @@ export function createServer(): McpServer {
     "doctor",
     {
       title: "Check which verification tools are ready",
-      description: "Report which tools each lane needs and whether they are installed (Playwright and browsers, e2e, Java and TLC, Lean, Quint, Kani, Hypothesis, fast-check, pstack skills), with the command to fix each gap, plus which agents have Verify Anything registered.",
+      description: "Report which tools each lane needs and whether they are installed (Playwright and browsers, e2e, Java/Docker and TLC, Lean, Quint, Kani, Hypothesis, fast-check, pstack skills), with the command to fix each gap, plus which agents have Verify Anything registered.",
       inputSchema: { repo: repoArg },
       annotations: { readOnlyHint: true },
     },
@@ -778,7 +781,7 @@ export function createServer(): McpServer {
               "3. Drive the changed feature through the repo's verify-<app> skill. Keep screenshots, video, or transcripts with record_artifact, naming the feature and what each shows. If the change alters what a user is told, update its row in .verify/PROMISES.md and the assertion with it, and prove the row again with its break.",
               `4. For every new or changed test, call check_can_fail. For a bug fix, use againstRef${given(baseArg) ? ` ${baseArg}` : " with the base branch"} so the test is shown failing without the fix.`,
               "5. If the change touched code a formal or determinism check covers, rerun that check.",
-              "6. Call evidence_report with notVerified listing what you did not cover and close: true. Put the Markdown in the PR body.",
+              `6. Call evidence_report${given(baseArg) ? ` with base ${baseArg},` : " with"} notVerified listing what you did not cover and close: true. Put the Markdown in the PR body.`,
               "7. To make images render, call publish_evidence without confirm and show me the plan: the run, the remote, the branch, and every artifact with its source. Only after I agree, call it again with confirm: true and that plan's fingerprint.",
               CLI_LINE,
             ].join("\n"),

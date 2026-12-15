@@ -313,7 +313,7 @@ const SUBMODULES = "--ignore-submodules=untracked";
 const PERSON_SCOPES = new Set(["system", "global", "command"]);
 
 /** The names of filter drivers that the config of the repo at `dir` sets in a scope of its own. */
-function repoFilterDrivers(dir: string, env?: NodeJS.ProcessEnv): string[] {
+function repoFilterDrivers(dir: string, env?: NodeJS.ProcessEnv, opts: { repo?: string; strict?: boolean } = {}): string[] {
   const names = new Set<string>();
   const driver = (key: string): string | undefined => /^filter\.([\s\S]*)\.[^.]+$/.exec(key)?.[1];
   // GIT_CONFIG makes `git config` read only that file instead of the repo's .git/config, which would hide
@@ -326,13 +326,23 @@ function repoFilterDrivers(dir: string, env?: NodeJS.ProcessEnv): string[] {
       if (!/^GIT_CONFIG$/i.test(k)) queryEnv[k] = v;
     }
   }
+  const gitOpts = { cwd: dir, ...(opts.repo !== undefined ? { repo: opts.repo } : {}), env: queryEnv };
   let out: Buffer;
   try {
-    out = execGit(["config", "--null", "--show-scope", "--name-only", "--get-regexp", "^filter\\."], { cwd: dir, env: queryEnv, stdio: ["ignore", "pipe", "ignore"] });
+    out = execGit(["config", "--null", "--show-scope", "--name-only", "--get-regexp", "^filter\\."], { ...gitOpts, stdio: ["ignore", "pipe", "ignore"] });
   } catch (e) {
     // Exit 1: no filter is set. A git too old for --show-scope fails otherwise; then every driver counts.
     if ((e as { status?: number }).status === 1) return [];
-    for (const key of gitList(dir, ["config", "--null", "--name-only", "--get-regexp", "^filter\\."], queryEnv) ?? []) {
+    let fallback: Buffer;
+    try {
+      fallback = execGit(["config", "--null", "--name-only", "--get-regexp", "^filter\\."], { ...gitOpts, stdio: ["ignore", "pipe", "pipe"], maxBuffer: Infinity });
+    } catch (e2) {
+      if ((e2 as { status?: number }).status === 1) return [];
+      if (opts.strict) throw e2;
+      return [];
+    }
+    for (const key of fallback.toString("utf8").split("\0")) {
+      if (!key) continue;
       const name = driver(key);
       if (name !== undefined) names.add(name);
     }
@@ -715,7 +725,12 @@ export function createDetachedWorktree(cwd: string, dir: string, commit: string)
   try {
     // Discover effective filter drivers inside the new linked worktree itself (where includeIf.gitdir
     // and worktree-scoped config apply) as well as the main checkout before populating files.
-    const names = new Set([...repoFilterDrivers(cwd, cleanEnv), ...repoFilterDrivers(dir, cleanEnv)]);
+    // Exclude both the original checkout (`cwd`) and the linked worktree (`dir`) from PATH lookup,
+    // and abort checkout if filter discovery fails rather than silently allowing filters to execute.
+    const names = new Set([
+      ...repoFilterDrivers(cwd, cleanEnv, { repo: cwd, strict: true }),
+      ...repoFilterDrivers(dir, cleanEnv, { repo: cwd, strict: true }),
+    ]);
     const env: NodeJS.ProcessEnv = { ...cleanEnv };
     if (names.size) {
       let n = Number(env.GIT_CONFIG_COUNT) || 0;

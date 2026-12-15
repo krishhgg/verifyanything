@@ -288,7 +288,7 @@ export function planVerification(survey: Survey): VerificationPlan {
           `Write ${skillDir}/SKILL.md with frontmatter and the sections Launch, Doctor, Drive, Evidence, Cleanup, and Helpers, each using this repo's real commands and selectors.`,
           `Seed ${skillDir}/features/ with a README index and one file per top feature (3 to 5), each with Sub-features, How to get to it (user POV), Driving it with <harness>, and Gotchas.`,
           "Prove the skill once: launch, doctor, drive one feature, capture evidence, clean up, and confirm the evidence survived cleanup.",
-          "Register any scripted drive (a smoke spec, a replay) with `va checks add` so later agents run it.",
+          "Register any scripted drive (a smoke spec, a replay) with `va checks add` and verify stability with `va run --check <id> --repeat 3` so later agents run a non-flaky check.",
         ],
     doneWhen: [
       "The generated skill ran end to end once from a cold start.",
@@ -373,7 +373,7 @@ export function planVerification(survey: Survey): VerificationPlan {
       "List every source of randomness, time, and engine-dependent math in the core (the evidence above is a start).",
       "Route randomness through one seeded generator and time through a tick counter or injected clock. Ban the raw calls in AGENTS.md.",
       isGame ? "If the game runs in more than one runtime (Node tests and the browser), avoid engine-dependent math such as Math.sin in the simulation, or use a deterministic implementation." : "Keep I/O and wall-clock reads at the edges, outside the logic you replay.",
-      "Write a replay test that runs a fixed scenario with a fixed seed and prints a hash per step; prove it with `va same` and register it.",
+      "Write a replay test that runs a fixed scenario with a fixed seed and prints a hash per step; prove it with `va same` and register it. For refactors, compare against the base commit with `va same --against <ref> -- <cmd>`.",
       "Plant a Math.random (or a clock read) in the core and confirm the replay check fails (`va can-fail`).",
     ],
     doneWhen: ["The replay check prints identical hashes across runs and runtimes, and fails when nondeterminism is planted."],
@@ -388,15 +388,25 @@ export function planVerification(survey: Survey): VerificationPlan {
   const HIGH_VALUE = ["physics", "knockback", "damage", "money", "currency", "price", "pricing", "billing", "tax", "discount", "coupon", "cart", "total", "subtotal", "date", "calendar", "parse", "codec", "semver"];
   const highValuePure = pure.some((h) => hasWordStarting(h.path, HIGH_VALUE) || h.signals.some((s) => hasWordStarting(s.signal, HIGH_VALUE)));
   // Stateful modules (state machines, caches, stores, queues, sessions) fail on sequences of calls rather than single inputs.
-  const STATEFUL_TOKENS = ["cache", "store", "queue", "session", "pool", "buffer", "ledger", "state", "fsm", "undo", "history", "registry"];
+  // Match "state"/"states" as exact words (not prefixes like "stateless" or "statement").
+  const STATEFUL_PREFIXES = ["cache", "store", "queue", "session", "pool", "buffer", "ledger", "stateful", "statemachine", "fsm", "undo", "history", "registry"];
+  const hasStatefulName = (p: string): boolean => {
+    if (hasWordStarting(p, STATEFUL_PREFIXES)) return true;
+    const words = p
+      .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean);
+    return words.some((w) => w === "state" || w === "states");
+  };
   const statefulByPath = new Map<string, Survey["hotspots"]["formal"][number]>();
   for (const h of survey.hotspots.formal) {
-    if (h.signals.some((s) => s.signal === "state machine" || s.signal === "channels and queues") || hasWordStarting(h.path, STATEFUL_TOKENS)) {
+    if (h.signals.some((s) => s.signal === "state machine" || s.signal === "channels and queues") || hasStatefulName(h.path)) {
       statefulByPath.set(h.path, h);
     }
   }
   for (const h of [...pure, ...nd]) {
-    if (hasWordStarting(h.path, STATEFUL_TOKENS) && !statefulByPath.has(h.path)) statefulByPath.set(h.path, h);
+    if (hasStatefulName(h.path) && !statefulByPath.has(h.path)) statefulByPath.set(h.path, h);
   }
   const statefulHotspots = [...statefulByPath.values()];
   const statefulNames = statefulHotspots.slice(0, 3).map((h) => h.path).join(", ");
@@ -473,10 +483,8 @@ export function planVerification(survey: Survey): VerificationPlan {
 
   // Formal
   const formalHot = survey.hotspots.formal;
-  const formalFacts = [
-    ...survey.verification.filter((f) => /TLA\+|Quint|Lean|Dafny|Alloy|Isabelle|Kani|Verus|formal verification skill/.test(f.claim)),
-    ...survey.testing.frameworks.filter((f) => /Verus/.test(f.claim)),
-  ];
+  // Require actual formal specs, proof harnesses, or a formal verification skill for "present" (a bare Cargo.toml dependency alone is not a check).
+  const formalFacts = survey.verification.filter((f) => /TLA\+|Quint|Lean|Dafny|Alloy|Isabelle|Kani proof|Verus formal proofs|formal verification skill/.test(f.claim));
   const formalPresent = formalFacts.length > 0;
   const strongFormal = formalHot.filter((h) => h.score >= 14);
   lanes.push({
@@ -499,8 +507,8 @@ export function planVerification(survey: Survey): VerificationPlan {
       "State the property and the harm in one plain sentence each (for example: the Mac never stays awake after the session ends).",
       "Let the question pick the tool: event orderings suit TLA+; per-input code behavior suits a code-level verifier (Kani, CBMC, CrossHair); a claim that must hold at every size needs a proof (Verus for Rust, Lean).",
       "Keep the model true to the code: every action points at a file and function, and one atomic step in the code is one step in the model.",
-      "Show each property failing on a broken variant (remove a check, reorder two steps) before trusting a pass.",
-      "Write a project-local skill that records the covered files, the bounds, the run command, and the sync commit; register the check with `va checks add --lane formal --covers ...`.",
+      "Show each property failing on a broken variant (remove a check, reorder two steps) before trusting a pass; run TLA+ specs with `va formal <dir>` (supports seeded-bug `\\* expect: violation <Name>` configs and Java 11+ or Docker).",
+      "Write a project-local skill that records the covered files, the bounds, the run command, and the sync commit; register the check with `va checks add --lane formal --bounds \"<bounds>\" --covers ...`.",
     ],
     doneWhen: [
       "One property is checked with one command, was seen failing on a planted break, and its scope (model, bounds, assumptions) is written down.",

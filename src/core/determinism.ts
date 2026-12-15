@@ -7,7 +7,7 @@ import { killRunningCommands, OUTPUT_LIMIT, runCommand } from "./exec.js";
 import { readFile } from "./files.js";
 import { createDetachedWorktree, gitTopLevel, isGitRepo, removeTempDir, removeWorktree, resolveRef, unsetGitRepoEnv } from "./git.js";
 import { guardCheckRun } from "./canFail.js";
-import { maskSecrets } from "./secrets.js";
+import { findSecrets, maskSecrets } from "./secrets.js";
 
 export interface DeterminismInput {
   commands: string[];
@@ -38,6 +38,10 @@ export interface DeterminismInput {
 export interface ComparedRun {
   label: string;
   lines: string[];
+  /** Display-safe lines with credentials masked from the original lines before any `--match` capture stripped key names. */
+  maskedLines?: string[];
+  /** True when this run executed inside the temporary `--against <ref>` base worktree. */
+  base?: boolean;
   /** The exit code, or why there is none: "timed out", "was killed by SIGKILL", "could not start". */
   exit: number | string;
   /** The compared stream that passed the output limit and was cut: "stdout", "stderr", or both. */
@@ -52,20 +56,77 @@ export interface FileProblem {
   side?: string;
 }
 
-/** The lines a run is compared on: trailing whitespace and ignored lines dropped, then `match` captures or non-blank lines. */
-export function normalizeOutput(text: string, match?: RegExp, ignore: RegExp[] = []): string[] {
-  const out: string[] = [];
-  for (const raw of text.replace(/\r\n/g, "\n").split("\n")) {
+/**
+ * Splits `normText` (LF-normalized) into raw lines paired with secret-masked lines computed from
+ * whole-output credential spans so multiline secrets (such as YAML `name: API_KEY\nvalue: ...` or PEM
+ * blocks) are masked before any per-line `--match` capture extraction runs.
+ */
+function maskLinesWithSpans(normText: string): { raw: string; masked: string }[] {
+  const spans = findSecrets(normText);
+  const out: { raw: string; masked: string }[] = [];
+  let lineStart = 0;
+  let k = 0;
+  while (lineStart <= normText.length) {
+    const nl = normText.indexOf("\n", lineStart);
+    const lineEnd = nl === -1 ? normText.length : nl;
+    const raw = normText.slice(lineStart, lineEnd);
+    while (k < spans.length && spans[k]!.end <= lineStart) k++;
+    let masked = raw;
+    if (k < spans.length && spans[k]!.start < lineEnd) {
+      let buf = "";
+      let at = lineStart;
+      for (let j = k; j < spans.length && spans[j]!.start < lineEnd; j++) {
+        const s = spans[j]!;
+        if (s.start > at) buf += normText.slice(at, s.start);
+        buf += s.by ?? "***";
+        at = Math.min(s.end, lineEnd);
+      }
+      if (at < lineEnd) buf += normText.slice(at, lineEnd);
+      masked = buf;
+    }
+    out.push({ raw, masked });
+    if (nl === -1) break;
+    lineStart = nl + 1;
+  }
+  return out;
+}
+
+/**
+ * Extracts normalized compared lines alongside secret-masked display lines.
+ * Masking runs on the complete output before `--match` capture extraction so neither single-line
+ * (`API_KEY=(.+)`) nor multiline (`name: API_KEY\nvalue: (.+)`) captures can leak credentials.
+ */
+function normalizeLines(text: string, match?: RegExp, ignore: RegExp[] = []): { value: string; masked: string }[] {
+  const cleanMatch = match ? new RegExp(match.source, match.flags.replace(/[gy]/g, "")) : undefined;
+  const normText = text.replace(/\r\n/g, "\n");
+  const out: { value: string; masked: string }[] = [];
+  for (const { raw, masked: rawMasked } of maskLinesWithSpans(normText)) {
     // trimEnd, not /\s+$/, which takes quadratic time on a long run of spaces before the line's last word.
     const line = raw.trimEnd();
     if (ignore.some((re) => re.test(line))) continue;
-    if (match) {
-      const m = match.exec(line);
+    const maskedLine = rawMasked.trimEnd();
+    if (cleanMatch) {
+      const m = cleanMatch.exec(line);
       if (!m) continue;
-      out.push(m[1] ?? m[0]);
-    } else if (line !== "") out.push(line);
+      const value = m[1] ?? m[0];
+      let masked: string;
+      if (maskedLine === line) {
+        masked = maskSecrets(value);
+      } else {
+        const mm = cleanMatch.exec(maskedLine);
+        masked = mm ? maskSecrets(mm[1] ?? mm[0]) : maskedLine;
+      }
+      out.push({ value, masked });
+    } else if (line !== "") {
+      out.push({ value: line, masked: maskedLine });
+    }
   }
   return out;
+}
+
+/** The lines a run is compared on: trailing whitespace and ignored lines dropped, then `match` captures or non-blank lines. */
+export function normalizeOutput(text: string, match?: RegExp, ignore: RegExp[] = []): string[] {
+  return normalizeLines(text, match, ignore).map((l) => l.value);
 }
 
 export type Divergence = NonNullable<DeterminismEntry["divergence"]>;
@@ -91,20 +152,23 @@ function clipPair(rawA: string, rawB: string): { aText: string; bText: string; c
   const a = maskSecrets(rawA);
   const b = maskSecrets(rawB);
   if (a.length <= DIFF_WINDOW && b.length <= DIFF_WINDOW) return { aText: a, bText: b };
-  const start = Math.max(0, firstDiff(a, b) - BEFORE_DIFF);
+  const diffAt = firstDiff(a, b);
+  const start = Math.max(0, diffAt - BEFORE_DIFF);
   const cut = (s: string): string => `${start > 0 ? "..." : ""}${s.slice(start, start + DIFF_WINDOW)}${s.length > start + DIFF_WINDOW ? "..." : ""}`;
-  return { aText: cut(a), bText: cut(b), column: firstDiff(rawA, rawB) + 1 };
+  return { aText: cut(a), bText: cut(b), column: diffAt + 1 };
 }
 
 /** Where the first run that differs from run 1 parts from it, by compared line (1-based). */
-export function firstDivergence(runs: { label: string; lines: string[] }[]): Divergence | undefined {
+export function firstDivergence(runs: { label: string; lines: string[]; maskedLines?: string[] }[]): Divergence | undefined {
   const first = runs[0];
   if (!first) return undefined;
   for (const other of runs.slice(1)) {
     const n = Math.max(first.lines.length, other.lines.length);
     for (let i = 0; i < n; i++) {
       if (first.lines[i] !== other.lines[i]) {
-        return { a: first.label, b: other.label, line: i + 1, ...clipPair(first.lines[i] ?? "(no line)", other.lines[i] ?? "(no line)") };
+        const dispA = first.maskedLines ? (first.maskedLines[i] ?? "(no line)") : (first.lines[i] ?? "(no line)");
+        const dispB = other.maskedLines ? (other.maskedLines[i] ?? "(no line)") : (other.lines[i] ?? "(no line)");
+        return { a: first.label, b: other.label, line: i + 1, ...clipPair(dispA, dispB) };
       }
     }
   }
@@ -148,21 +212,47 @@ export function judgeRuns(
 ): Pick<DeterminismEntry, "verdict" | "reason" | "divergence" | "unexpectedExit"> {
   const divergence = firstDivergence(runs) ?? opts.extraDivergence;
   const compared = runs[0]?.lines.length ?? 0;
-  // Runs that differ are nondeterministic, even when one of them printed nothing.
-  if (divergence) return { verdict: "nondeterministic", reason: `${divergence.a} and ${divergence.b} differ at compared line ${divergence.line}${divergence.column ? `, character ${divergence.column}` : ""}.`, divergence };
+  const expectExit = opts.expectExit ?? 0;
+  // A run that timed out, was killed by a signal, or failed to start never finished, so its partial
+  // or empty output cannot establish nondeterminism or a real differential mismatch.
   const stopped = runs.find((r) => typeof r.exit === "string");
   if (stopped) {
     return {
       verdict: "inconclusive",
-      reason: compared === 0 ? `${stopped.label} ${stopped.exit} before printing anything to compare.` : `The outputs match, but ${stopped.label} ${stopped.exit}, so its output may be cut short.`,
+      reason: divergence
+        ? `${stopped.label} ${stopped.exit}, so its output was cut short and could not be compared reliably.`
+        : compared === 0
+          ? `${stopped.label} ${stopped.exit} before printing anything to compare.`
+          : `The outputs match, but ${stopped.label} ${stopped.exit}, so its output may be cut short.`,
     };
   }
+  // In differential mode (--against <ref>), if one side exited as expected while the other side exited
+  // unexpectedly (especially on the base worktree, which holds only git-tracked files and lacks gitignored
+  // dependencies/builds, or with empty output), report inconclusive with both exit codes rather than a misleading
+  // "printed (no line)" content diff.
+  if (opts.againstRef) {
+    const okRun = runs.find((r) => r.exit === expectExit);
+    const badRun = runs.find((r) => typeof r.exit === "number" && r.exit !== expectExit);
+    if (okRun && badRun) {
+      const isBaseSide = Boolean(badRun.base) || badRun.label === opts.againstRef || badRun.label.startsWith(`${opts.againstRef} `);
+      if (isBaseSide || badRun.lines.length === 0) {
+        const hint = isBaseSide
+          ? " The temporary worktree holds only git-tracked files, so commands that rely on gitignored files (such as node_modules, build output, or .venv) may fail there."
+          : "";
+        return {
+          verdict: "inconclusive",
+          reason: `${badRun.label} exited with code ${badRun.exit} (expected ${expectExit}) while ${okRun.label} exited with code ${okRun.exit}.${hint}`,
+        };
+      }
+    }
+  }
+  // Runs that differ are nondeterministic, even when one of them printed nothing.
+  if (divergence) return { verdict: "nondeterministic", reason: `${divergence.a} and ${divergence.b} differ at compared line ${divergence.line}${divergence.column ? `, character ${divergence.column}` : ""}.`, divergence };
   const first = runs[0];
   const other = runs.find((r) => r.exit !== first?.exit);
   if (first && other) return { verdict: "inconclusive", reason: `The outputs match, but ${first.label} exited with code ${first.exit} and ${other.label} exited with code ${other.exit}.` };
   const files = filesReason(opts.files ?? []);
   if (files) return { verdict: "inconclusive", reason: files };
-  const expectExit = opts.expectExit ?? 0;
   if (compared === 0) {
     // A command that failed before printing needs fixing, not a different expected exit code.
     if (first && first.exit !== expectExit) return { verdict: "inconclusive", reason: `Every run exited with code ${first.exit} before printing anything to compare. Read its saved stderr to see why.` };
@@ -447,7 +537,7 @@ async function compareRuns(
     }
 
     // Each run's output is saved as soon as it finishes, so only its compared lines stay in memory.
-    const done: { sideIndex: number; label: string; command: string; outputLines: string[]; fileLines: { path: string; line: string }[]; saved: OutputSummary; cut: string }[] = [];
+    const done: { sideIndex: number; label: string; command: string; outputLines: string[]; maskedOutputLines: string[]; fileLines: { path: string; line: string }[]; saved: OutputSummary; cut: string }[] = [];
     for (const [sideIndex, side] of sides.entries()) {
       // Snapshot this side's files right before its commands run so a previous side's write to a shared
       // target (for example via symlinks in both trees to the same external file) never credits this side.
@@ -466,7 +556,9 @@ async function compareRuns(
             timeoutMs: (input.timeoutSeconds ?? 600) * 1000,
             ...(side.isWorktree ? { env: unsetGitRepoEnv() } : {}),
           });
-          const outputLines = normalizeOutput(result.stdout + (input.includeStderr ? `\n${result.stderr}` : ""), match, ignore);
+          const normalized = normalizeLines(result.stdout + (input.includeStderr ? `\n${result.stderr}` : ""), match, ignore);
+          const outputLines = normalized.map((l) => l.value);
+          const maskedOutputLines = normalized.map((l) => l.masked);
           const fileLines: { path: string; line: string }[] = [];
           // Sample each unique target path once per run and defer updating sideLast until every alias
           // (such as "out" and "./out") has been checked against the pre-run snapshot.
@@ -491,9 +583,11 @@ async function compareRuns(
           for (const [p, cur] of sampled) {
             sideLast.set(p, cur.state === undefined ? undefined : { stat: cur.state, hash: cur.hash });
           }
-          const saved = saveOutputs(start, `${name} ${label}`, result);
+          // Mask the complete combined output before truncating to the 30-line tail so multiline
+          // credentials whose header line falls above the tail cannot leak, while raw logs stay local.
+          const saved = saveOutputs(start, `${name} ${label}`, result, { maskTail: true });
           const cut = [result.stdoutTruncated ? "stdout" : "", input.includeStderr && result.stderrTruncated ? "stderr" : ""].filter(Boolean).join(" and ");
-          done.push({ sideIndex, label, command, outputLines, fileLines, saved, cut });
+          done.push({ sideIndex, label, command, outputLines, maskedOutputLines, fileLines, saved, cut });
         }
       }
     }
@@ -531,15 +625,19 @@ async function compareRuns(
     return addEntryToCurrentRun(repo, (run): DeterminismEntry => {
       const runs: DeterminismEntry["runs"] = [];
       const compared: ComparedRun[] = [];
-      const perSideRuns: { label: string; lines: string[] }[][] = sides.map(() => []);
-      for (const { sideIndex, label, command, outputLines, fileLines, saved, cut } of done) {
+      const perSideRuns: { label: string; lines: string[]; maskedLines: string[] }[][] = sides.map(() => []);
+      for (const { sideIndex, label, command, outputLines, maskedOutputLines, fileLines, saved, cut } of done) {
         const sideStale = staleBySide[sideIndex]!;
-        const ownLines = [...outputLines, ...fileLines.filter((fl) => !sideStale.has(fl.path)).map((fl) => fl.line)];
-        const crossLines = [...outputLines, ...fileLines.filter((fl) => !unchangedPaths.has(fl.path)).map((fl) => fl.line)];
+        const ownFileLines = fileLines.filter((fl) => !sideStale.has(fl.path)).map((fl) => fl.line);
+        const crossFileLines = fileLines.filter((fl) => !unchangedPaths.has(fl.path)).map((fl) => fl.line);
+        const ownLines = [...outputLines, ...ownFileLines];
+        const ownMasked = [...maskedOutputLines, ...ownFileLines.map((l) => maskSecrets(l))];
+        const crossLines = [...outputLines, ...crossFileLines];
+        const crossMasked = [...maskedOutputLines, ...crossFileLines.map((l) => maskSecrets(l))];
         if (run.dir !== start.dir) for (const p of [saved.stdout, saved.stderr]) renameSync(join(start.dir, p), join(run.dir, p));
         runs.push({ label, command, digest: digest(ownLines), lines: ownLines.length, result: saved });
-        compared.push({ label, lines: crossLines, exit: exitOf(saved), ...(cut ? { cut } : {}) });
-        perSideRuns[sideIndex]!.push({ label, lines: ownLines });
+        compared.push({ label, lines: crossLines, maskedLines: crossMasked, ...(sides[sideIndex]!.isWorktree ? { base: true } : {}), exit: exitOf(saved), ...(cut ? { cut } : {}) });
+        perSideRuns[sideIndex]!.push({ label, lines: ownLines, maskedLines: ownMasked });
       }
       let extraDivergence: Divergence | undefined;
       if (unchangedPaths.size) {

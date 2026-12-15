@@ -29,6 +29,9 @@ export interface FailFirstRecord {
    */
   command?: string;
   reproduces?: string;
+  lane?: Lane;
+  bounds?: string;
+  timeoutSeconds?: number;
 }
 
 export interface CheckDef {
@@ -148,9 +151,15 @@ function checkedProof(at: string, id: string, proof: unknown): void {
   const again = `Remove "failFirst" and prove the check again with: va can-fail --check ${id}`;
   if (!proof || typeof proof !== "object" || Array.isArray(proof)) throw new Error(`${at} has "failFirst": ${shown(proof)}, which is not a proof record. ${again}`);
   const record = proof as Record<string, unknown>;
-  for (const key of ["at", "break", "expect", "crash", "fix", "content", "command", "reproduces"]) {
+  for (const key of ["at", "break", "expect", "crash", "fix", "content", "command", "reproduces", "bounds"]) {
     const value = record[key];
     if (value !== undefined && typeof value !== "string") throw new Error(`${at} has "failFirst" with "${key}": ${shown(value)}, which is not text. ${again}`);
+  }
+  if (record.lane !== undefined && !LANES.includes(record.lane as Lane)) {
+    throw new Error(`${at} has "failFirst" with "lane": ${shown(record.lane)}, which is not a valid lane. ${again}`);
+  }
+  if (record.timeoutSeconds !== undefined) {
+    checkTimeoutSeconds(record.timeoutSeconds as number, `${at} has "failFirst" with "timeoutSeconds": ${shown(record.timeoutSeconds)}, but timeoutSeconds`);
   }
   // The commit the proof ran on. A ref such as HEAD would name whatever is checked out now.
   if (record.commit !== undefined && (typeof record.commit !== "string" || !COMMIT_ID.test(record.commit))) {
@@ -184,6 +193,7 @@ function checkedEntry(repo: string, file: string, entry: unknown, index: number)
     const value = check[key];
     if (value !== undefined && typeof value !== "string") throw new Error(`${at} has "${key}": ${shown(value)}, which is not text. Write it in quotes, or remove it.`);
   }
+  if (check.bounds === "") delete check.bounds;
   if (check.expect !== undefined) {
     if (typeof check.expect !== "string") throw new Error(`${at} has "expect": ${shown(check.expect)}, which is not text. Write the regular expression in quotes, or remove it.`);
     try {
