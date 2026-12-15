@@ -273,6 +273,32 @@ describe("copy and launcher lifecycle invariants", () => {
     expect(existsSync(join(home, ".cursor", "skills", "verify-anything"))).toBe(true);
     expect(existsSync(launcher)).toBe(true);
     expect(existsSync(copyDir)).toBe(true);
+
+    // If a retained MCP entry invokes the managed launcher directly (`<copyBase>/bin/va mcp`),
+    // uninstall --no-mcp preserves both the launcher and its copy, while full uninstall removes all of them.
+    const mcpPath = join(home, ".cursor", "mcp.json");
+    writeFileSync(mcpPath, JSON.stringify({ mcpServers: { [SERVER_NAME]: { command: launcher, args: ["mcp"] } } }, null, 2) + "\n");
+    const keepLauncherPlan = planUninstall(ctx, ["cursor"], { skill: true, mcp: false });
+    expect(keepLauncherPlan.some((a) => a.kind === "remove-launcher")).toBe(false);
+    expect(keepLauncherPlan.some((a) => a.kind === "remove-copy")).toBe(false);
+    expect(applyActions(ctx, keepLauncherPlan).every((r) => r.ok)).toBe(true);
+    expect(existsSync(launcher)).toBe(true);
+    expect(existsSync(copyDir)).toBe(true);
+
+    // Also verify apply-time protection if a stale plan tries to remove the launcher while an MCP entry references it.
+    const stalePlan = planUninstall(ctx, ["cursor"], { skill: true, mcp: true });
+    expect(stalePlan.some((a) => a.kind === "remove-launcher")).toBe(true);
+    const onlyLauncher = stalePlan.filter((a) => a.kind === "remove-launcher");
+    const keptRes = applyActions(ctx, onlyLauncher);
+    expect(keptRes[0]?.ok).toBe(true);
+    expect(keptRes[0]?.message).toMatch(/^kept:/);
+    expect(existsSync(launcher)).toBe(true);
+
+    // Full uninstall removes the MCP entry, launcher, and copy cleanly.
+    expect(applyActions(ctx, planUninstall(ctx, ["cursor"])).every((r) => r.ok)).toBe(true);
+    expect(JSON.parse(readFileSync(mcpPath, "utf8"))).toEqual({ mcpServers: {} });
+    expect(existsSync(launcher)).toBe(false);
+    expect(existsSync(copyDir)).toBe(false);
   }, 120_000);
 
   it("cleans up all empty copyBase ancestors regardless of whether launcher or copy was installed first", () => {

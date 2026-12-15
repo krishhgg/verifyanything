@@ -1324,8 +1324,11 @@ function installedSkillPaths(ctx: SetupContext): string[] {
   return knownSkillPaths(ctx).filter((p) => skillState(p).state === "ours");
 }
 
-/** First setup-owned skill path still remaining (excluding `removing`), or undefined when none remain. */
-function launcherUser(ctx: SetupContext, removing: readonly string[] = []): string | undefined {
+/**
+ * First remaining consumer of setup's managed CLI launcher (excluding skills in `removing` and setup's
+ * own MCP entry for clients in `changingMcp`), or undefined when no skill or MCP config still needs it.
+ */
+function launcherUser(ctx: SetupContext, removing: readonly string[] = [], changingMcp: readonly ClientId[] = []): string | undefined {
   const dropping = new Set<string>();
   for (const p of removing) {
     dropping.add(resolve(p));
@@ -1334,6 +1337,28 @@ function launcherUser(ctx: SetupContext, removing: readonly string[] = []): stri
   for (const p of knownSkillPaths(ctx)) {
     if (dropping.has(resolve(p)) || dropping.has(realpathOr(p))) continue;
     if (skillState(p).state === "ours") return p;
+  }
+  const lp = managedLauncherPath(ctx.home, ctx.realHome);
+  for (const file of configFiles(ctx)) {
+    let text: string;
+    try {
+      text = readFileSync(file, "utf8");
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "ENOENT") {
+        return `setup cannot read ${file} (${(e as NodeJS.ErrnoException).code}), so it may start it`;
+      }
+      continue;
+    }
+    const realFile = realpathAncestors(file);
+    const def = CLIENT_IDS.map((id) => CLIENTS[id]).find((d) => changingMcp.includes(d.id) && realpathAncestors(d.configPath(ctx)) === realFile);
+    if (def) {
+      try {
+        text = withoutEntry(def, text, false);
+      } catch {
+        // Setup cannot take its entry out of this text, so the whole file counts.
+      }
+    }
+    if (pathMatchesDir(lp, text)) return file;
   }
   return undefined;
 }
@@ -1872,13 +1897,13 @@ export function sharedSkillInstalled(ctx: SetupContext): boolean {
  * Removes setup's managed CLI launcher when no setup skill will remain after this uninstall, cleans up
  * stale launcher work files or orphaned metadata, and restores any user file displaced by --force.
  */
-function launcherRemoval(ctx: SetupContext, removingSkills: readonly string[], removeLauncher: boolean): SetupAction[] {
+function launcherRemoval(ctx: SetupContext, removingSkills: readonly string[], removeLauncher: boolean, changingMcp: readonly ClientId[] = []): SetupAction[] {
   const path = managedLauncherPath(ctx.home, ctx.realHome);
   const dir = dirname(path);
   const st = inspectManagedLauncher(path);
   const backup = backupPath(path);
   const actions: SetupAction[] = [];
-  const remainingUser = launcherUser(ctx, removingSkills);
+  const remainingUser = launcherUser(ctx, removingSkills, changingMcp);
   if (removeLauncher && st.state === "ours" && !remainingUser) {
     actions.push({
       client: "server",
@@ -1986,12 +2011,12 @@ export function planUninstall(ctx: SetupContext, clients: ClientId[], opts: { ag
     if (skill) actions.push(...skillRemoval(id, join(def.skillRoot(ctx), SKILL_NAME)));
   }
   if (opts.agents && skill) actions.push(...skillRemoval("agents", sharedSkillPath(ctx)));
+  const changing = actions.filter((a) => a.kind === "remove-mcp" && !a.blocked).map((a) => a.client as ClientId);
   const removingSkills = actions
     .filter((a) => a.kind === "remove-skill" && !a.blocked && !/\.va\.(?:tmp|old)(?:-\d+-[0-9a-f]{8})?$/.test(a.path))
     .map((a) => a.path);
-  const launcherActions = launcherRemoval(ctx, removingSkills, skill);
+  const launcherActions = launcherRemoval(ctx, removingSkills, skill, changing);
   actions.push(...launcherActions);
-  const changing = actions.filter((a) => a.kind === "remove-mcp" && !a.blocked).map((a) => a.client as ClientId);
   const launcherRemoved = launcherActions.some((a) => a.kind === "remove-launcher" && !a.blocked);
   actions.push(...copyRemovals(ctx, changing, { launcherRemoved }), ...journalLeftover(ctx));
   return actions;
