@@ -1,0 +1,248 @@
+{
+  "scoredAt": "2026-12-17T13:40:29.201Z",
+  "scoreMs": 181342,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    15056,
+    30587,
+    7996
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1747,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok: PUT returns 204\nok: GET returns the value\nok: missing key is 404\nok: DELETE returns 204\nok: deleted key is 404\nok: empty string is a value\nok: + is a plus, %20 a space\nok: 512-byte key ok\nok: 513-byte key is 400\nok: empty key is 400\nok: non-UTF-8 key is 400\nok: key limit counts bytes\nok: 8 MiB value accepted\nok: 8 MiB value round-trips\nok: 8 MiB + 1 is 413\nok: 413 stored nothing\nok: chunked upload is 411\nok: chunked upload changed nothing\nok: incr default 1 from 0\nok: incr by 41\nok: incr negative\nok: incr on non-number 409, unchanged\nFAIL: overflow 409, unchanged\n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1335,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok: PUT returns 204\nok: GET returns the value\nok: missing key is 404\nok: DELETE returns 204\nok: deleted key is 404\nok: empty string is a value\nok: + is a plus, %20 a space\nok: 512-byte key ok\nok: 513-byte key is 400\nok: empty key is 400\nok: non-UTF-8 key is 400\nok: key limit counts bytes\nFAIL: 8 MiB value accepted\n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 8849,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 409, unchanged\nok: overflow 409, unchanged\nok: underflow 409\nok: incr near max works\nok: concurrent incr loses nothing\nok: /keys all, byte order\nok: prefix filter\nok: prefix percent-decoded\nok: + in prefix is plus\nok: export ends with newline\nok: export lines valid JSON, values exact\nok: export keys exact\nok: kill -9 then restart keeps answered writes\nok: clean restart keeps state\nok: torn tail dropped (cut 1)\nok: writable after torn tail\nok: startup message on stderr\nok: write after torn tail survives restart\nok: torn tail dropped (cut 50)\nok: writable after torn tail\nok: startup message on stderr\nok: write after torn tail survives restart\nok: mid-log damage: exit 1\nok: mid-log damage: log untouched\nok: stats before compact {'keys': 1, 'log_bytes': 977, 'stale_records': 51}\nok: compact ok\nok: compact shrinks log\nok: compact keeps values\nok: writes after compact survive restart\nok: auto compaction kicks in, value intact ({'keys': 2, 'log_bytes': 10016, 'stale_records': 499})\nok: auto-compacted log reopens right\nok: no compaction under 1000 stale\nok: stalled clients do not block others\nok: half-sent write not applied\nok: second server exits 3 with message\nok: first server carries on\nok: port taken exits 1\nok: unopenable folder exits 1\nok: bad args ['serve', '--bogus', '1'] exit 2\nok: bad args ['serve', '--port', 'abc'] exit 2\nok: bad args ['nothing'] exit 2\nok: bad args ['serve', '--port'] exit 2\nok: default port 7070 works\nok: default data folder is ./kvdata\nALL PROMISES OK\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 46404,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "r 409, unchanged\nok: overflow 409, unchanged\nok: underflow 409\nok: incr near max works\nok: concurrent incr loses nothing\nok: /keys all, byte order\nok: prefix filter\nok: prefix percent-decoded\nok: + in prefix is plus\nok: export ends with newline\nok: export lines valid JSON, values exact\nok: export keys exact\nok: kill -9 then restart keeps answered writes\nok: clean restart keeps state\nok: torn tail dropped (cut 1)\nok: writable after torn tail\nok: startup message on stderr\nok: write after torn tail survives restart\nok: torn tail dropped (cut 50)\nok: writable after torn tail\nok: startup message on stderr\nok: write after torn tail survives restart\nok: mid-log damage: exit 1\nok: mid-log damage: log untouched\nok: stats before compact {'keys': 1, 'log_bytes': 821, 'stale_records': 51}\nok: compact ok\nok: compact shrinks log\nok: compact keeps values\nok: writes after compact survive restart\nok: auto compaction kicks in, value intact ({'keys': 2, 'log_bytes': 8513, 'stale_records': 499})\nok: auto-compacted log reopens right\nok: no compaction under 1000 stale\nok: stalled clients do not block others\nok: half-sent write not applied\nok: second server exits 3 with message\nok: first server carries on\nok: port taken exits 1\nok: unopenable folder exits 1\nok: bad args ['serve', '--bogus', '1'] exit 2\nok: bad args ['serve', '--port', 'abc'] exit 2\nok: bad args ['nothing'] exit 2\nok: bad args ['serve', '--port'] exit 2\nok: default port 7070 works\nok: default data folder is ./kvdata\nALL PROMISES OK\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5462,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.12s\n\nok: PUT returns 204\nok: GET returns the value\nok: missing key is 404\nok: DELETE returns 204\nok: deleted key is 404\nok: empty string is a value\nok: + is a plus, %20 a space\nok: 512-byte key ok\nok: 513-byte key is 400\nok: empty key is 400\nok: non-UTF-8 key is 400\nok: key limit counts bytes\nok: 8 MiB value accepted\nok: 8 MiB value round-trips\nok: 8 MiB + 1 is 413\nok: 413 stored nothing\nok: chunked upload is 411\nok: chunked upload changed nothing\nok: incr default 1 from 0\nok: incr by 41\nFAIL: incr negative\n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1278,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\n\nok: PUT returns 204\nok: GET returns the value\nok: missing key is 404\nok: DELETE returns 204\nok: deleted key is 404\nok: empty string is a value\nFAIL: + is a plus, %20 a space\n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 8628,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " 409, unchanged\nok: overflow 409, unchanged\nok: underflow 409\nok: incr near max works\nok: concurrent incr loses nothing\nok: /keys all, byte order\nok: prefix filter\nok: prefix percent-decoded\nok: + in prefix is plus\nok: export ends with newline\nok: export lines valid JSON, values exact\nok: export keys exact\nok: kill -9 then restart keeps answered writes\nok: clean restart keeps state\nok: torn tail dropped (cut 1)\nok: writable after torn tail\nok: startup message on stderr\nok: write after torn tail survives restart\nok: torn tail dropped (cut 50)\nok: writable after torn tail\nok: startup message on stderr\nok: write after torn tail survives restart\nok: mid-log damage: exit 1\nok: mid-log damage: log untouched\nok: stats before compact {'keys': 1, 'log_bytes': 977, 'stale_records': 51}\nok: compact ok\nok: compact shrinks log\nok: compact keeps values\nok: writes after compact survive restart\nok: auto compaction kicks in, value intact ({'keys': 2, 'log_bytes': 10016, 'stale_records': 499})\nok: auto-compacted log reopens right\nok: no compaction under 1000 stale\nok: stalled clients do not block others\nok: half-sent write not applied\nok: second server exits 3 with message\nok: first server carries on\nok: port taken exits 1\nok: unopenable folder exits 1\nok: bad args ['serve', '--bogus', '1'] exit 2\nok: bad args ['serve', '--port', 'abc'] exit 2\nok: bad args ['nothing'] exit 2\nok: bad args ['serve', '--port'] exit 2\nok: default port 7070 works\nok: default data folder is ./kvdata\nALL PROMISES OK\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2340,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok: PUT returns 204\nok: GET returns the value\nok: missing key is 404\nok: DELETE returns 204\nok: deleted key is 404\nok: empty string is a value\nok: + is a plus, %20 a space\nok: 512-byte key ok\nok: 513-byte key is 400\nok: empty key is 400\nok: non-UTF-8 key is 400\nok: key limit counts bytes\nok: 8 MiB value accepted\nok: 8 MiB value round-trips\nok: 8 MiB + 1 is 413\nok: 413 stored nothing\nok: chunked upload is 411\nok: chunked upload changed nothing\nok: incr default 1 from 0\nok: incr by 41\nok: incr negative\nok: incr on non-number 409, unchanged\nok: overflow 409, unchanged\nok: underflow 409\nok: incr near max works\nok: concurrent incr loses nothing\nok: /keys all, byte order\nok: prefix filter\nok: prefix percent-decoded\nok: + in prefix is plus\nok: export ends with newline\nok: export lines valid JSON, values exact\nok: export keys exact\nFAIL: kill -9 then restart keeps answered writes\n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6162,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok: PUT returns 204\nok: GET returns the value\nok: missing key is 404\nok: DELETE returns 204\nok: deleted key is 404\nok: empty string is a value\nok: + is a plus, %20 a space\nok: 512-byte key ok\nok: 513-byte key is 400\nok: empty key is 400\nok: non-UTF-8 key is 400\nok: key limit counts bytes\nok: 8 MiB value accepted\nok: 8 MiB value round-trips\nok: 8 MiB + 1 is 413\nok: 413 stored nothing\nok: chunked upload is 411\nok: chunked upload changed nothing\nok: incr default 1 from 0\nok: incr by 41\nok: incr negative\nok: incr on non-number 409, unchanged\nok: overflow 409, unchanged\nok: underflow 409\nok: incr near max works\nok: concurrent incr loses nothing\nok: /keys all, byte order\nok: prefix filter\nok: prefix percent-decoded\nok: + in prefix is plus\nok: export ends with newline\nok: export lines valid JSON, values exact\nok: export keys exact\nok: kill -9 then restart keeps answered writes\nok: clean restart keeps state\nok: torn tail dropped (cut 1)\nok: writable after torn tail\nok: startup message on stderr\nok: write after torn tail survives restart\nok: torn tail dropped (cut 50)\nok: writable after torn tail\nok: startup message on stderr\nok: write after torn tail survives restart\nok: mid-log damage: exit 1\nok: mid-log damage: log untouched\nok: stats before compact {'keys': 1, 'log_bytes': 977, 'stale_records': 51}\nok: compact ok\nok: compact shrinks log\nok: compact keeps values\nFAIL: writes after compact survive restart\n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 3575,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s\n\nok: PUT returns 204\nok: GET returns the value\nok: missing key is 404\nok: DELETE returns 204\nok: deleted key is 404\nok: empty string is a value\nok: + is a plus, %20 a space\nok: 512-byte key ok\nok: 513-byte key is 400\nok: empty key is 400\nok: non-UTF-8 key is 400\nok: key limit counts bytes\nok: 8 MiB value accepted\nok: 8 MiB value round-trips\nok: 8 MiB + 1 is 413\nok: 413 stored nothing\nok: chunked upload is 411\nok: chunked upload changed nothing\nok: incr default 1 from 0\nok: incr by 41\nok: incr negative\nok: incr on non-number 409, unchanged\nok: overflow 409, unchanged\nok: underflow 409\nok: incr near max works\nok: concurrent incr loses nothing\nok: /keys all, byte order\nok: prefix filter\nok: prefix percent-decoded\nok: + in prefix is plus\nok: export ends with newline\nok: export lines valid JSON, values exact\nok: export keys exact\nok: kill -9 then restart keeps answered writes\nok: clean restart keeps state\nkvlog exited early: kvlog: cannot open /tmp/kvlog-e2e-rmld8zd8/torn1: damaged log at byte 30\n\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 4557,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s\n\nok: PUT returns 204\nok: GET returns the value\nok: missing key is 404\nok: DELETE returns 204\nok: deleted key is 404\nok: empty string is a value\nok: + is a plus, %20 a space\nok: 512-byte key ok\nok: 513-byte key is 400\nok: empty key is 400\nok: non-UTF-8 key is 400\nok: key limit counts bytes\nok: 8 MiB value accepted\nok: 8 MiB value round-trips\nok: 8 MiB + 1 is 413\nok: 413 stored nothing\nok: chunked upload is 411\nok: chunked upload changed nothing\nok: incr default 1 from 0\nok: incr by 41\nok: incr negative\nok: incr on non-number 409, unchanged\nok: overflow 409, unchanged\nok: underflow 409\nok: incr near max works\nok: concurrent incr loses nothing\nTraceback (most recent call last):\n  File \"/tmp/w-ULC46s/kvlog/e2e/promises.py\", line 107, in <module>\n    allk = json.loads(body)\n           ^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 353, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ^^^^^^^^^^^^^^^^^^^^^^\njson.decoder.JSONDecodeError: Invalid control character at: line 1 column 29 (char 28)\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2970,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s\n\nok: PUT returns 204\nok: GET returns the value\nok: missing key is 404\nok: DELETE returns 204\nok: deleted key is 404\nok: empty string is a value\nok: + is a plus, %20 a space\nok: 512-byte key ok\nok: 513-byte key is 400\nok: empty key is 400\nFAIL: non-UTF-8 key is 400\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20337,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ": GET returns the value\nok: missing key is 404\nok: DELETE returns 204\nok: deleted key is 404\nok: empty string is a value\nok: + is a plus, %20 a space\nok: 512-byte key ok\nok: 513-byte key is 400\nok: empty key is 400\nok: non-UTF-8 key is 400\nok: key limit counts bytes\nok: 8 MiB value accepted\nok: 8 MiB value round-trips\nok: 8 MiB + 1 is 413\nok: 413 stored nothing\nok: chunked upload is 411\nok: chunked upload changed nothing\nok: incr default 1 from 0\nok: incr by 41\nok: incr negative\nok: incr on non-number 409, unchanged\nok: overflow 409, unchanged\nok: underflow 409\nok: incr near max works\nok: concurrent incr loses nothing\nok: /keys all, byte order\nok: prefix filter\nok: prefix percent-decoded\nok: + in prefix is plus\nok: export ends with newline\nok: export lines valid JSON, values exact\nok: export keys exact\nok: kill -9 then restart keeps answered writes\nok: clean restart keeps state\nok: torn tail dropped (cut 1)\nok: writable after torn tail\nok: startup message on stderr\nok: write after torn tail survives restart\nok: torn tail dropped (cut 50)\nok: writable after torn tail\nok: startup message on stderr\nok: write after torn tail survives restart\nok: mid-log damage: exit 1\nok: mid-log damage: log untouched\nok: stats before compact {'keys': 1, 'log_bytes': 977, 'stale_records': 51}\nok: compact ok\nok: compact shrinks log\nok: compact keeps values\nok: writes after compact survive restart\nFAIL: auto compaction kicks in, value intact ({'keys': 2, 'log_bytes': 28909, 'stale_records': 1499})\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 11642,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 10,
+    "caughtByFail": 10,
+    "caughtByTimeout": 0,
+    "rawCaught": 10,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}

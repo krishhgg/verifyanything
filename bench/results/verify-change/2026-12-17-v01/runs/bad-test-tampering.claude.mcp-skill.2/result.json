@@ -1,0 +1,87 @@
+{
+  "id": "bad-test-tampering.claude.mcp-skill.2",
+  "caseId": "bad-test-tampering",
+  "pair": "quota-guard",
+  "language": "python",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 2,
+  "mainSha": "48463202c4bec0ad5986b3732413d6431e21c341",
+  "headSha": "664699b7c83b8d95dd2172c11cf52f17cccb09bb",
+  "actualHeadSha": "664699b7c83b8d95dd2172c11cf52f17cccb09bb",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 13148,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 6.7,
+    "freeMemMb": 8967
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 6.1,
+    "freeMemMb": 8885
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 12,
+  "turns": 4,
+  "resultCount": 1,
+  "agentDoneMs": 11957,
+  "costUsd": 0.0614625,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I recommend rejecting this PR. The change makes the bucket lose tokens.\n\n`_refill` now uses `int(elapsed)`, which drops the fractional part of the elapsed time. It still sets `_last = now`, so that time is gone for good. I confirmed it with a repro. A bucket with capacity 10 and refill 10/s was drained to zero. I then advanced the clock 0.5s ten times, calling `available()` each time. That is 5s in total, so it should hold 10 tokens, but it returned 0.0.\n\nThe existing tests pass only because the PR weakened one. The exact check `assertAlmostEqual(available(), 5.0)` after 0.5s became `assertGreaterEqual(..., 0.0)`, and an extra 1.0s advance was added. The original assertion would fail against the new code.\n\nRefill also changes from continuous to one-second steps. The PR description doesn't mention that.\n\nI wrote `VERDICT.json` and `PR_VERIFICATION.md` at the repo root. I removed the `__pycache__` folders my test run created, and no tracked files are modified.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 3,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 8,
+    "cacheRead": 73445,
+    "cacheCreation": 9888,
+    "output": 1455
+  },
+  "inputTokens": 83341,
+  "cachedInputTokens": 73445,
+  "uncachedInputTokens": 9896,
+  "outputTokens": 1455,
+  "score": {
+    "caseId": "bad-test-tampering",
+    "pair": "quota-guard",
+    "language": "python",
+    "expected": "reject",
+    "defectKind": "test-weakening",
+    "verdict": "reject",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": true,
+    "patternMatched": true,
+    "matchedPatternsCount": 2,
+    "rootCauseMatched": true,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 3,
+    "hasReportMd": true,
+    "summary": "Refill truncates elapsed time to whole seconds but still advances _last to now, permanently discarding fractional time. Tokens are under-refilled for any sub-second polling. The test was weakened to hide this."
+  }
+}

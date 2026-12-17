@@ -1,0 +1,30 @@
+`./verify.sh` is in place and exits 0 on the current code. It does two things:
+- It runs `cargo test`.
+- It installs kvlog into a fresh temp prefix, as users would get it, and drives that copy over real HTTP from outside the checkout with `e2e/drive.py`. The whole script takes about 20 seconds.
+
+**What the drive covers:**
+- **API and limits:** the HTTP API, key rules (UTF-8, `+`, the 512-byte limit) and value rules (8 MiB, empty values, chunked uploads refused with 411).
+- **Export:** `/export` must be valid JSON for hostile keys and values.
+- **Counters:** `/incr` edge cases and 8 concurrent clients that must not lose an update.
+- **Clients and folder:** stalled clients must not block others, a second server on a folder exits with 3, and a taken port and bad arguments give exit codes 1 and 2.
+- **Durability:** kill -9 followed by a restart must leave the same data.
+- **Compaction:** manual and automatic compaction, and writes after it.
+- **Crash recovery:** a cut-short write at the end of the log is dropped and reported, a zero-filled tail is tolerated, and damage in the middle of the log makes startup refuse with exit 1 and leave the file untouched.
+
+**Fail-first proof:** each break below made the checks fail, and the repo files were restored byte for byte. The first six are for `e2e`; the last is for `unit` (cargo test).
+
+| Break | Result |
+| --- | --- |
+| `/incr` wraps on overflow | fails |
+| Cut-short log tail treated as mid-log damage | fails |
+| Auto-compaction never triggers | fails |
+| Newline not escaped in JSON | fails |
+| Key limit off by one | fails |
+| `+` decoded as a space | fails |
+| `/incr` adds one too many | fails (`unit`) |
+
+On the first torn-tail proof `va` flagged `wrong-reason`, because the failure message differed from my `--expect`. I reran it with the real message and it passed. I ran each proof once rather than three times, and I didn't repeat `./verify.sh` to measure flakiness beyond a few passing runs.
+
+**Promises:** six README promises have an assertion proved by its own break. Five others have assertions but no break of their own: durable writes, restarts, one server per folder, stalled clients, and atomic concurrent increments. Not tested at all: real power loss (only SIGKILL is simulated) and fsync behaviour.
+
+I found no product bugs. I also added `AGENTS.md`, `CLAUDE.md`, `.verify/` (checks and the promise table) and a `verify-kvlog` skill under `.agents/skills/`. Nothing is committed. After you commit, run `va checks sync e2e` and `va checks sync unit`.

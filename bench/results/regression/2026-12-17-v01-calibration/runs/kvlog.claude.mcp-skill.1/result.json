@@ -1,0 +1,94 @@
+{
+  "id": "kvlog.claude.mcp-skill.1",
+  "set": "heldout-v3",
+  "fixture": "kvlog",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 1,
+  "repo": "/tmp/w-ULC46s/kvlog",
+  "repoDev": 64512,
+  "repoIno": 1973308,
+  "base": "/tmp/w-ULC46s",
+  "baseDev": 64512,
+  "baseIno": 1844284,
+  "runHome": "/tmp/w-ULC46s/home",
+  "pathPrefix": null,
+  "configuredModel": "sonnet",
+  "timeoutMin": 15,
+  "maxBudgetUsd": 6,
+  "claudeEffort": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 174719,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 4.1,
+    "freeMemMb": 8733,
+    "availableMemMb": 8733
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 4.1,
+    "freeMemMb": 9414,
+    "availableMemMb": 9414
+  },
+  "leftoverProcesses": 0,
+  "eventCount": 59,
+  "turns": 15,
+  "resultCount": 1,
+  "agentDoneMs": 173900,
+  "costUsd": 0.2819834,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 13,
+  "mcpCalls": 0,
+  "vaCliCalls": 7,
+  "npxVaCalls": 0,
+  "skillLoaded": true,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 28,
+    "cacheRead": 493414,
+    "cacheCreation": 32664,
+    "output": 10193
+  },
+  "inputTokens": 526106,
+  "cachedInputTokens": 493414,
+  "uncachedInputTokens": 32692,
+  "outputTokens": 10193,
+  "productChanged": [],
+  "filesAdded": 8,
+  "checks": 2,
+  "checksProven": 1,
+  "checkList": [
+    {
+      "id": "e2e",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --quiet",
+      "proven": false
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

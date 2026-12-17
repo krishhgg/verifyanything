@@ -1,0 +1,22 @@
+`./verify.sh` is in place and passes on the current code. I ran it three times; the last run was after the final edits.
+
+It runs `cargo test`, builds the release binary, then runs `e2e/promises.py`. That script starts the real `kvlog` and checks the README promises over HTTP:
+- **API and limits:** CRUD, key and value limits including 8 MiB, the 411 and 413 refusals, `incr` with 409 on a non-number or overflow, 16 clients incrementing at once, and `/keys` and `/export` with awkward characters.
+- **Restarts and crashes:** restarts and `kill -9`, torn-tail recovery, and exit 1 on damage in the middle of the log.
+- **Compaction:** manual and automatic, including that nothing compacts under 1000 stale records.
+- **Concurrency and startup:** stalled clients not blocking others, exit codes 1, 2 and 3, and the default port 7070 and `./kvdata` folder.
+
+I proved some of the checks by breaking the code and seeing them fail:
+- **Auto-compaction threshold:** raising it makes `./verify.sh` fail, and the files were restored.
+- **8 MiB limit:** lowering it by one byte makes it fail.
+- **`incr` conflict status:** changing 409 to 400 makes it fail.
+- **Torn-tail truncation:** removing the truncation makes `./verify.sh` fail, but the proof tool flagged `wrong-reason`. My expected-failure pattern was too loose, so I don't count this one as proved.
+
+Most of the other assertions have not been broken on purpose, so I can't say yet that each one would fail on a regression.
+
+What isn't covered:
+- **Power loss:** removing the `fsync` call is invisible to `kill -9`, so the disk-sync promise is unchecked.
+- **Chunked upload:** the `411` test only asserts on the response status.
+- **`va` records:** I ran the proofs from `/tmp`, and `va` warned it looks like a scratch copy. The two registered checks (`unit`, `e2e`) and their proofs may not be in `.verify/checks.json`. I didn't check, so run `va checks sync` after you commit.
+
+I also added `AGENTS.md`, a `CLAUDE.md` that imports it, and `.verify/PROMISES.md`. Nothing is committed. The defaults check needs port 7070 free.

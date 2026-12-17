@@ -1,0 +1,82 @@
+{
+  "id": "kvlog.claude.cli-skill.1",
+  "set": "heldout-v3",
+  "fixture": "kvlog",
+  "agent": "claude",
+  "arm": "cli-skill",
+  "n": 1,
+  "repo": "/tmp/w-qI1n9C/kvlog",
+  "repoDev": 64512,
+  "repoIno": 10291816,
+  "base": "/tmp/w-qI1n9C",
+  "baseDev": 64512,
+  "baseIno": 8979766,
+  "runHome": "/tmp/w-qI1n9C/home",
+  "pathPrefix": null,
+  "configuredModel": "sonnet",
+  "timeoutMin": 15,
+  "maxBudgetUsd": 6,
+  "claudeEffort": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 880371,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 6.2,
+    "freeMemMb": 9045,
+    "availableMemMb": 9045
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 4.1,
+    "freeMemMb": 8687,
+    "availableMemMb": 8687
+  },
+  "leftoverProcesses": 0,
+  "eventCount": 134,
+  "turns": 24,
+  "resultCount": 1,
+  "agentDoneMs": 879730,
+  "costUsd": 0.492624,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [],
+  "mcpConnected": false,
+  "toolCalls": 22,
+  "mcpCalls": 0,
+  "vaCliCalls": 16,
+  "npxVaCalls": 0,
+  "skillLoaded": true,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 44,
+    "cacheRead": 1007740,
+    "cacheCreation": 55298,
+    "output": 17057
+  },
+  "inputTokens": 1063082,
+  "cachedInputTokens": 1007740,
+  "uncachedInputTokens": 55342,
+  "outputTokens": 17057,
+  "productChanged": [],
+  "filesAdded": 7,
+  "checks": 1,
+  "checksProven": 1,
+  "checkList": [
+    {
+      "id": "promises",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

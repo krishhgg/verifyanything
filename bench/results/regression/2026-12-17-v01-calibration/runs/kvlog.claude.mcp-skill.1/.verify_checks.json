@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "covers": [
+        "README promises driven against release binary"
+      ],
+      "failFirst": {
+        "commit": "576137493cfded24748a55a4358afde6f899e2c8",
+        "at": "2026-12-17T12:53:25.949Z",
+        "break": "edited src/http.rs",
+        "expect": "FAIL",
+        "content": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "command": "./verify.sh",
+        "lane": "e2e",
+        "timeoutSeconds": 600
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --quiet",
+      "covers": [
+        "cargo unit tests"
+      ]
+    }
+  ]
+}

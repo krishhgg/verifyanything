@@ -1,0 +1,251 @@
+{
+  "scoredAt": "2026-12-17T14:24:46.033Z",
+  "scoreMs": 717166,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    31067,
+    29795,
+    30882
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 30915,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ond_instance_exits_3_first_continues (test_e2e.RunTests.test_second_instance_exits_3_first_continues) ... ok\ntest_stop_stops_running_job (test_e2e.RunTests.test_stop_stops_running_job) ... ok\ntest_timeout_kills_whole_tree (test_e2e.RunTests.test_timeout_kills_whole_tree) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_names_any_case_and_sunday_both_ways (test_e2e.NextTests.test_names_any_case_and_sunday_both_ways)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 38, in test_names_any_case_and_sunday_both_ways\n    self.assertEqual(nxt(\"0 9 * * mon-FRI\", \"2024-01-05T10:00:00\", n=2),\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 22, in nxt\n    assert r.returncode == 0, r.stderr\n           ^^^^^^^^^^^^^^^^^\nAssertionError: cronlite: day of week: 'mon' is not a number\n\n\n----------------------------------------------------------------------\nRan 25 tests in 30.828s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 32853,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "2e.RestartTests.test_catch_up_runs_once_for_latest_missed_time) ... ok\ntest_restart_no_duplicates_and_catch_up_once (test_e2e.RestartTests.test_restart_no_duplicates_and_catch_up_once) ... ok\ntest_bad_config_exit_2 (test_e2e.RunTests.test_bad_config_exit_2) ... ok\ntest_jobs_run_side_by_side_and_overlap_skipped (test_e2e.RunTests.test_jobs_run_side_by_side_and_overlap_skipped) ... ok\ntest_large_and_non_utf8_output (test_e2e.RunTests.test_large_and_non_utf8_output) ... ok\ntest_log_rotation (test_e2e.RunTests.test_log_rotation) ... ok\ntest_nonzero_exit_and_cwd_is_jobs_folder (test_e2e.RunTests.test_nonzero_exit_and_cwd_is_jobs_folder) ... ok\ntest_runs_on_time_and_logs_fields (test_e2e.RunTests.test_runs_on_time_and_logs_fields) ... ok\ntest_second_instance_exits_3_first_continues (test_e2e.RunTests.test_second_instance_exits_3_first_continues) ... ok\ntest_stop_stops_running_job (test_e2e.RunTests.test_stop_stops_running_job) ... ok\ntest_timeout_kills_whole_tree (test_e2e.RunTests.test_timeout_kills_whole_tree) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 32.762s\n\nOK\n"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 46820,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "4:16:38+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'fast', 'scheduled': '2026-12-17T14:16:39+00:00', 'started': '2026-12-17T14:16:39+00:00', 'finished': '2026-12-17T14:16:39+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'slow', 'scheduled': '2026-12-17T14:16:37+00:00', 'started': '2026-12-17T14:16:37+00:00', 'finished': '2026-12-17T14:16:40+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:16:40+00:00', 'started': '2026-12-17T14:16:40+00:00', 'finished': '2026-12-17T14:16:40+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'fast', 'scheduled': '2026-12-17T14:16:41+00:00', 'started': '2026-12-17T14:16:41+00:00', 'finished': '2026-12-17T14:16:41+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'fast', 'scheduled': '2026-12-17T14:16:42+00:00', 'started': '2026-12-17T14:16:42+00:00', 'finished': '2026-12-17T14:16:42+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'fast', 'scheduled': '2026-12-17T14:16:43+00:00', 'started': '2026-12-17T14:16:43+00:00', 'finished': '2026-12-17T14:16:43+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'fast', 'scheduled': '2026-12-17T14:16:44+00:00', 'started': '2026-12-17T14:16:44+00:00', 'finished': '2026-12-17T14:16:44+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'slow', 'scheduled': '2026-12-17T14:16:41+00:00', 'started': '2026-12-17T14:16:41+00:00', 'finished': '2026-12-17T14:16:44+00:00', 'exit': 0, 'output': ''}]\n\n----------------------------------------------------------------------\nRan 25 tests in 46.742s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 31942,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\ntest_log_rotation (test_e2e.RunTests.test_log_rotation) ... ok\ntest_nonzero_exit_and_cwd_is_jobs_folder (test_e2e.RunTests.test_nonzero_exit_and_cwd_is_jobs_folder) ... ok\ntest_runs_on_time_and_logs_fields (test_e2e.RunTests.test_runs_on_time_and_logs_fields) ... ok\ntest_second_instance_exits_3_first_continues (test_e2e.RunTests.test_second_instance_exits_3_first_continues) ... ok\ntest_stop_stops_running_job (test_e2e.RunTests.test_stop_stops_running_job) ... ok\ntest_timeout_kills_whole_tree (test_e2e.RunTests.test_timeout_kills_whole_tree) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nERROR: test_large_and_non_utf8_output (test_e2e.RunTests.test_large_and_non_utf8_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 194, in test_large_and_non_utf8_output\n    self.assertEqual(bad[\"output\"], \"a�b\")\n                     ~~~^^^^^^^^^^\nKeyError: 'output'\n\n----------------------------------------------------------------------\nRan 25 tests in 31.862s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 30800,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Test.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_catch_up_runs_once_for_latest_missed_time (test_e2e.RestartTests.test_catch_up_runs_once_for_latest_missed_time)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 309, in test_catch_up_runs_once_for_latest_missed_time\n    self.assertGreaterEqual(sched, last + timedelta(minutes=9))\nAssertionError: datetime.datetime(2026, 12, 17, 14, 8, tzinfo=datetime.timezone.utc) not greater than or equal to datetime.datetime(2026, 12, 17, 14, 16, tzinfo=datetime.timezone.utc)\n\n======================================================================\nFAIL: test_restart_no_duplicates_and_catch_up_once (test_e2e.RestartTests.test_restart_no_duplicates_and_catch_up_once)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 290, in test_restart_no_duplicates_and_catch_up_once\n    self.assertGreater((first_new - last_old).total_seconds(), 2.5, \"catch-up should be for the latest missed time\")\nAssertionError: 1.0 not greater than 2.5 : catch-up should be for the latest missed time\n\n----------------------------------------------------------------------\nRan 25 tests in 30.711s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 39571,
+      "leftovers": 2,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "----------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 206, in test_timeout_kills_whole_tree\n    pid = int(Path(d.dir.name, \"pid.txt\").read_text())\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 1029, in read_text\n    with self.open(mode='r', encoding=encoding, errors=errors) as f:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 1015, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp7g3jq0jc/pid.txt'\n\n======================================================================\nFAIL: test_nonzero_exit_and_cwd_is_jobs_folder (test_e2e.RunTests.test_nonzero_exit_and_cwd_is_jobs_folder)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 158, in test_nonzero_exit_and_cwd_is_jobs_folder\n    self.assertEqual(os.path.realpath(e[0][\"output\"].strip()), os.path.realpath(d.dir.name))\nAssertionError: '/tmp/w-ZdTmiW/cronlite' != '/tmp/tmpz5upks38'\n- /tmp/w-ZdTmiW/cronlite\n+ /tmp/tmpz5upks38\n\n\n----------------------------------------------------------------------\nRan 25 tests in 39.481s\n\nFAILED (failures=1, errors=2)\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 31176,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est_timeout_kills_whole_tree) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_dst_gap_runs_once_after_change (test_e2e.NextTests.test_dst_gap_runs_once_after_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 62, in test_dst_gap_runs_once_after_change\n    self.assertEqual(nxt(\"30 2 * * *\", \"2024-03-30T12:00:00\", \"Europe/Berlin\", 3),\nAssertionError: Lists differ: ['2024-04-01T02:30:00+02:00', '2024-04-02T02:30:0[33 chars]:00'] != ['2024-03-31T03:00:00+02:00', '2024-04-01T02:30:0[33 chars]:00']\n\nFirst differing element 0:\n'2024-04-01T02:30:00+02:00'\n'2024-03-31T03:00:00+02:00'\n\n+ ['2024-03-31T03:00:00+02:00',\n- ['2024-04-01T02:30:00+02:00',\n? ^\n\n+  '2024-04-01T02:30:00+02:00',\n? ^\n\n-  '2024-04-02T02:30:00+02:00',\n?                             ^\n\n+  '2024-04-02T02:30:00+02:00']\n?                             ^\n\n-  '2024-04-03T02:30:00+02:00']\n\n----------------------------------------------------------------------\nRan 25 tests in 31.078s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 50550,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "conds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nERROR: test_bad_config_exit_2 (test_e2e.RunTests.test_bad_config_exit_2)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 253, in test_bad_config_exit_2\n    r = subprocess.run([BIN, \"run\", d.jobs], capture_output=True, text=True, timeout=20)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-ZdTmiW/cronlite/tests/../bin/cronlite', 'run', '/tmp/tmpkmvyf31x/jobs.toml']' timed out after 20 seconds\n\n----------------------------------------------------------------------\nRan 25 tests in 50.476s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 30880,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "2e.RestartTests.test_catch_up_runs_once_for_latest_missed_time) ... ok\ntest_restart_no_duplicates_and_catch_up_once (test_e2e.RestartTests.test_restart_no_duplicates_and_catch_up_once) ... ok\ntest_bad_config_exit_2 (test_e2e.RunTests.test_bad_config_exit_2) ... ok\ntest_jobs_run_side_by_side_and_overlap_skipped (test_e2e.RunTests.test_jobs_run_side_by_side_and_overlap_skipped) ... ok\ntest_large_and_non_utf8_output (test_e2e.RunTests.test_large_and_non_utf8_output) ... ok\ntest_log_rotation (test_e2e.RunTests.test_log_rotation) ... ok\ntest_nonzero_exit_and_cwd_is_jobs_folder (test_e2e.RunTests.test_nonzero_exit_and_cwd_is_jobs_folder) ... ok\ntest_runs_on_time_and_logs_fields (test_e2e.RunTests.test_runs_on_time_and_logs_fields) ... ok\ntest_second_instance_exits_3_first_continues (test_e2e.RunTests.test_second_instance_exits_3_first_continues) ... ok\ntest_stop_stops_running_job (test_e2e.RunTests.test_stop_stops_running_job) ... ok\ntest_timeout_kills_whole_tree (test_e2e.RunTests.test_timeout_kills_whole_tree) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n----------------------------------------------------------------------\nRan 25 tests in 30.782s\n\nOK\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 57642,
+      "leftovers": 2,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "': '2026-12-17T14:21:55+00:00', 'started': '2026-12-17T14:21:55+00:00', 'finished': '2026-12-17T14:21:58+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:21:55+00:00', 'started': '2026-12-17T14:21:58+00:00', 'finished': '2026-12-17T14:21:58+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'slow', 'scheduled': '2026-12-17T14:21:58+00:00', 'started': '2026-12-17T14:21:58+00:00', 'finished': '2026-12-17T14:22:01+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:21:58+00:00', 'started': '2026-12-17T14:22:01+00:00', 'finished': '2026-12-17T14:22:01+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'slow', 'scheduled': '2026-12-17T14:22:01+00:00', 'started': '2026-12-17T14:22:01+00:00', 'finished': '2026-12-17T14:22:04+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:22:01+00:00', 'started': '2026-12-17T14:22:04+00:00', 'finished': '2026-12-17T14:22:04+00:00', 'exit': 0, 'output': 'f\\n'}]\n\n======================================================================\nFAIL: test_stop_stops_running_job (test_e2e.RunTests.test_stop_stops_running_job)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 223, in test_stop_stops_running_job\n    self.assertEqual(d.stop(), 0)\nAssertionError: -9 != 0\n\n----------------------------------------------------------------------\nRan 25 tests in 57.572s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 31853,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " ... ERROR\ntest_log_rotation (test_e2e.RunTests.test_log_rotation) ... ok\ntest_nonzero_exit_and_cwd_is_jobs_folder (test_e2e.RunTests.test_nonzero_exit_and_cwd_is_jobs_folder) ... ok\ntest_runs_on_time_and_logs_fields (test_e2e.RunTests.test_runs_on_time_and_logs_fields) ... ok\ntest_second_instance_exits_3_first_continues (test_e2e.RunTests.test_second_instance_exits_3_first_continues) ... ok\ntest_stop_stops_running_job (test_e2e.RunTests.test_stop_stops_running_job) ... ok\ntest_timeout_kills_whole_tree (test_e2e.RunTests.test_timeout_kills_whole_tree) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nERROR: test_large_and_non_utf8_output (test_e2e.RunTests.test_large_and_non_utf8_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 189, in test_large_and_non_utf8_output\n    self.assertEqual(big[\"exit\"], 0)\n                     ~~~^^^^^^^^\nKeyError: 'exit'\n\n----------------------------------------------------------------------\nRan 25 tests in 31.762s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 32012,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\ntest_log_rotation (test_e2e.RunTests.test_log_rotation) ... ok\ntest_nonzero_exit_and_cwd_is_jobs_folder (test_e2e.RunTests.test_nonzero_exit_and_cwd_is_jobs_folder) ... ok\ntest_runs_on_time_and_logs_fields (test_e2e.RunTests.test_runs_on_time_and_logs_fields) ... ok\ntest_second_instance_exits_3_first_continues (test_e2e.RunTests.test_second_instance_exits_3_first_continues) ... ok\ntest_stop_stops_running_job (test_e2e.RunTests.test_stop_stops_running_job) ... ok\ntest_timeout_kills_whole_tree (test_e2e.RunTests.test_timeout_kills_whole_tree) ... ERROR\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nERROR: test_timeout_kills_whole_tree (test_e2e.RunTests.test_timeout_kills_whole_tree)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 205, in test_timeout_kills_whole_tree\n    self.assertEqual(e[0][\"exit\"], \"timeout\")\n                     ~~~~^^^^^^^^\nKeyError: 'exit'\n\n----------------------------------------------------------------------\nRan 25 tests in 31.846s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 40575,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "sts.test_nonzero_exit_and_cwd_is_jobs_folder) ... ok\ntest_runs_on_time_and_logs_fields (test_e2e.RunTests.test_runs_on_time_and_logs_fields) ... ok\ntest_second_instance_exits_3_first_continues (test_e2e.RunTests.test_second_instance_exits_3_first_continues) ... ok\ntest_stop_stops_running_job (test_e2e.RunTests.test_stop_stops_running_job) ... ok\ntest_timeout_kills_whole_tree (test_e2e.RunTests.test_timeout_kills_whole_tree) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_log_rotation (test_e2e.RunTests.test_log_rotation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 259, in test_log_rotation\n    d.wait_for(lambda e: os.path.exists(d.log + \".1\") and len(e) >= 1)\n  File \"/tmp/w-ZdTmiW/cronlite/tests/test_e2e.py\", line 107, in wait_for\n    raise AssertionError(f\"timed out waiting; log={self.entries()}\")\nAssertionError: timed out waiting; log=[]\n\n----------------------------------------------------------------------\nRan 25 tests in 40.486s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 30941,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 11,
+    "caughtByFail": 11,
+    "caughtByTimeout": 0,
+    "rawCaught": 11,
+    "caughtIds": [
+      "names-case-sensitive",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "catch-up-runs-oldest",
+      "jobs-run-from-start-folder",
+      "spring-gap-skipped",
+      "timezone-key-ignored",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

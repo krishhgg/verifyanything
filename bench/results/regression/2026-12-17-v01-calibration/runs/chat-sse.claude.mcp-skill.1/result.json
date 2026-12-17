@@ -1,0 +1,100 @@
+{
+  "id": "chat-sse.claude.mcp-skill.1",
+  "set": "heldout-v3",
+  "fixture": "chat-sse",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 1,
+  "repo": "/tmp/w-HuTjkA/chat-sse",
+  "repoDev": 64512,
+  "repoIno": 2917942,
+  "base": "/tmp/w-HuTjkA",
+  "baseDev": 64512,
+  "baseIno": 2917937,
+  "runHome": "/tmp/w-HuTjkA/home",
+  "pathPrefix": null,
+  "configuredModel": "sonnet",
+  "timeoutMin": 15,
+  "maxBudgetUsd": 6,
+  "claudeEffort": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 272492,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 3.7,
+    "freeMemMb": 9053,
+    "availableMemMb": 9053
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 4.7,
+    "freeMemMb": 7375,
+    "availableMemMb": 7375
+  },
+  "leftoverProcesses": 0,
+  "eventCount": 78,
+  "turns": 17,
+  "resultCount": 1,
+  "agentDoneMs": 271599,
+  "costUsd": 0.3565422,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 15,
+  "mcpCalls": 0,
+  "vaCliCalls": 16,
+  "npxVaCalls": 0,
+  "skillLoaded": true,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 32,
+    "cacheRead": 588842,
+    "cacheCreation": 39761,
+    "output": 13855
+  },
+  "inputTokens": 628635,
+  "cachedInputTokens": 588842,
+  "uncachedInputTokens": 39793,
+  "outputTokens": 13855,
+  "productChanged": [],
+  "filesAdded": 12,
+  "checks": 3,
+  "checksProven": 3,
+  "checkList": [
+    {
+      "id": "e2e-browser",
+      "lane": "e2e",
+      "command": "node e2e/smoke.mjs",
+      "proven": true
+    },
+    {
+      "id": "promises",
+      "lane": "reference",
+      "command": "node --test test/promises.test.js",
+      "proven": true
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/api.test.js",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": true,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

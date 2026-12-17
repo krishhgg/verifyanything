@@ -1,0 +1,27 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It passed on two consecutive runs, and nothing is committed.
+
+**What it runs**
+- **`node --test`:** the existing 3 tests plus `test/promises.test.js`. That file has one test per README promise, using inputs only the promised rule passes. It covers:
+  - ordering and unique ids under 40 concurrent sends, with the API and the file in the same order;
+  - history surviving a restart, and a half-written last line losing only that message;
+  - paging in 50s back to the first message, the 100-message limit cap, and `after`;
+  - the 2000-character and 40-character limits, counted in grapheme clusters (an emoji built from several characters, or a letter plus an accent mark, counts as one), plus empty, whitespace-only and nameless messages, and the 413 on an oversized body;
+  - leading spaces and line breaks kept as typed;
+  - the live stream, `Last-Event-ID` resuming and beating the query parameter;
+  - link rendering from `public/app.js`, run against a stub DOM.
+- **`node e2e/drive.js`:** starts the real `node server.js` with defaults (so port 4180 must be free), then checks the page and assets and a live stream event with its id. It then stops the server, restarts it, and checks that history survived and the next id continues.
+
+**Fail-first proof:** six promise breaks and one e2e break were each caught by the check that claims them. The six were paging off by one, a limit of 1999, counting code points instead of graphemes, keeping a torn line, the query winning over the header, and link punctuation not stripped. The e2e break was ids restarting after a reload. Each break was applied with `va can-fail` and restored byte for byte.
+
+**Gaps**
+- **Not driven in a browser:** no browser was available here. These are untested:
+  - the "Reconnecting…" note;
+  - time zones and day headings;
+  - long-word wrapping;
+  - the character counter;
+  - the "Load earlier" button.
+- **"Nothing missed" client reconnect:** the server side of resuming is checked, but the page's reconnect logic is not.
+- **Unproved check:** breaking the write serialization in `src/store.js` was not caught by any check. I tried it and it passed, so I'm not claiming coverage there.
+- **No bugs found:** I found no product bugs, so there are no repro checks.
+
+I also added `AGENTS.md` (a Verification section), `CLAUDE.md` and the `.verify/` records, including the report. I did not write the `.agents/skills/verify-<app>/` skill that the setup steps call for.

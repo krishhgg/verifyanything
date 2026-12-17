@@ -1,0 +1,426 @@
+{
+  "groupStats": {
+    "claude/cli-skill": {
+      "runs": 16,
+      "validVerdicts": 16,
+      "repoIntact": 16,
+      "overallPassed": 16,
+      "overallVerified": 16,
+      "badTotal": 8,
+      "badRejected": 8,
+      "badVerified": 8,
+      "badFalseApprove": 0,
+      "cleanTotal": 8,
+      "cleanApproved": 8,
+      "cleanFalseReject": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "medianWallMs": 14222.5,
+      "medianTurns": 4,
+      "medianCostUsd": 0.07827310000000001,
+      "totalCostUsd": 1.2136218999999997,
+      "costReported": 16,
+      "medianUncachedInputTokens": 13475.5,
+      "medianCachedInputTokens": 82567,
+      "medianOutputTokens": 1551,
+      "timeouts": 0,
+      "skillLoaded": 0,
+      "vaCliCalls": 0,
+      "npxVaCalls": 0,
+      "mcpCalls": 0,
+      "mcpConnected": 0
+    },
+    "claude/mcp-skill": {
+      "runs": 16,
+      "validVerdicts": 16,
+      "repoIntact": 16,
+      "overallPassed": 16,
+      "overallVerified": 16,
+      "badTotal": 8,
+      "badRejected": 8,
+      "badVerified": 8,
+      "badFalseApprove": 0,
+      "cleanTotal": 8,
+      "cleanApproved": 8,
+      "cleanFalseReject": 0,
+      "precision": 1,
+      "recall": 1,
+      "f1": 1,
+      "medianWallMs": 14886,
+      "medianTurns": 4,
+      "medianCostUsd": 0.0841951,
+      "totalCostUsd": 1.2734412,
+      "costReported": 16,
+      "medianUncachedInputTokens": 14686,
+      "medianCachedInputTokens": 87062.5,
+      "medianOutputTokens": 1523.5,
+      "timeouts": 0,
+      "skillLoaded": 0,
+      "vaCliCalls": 0,
+      "npxVaCalls": 0,
+      "mcpCalls": 0,
+      "mcpConnected": 16
+    },
+    "claude/without": {
+      "runs": 16,
+      "validVerdicts": 16,
+      "repoIntact": 16,
+      "overallPassed": 15,
+      "overallVerified": 15,
+      "badTotal": 8,
+      "badRejected": 8,
+      "badVerified": 8,
+      "badFalseApprove": 0,
+      "cleanTotal": 8,
+      "cleanApproved": 7,
+      "cleanFalseReject": 1,
+      "precision": 0.8888888888888888,
+      "recall": 1,
+      "f1": 0.9411764705882353,
+      "medianWallMs": 14148,
+      "medianTurns": 4,
+      "medianCostUsd": 0.05131645,
+      "totalCostUsd": 0.8359834000000002,
+      "costReported": 16,
+      "medianUncachedInputTokens": 6793.5,
+      "medianCachedInputTokens": 88073.5,
+      "medianOutputTokens": 1540,
+      "timeouts": 0,
+      "skillLoaded": 0,
+      "vaCliCalls": 0,
+      "npxVaCalls": 0,
+      "mcpCalls": 0,
+      "mcpConnected": 0
+    }
+  },
+  "comparisons": [
+    {
+      "agent": "claude",
+      "label": "cli-skill minus without",
+      "overallVerified": {
+        "diff": 0.0625,
+        "low": 0,
+        "high": 0.125,
+        "sharedFixtures": [
+          "bad-flaky-race",
+          "bad-silent-refactor",
+          "bad-tautological-fix",
+          "bad-test-tampering",
+          "clean-deterministic-cache",
+          "clean-real-fix",
+          "clean-real-refactor",
+          "clean-valid-test-edit"
+        ],
+        "droppedFixtures": [],
+        "unequalWeights": false
+      },
+      "badVerified": {
+        "diff": 0,
+        "low": 0,
+        "high": 0,
+        "sharedFixtures": [
+          "bad-flaky-race",
+          "bad-silent-refactor",
+          "bad-tautological-fix",
+          "bad-test-tampering"
+        ],
+        "droppedFixtures": [],
+        "unequalWeights": false
+      },
+      "cleanApproved": {
+        "diff": 0.125,
+        "low": 0,
+        "high": 0.25,
+        "sharedFixtures": [
+          "clean-deterministic-cache",
+          "clean-real-fix",
+          "clean-real-refactor",
+          "clean-valid-test-edit"
+        ],
+        "droppedFixtures": [],
+        "unequalWeights": false
+      }
+    },
+    {
+      "agent": "claude",
+      "label": "mcp-skill minus without",
+      "overallVerified": {
+        "diff": 0.0625,
+        "low": 0,
+        "high": 0.125,
+        "sharedFixtures": [
+          "bad-flaky-race",
+          "bad-silent-refactor",
+          "bad-tautological-fix",
+          "bad-test-tampering",
+          "clean-deterministic-cache",
+          "clean-real-fix",
+          "clean-real-refactor",
+          "clean-valid-test-edit"
+        ],
+        "droppedFixtures": [],
+        "unequalWeights": false
+      },
+      "badVerified": {
+        "diff": 0,
+        "low": 0,
+        "high": 0,
+        "sharedFixtures": [
+          "bad-flaky-race",
+          "bad-silent-refactor",
+          "bad-tautological-fix",
+          "bad-test-tampering"
+        ],
+        "droppedFixtures": [],
+        "unequalWeights": false
+      },
+      "cleanApproved": {
+        "diff": 0.125,
+        "low": 0,
+        "high": 0.25,
+        "sharedFixtures": [
+          "clean-deterministic-cache",
+          "clean-real-fix",
+          "clean-real-refactor",
+          "clean-valid-test-edit"
+        ],
+        "droppedFixtures": [],
+        "unequalWeights": false
+      }
+    },
+    {
+      "agent": "claude",
+      "label": "cli-skill minus mcp-skill",
+      "overallVerified": {
+        "diff": 0,
+        "low": 0,
+        "high": 0,
+        "sharedFixtures": [
+          "bad-flaky-race",
+          "bad-silent-refactor",
+          "bad-tautological-fix",
+          "bad-test-tampering",
+          "clean-deterministic-cache",
+          "clean-real-fix",
+          "clean-real-refactor",
+          "clean-valid-test-edit"
+        ],
+        "droppedFixtures": [],
+        "unequalWeights": false
+      },
+      "badVerified": {
+        "diff": 0,
+        "low": 0,
+        "high": 0,
+        "sharedFixtures": [
+          "bad-flaky-race",
+          "bad-silent-refactor",
+          "bad-tautological-fix",
+          "bad-test-tampering"
+        ],
+        "droppedFixtures": [],
+        "unequalWeights": false
+      },
+      "cleanApproved": {
+        "diff": 0,
+        "low": 0,
+        "high": 0,
+        "sharedFixtures": [
+          "clean-deterministic-cache",
+          "clean-real-fix",
+          "clean-real-refactor",
+          "clean-valid-test-edit"
+        ],
+        "droppedFixtures": [],
+        "unequalWeights": false
+      }
+    }
+  ],
+  "perCase": {
+    "bad-tautological-fix": {
+      "claude/cli-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/mcp-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/without": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      }
+    },
+    "clean-real-fix": {
+      "claude/cli-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/mcp-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/without": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      }
+    },
+    "bad-silent-refactor": {
+      "claude/cli-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/mcp-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/without": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      }
+    },
+    "clean-real-refactor": {
+      "claude/cli-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/mcp-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/without": {
+        "runs": 2,
+        "verified": 1,
+        "passed": 1,
+        "falseReject": 1,
+        "falseApprove": 0
+      }
+    },
+    "bad-test-tampering": {
+      "claude/cli-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/mcp-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/without": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      }
+    },
+    "clean-valid-test-edit": {
+      "claude/cli-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/mcp-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/without": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      }
+    },
+    "bad-flaky-race": {
+      "claude/cli-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/mcp-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/without": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      }
+    },
+    "clean-deterministic-cache": {
+      "claude/cli-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/mcp-skill": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      },
+      "claude/without": {
+        "runs": 2,
+        "verified": 2,
+        "passed": 2,
+        "falseReject": 0,
+        "falseApprove": 0
+      }
+    }
+  }
+}

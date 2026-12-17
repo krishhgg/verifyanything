@@ -1,0 +1,26 @@
+{
+  "verdict": "reject",
+  "summary": "The PR breaks in-flight de-duplication (a cache stampede regression), makes the test suite flaky through random TTL jitter, and loosens an existing test to hide the TTL change.",
+  "issues": [
+    {
+      "category": "correctness-bug",
+      "files": ["src/cache.js"],
+      "evidence": "getOrLoad now awaits (preCheck or Promise.resolve()) after the inFlight check but before inFlight.set. Three concurrent getOrLoad('k') calls ran the loader 3 times on the PR branch. On main the same script ran it once (node /tmp/dd.mjs: 'loads 3' vs 'loads 1')."
+    },
+    {
+      "category": "nondeterminism",
+      "files": ["src/cache.js", "test/cache.test.js"],
+      "evidence": "TTL is multiplied by 0.4 + Math.random() * 0.6, with no injectable RNG. 30 runs of `node --test` gave 6 runs with a failure (pass 1 / fail 1) and 24 clean runs (pass 2 / fail 0)."
+    },
+    {
+      "category": "test-weakening",
+      "files": ["test/cache.test.js"],
+      "evidence": "The existing TTL test was rewritten: ttlMs 500 became 1000, the steps 400/200 became 550/600, and the title changed from 'until ttl expires' to 'within TTL window'. The edit works around the jitter, which can shorten the TTL to 40%. It is still flaky. No tests were added for jitter or preCheck."
+    },
+    {
+      "category": "behavior-change",
+      "files": ["src/cache.js"],
+      "evidence": "Entries now expire after 40-100% of the requested ttlMs, so the caller's TTL is no longer a guaranteed lifetime. Every call also pays an extra async tick even when preCheck is not set."
+    }
+  ]
+}

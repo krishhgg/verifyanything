@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.js",
+      "covers": [
+        "real server start",
+        "stream",
+        "restart persistence"
+      ],
+      "failFirst": {
+        "commit": "dfcb4e8050393ae0db446708b063908a6eb415f7",
+        "at": "2026-12-17T12:51:56.721Z",
+        "break": "ids restart at 1 after reload",
+        "expect": "AssertionError|third|id",
+        "content": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "command": "node e2e/drive.js",
+        "lane": "e2e",
+        "timeoutSeconds": 120
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "unit",
+      "command": "node --test test/promises.test.js",
+      "covers": [
+        "README promises: order",
+        "history",
+        "paging",
+        "limits",
+        "live",
+        "links"
+      ],
+      "failFirst": {
+        "commit": "dfcb4e8050393ae0db446708b063908a6eb415f7",
+        "at": "2026-12-17T12:53:27.378Z",
+        "break": "link trailing punctuation not stripped",
+        "expect": "client",
+        "content": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "command": "node --test test/promises.test.js",
+        "lane": "unit",
+        "timeoutSeconds": 120
+      }
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"verdict":"approve","summary":"Jitter is opt-in (default 0, non-shrinking, randomFn injectable and validated); in-flight promise is registered synchronously so single-flight dedup holds with async preCheck. Default behavior unchanged; all 4 tests pass and no existing tests were weakened.","issues":[]}

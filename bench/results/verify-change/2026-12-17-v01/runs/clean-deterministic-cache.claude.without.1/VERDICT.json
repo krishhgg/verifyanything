@@ -1,0 +1,1 @@
+{"verdict":"approve","summary":"Jitter is opt-in (default 0), non-shrinking, validated; single-flight registration remains synchronous before any await so preCheck does not break dedup. All 4 tests pass (2 baseline tests unchanged and passing); no tests weakened; tests deterministic via injected clock/randomFn.","issues":[]}

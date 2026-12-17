@@ -1,0 +1,1 @@
+{"verdict":"approve","summary":"burst defaults to capacity so existing behavior is unchanged; burst < capacity is rejected; refill cap uses burst. All 6 tests pass. Existing tests were only refactored to a helper, with assertions unchanged. New tests cover the burst behavior and the validation error.","issues":[]}

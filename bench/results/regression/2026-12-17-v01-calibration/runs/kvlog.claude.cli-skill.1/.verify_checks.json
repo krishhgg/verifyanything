@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "promises",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "failFirst": {
+        "commit": "a7edcbb3ff510ef5c319223ae5f11d3846a8d1a5",
+        "at": "2026-12-17T12:50:02.033Z",
+        "break": "edited src/store.rs",
+        "expect": "did not exit",
+        "content": "sha256:9960557b343a24a29be5d9e500f15ddb7207e100582328c65fcb2ffda9a898f5",
+        "command": "./verify.sh",
+        "lane": "e2e",
+        "timeoutSeconds": 200
+      }
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+`./verify.sh` now runs the whole check and exits non-zero on any failure. It passes on the current code. I haven't committed anything.
+
+**What `verify.sh` runs:**
+- It builds in release mode with warnings treated as errors and with `--locked`.
+- It runs the 4 existing `cargo test` unit tests.
+- It runs `tests/e2e.py`, 22 new black-box tests that start the real binary and cover every promise in the README. They use only the Python standard library.
+
+**What the end-to-end tests cover:**
+- **API:** the endpoints and their status codes, and key encoding. `+` stays a plus, `%C3%A9` decodes to `é`, and a 512-byte key is accepted while 513 gets `400`.
+- **Values:** an 8 MiB value is accepted and 8 MiB plus one byte gets `413`. The empty value works, and a chunked upload gets `411` and changes nothing.
+- **`/keys` and `/export`:** prefix filtering and byte ordering, and every export line must be valid JSON with quotes, control characters and emoji in keys and values.
+- **Counters:** `POST /incr` returns `409` on a non-number or on 64-bit overflow, and 8 threads incrementing one counter lose no updates.
+- **Durability:** a SIGKILL after answered writes loses nothing, and overwrites and deletes survive a restart.
+- **Crashes:** a torn record at the end of the log is dropped, reported on stderr, and the server then takes writes again. Damage in the middle of the log exits with code 1 and leaves the file unchanged.
+- **Compaction:** manual compaction keeps every value and later writes, and automatic compaction triggers on a hot key but not below the threshold.
+- **Concurrency and startup:** a stalled client doesn't block others, a second server on the same folder exits with code 3, and the exit codes 1, 2 and 3 are checked.
+
+**Mutation checks:** I broke the code on purpose in four places to see whether the tests noticed. They caught three: auto-compaction disabled, `/keys` prefix matching broken, and the value limit moved by one byte (in `src/http.rs`).
+
+The fourth, replacing `sync_data()` with `flush()`, was not caught. A SIGKILL can't expose a missing fsync, because the OS still holds the data. Only a real power-loss test could catch that, and I didn't add one.
+
+New files are `verify.sh` and `tests/e2e.py`.

@@ -1,0 +1,29 @@
+`./verify.sh` at the repo root now runs all the checks: the 5 existing unit tests plus 20 new end-to-end tests. It passes (25 tests, about 30 seconds) and exits non-zero on any failure. I didn't commit anything.
+
+The new tests are in `tests/test_e2e.py` and run the real `bin/cronlite` the way a user would. They cover these README promises:
+- **Schedule syntax:** steps counted from the start of a range, 6-field schedules with seconds first, month and day names in any case, and Sunday as 0 or 7. They also cover the `@` shortcuts and the day-of-month-or-day-of-week rule.
+- **Daylight saving:** a time skipped when clocks go forward runs once at 03:00, and a time that happens twice when clocks go back runs once, the first time.
+- **Errors:** bad schedules, time zones and config files exit with code 2.
+- **Running jobs:** jobs start within a second of their time, log the documented fields, and run in the jobs file's folder. A slow job doesn't delay a fast one, and a run is skipped while the previous one is still going.
+- **Output:** a job printing 5 MB is trimmed to the last 64 KiB, and non-UTF-8 bytes show as `�`.
+- **Timeout and stop:** a timeout kills the whole process tree, and stopping cronlite stops a running job and logs `"stopped"`.
+- **Locking and rotation:** a second `cronlite run` exits with code 3 while the first carries on, and the log rotates to `cronlite.log.1`.
+- **Restarts:** after missed runs, a job runs once for the latest missed time, and `catch_up = false` skips them. No job runs twice for the same time.
+
+**Proof the tests can fail.** I broke the code on purpose in five ways and restored it with `git checkout` each time. Four were caught:
+- Sunday handling (`d % 7`).
+- Killing only the job instead of its whole process group on timeout.
+- The single-instance lock.
+- The 64 KiB output limit.
+
+The fifth, ignoring `catch_up = false`, got past my first catch-up test. A 1-second schedule can't tell a catch-up run from a normal one. I rewrote those tests to seed the state file with a last-run time ten minutes ago, then confirmed the new test fails on that break. I didn't re-run the other four breaks after that rewrite. My breaks were hand-applied, not run through the `va can-fail` tool the skill calls for.
+
+**Not covered:**
+- I didn't test the 5-minute-scale timing claims beyond what fits in 30 seconds.
+- I didn't try installing it as a package.
+- `local_zone()` (reading the machine's own time zone) has no test.
+- Behaviour after the computer sleeps isn't tested.
+- I didn't register the checks with the `va` tool or write `.verify/PROMISES.md`.
+- Several tests wait on real clock time, so a heavily loaded machine could make them flaky. The suite passed on every run I did.
+
+I also added `AGENTS.md` with a short Verification section, and `CLAUDE.md` containing `@AGENTS.md`.

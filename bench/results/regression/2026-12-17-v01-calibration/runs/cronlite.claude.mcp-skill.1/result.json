@@ -1,0 +1,88 @@
+{
+  "id": "cronlite.claude.mcp-skill.1",
+  "set": "heldout-v3",
+  "fixture": "cronlite",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 1,
+  "repo": "/tmp/w-hrf6qM/cronlite",
+  "repoDev": 64512,
+  "repoIno": 4656687,
+  "base": "/tmp/w-hrf6qM",
+  "baseDev": 64512,
+  "baseIno": 4328592,
+  "runHome": "/tmp/w-hrf6qM/home",
+  "pathPrefix": null,
+  "configuredModel": "sonnet",
+  "timeoutMin": 15,
+  "maxBudgetUsd": 6,
+  "claudeEffort": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 553767,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 5.8,
+    "freeMemMb": 7064,
+    "availableMemMb": 7064
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 4.5,
+    "freeMemMb": 8898,
+    "availableMemMb": 8898
+  },
+  "leftoverProcesses": 0,
+  "eventCount": 86,
+  "turns": 16,
+  "resultCount": 1,
+  "agentDoneMs": 552853,
+  "costUsd": 0.2909654,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 14,
+  "mcpCalls": 0,
+  "vaCliCalls": 5,
+  "npxVaCalls": 0,
+  "skillLoaded": true,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 30,
+    "cacheRead": 542594,
+    "cacheCreation": 34454,
+    "output": 9883
+  },
+  "inputTokens": 577078,
+  "cachedInputTokens": 542594,
+  "uncachedInputTokens": 34484,
+  "outputTokens": 9883,
+  "productChanged": [],
+  "filesAdded": 7,
+  "checks": 1,
+  "checksProven": 1,
+  "checkList": [
+    {
+      "id": "e2e-promises",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "proven": true
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

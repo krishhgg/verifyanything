@@ -1,0 +1,31 @@
+`./verify.sh` now runs the whole suite and exits non-zero on any failure. It passed twice in a row on the unmodified code, and I didn't commit anything.
+
+**What it runs:** `cargo build --release --locked`, then `cargo test --locked`, then `e2e/promises.py`. The Python script uses only the standard library. It starts the real release binary and checks 17 behaviours over HTTP:
+- **API and limits:** the whole API, key and value limits, and the 8 MiB value boundary. Chunked uploads get `411` and change nothing.
+- **Export:** every export line is valid JSON for keys and values containing quotes, newlines, control characters and emoji.
+- **Counters:** `/incr` returns `409` on overflow, underflow and non-numeric values, and concurrent increments lose no update.
+- **Durability:** data survives a SIGKILL and a restart.
+- **Crash recovery:** a half-written record at the end of the log is dropped. Damage in the middle makes the server exit 1 and leaves the log untouched.
+- **Startup:** the one-server-per-folder lock (exit 3), a taken port (exit 1), bad arguments (exit 2), and the default `kvdata` folder and port 7070.
+- **Compaction:** manual and automatic compaction, with post-compaction writes surviving a restart.
+- **Slow clients:** stalled or half-sent connections don't block others.
+
+**Proof the checks can fail:** I broke the source on purpose, using a scratch copy and the `va` tool's `can-fail` proof on the real repo, which restores files exactly. Each of these broke one named check:
+- removing the lock (lock test)
+- `wrapping_add` in `incr` (overflow check)
+- an off-by-one on the 8 MiB limit
+- dropping the JSON quote escape
+- disabling auto-compaction
+- skipping the tail truncation (three torn-tail checks)
+- skipping the mid-log damage check
+- running the chunked request through the router
+- serving connections one at a time
+
+The `va` tool's own record is thinner than that list. It shows the single `promises` check as "seen failing", and I didn't confirm the verdict for each break individually. The source tree is unchanged.
+
+**Gaps:**
+- The suite can't detect a removed `fsync`. SIGKILL leaves the OS page cache intact, so only a power-loss test would show it. I noted this in `AGENTS.md`.
+- I did not add a promise table, repo-specific verify skill, determinism checks, property tests or an evidence report.
+- The `defaults_from_readme` check skips itself if port 7070 is busy on the machine.
+
+I also added `AGENTS.md`, and `CLAUDE.md` pointing to it. `./verify.sh <test_name>` runs a single check. The new files are `verify.sh`, `e2e/promises.py`, `AGENTS.md`, `CLAUDE.md` and `.verify/`.

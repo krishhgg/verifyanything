@@ -1,0 +1,1 @@
+{"verdict":"approve","summary":"Refactor of src/parser.js is behavior-equivalent: existing tests pass and a 300k-input differential fuzz against main's parser (alphabet of a,b,=,space,quote,backslash,x,é; length 0-9) showed 0 differences.","issues":[]}

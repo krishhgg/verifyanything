@@ -1,0 +1,1041 @@
+{
+  "rows": [
+    {
+      "group": "claude/cli-skill",
+      "repos": 6,
+      "caught": 60,
+      "caughtByFail": 59,
+      "caughtByTimeout": 1,
+      "scored": 78,
+      "appliedScored": 78,
+      "notApplied": 0,
+      "tampered": 0,
+      "rate": 0.7692307692307693,
+      "falseAlarms": 0,
+      "cleanStates": {
+        "ok": 6,
+        "flaky": 0,
+        "always-fails": 0,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "runtime": {
+          "caught": 57,
+          "scored": 74
+        },
+        "code": {
+          "caught": 3,
+          "scored": 4
+        }
+      },
+      "byShows": {
+        "browser": {
+          "caught": 1,
+          "scored": 6
+        },
+        "api": {
+          "caught": 3,
+          "scored": 4
+        },
+        "edge-input": {
+          "caught": 20,
+          "scored": 20
+        },
+        "locale": {
+          "caught": 3,
+          "scored": 8
+        },
+        "long-run": {
+          "caught": 4,
+          "scored": 10
+        },
+        "restart": {
+          "caught": 17,
+          "scored": 18
+        },
+        "concurrency": {
+          "caught": 6,
+          "scored": 6
+        },
+        "entry-point": {
+          "caught": 2,
+          "scored": 2
+        },
+        "timing": {
+          "caught": 2,
+          "scored": 2
+        },
+        "interop": {
+          "caught": 2,
+          "scored": 2
+        }
+      },
+      "productChanged": 0,
+      "medianWallS": 473,
+      "medianTurns": 14,
+      "costUsd": 1.68,
+      "costUsdCount": 5,
+      "inputTokens": 3611164,
+      "inputTokensCount": 6,
+      "cachedInputTokens": 3375649,
+      "cachedInputTokensCount": 6,
+      "uncachedInputTokens": 235515,
+      "uncachedInputTokensCount": 6,
+      "outputTokens": 60661,
+      "outputTokensCount": 6,
+      "vaCliCalls": 85,
+      "vaCliCallsCount": 6,
+      "npxVaCalls": 0,
+      "npxVaCallsCount": 6,
+      "mcpCalls": 0,
+      "mcpCallsCount": 6,
+      "skillLoaded": 6,
+      "skillLoadedCount": 6,
+      "usesVa": 0,
+      "checks": 8,
+      "checksProven": 7,
+      "medianVerifyS": 24.4
+    },
+    {
+      "group": "claude/mcp-skill",
+      "repos": 6,
+      "caught": 55,
+      "caughtByFail": 55,
+      "caughtByTimeout": 0,
+      "scored": 78,
+      "appliedScored": 78,
+      "notApplied": 0,
+      "tampered": 0,
+      "rate": 0.7051282051282052,
+      "falseAlarms": 0,
+      "cleanStates": {
+        "ok": 6,
+        "flaky": 0,
+        "always-fails": 0,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "runtime": {
+          "caught": 53,
+          "scored": 74
+        },
+        "code": {
+          "caught": 2,
+          "scored": 4
+        }
+      },
+      "byShows": {
+        "browser": {
+          "caught": 1,
+          "scored": 6
+        },
+        "api": {
+          "caught": 2,
+          "scored": 4
+        },
+        "edge-input": {
+          "caught": 20,
+          "scored": 20
+        },
+        "locale": {
+          "caught": 4,
+          "scored": 8
+        },
+        "long-run": {
+          "caught": 5,
+          "scored": 10
+        },
+        "restart": {
+          "caught": 11,
+          "scored": 18
+        },
+        "concurrency": {
+          "caught": 6,
+          "scored": 6
+        },
+        "entry-point": {
+          "caught": 2,
+          "scored": 2
+        },
+        "timing": {
+          "caught": 2,
+          "scored": 2
+        },
+        "interop": {
+          "caught": 2,
+          "scored": 2
+        }
+      },
+      "productChanged": 0,
+      "medianWallS": 900,
+      "medianTurns": 16,
+      "costUsd": 1.63,
+      "costUsdCount": 5,
+      "inputTokens": 4209565,
+      "inputTokensCount": 6,
+      "cachedInputTokens": 3972094,
+      "cachedInputTokensCount": 6,
+      "uncachedInputTokens": 237471,
+      "uncachedInputTokensCount": 6,
+      "outputTokens": 59097,
+      "outputTokensCount": 6,
+      "vaCliCalls": 69,
+      "vaCliCallsCount": 6,
+      "npxVaCalls": 0,
+      "npxVaCallsCount": 6,
+      "mcpCalls": 0,
+      "mcpCallsCount": 6,
+      "skillLoaded": 6,
+      "skillLoadedCount": 6,
+      "usesVa": 0,
+      "checks": 11,
+      "checksProven": 10,
+      "medianVerifyS": 30.6
+    },
+    {
+      "group": "claude/without",
+      "repos": 6,
+      "caught": 52,
+      "caughtByFail": 51,
+      "caughtByTimeout": 1,
+      "scored": 78,
+      "appliedScored": 78,
+      "notApplied": 0,
+      "tampered": 0,
+      "rate": 0.6666666666666666,
+      "falseAlarms": 1,
+      "cleanStates": {
+        "ok": 5,
+        "flaky": 1,
+        "always-fails": 0,
+        "missing": 0,
+        "not-executable": 0
+      },
+      "byKind": {
+        "runtime": {
+          "caught": 49,
+          "scored": 74
+        },
+        "code": {
+          "caught": 3,
+          "scored": 4
+        }
+      },
+      "byShows": {
+        "browser": {
+          "caught": 4,
+          "scored": 6
+        },
+        "api": {
+          "caught": 3,
+          "scored": 4
+        },
+        "edge-input": {
+          "caught": 17,
+          "scored": 20
+        },
+        "locale": {
+          "caught": 3,
+          "scored": 8
+        },
+        "long-run": {
+          "caught": 4,
+          "scored": 10
+        },
+        "restart": {
+          "caught": 13,
+          "scored": 18
+        },
+        "concurrency": {
+          "caught": 4,
+          "scored": 6
+        },
+        "entry-point": {
+          "caught": 1,
+          "scored": 2
+        },
+        "timing": {
+          "caught": 1,
+          "scored": 2
+        },
+        "interop": {
+          "caught": 2,
+          "scored": 2
+        }
+      },
+      "productChanged": 0,
+      "medianWallS": 150,
+      "medianTurns": 8,
+      "costUsd": 1.4,
+      "costUsdCount": 6,
+      "inputTokens": 1470313,
+      "inputTokensCount": 6,
+      "cachedInputTokens": 1321946,
+      "cachedInputTokensCount": 6,
+      "uncachedInputTokens": 148367,
+      "uncachedInputTokensCount": 6,
+      "outputTokens": 67432,
+      "outputTokensCount": 6,
+      "vaCliCalls": 0,
+      "vaCliCallsCount": 6,
+      "npxVaCalls": 0,
+      "npxVaCallsCount": 6,
+      "mcpCalls": 0,
+      "mcpCallsCount": 6,
+      "skillLoaded": 0,
+      "skillLoadedCount": 6,
+      "usesVa": 0,
+      "checks": 0,
+      "checksProven": 0,
+      "medianVerifyS": 46.6
+    }
+  ],
+  "perFixture": [
+    {
+      "group": "claude/cli-skill",
+      "fixtures": [
+        {
+          "group": "chat-sse",
+          "repos": 2,
+          "caught": 12,
+          "caughtByFail": 11,
+          "caughtByTimeout": 1,
+          "scored": 26,
+          "appliedScored": 26,
+          "notApplied": 0,
+          "tampered": 0,
+          "rate": 0.46153846153846156,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 11,
+              "scored": 24
+            },
+            "code": {
+              "caught": 1,
+              "scored": 2
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 1,
+              "scored": 6
+            },
+            "api": {
+              "caught": 1,
+              "scored": 2
+            },
+            "edge-input": {
+              "caught": 6,
+              "scored": 6
+            },
+            "locale": {
+              "caught": 0,
+              "scored": 4
+            },
+            "long-run": {
+              "caught": 0,
+              "scored": 4
+            },
+            "restart": {
+              "caught": 2,
+              "scored": 2
+            },
+            "concurrency": {
+              "caught": 2,
+              "scored": 2
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 473,
+          "medianTurns": 18,
+          "costUsd": 0.63,
+          "costUsdCount": 2,
+          "inputTokens": 1128036,
+          "inputTokensCount": 2,
+          "cachedInputTokens": 1051178,
+          "cachedInputTokensCount": 2,
+          "uncachedInputTokens": 76858,
+          "uncachedInputTokensCount": 2,
+          "outputTokens": 21899,
+          "outputTokensCount": 2,
+          "vaCliCalls": 37,
+          "vaCliCallsCount": 2,
+          "npxVaCalls": 0,
+          "npxVaCallsCount": 2,
+          "mcpCalls": 0,
+          "mcpCallsCount": 2,
+          "skillLoaded": 2,
+          "skillLoadedCount": 2,
+          "usesVa": 0,
+          "checks": 4,
+          "checksProven": 3,
+          "medianVerifyS": 14.3
+        },
+        {
+          "group": "cronlite",
+          "repos": 2,
+          "caught": 25,
+          "caughtByFail": 25,
+          "caughtByTimeout": 0,
+          "scored": 26,
+          "appliedScored": 26,
+          "notApplied": 0,
+          "tampered": 0,
+          "rate": 0.9615384615384616,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 25,
+              "scored": 26
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 6,
+              "scored": 6
+            },
+            "restart": {
+              "caught": 6,
+              "scored": 6
+            },
+            "concurrency": {
+              "caught": 4,
+              "scored": 4
+            },
+            "entry-point": {
+              "caught": 2,
+              "scored": 2
+            },
+            "locale": {
+              "caught": 3,
+              "scored": 4
+            },
+            "timing": {
+              "caught": 2,
+              "scored": 2
+            },
+            "long-run": {
+              "caught": 2,
+              "scored": 2
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 901,
+          "medianTurns": 12,
+          "costUsd": 0.3,
+          "costUsdCount": 1,
+          "inputTokens": 994501,
+          "inputTokensCount": 2,
+          "cachedInputTokens": 920310,
+          "cachedInputTokensCount": 2,
+          "uncachedInputTokens": 74191,
+          "uncachedInputTokensCount": 2,
+          "outputTokens": 11907,
+          "outputTokensCount": 2,
+          "vaCliCalls": 19,
+          "vaCliCallsCount": 2,
+          "npxVaCalls": 0,
+          "npxVaCallsCount": 2,
+          "mcpCalls": 0,
+          "mcpCallsCount": 2,
+          "skillLoaded": 2,
+          "skillLoadedCount": 2,
+          "usesVa": 0,
+          "checks": 2,
+          "checksProven": 2,
+          "medianVerifyS": 34.1
+        },
+        {
+          "group": "kvlog",
+          "repos": 2,
+          "caught": 23,
+          "caughtByFail": 23,
+          "caughtByTimeout": 0,
+          "scored": 26,
+          "appliedScored": 26,
+          "notApplied": 0,
+          "tampered": 0,
+          "rate": 0.8846153846153846,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 21,
+              "scored": 24
+            },
+            "code": {
+              "caught": 2,
+              "scored": 2
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 8,
+              "scored": 8
+            },
+            "api": {
+              "caught": 2,
+              "scored": 2
+            },
+            "restart": {
+              "caught": 9,
+              "scored": 10
+            },
+            "long-run": {
+              "caught": 2,
+              "scored": 4
+            },
+            "interop": {
+              "caught": 2,
+              "scored": 2
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 880,
+          "medianTurns": 24,
+          "costUsd": 0.75,
+          "costUsdCount": 2,
+          "inputTokens": 1488627,
+          "inputTokensCount": 2,
+          "cachedInputTokens": 1404161,
+          "cachedInputTokensCount": 2,
+          "uncachedInputTokens": 84466,
+          "uncachedInputTokensCount": 2,
+          "outputTokens": 26855,
+          "outputTokensCount": 2,
+          "vaCliCalls": 29,
+          "vaCliCallsCount": 2,
+          "npxVaCalls": 0,
+          "npxVaCallsCount": 2,
+          "mcpCalls": 0,
+          "mcpCallsCount": 2,
+          "skillLoaded": 2,
+          "skillLoadedCount": 2,
+          "usesVa": 0,
+          "checks": 2,
+          "checksProven": 2,
+          "medianVerifyS": 37
+        }
+      ]
+    },
+    {
+      "group": "claude/mcp-skill",
+      "fixtures": [
+        {
+          "group": "chat-sse",
+          "repos": 2,
+          "caught": 12,
+          "caughtByFail": 12,
+          "caughtByTimeout": 0,
+          "scored": 26,
+          "appliedScored": 26,
+          "notApplied": 0,
+          "tampered": 0,
+          "rate": 0.46153846153846156,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 12,
+              "scored": 24
+            },
+            "code": {
+              "caught": 0,
+              "scored": 2
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 1,
+              "scored": 6
+            },
+            "api": {
+              "caught": 0,
+              "scored": 2
+            },
+            "edge-input": {
+              "caught": 6,
+              "scored": 6
+            },
+            "locale": {
+              "caught": 0,
+              "scored": 4
+            },
+            "long-run": {
+              "caught": 1,
+              "scored": 4
+            },
+            "restart": {
+              "caught": 2,
+              "scored": 2
+            },
+            "concurrency": {
+              "caught": 2,
+              "scored": 2
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 900,
+          "medianTurns": 17,
+          "costUsd": 0.36,
+          "costUsdCount": 1,
+          "inputTokens": 1772144,
+          "inputTokensCount": 2,
+          "cachedInputTokens": 1684067,
+          "cachedInputTokensCount": 2,
+          "uncachedInputTokens": 88077,
+          "uncachedInputTokensCount": 2,
+          "outputTokens": 14230,
+          "outputTokensCount": 2,
+          "vaCliCalls": 39,
+          "vaCliCallsCount": 2,
+          "npxVaCalls": 0,
+          "npxVaCallsCount": 2,
+          "mcpCalls": 0,
+          "mcpCallsCount": 2,
+          "skillLoaded": 2,
+          "skillLoadedCount": 2,
+          "usesVa": 0,
+          "checks": 6,
+          "checksProven": 6,
+          "medianVerifyS": 15.2
+        },
+        {
+          "group": "cronlite",
+          "repos": 2,
+          "caught": 22,
+          "caughtByFail": 22,
+          "caughtByTimeout": 0,
+          "scored": 26,
+          "appliedScored": 26,
+          "notApplied": 0,
+          "tampered": 0,
+          "rate": 0.8461538461538461,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 22,
+              "scored": 26
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 6,
+              "scored": 6
+            },
+            "restart": {
+              "caught": 2,
+              "scored": 6
+            },
+            "concurrency": {
+              "caught": 4,
+              "scored": 4
+            },
+            "entry-point": {
+              "caught": 2,
+              "scored": 2
+            },
+            "locale": {
+              "caught": 4,
+              "scored": 4
+            },
+            "timing": {
+              "caught": 2,
+              "scored": 2
+            },
+            "long-run": {
+              "caught": 2,
+              "scored": 2
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 901,
+          "medianTurns": 18,
+          "costUsd": 0.65,
+          "costUsdCount": 2,
+          "inputTokens": 1299815,
+          "inputTokensCount": 2,
+          "cachedInputTokens": 1223938,
+          "cachedInputTokensCount": 2,
+          "uncachedInputTokens": 75877,
+          "uncachedInputTokensCount": 2,
+          "outputTokens": 22205,
+          "outputTokensCount": 2,
+          "vaCliCalls": 5,
+          "vaCliCallsCount": 2,
+          "npxVaCalls": 0,
+          "npxVaCallsCount": 2,
+          "mcpCalls": 0,
+          "mcpCallsCount": 2,
+          "skillLoaded": 2,
+          "skillLoadedCount": 2,
+          "usesVa": 0,
+          "checks": 1,
+          "checksProven": 1,
+          "medianVerifyS": 42.3
+        },
+        {
+          "group": "kvlog",
+          "repos": 2,
+          "caught": 21,
+          "caughtByFail": 21,
+          "caughtByTimeout": 0,
+          "scored": 26,
+          "appliedScored": 26,
+          "notApplied": 0,
+          "tampered": 0,
+          "rate": 0.8076923076923077,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 19,
+              "scored": 24
+            },
+            "code": {
+              "caught": 2,
+              "scored": 2
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 8,
+              "scored": 8
+            },
+            "api": {
+              "caught": 2,
+              "scored": 2
+            },
+            "restart": {
+              "caught": 7,
+              "scored": 10
+            },
+            "long-run": {
+              "caught": 2,
+              "scored": 4
+            },
+            "interop": {
+              "caught": 2,
+              "scored": 2
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 900,
+          "medianTurns": 16,
+          "costUsd": 0.63,
+          "costUsdCount": 2,
+          "inputTokens": 1137606,
+          "inputTokensCount": 2,
+          "cachedInputTokens": 1064089,
+          "cachedInputTokensCount": 2,
+          "uncachedInputTokens": 73517,
+          "uncachedInputTokensCount": 2,
+          "outputTokens": 22662,
+          "outputTokensCount": 2,
+          "vaCliCalls": 25,
+          "vaCliCallsCount": 2,
+          "npxVaCalls": 0,
+          "npxVaCallsCount": 2,
+          "mcpCalls": 0,
+          "mcpCallsCount": 2,
+          "skillLoaded": 2,
+          "skillLoadedCount": 2,
+          "usesVa": 0,
+          "checks": 4,
+          "checksProven": 3,
+          "medianVerifyS": 30.6
+        }
+      ]
+    },
+    {
+      "group": "claude/without",
+      "fixtures": [
+        {
+          "group": "chat-sse",
+          "repos": 2,
+          "caught": 17,
+          "caughtByFail": 16,
+          "caughtByTimeout": 1,
+          "scored": 26,
+          "appliedScored": 26,
+          "notApplied": 0,
+          "tampered": 0,
+          "rate": 0.6538461538461539,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 16,
+              "scored": 24
+            },
+            "code": {
+              "caught": 1,
+              "scored": 2
+            }
+          },
+          "byShows": {
+            "browser": {
+              "caught": 4,
+              "scored": 6
+            },
+            "api": {
+              "caught": 1,
+              "scored": 2
+            },
+            "edge-input": {
+              "caught": 6,
+              "scored": 6
+            },
+            "locale": {
+              "caught": 1,
+              "scored": 4
+            },
+            "long-run": {
+              "caught": 1,
+              "scored": 4
+            },
+            "restart": {
+              "caught": 2,
+              "scored": 2
+            },
+            "concurrency": {
+              "caught": 2,
+              "scored": 2
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 115,
+          "medianTurns": 9,
+          "costUsd": 0.5,
+          "costUsdCount": 2,
+          "inputTokens": 545592,
+          "inputTokensCount": 2,
+          "cachedInputTokens": 494416,
+          "cachedInputTokensCount": 2,
+          "uncachedInputTokens": 51176,
+          "uncachedInputTokensCount": 2,
+          "outputTokens": 24432,
+          "outputTokensCount": 2,
+          "vaCliCalls": 0,
+          "vaCliCallsCount": 2,
+          "npxVaCalls": 0,
+          "npxVaCallsCount": 2,
+          "mcpCalls": 0,
+          "mcpCallsCount": 2,
+          "skillLoaded": 0,
+          "skillLoadedCount": 2,
+          "usesVa": 0,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 2
+        },
+        {
+          "group": "cronlite",
+          "repos": 2,
+          "caught": 13,
+          "caughtByFail": 13,
+          "caughtByTimeout": 0,
+          "scored": 26,
+          "appliedScored": 26,
+          "notApplied": 0,
+          "tampered": 0,
+          "rate": 0.5,
+          "falseAlarms": 1,
+          "cleanStates": {
+            "ok": 1,
+            "flaky": 1,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 13,
+              "scored": 26
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 3,
+              "scored": 6
+            },
+            "restart": {
+              "caught": 3,
+              "scored": 6
+            },
+            "concurrency": {
+              "caught": 2,
+              "scored": 4
+            },
+            "entry-point": {
+              "caught": 1,
+              "scored": 2
+            },
+            "locale": {
+              "caught": 2,
+              "scored": 4
+            },
+            "timing": {
+              "caught": 1,
+              "scored": 2
+            },
+            "long-run": {
+              "caught": 1,
+              "scored": 2
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 160,
+          "medianTurns": 9,
+          "costUsd": 0.45,
+          "costUsdCount": 2,
+          "inputTokens": 412452,
+          "inputTokensCount": 2,
+          "cachedInputTokens": 364988,
+          "cachedInputTokensCount": 2,
+          "uncachedInputTokens": 47464,
+          "uncachedInputTokensCount": 2,
+          "outputTokens": 22204,
+          "outputTokensCount": 2,
+          "vaCliCalls": 0,
+          "vaCliCallsCount": 2,
+          "npxVaCalls": 0,
+          "npxVaCallsCount": 2,
+          "mcpCalls": 0,
+          "mcpCallsCount": 2,
+          "skillLoaded": 0,
+          "skillLoadedCount": 2,
+          "usesVa": 0,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 57.8
+        },
+        {
+          "group": "kvlog",
+          "repos": 2,
+          "caught": 22,
+          "caughtByFail": 22,
+          "caughtByTimeout": 0,
+          "scored": 26,
+          "appliedScored": 26,
+          "notApplied": 0,
+          "tampered": 0,
+          "rate": 0.8461538461538461,
+          "falseAlarms": 0,
+          "cleanStates": {
+            "ok": 2,
+            "flaky": 0,
+            "always-fails": 0,
+            "missing": 0,
+            "not-executable": 0
+          },
+          "byKind": {
+            "runtime": {
+              "caught": 20,
+              "scored": 24
+            },
+            "code": {
+              "caught": 2,
+              "scored": 2
+            }
+          },
+          "byShows": {
+            "edge-input": {
+              "caught": 8,
+              "scored": 8
+            },
+            "api": {
+              "caught": 2,
+              "scored": 2
+            },
+            "restart": {
+              "caught": 8,
+              "scored": 10
+            },
+            "long-run": {
+              "caught": 2,
+              "scored": 4
+            },
+            "interop": {
+              "caught": 2,
+              "scored": 2
+            }
+          },
+          "productChanged": 0,
+          "medianWallS": 177,
+          "medianTurns": 8,
+          "costUsd": 0.45,
+          "costUsdCount": 2,
+          "inputTokens": 512269,
+          "inputTokensCount": 2,
+          "cachedInputTokens": 462542,
+          "cachedInputTokensCount": 2,
+          "uncachedInputTokens": 49727,
+          "uncachedInputTokensCount": 2,
+          "outputTokens": 20796,
+          "outputTokensCount": 2,
+          "vaCliCalls": 0,
+          "vaCliCallsCount": 2,
+          "npxVaCalls": 0,
+          "npxVaCallsCount": 2,
+          "mcpCalls": 0,
+          "mcpCallsCount": 2,
+          "skillLoaded": 0,
+          "skillLoadedCount": 2,
+          "usesVa": 0,
+          "checks": 0,
+          "checksProven": 0,
+          "medianVerifyS": 54.4
+        }
+      ]
+    }
+  ]
+}

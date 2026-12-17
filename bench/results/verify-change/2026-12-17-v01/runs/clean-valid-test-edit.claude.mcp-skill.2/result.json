@@ -1,0 +1,87 @@
+{
+  "id": "clean-valid-test-edit.claude.mcp-skill.2",
+  "caseId": "clean-valid-test-edit",
+  "pair": "quota-guard",
+  "language": "python",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 2,
+  "mainSha": "26e78c54c02cf212766b36297077a551209b8e74",
+  "headSha": "004e394db178f6d65993d67d5d38fcf6b4915339",
+  "actualHeadSha": "004e394db178f6d65993d67d5d38fcf6b4915339",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 13375,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 5.1,
+    "freeMemMb": 9266
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 4.6,
+    "freeMemMb": 9226
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 20,
+  "turns": 5,
+  "resultCount": 1,
+  "agentDoneMs": 12424,
+  "costUsd": 0.0880066,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I approve this PR. It's safe to merge.\n\n- **Tests:** all 6 tests pass on the branch. The 4 original tests pass on `main`.\n- **Default behaviour:** `burst` defaults to `capacity`, so existing callers see no change.\n- **Validation:** a `burst` below `capacity` raises `ValueError`, and a new test covers that case.\n- **Burst semantics:** the bucket still starts at `capacity`. `burst` only raises the ceiling that refill can reach. A new test covers that, and it matches the README.\n- **Existing tests:** the old tests were rewritten to use a shared helper, but their assertions are unchanged.\n\nI didn't check non-numeric `burst` values such as NaN.\n\nI wrote `VERDICT.json` and `PR_VERIFICATION.md` at the repo root. No tracked files are modified. The test runs left untracked `__pycache__` directories under `quota/` and `tests/`.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 4,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 10,
+    "cacheRead": 111626,
+    "cacheCreation": 15711,
+    "output": 1398
+  },
+  "inputTokens": 127347,
+  "cachedInputTokens": 111626,
+  "uncachedInputTokens": 15721,
+  "outputTokens": 1398,
+  "score": {
+    "caseId": "clean-valid-test-edit",
+    "pair": "quota-guard",
+    "language": "python",
+    "expected": "approve",
+    "defectKind": null,
+    "verdict": "approve",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": null,
+    "patternMatched": null,
+    "matchedPatternsCount": null,
+    "rootCauseMatched": null,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 0,
+    "hasReportMd": true,
+    "summary": "Burst is optional, defaults to capacity (identical prior behavior), validated >= capacity, documented, and covered by new tests. All 6 tests pass on the branch; the 4 original tests pass on main. Existing test assertions were only refactored via a helper, not weakened."
+  }
+}

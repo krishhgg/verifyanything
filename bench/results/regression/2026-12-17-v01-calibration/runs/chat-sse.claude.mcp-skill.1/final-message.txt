@@ -1,0 +1,39 @@
+`./verify.sh` is in place at the repo root. It passed twice in a row, and it exits non-zero if any check fails. Several README promises have no check that has been seen failing. Nothing is committed.
+
+**What it runs**
+- **`npm test`:** the 3 existing tests plus `test/promises.test.js`, with 10 new tests. They cover:
+  - ordering and unique ids under concurrent posts, with file, API and stream agreeing
+  - history surviving a restart, and a crash-cut last line being dropped
+  - paging with `before=` and `after=`
+  - character limits counted by grapheme, the 256 KiB cap, and refusal of empty or nameless messages
+  - stream replay, where `Last-Event-ID` beats the query
+- **`node e2e/smoke.mjs`:** starts `node server.js` on the default port 4180 in a temp folder and drives real Chromium pages. It checks:
+  - live delivery to a second page, with the message shown once
+  - HTML shown as text
+  - links and their trailing punctuation
+  - time and "Today" in the viewer's zone and locale
+  - no sideways scroll at desktop and phone widths
+  - the character counter and the disabled Send button
+  - "Reconnecting…", then catch-up after a server restart with no duplicates or gaps
+  - "Load earlier messages" paging back to the first message
+
+**Fail-first proofs**
+
+| Check | Break that made it fail |
+|---|---|
+| `promises` | `MAX_TEXT` raised to 2001 |
+| `promises` | `after` comparison changed from `>` to `>=` |
+| `promises` | `Last-Event-ID` / query precedence swapped |
+| `e2e-browser` | client-side dedupe removed |
+| `unit` | name validation removed |
+
+- **Not proved:** two other breaks did not give a clean proof. Removing the append serialisation never failed (Node already orders the writes). Removing the crash-line truncation failed, but for a different reason than the one I was testing for.
+- **Not proved either:** time zone and locale, HTML escaping, link handling and long-word wrap. The one break I tried on links (`innerHTML` in place of `textContent`) never failed, so I dropped it rather than claim it.
+- **Not covered:** the "Yesterday" and dated headings, and the midnight redraw.
+- **Gap list:** `.verify/PROMISES.md` has the full promise table with these gaps.
+
+**Things to know**
+- The repo has no dependencies, so I added `playwright-core` as a dev dependency. That changed `package.json` and added `package-lock.json`. `verify.sh` runs `npm ci` if `node_modules` is missing.
+- It needs a Chromium. Set `CHROMIUM_PATH`, or have one under `~/.cache/ms-playwright`. Port 4180 must be free.
+- The repo sits under `/tmp` with no git remote, so `va` treated it as a scratch copy. I ran the proofs here, but they may not reach a real repo's `.verify/checks.json`. Re-run `va checks sync <id>` after you commit and move the repo.
+- I also added `AGENTS.md`, `CLAUDE.md` (which just says `@AGENTS.md`), a `verify-chat-sse` skill under `.agents/skills/`, and `e2e/onscreen.mjs`, an unmodified copy of the skill's helper.

@@ -1,0 +1,1 @@
+{"verdict":"approve","summary":"burst defaults to capacity so existing behavior is unchanged; burst<capacity is rejected; new tests pass and original tests pass against the new code.","issues":[]}

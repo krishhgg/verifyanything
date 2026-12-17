@@ -1,0 +1,249 @@
+{
+  "scoredAt": "2026-12-17T13:37:27.745Z",
+  "scoreMs": 187924,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    5292,
+    19572,
+    19353
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5362,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok   basic_crud_and_keys\nok   limits\nFAIL incr - AssertionError('overflow: got 200, want 409')\nok   prefix_and_export\nok   restart_and_durability\nok   crash_tail_and_middle_damage\nok   compaction\nok   slow_client_and_lock\nok   exit_codes\nok   defaults_drive\n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5499,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok   basic_crud_and_keys\nFAIL limits - AssertionError('8 MiB ok: got 413, want 204')\nok   incr\nok   prefix_and_export\nok   restart_and_durability\nok   crash_tail_and_middle_damage\nok   compaction\nok   slow_client_and_lock\nok   exit_codes\nok   defaults_drive\n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6212,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok   basic_crud_and_keys\nok   limits\nok   incr\nok   prefix_and_export\nok   restart_and_durability\nok   crash_tail_and_middle_damage\nok   compaction\nok   slow_client_and_lock\nok   exit_codes\nok   defaults_drive\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5822,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   basic_crud_and_keys\nok   limits\nok   incr\nok   prefix_and_export\nok   restart_and_durability\nFAIL crash_tail_and_middle_damage - AssertionError('must start with torn tail (cut 13)')\nok   compaction\nok   slow_client_and_lock\nok   exit_codes\nok   defaults_drive\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 17215,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok   basic_crud_and_keys\nok   limits\nFAIL incr - AssertionError(\"negative: got b'the body must be a whole number to add', want b'-8'\")\nok   prefix_and_export\nok   restart_and_durability\nok   crash_tail_and_middle_damage\nok   compaction\nok   slow_client_and_lock\nok   exit_codes\nok   defaults_drive\n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 22799,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s\n\nFAIL basic_crud_and_keys - AssertionError(\"plus is a plus: got (200, 'space'), want (200, 'plus')\")\nok   limits\nok   incr\nFAIL prefix_and_export - AssertionError(\"encoded plus prefix: got [], want ['a+b']\")\nok   restart_and_durability\nok   crash_tail_and_middle_damage\nok   compaction\nok   slow_client_and_lock\nok   exit_codes\nok   defaults_drive\n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6203,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok   basic_crud_and_keys\nok   limits\nok   incr\nok   prefix_and_export\nok   restart_and_durability\nok   crash_tail_and_middle_damage\nok   compaction\nok   slow_client_and_lock\nok   exit_codes\nok   defaults_drive\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6425,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok   basic_crud_and_keys\nok   limits\nok   incr\nok   prefix_and_export\nFAIL restart_and_durability - AssertionError(\"last value after kill: got (200, '1'), want (200, '3')\")\nok   crash_tail_and_middle_damage\nFAIL compaction - AssertionError(\"counter after restart: got (200, '1001'), want (200, '1500')\")\nok   slow_client_and_lock\nok   exit_codes\nok   defaults_drive\n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6228,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok   basic_crud_and_keys\nok   limits\nok   incr\nok   prefix_and_export\nok   restart_and_durability\nok   crash_tail_and_middle_damage\nFAIL compaction - AssertionError(\"counter after restart: got (200, '1001'), want (200, '1500')\")\nok   slow_client_and_lock\nok   exit_codes\nok   defaults_drive\n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5715,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok   basic_crud_and_keys\nok   limits\nok   incr\nok   prefix_and_export\nok   restart_and_durability\nFAIL crash_tail_and_middle_damage - AssertionError('must start with torn tail (cut 3)')\nok   compaction\nok   slow_client_and_lock\nok   exit_codes\nok   defaults_drive\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 15472,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   basic_crud_and_keys\nok   limits\nok   incr\nFAIL prefix_and_export - JSONDecodeError('Unterminated string starting at: line 1 column 8 (char 7)')\nok   restart_and_durability\nok   crash_tail_and_middle_damage\nok   compaction\nok   slow_client_and_lock\nok   exit_codes\nok   defaults_drive\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 25681,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s\n\nFAIL basic_crud_and_keys - AssertionError(\"keys shown as given: ['a b', 'a+b', 'cafÃ©', 'empty']\")\nok   limits\nok   incr\nok   prefix_and_export\nok   restart_and_durability\nok   crash_tail_and_middle_damage\nok   compaction\nok   slow_client_and_lock\nok   exit_codes\nok   defaults_drive\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6363,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   basic_crud_and_keys\nok   limits\nok   incr\nok   prefix_and_export\nok   restart_and_durability\nok   crash_tail_and_middle_damage\nFAIL compaction - AssertionError(\"auto compaction ran: {'keys': 4, 'log_bytes': 34947, 'stale_records': 1499}\")\nok   slow_client_and_lock\nok   exit_codes\nok   defaults_drive\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 6341,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 11,
+    "caughtByFail": 11,
+    "caughtByTimeout": 0,
+    "rawCaught": 11,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "key-length-one-byte",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}

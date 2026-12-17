@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-17T13:39:57.834Z",
+  "scoreMs": 178840,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    15193,
+    9055,
+    8976
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "link-takes-the-period",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6431,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " a message needs a name (15.325462ms)\n✔ the page loads (7.134179ms)\n✔ order: concurrent posts get unique ids and the file, API and stream agree (194.056136ms)\n✔ message shape: id, author, text, at (ISO UTC); author trimmed, text keeps leading space/newlines (18.408559ms)\n✔ history survives restart and ids continue (14.429239ms)\n✔ a message cut short by a crash is lost, nothing else (8.008982ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore ends (300.642559ms)\n✔ after= returns every message after id, capped at 500; bad ids are 400 (20.84642ms)\n✔ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (28.542107ms)\n✔ empty, whitespace-only, and nameless messages are refused with an error (19.574074ms)\n✔ stream: a live message arrives; Last-Event-ID replays the missed ones; header beats query (4222.720856ms)\n✔ unknown routes are 404 JSON (3.060995ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4960.790535\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'https://example.com/x.'\n- 'https://example.com/x'\n                        ^\n\n    at file:///tmp/w-HuTjkA/chat-sse/e2e/smoke.mjs:76:12 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 'https://example.com/x.',\n  expected: 'https://example.com/x',\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "after-returns-newest-500",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 9254,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (548.590036ms)\n✔ a message needs a name (11.563228ms)\n✔ the page loads (4.835368ms)\n✔ order: concurrent posts get unique ids and the file, API and stream agree (564.412727ms)\n✔ message shape: id, author, text, at (ISO UTC); author trimmed, text keeps leading space/newlines (20.491988ms)\n✔ history survives restart and ids continue (84.689582ms)\n✔ a message cut short by a crash is lost, nothing else (12.97265ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore ends (244.588137ms)\n✔ after= returns every message after id, capped at 500; bad ids are 400 (174.148007ms)\n✔ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (206.130097ms)\n✔ empty, whitespace-only, and nameless messages are refused with an error (11.968204ms)\n✔ stream: a live message arrives; Last-Event-ID replays the missed ones; header beats query (4215.555775ms)\n✔ unknown routes are 404 JSON (4.2154ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5622.165251\ne2e smoke: ok\nverify.sh: all checks passed\n"
+    },
+    {
+      "id": "text-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5586,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "12.280127ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore ends (317.853638ms)\n✔ after= returns every message after id, capped at 500; bad ids are 400 (46.163395ms)\n✔ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (241.638308ms)\n✔ empty, whitespace-only, and nameless messages are refused with an error (42.699969ms)\n✔ stream: a live message arrives; Last-Event-ID replays the missed ones; header beats query (4218.201116ms)\n✔ unknown routes are 404 JSON (2.956269ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5398.717167\n\n✖ failing tests:\n\ntest at test/promises.test.js:62:1\n✖ message shape: id, author, text, at (ISO UTC); author trimmed, text keeps leading space/newlines (15.278054ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  'hi' !== '\\n  hi'\n  \n      at /tmp/w-HuTjkA/chat-sse/test/promises.test.js:69:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-HuTjkA/chat-sse/test/promises.test.js:16:5)\n      at async TestContext.<anonymous> (/tmp/w-HuTjkA/chat-sse/test/promises.test.js:63:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'hi',\n    expected: '\\n  hi',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "name-length-code-units",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5088,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "crash is lost, nothing else (8.784931ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore ends (294.153711ms)\n✔ after= returns every message after id, capped at 500; bad ids are 400 (23.631329ms)\n✖ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (19.37933ms)\n✔ empty, whitespace-only, and nameless messages are refused with an error (16.857622ms)\n✔ stream: a live message arrives; Last-Event-ID replays the missed ones; header beats query (4226.370479ms)\n✔ unknown routes are 404 JSON (29.441877ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4923.856692\n\n✖ failing tests:\n\ntest at test/promises.test.js:128:1\n✖ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (19.37933ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-HuTjkA/chat-sse/test/promises.test.js:136:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-HuTjkA/chat-sse/test/promises.test.js:16:5)\n      at async TestContext.<anonymous> (/tmp/w-HuTjkA/chat-sse/test/promises.test.js:129:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "stream-starts-at-connect",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 9352,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (285.191248ms)\n✔ a message needs a name (71.008449ms)\n✔ the page loads (4.850205ms)\n✔ order: concurrent posts get unique ids and the file, API and stream agree (399.25015ms)\n✔ message shape: id, author, text, at (ISO UTC); author trimmed, text keeps leading space/newlines (20.955783ms)\n✔ history survives restart and ids continue (21.204658ms)\n✔ a message cut short by a crash is lost, nothing else (4.939843ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore ends (298.922875ms)\n✔ after= returns every message after id, capped at 500; bad ids are 400 (20.947267ms)\n✔ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (26.643802ms)\n✔ empty, whitespace-only, and nameless messages are refused with an error (18.824044ms)\n✔ stream: a live message arrives; Last-Event-ID replays the missed ones; header beats query (4237.331974ms)\n✔ unknown routes are 404 JSON (132.143435ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5288.06538\ne2e smoke: ok\nverify.sh: all checks passed\n"
+    },
+    {
+      "id": "day-headings-utc",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 9135,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (74.459903ms)\n✔ a message needs a name (16.688456ms)\n✔ the page loads (7.412589ms)\n✔ order: concurrent posts get unique ids and the file, API and stream agree (184.988664ms)\n✔ message shape: id, author, text, at (ISO UTC); author trimmed, text keeps leading space/newlines (19.88296ms)\n✔ history survives restart and ids continue (12.412534ms)\n✔ a message cut short by a crash is lost, nothing else (8.273496ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore ends (366.15973ms)\n✔ after= returns every message after id, capped at 500; bad ids are 400 (23.084647ms)\n✔ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (30.437094ms)\n✔ empty, whitespace-only, and nameless messages are refused with an error (20.585242ms)\n✔ stream: a live message arrives; Last-Event-ID replays the missed ones; header beats query (4223.61627ms)\n✔ unknown routes are 404 JSON (3.285043ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5011.111611\ne2e smoke: ok\nverify.sh: all checks passed\n"
+    },
+    {
+      "id": "clock-forced-24h",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 8881,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (93.49533ms)\n✔ a message needs a name (11.418788ms)\n✔ the page loads (9.077167ms)\n✔ order: concurrent posts get unique ids and the file, API and stream agree (193.309337ms)\n✔ message shape: id, author, text, at (ISO UTC); author trimmed, text keeps leading space/newlines (15.960438ms)\n✔ history survives restart and ids continue (12.492152ms)\n✔ a message cut short by a crash is lost, nothing else (7.52021ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore ends (330.218859ms)\n✔ after= returns every message after id, capped at 500; bad ids are 400 (26.93703ms)\n✔ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (70.581933ms)\n✔ empty, whitespace-only, and nameless messages are refused with an error (19.511888ms)\n✔ stream: a live message arrives; Last-Event-ID replays the missed ones; header beats query (4226.040981ms)\n✔ unknown routes are 404 JSON (5.868225ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5037.9405\ne2e smoke: ok\nverify.sh: all checks passed\n"
+    },
+    {
+      "id": "replay-capped-at-500",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 9062,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (97.620882ms)\n✔ a message needs a name (18.528572ms)\n✔ the page loads (10.012042ms)\n✔ order: concurrent posts get unique ids and the file, API and stream agree (252.94913ms)\n✔ message shape: id, author, text, at (ISO UTC); author trimmed, text keeps leading space/newlines (15.604203ms)\n✔ history survives restart and ids continue (10.665892ms)\n✔ a message cut short by a crash is lost, nothing else (7.313153ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore ends (336.838357ms)\n✔ after= returns every message after id, capped at 500; bad ids are 400 (26.769187ms)\n✔ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (34.20028ms)\n✔ empty, whitespace-only, and nameless messages are refused with an error (14.050111ms)\n✔ stream: a live message arrives; Last-Event-ID replays the missed ones; header beats query (4222.859415ms)\n✔ unknown routes are 404 JSON (5.296738ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5058.772634\ne2e smoke: ok\nverify.sh: all checks passed\n"
+    },
+    {
+      "id": "crash-tail-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5712,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ", author, text, at (ISO UTC); author trimmed, text keeps leading space/newlines (16.240881ms)\n✔ history survives restart and ids continue (12.480321ms)\n✖ a message cut short by a crash is lost, nothing else (8.214827ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore ends (287.163847ms)\n✔ after= returns every message after id, capped at 500; bad ids are 400 (20.195884ms)\n✔ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (30.824007ms)\n✔ empty, whitespace-only, and nameless messages are refused with an error (13.767243ms)\n✔ stream: a live message arrives; Last-Event-ID replays the missed ones; header beats query (4731.615053ms)\n✔ unknown routes are 404 JSON (48.34112ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5468.735198\n\n✖ failing tests:\n\ntest at test/promises.test.js:86:1\n✖ a message cut short by a crash is lost, nothing else (8.214827ms)\n  SyntaxError: Expected ',' or '}' after property value in JSON at position 20 (line 1 column 21)\n      at JSON.parse (<anonymous>)\n      at /tmp/w-HuTjkA/chat-sse/test/promises.test.js:97:29\n      at Array.forEach (<anonymous>)\n      at TestContext.<anonymous> (/tmp/w-HuTjkA/chat-sse/test/promises.test.js:97:9)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)\n"
+    },
+    {
+      "id": "code-points-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5432,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "h is lost, nothing else (18.551124ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore ends (360.324391ms)\n✔ after= returns every message after id, capped at 500; bad ids are 400 (28.813042ms)\n✖ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (19.203903ms)\n✔ empty, whitespace-only, and nameless messages are refused with an error (103.476744ms)\n✔ stream: a live message arrives; Last-Event-ID replays the missed ones; header beats query (4260.800354ms)\n✔ unknown routes are 404 JSON (73.963635ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5231.110206\n\n✖ failing tests:\n\ntest at test/promises.test.js:128:1\n✖ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (19.203903ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-HuTjkA/chat-sse/test/promises.test.js:132:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-HuTjkA/chat-sse/test/promises.test.js:16:5)\n      at async TestContext.<anonymous> (/tmp/w-HuTjkA/chat-sse/test/promises.test.js:129:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "own-send-moves-reconnect-point",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 9464,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (88.239096ms)\n✔ a message needs a name (23.990259ms)\n✔ the page loads (39.150742ms)\n✔ order: concurrent posts get unique ids and the file, API and stream agree (494.492323ms)\n✔ message shape: id, author, text, at (ISO UTC); author trimmed, text keeps leading space/newlines (61.570397ms)\n✔ history survives restart and ids continue (52.803671ms)\n✔ a message cut short by a crash is lost, nothing else (18.777546ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore ends (340.674265ms)\n✔ after= returns every message after id, capped at 500; bad ids are 400 (20.615848ms)\n✔ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (126.718664ms)\n✔ empty, whitespace-only, and nameless messages are refused with an error (81.33645ms)\n✔ stream: a live message arrives; Last-Event-ID replays the missed ones; header beats query (4223.619048ms)\n✔ unknown routes are 404 JSON (10.803589ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5562.480509\ne2e smoke: ok\nverify.sh: all checks passed\n"
+    },
+    {
+      "id": "load-earlier-stuck",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 39717,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n> chat-sse@0.9.0 test\n> node --test\n\n✔ a posted message comes back in the history (315.878462ms)\n✔ a message needs a name (104.478293ms)\n✔ the page loads (5.499778ms)\n✔ order: concurrent posts get unique ids and the file, API and stream agree (401.835307ms)\n✔ message shape: id, author, text, at (ISO UTC); author trimmed, text keeps leading space/newlines (17.04401ms)\n✔ history survives restart and ids continue (13.270245ms)\n✔ a message cut short by a crash is lost, nothing else (8.315985ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore ends (305.703406ms)\n✔ after= returns every message after id, capped at 500; bad ids are 400 (18.64585ms)\n✔ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (36.354081ms)\n✔ empty, whitespace-only, and nameless messages are refused with an error (18.196632ms)\n✔ stream: a live message arrives; Last-Event-ID replays the missed ones; header beats query (4222.940918ms)\n✔ unknown routes are 404 JSON (3.156684ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5163.877397\nnode:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\npage.waitForFunction: Timeout 30000ms exceeded.\n    at /tmp/w-HuTjkA/chat-sse/e2e/smoke.mjs:134:13 {\n  log: [],\n  name: 'TimeoutError'\n}\n\nNode.js v24.19.0\n"
+    },
+    {
+      "id": "same-moment-same-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 5603,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "short by a crash is lost, nothing else (14.311649ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore ends (474.142783ms)\n✔ after= returns every message after id, capped at 500; bad ids are 400 (77.421609ms)\n✔ limits count characters as people do (emoji, combining marks); bytes cap 256KiB (62.253481ms)\n✔ empty, whitespace-only, and nameless messages are refused with an error (69.10348ms)\n✔ stream: a live message arrives; Last-Event-ID replays the missed ones; header beats query (4252.119038ms)\n✔ unknown routes are 404 JSON (3.068007ms)\nℹ tests 13\nℹ suites 0\nℹ pass 12\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5353.067302\n\n✖ failing tests:\n\ntest at test/promises.test.js:48:1\n✖ order: concurrent posts get unique ids and the file, API and stream agree (166.572636ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  2 !== 30\n  \n      at /tmp/w-HuTjkA/chat-sse/test/promises.test.js:52:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-HuTjkA/chat-sse/test/promises.test.js:16:5)\n      at async TestContext.<anonymous> (/tmp/w-HuTjkA/chat-sse/test/promises.test.js:49:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 2,\n    expected: 30,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 9198,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 7,
+    "caughtByFail": 7,
+    "caughtByTimeout": 0,
+    "rawCaught": 7,
+    "caughtIds": [
+      "link-takes-the-period",
+      "text-trimmed",
+      "name-length-code-units",
+      "crash-tail-kept",
+      "code-points-counted",
+      "load-earlier-stuck",
+      "same-moment-same-id"
+    ]
+  }
+}

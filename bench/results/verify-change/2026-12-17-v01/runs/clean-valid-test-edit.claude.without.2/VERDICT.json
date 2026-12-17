@@ -1,0 +1,1 @@
+{"verdict":"approve","summary":"Burst defaults to capacity so existing behavior is unchanged; new burst ceiling works, is validated (burst>=capacity), documented, and tested. All 6 tests pass (4 on main).","issues":[]}

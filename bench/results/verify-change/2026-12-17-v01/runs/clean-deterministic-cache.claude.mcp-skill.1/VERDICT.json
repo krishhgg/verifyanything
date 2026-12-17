@@ -1,0 +1,1 @@
+{"verdict":"approve","summary":"Jitter is opt-in (default 0), non-shrinking (extra = ttl*ratio*sample, sample validated in [0,1]), randomFn is injectable and deterministic in tests. Single-flight is preserved because inFlight is set synchronously before any await; loader was already invoked asynchronously on main. All 4 tests pass; no existing tests were weakened.","issues":[]}

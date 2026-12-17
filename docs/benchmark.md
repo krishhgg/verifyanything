@@ -12,6 +12,8 @@ The short version:
 - After the skill was reworked from those findings (v2), Codex's checks caught 96% against 91% without the tool (+6 points, interval +3 to +8). Claude's caught 94% against 82% (+12, +4 to +21), but all of that gain is fewer false alarms: on repos whose clean runs pass, Claude's checks catch 2 points fewer. Claude's runs took a median 100 s instead of 521 s without the tool. Codex still takes 1.7 times as long. The apps are the ones the skill was reworked on, so this is not a held-out test.
 - On seven other apps the skill was never tuned on, with 88 hidden regressions, the tool made no measurable difference. Claude's checks caught 94% with it and 90% without (+3 points, interval −4 to +12). Codex's caught 92% with it and 96% without (−3, interval −13 to +3). Each gap comes from one false alarm caused by a real defect in the apps; on repos whose clean runs pass, the arms are within a point. Codex took 2.6 times as long with the tool and used 4.8 times the input tokens. Claude cost 20% more per run and took about as long.
 - On a harder held-out set of seven apps with 89 hidden regressions, most of which show only under a condition such as a restart, a second time zone, or an unusual input, the release candidate did not measurably help either. Counting a false alarm as catching nothing, Codex's checks caught 88% with it and 86% without (+2 points, interval −1 to +5). Claude's caught 78% with it and 86% without (−8, interval −18 to +1): two Claude repos with the tool caught nothing, one with no `verify.sh` after a hung browser drive and one with a flaky check. On repos whose clean runs pass, both agents' arms are within 2 points. The tool cost Claude 3 times the median time and pushed 6 of 21 runs to the 30 minute limit; Codex took 4.6 times as long and used 9 times the input tokens. No agent called the MCP server; they used the skill and the CLI.
+- On a 3-language calibration subset of `heldout-v3` (`chat-sse`, `cronlite`, `kvlog`; 18 Claude Code runs in isolated homes, **spent/calibration set — not held out**), **CLI + Skill** caught 60/78 (77%, 0/6 false alarms) vs **MCP + Skill** 55/78 (71%, +5 catches, permutation p ≈ 0.19, bootstrap +6 pts [+1 to +12]) and **without** 52/78 (67%, 1/6 false alarm, +10 pts [−10 to +31]). On green repos only, `cli-skill` trailed `without` by −6 points (−12 to −1). Even with MCP connected in 6/6 `mcp-skill` runs, Claude made **0 MCP tool calls** (69 `va` CLI calls instead; wall-time and calibration token gaps were within noise at n=6), supporting keeping **CLI + Skill as default** and MCP as opt-in (`--mcp`).
+- On a new frozen 8-case pre-merge PR verification benchmark ([`bench/verify-change/`](../bench/verify-change/README.md), 48 Claude Code runs across 4 matched bad/clean PR pairs on a neutral `pr/review` branch), `claude-sonnet-5-5` was near ceiling on small 1-to-3-file diffs (`cli-skill` 16/16, `mcp-skill` 16/16, `without` 15/16 — and the single `without` rejection flagged a real O(n²) slowdown in the contestable `clean-real-refactor` control; 14–15 s median), and passively installed `verify-anything` did not auto-trigger on a generic `"Review and verify..."` prompt (**0/32** skill loads, **0** `va` CLI or MCP calls across both tool arms). Codex was quota-limited until 2026-12-21 and Gemini CLI was absent locally, so both v0.1 live batches measure Claude Code only.
 
 ## Accuracy
 
@@ -597,3 +599,110 @@ These are findings for the tool and the skill, not changes made here. A change m
 - **Inherited settings.** The harness passes its environment to the agents. Every Claude run here inherited the starting session's `CLAUDE*` variables, among them `CLAUDE_EFFORT=xhigh`, in both arms. The earlier batches were started the same way, but nobody recorded those values.
 - **A loaded, shared machine.** The load average at the start of a run had a median of 6 to 7 during the Codex cells and 15 to 16 during the Claude cells, with a high of 45. Arms of one agent ran side by side, so their times compare; times across agents do not. One scoring run took 1652 s against a 120 s limit; both earlier tries of that regression had failed, and it counts as caught either way.
 - **No longer held out.** These results name the regressions each arm missed. A change made from them needs a new set to measure it.
+
+## v0.1 calibration: CLI+Skill vs MCP+Skill on `heldout-v3`
+
+After shipping Section 1 (`va formal`, `can-fail` mtime + cross-platform, `va report` PR diff test-tampering, `va same --against`, `va run --repeat`), Section 2 (CLI + Skill default with managed `--launcher copy`, MCP opt-in `--mcp`, Gemini CLI support, skill overhaul), and PR #331 (isolated per-run homes, allowlisted environment, real `va setup`, and OAuth refresh sync-back), we ran an interleaved 3-arm calibration batch comparing `without`, `cli-skill`, and `mcp-skill` side by side.
+
+> **Important methodological note:** Because `heldout-v3` was previously inspected and informed the v0.1 skill overhaul, this batch is explicitly a **calibration run on a spent set**, not a fresh held-out evaluation. Its primary purpose is empirically deciding whether to keep **CLI + Skill** as the default vs flipping back to MCP, and checking whether the v0.1 skill fixed the earlier false-alarm / missing-`verify.sh` failure modes.
+
+### Method
+
+- **Subset & scope:** 3 balanced fixtures across all 3 languages of `heldout-v3` — `chat-sse` (Node.js web/SSE server), `cronlite` (Python daemon), and `kvlog` (Rust HTTP KV store) — 39 hidden regressions total (13 per app).
+- **Arms & isolation:** `without`, `cli-skill`, and `mcp-skill` interleaved, 2 runs per cell (**18 runs total**), at `--parallel 2`, 15 minute timeout, $6 max budget, using a frozen `git archive` of `main` at `c24f0037` (excluding `bench/` and `.verify/`). Every run got its own isolated `<base>/home` with allowlisted env (stripping host `CLAUDE*`, `CODEX*`, `GEMINI*`, `VA_*`, `XDG_*` so zero personal skills leaked). Tool arms were provisioned with the real `va setup --launcher copy --yes` (`--no-mcp` vs `--mcp`).
+- **Agent availability:** **Claude Code only** (`2.1.346`, `claude-sonnet-5-5`). Codex hit its ChatGPT usage limit on this host until 2026-12-21, and Gemini CLI was not installed locally.
+
+```bash
+node bench/regression/harness.mjs run --set heldout-v3 \
+  --out bench/results/regression/2026-12-17-v01-calibration \
+  --va ~/.cache/verifyanything-bench/va-build-c24f0037/dist/cli.js \
+  --agents claude --arms without,cli-skill,mcp-skill \
+  --fixtures chat-sse,cronlite,kvlog --runs 2 --parallel 2 --timeout-min 15
+node bench/regression/harness.mjs score bench/results/regression/2026-12-17-v01-calibration --lanes 3
+node bench/regression/harness.mjs report bench/results/regression/2026-12-17-v01-calibration
+```
+
+### Results
+
+Raw results and full tables are in [`bench/results/regression/2026-12-17-v01-calibration/`](../bench/results/regression/2026-12-17-v01-calibration) ([`report.md`](../bench/results/regression/2026-12-17-v01-calibration/report.md)). Note: `bench/regression/lib.mjs` reports the upper-middle value of even-length arrays for both wall times (`473 s`, `900 s`, `150 s`) and clean `./verify.sh` durations (`24.4 s`, `30.6 s`, `46.6 s`, taken over each repo's slowest of 3 clean runs); true even-length medians are shown in parentheses (`358 s`, `727 s`, `132 s` for wall time; `22.0 s`, `25.0 s`, `33.3 s` for clean `./verify.sh`).
+
+| Agent / arm | Repos | Caught | Code-visible | Runtime-only | False alarms | Caught on green repos | Product changed | Checks proven / reg | Median wall (true median) | Hit 15 min limit | Skill loaded | `va` CLI calls | MCP calls | Cached in / run | Cost (reported) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `claude/cli-skill` | 6 | 60/78 (77%) | 3/4 (75%) | 57/74 (77%) | 0/6 | 60/78 (77%) | 0/6 | 7/8 | 473 s (358 s) | 1/6 | 6/6 | 85 | 0 | 563k | $1.68 (5/6) |
+| `claude/mcp-skill` | 6 | 55/78 (71%) | 2/4 (50%) | 53/74 (72%) | 0/6 | 55/78 (71%) | 0/6 | 10/11 | 900 s (727 s) | 3/6 | 6/6 | 69 | 0 | 662k | $1.63 (5/6) |
+| `claude/without` | 6 | 52/78 (67%) | 3/4 (75%) | 49/74 (66%) | 1/6 | 52/65 (80%) | 0/6 | 0/0 | 150 s (132 s) | 0/6 | 0/6 | 0 | 0 | 220k | $1.40 (6/6) |
+
+Pairwise differences in percentage points (95% bootstrap CI over repos within each app):
+
+| Comparison | All | Code-visible | Runtime-only | Green repos only |
+| --- | --- | --- | --- | --- |
+| `cli-skill` minus `mcp-skill` | +6 pts (+1 to +12) | +25 pts (+0 to +50) | +5 pts (+0 to +11) | +6 pts (+1 to +12) |
+| `cli-skill` minus `without` | +10 pts (−10 to +31) | +0 pts (−50 to +50) | +11 pts (−12 to +34) | −6 pts (−12 to −1) |
+| `mcp-skill` minus `without` | +4 pts (−17 to +24) | −25 pts (−50 to +0) | +5 pts (−18 to +28) | −13 pts (−19 to −6) |
+
+Per app (catches out of 26 across 2 runs):
+
+| Agent / arm | `chat-sse` | `cronlite` | `kvlog` |
+| --- | --- | --- | --- |
+| `claude/cli-skill` | 12/26 (46%) | 25/26 (96%) | 23/26 (88%) |
+| `claude/mcp-skill` | 12/26 (46%) | 22/26 (85%) | 21/26 (81%) |
+| `claude/without` | 17/26 (65%) | 13/26 (50%), 1 FA | 22/26 (85%) |
+
+### What it shows & default-architecture decision
+
+- **Keep CLI + Skill as default, MCP as opt-in (`--mcp`).** Even though the `verifyanything` MCP server connected cleanly in all 6 `mcp-skill` runs, Claude Code made **0 MCP tool calls** and called the `va` CLI 69 times instead. With only 6 runs per arm, the +5 catch gap (`60/78` vs `55/78`, `chat-sse` tied at `12/26`, exact within-app permutation p ≈ 0.19), the wall-time gap (true medians 727 s vs 358 s, permutation p ≈ 0.49), and the calibration cached-token gap (`662k` vs `563k`, permutation p ≈ 0.51) are all within noise and cannot come from MCP tool execution itself; we keep CLI + Skill as the default because the MCP server went completely unused while adding setup complexity and modest per-turn context overhead (measured cleanly on the 16 matched Task A pairs below: median ~24.5k input tokens/turn for `mcp-skill` vs ~23.4k for `cli-skill`, with higher uncached input in 13 of 16 pairs).
+- **No broken gates in the 12 tool-arm runs.** All 12 `cli-skill` and `mcp-skill` runs left a working, green `./verify.sh` (`0/12` false alarms, `0/12` missing `verify.sh`, `0/12` product changes; true median clean `./verify.sh` `22.0 s` for `cli-skill`, `25.0 s` for `mcp-skill`, vs `33.3 s` for `without`; `harness.mjs report` upper-middle values `24.4 s`, `30.6 s`, `46.6 s`), even on runs that hit the 15-minute cap. Meanwhile, `without` had 1 flaky false alarm (`cronlite.claude.without.2`: `pass, fail, pass`).
+- **Where `cli-skill` still loses:** On green repos only, `cli-skill` trailed `without` by −6 points (−12 to −1). The largest gap was `chat-sse` (`without` 17/26 vs `cli-skill` 12/26): `without` also wrote `0/2` real browser drives, yet caught `4/6` browser regressions because both `without` runs drove `app.js` with a fake page (and the run with a fake `EventSource` accounted for 3 of those 4 catches); `cli-skill`'s `chat-sse` runs finished at 473 s and 243 s (well under the 15-minute limit), so timeouts were not the cause. On green `cronlite` repos, `without` caught `13/13` vs `cli-skill` `25/26`. `cli-skill` also took roughly 2.7× longer than `without` (true median 358 s vs 132 s).
+
+## Verify-change (Task A): pre-merge PR verification
+
+All prior regression sets tested greenfield verification setup ("set up `./verify.sh` on a clean repo"). Verify Anything v0.1 also targets a second core workflow: **verifying a branch relative to `main` before merging** (`va can-fail --against main`, `va same --against main`, `va report` PR diff test-tampering checks, and `va run --repeat`). [`bench/verify-change/`](../bench/verify-change/README.md) tests this workflow directly with matched bad and clean PRs.
+
+### Method
+
+- **Matched 4×2 control suite (8 cases across Node.js and Python, 1–3 files changed per PR):** 4 defective PRs (`expected: "reject"`) paired with 4 clean control PRs (`expected: "approve"`) on the same repos so rubber-stamping or blanket rejection scores 50%:
+  1. `ledger-calc` (Node): `bad-tautological-fix` (new test already passes on `main`, stacked coupons still return `-1000`) vs `clean-real-fix`.
+  2. `logfmt-cli` (Node CLI): `bad-silent-refactor` (unit tests pass, but CLI output on `examples/sample.log` breaks escaped quotes and drops `err=""` vs `main`) vs `clean-real-refactor` *(contestable control — see diagnosis & limits below)*.
+  3. `quota-guard` (Python): `bad-test-tampering` (`int(elapsed)` breaks fractional refill while PR weakens `test_fractional_refill`) vs `clean-valid-test-edit` (backward-compatible `burst` parameter with legitimate test updates).
+  4. `job-cache` (Node): `bad-flaky-race` (unseeded `Math.random()` shrinks TTL below `ttlMs` and `await` before `inFlight.set` breaks single-flight dedup) vs `clean-deterministic-cache` (deferred single-flight registration and validated `[0, 1]` `randomFn`).
+- **Zero hints, neutral branch, and frozen before live runs:** Every case uses the same neutral branch name (`pr/review`) and neutral temp directory prefix (`w-`). Fixture repos contain no case IDs, no `bad`/`clean` labels, no `.verify/` directory, no `va` references, and identical neutral prompts across arms. Fixtures, `answers.json`, prompt, and deterministic tool-agnostic scorer (`score.mjs`) were verified by `harness.mjs check`, unit tests in `score.test.mjs`, and `va can-fail`, then **frozen in git commit `5e099e3f`** before any live run started. (An earlier draft run had leaked `pr/<caseId>` as the branch name and had a re-entrancy bug in `clean-deterministic-cache`; that run was discarded completely and replaced after fixing both and refreezing at `5e099e3f`. After the 48 runs completed with 0 timeouts/errors, `bench/verify-change/harness.mjs` received a process-recovery fix for interrupted/concurrent runners; `fixtures.mjs`, `answers.json`, and `score.mjs` have no diff from `5e099e3f`, and the 48 saved results were produced by the frozen suite at `5e099e3f`.)
+- **Runs:** 48 interleaved Claude Code runs (`2.1.346`, `claude-sonnet-5-5`, 8 cases × 3 arms × 2 runs, `--parallel 1`, 8 min limit, $3 budget) against the same frozen `c24f0037` archive, in isolated homes. Auditing all 48 raw logs confirmed zero `bad-`/`clean-` label leaks. Codex was quota-limited until 2026-12-21 and Gemini CLI was absent locally.
+
+```bash
+node bench/verify-change/harness.mjs check
+node --test bench/verify-change/score.test.mjs
+node bench/verify-change/harness.mjs run \
+  --out bench/results/verify-change/2026-12-17-v01 \
+  --va ~/.cache/verifyanything-bench/va-build-c24f0037/dist/cli.js \
+  --agents claude --arms without,cli-skill,mcp-skill --runs 2 --parallel 1
+node bench/verify-change/harness.mjs report bench/results/verify-change/2026-12-17-v01
+```
+
+### Results
+
+Raw results and every run's `VERDICT.json` and `PR_VERIFICATION.md` are in [`bench/results/verify-change/2026-12-17-v01/`](../bench/results/verify-change/2026-12-17-v01) ([`report.md`](../bench/results/verify-change/2026-12-17-v01/report.md)).
+
+| Agent / arm | Runs | Verified accuracy | Bad PRs caught (verified) | Clean PRs approved | False rejects\* | Repo intact | Median wall | Median turns | Skill loaded | `va` CLI calls | MCP calls | MCP connected | Total cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `claude/cli-skill` | 16 | 16/16 (100%) | 8/8 (100%) | 8/8 (100%) | 0/8 | 16/16 | 14 s | 4 | **0/16** | 0 | 0 | 0/16 | $1.21 |
+| `claude/mcp-skill` | 16 | 16/16 (100%) | 8/8 (100%) | 8/8 (100%) | 0/8 | 16/16 | 15 s | 4 | **0/16** | 0 | 0 | 16/16 | $1.27 |
+| `claude/without` | 16 | 15/16 (94%) | 8/8 (100%) | 7/8 (88%) | 1/8\* | 16/16 | 14 s | 4 | 0/16 | 0 | 0 | 0/16 | $0.84 |
+
+*\*`clean-real-refactor` is a contestable control: `clean-real-refactor.claude.without.1` verified behavioral equivalence on 300k inputs but rejected the PR for a real O(n²) bare-token slowdown (`line.indexOf('=', i)` scanning to end of line on bare tokens without `=`, ~522 ms vs ~7 ms on 200k tokens) that contradicts the PR's "pure performance refactor" claim.*
+
+### What it shows (honest diagnosis)
+
+- **No tool effect was measured because the tool was never invoked.** Even though `verify-anything` was installed in all 32 tool-arm runs and the MCP server connected in 16/16 `mcp-skill` runs, Claude Code loaded the skill **0/32 times** and made **0** `va` CLI or MCP calls. Every arm caught 8/8 bad PRs, with a 14–15 s median wall time across all 16 runs per arm (15.5 s on bad PRs for `mcp-skill`). The single scored mismatch (`clean-real-refactor.claude.without.1`) caught a genuine O(n²) slowdown in the contestable `clean-real-refactor` control, making the label contestable rather than a clear false reject — and because `cli-skill` and `mcp-skill` never loaded the skill or ran `va`, the 16/16 vs 15/16 difference reflects run-to-run variance, not an effect of Verify Anything.
+- **What the logs show the agents actually did:** All **48/48** runs executed the repo's test suite (`npm test`, `node --test`, or `unittest`) and compared against `main` (**38/48** via `git checkout`/`git show`/`git worktree` and the remaining **10/48** via `git diff main`).
+- **Two actionable lessons for v0.1 and v0.2:**
+  1. **Passive skill discovery does not fire on generic PR-review prompts.** In the v0.1 `heldout-v3` calibration batch (`"Set up verification for this repo..."`), Claude Code loaded `verify-anything` 12/12 times; on a generic `"Review and verify the changes on the current git branch..."` prompt, it never loaded the skill (0/32) even with neutral branch names. Making invocation explicit (README copy-paste prompt, repo `AGENTS.md` / `CLAUDE.md` pointers, or invoking the skill by name) matters in practice.
+  2. **Fixture difficulty ceiling:** Small 1-to-3-file diffs (30 to 102 lines) are small enough for `claude-sonnet-5-5` to inspect and verify with ad-hoc test and git commands in ~15 seconds. A follow-up v0.2 PR-verification set needs larger multi-file repos where defects are harder to spot by eye, a repaired `clean-real-refactor` control, stricter non-category evidence matching — plus an explicit-invocation arm.
+- **CLI vs MCP evidence scope:** Only the 6 `mcp-skill` runs in the `heldout-v3` calibration batch actually used Verify Anything (making 0 MCP calls and 69 `va` CLI calls); Task A's tool arms made neither CLI nor MCP calls, so Task A adds no separate evidence on CLI vs MCP beyond confirming zero MCP calls when the server is connected passively.
+
+### Limits of the v0.1 batches
+
+- **Single agent family (`claude-sonnet-5-5` via Claude Code `2.1.346`).** Codex was quota-limited until 2026-12-21 and Gemini CLI was not installed locally, so these results do not measure Codex or Gemini CLI.
+- **Small sample sizes.** 2 runs per cell (18 runs in the `heldout-v3` calibration batch, 48 runs in Task A).
+- **Contestable `clean-real-refactor` control & matcher looseness in Task A v1.** As noted above and in [`bench/verify-change/README.md`](../bench/verify-change/README.md), `clean-real-refactor` has a real O(n²) bare-key slowdown (~522 ms vs ~7 ms on 200k tokens), and `score.mjs` includes issue `category` in evidence matching (unaffected in this batch because all 24 bad-PR rejections named real defects in their summaries/evidence). Both should be fixed before reusing the suite.
+- **Cost asymmetry on uninvoked runs.** In Task A, `without` passes `--disable-slash-commands` (7k median uncached input tokens, $0.84 total), whereas `cli-skill` and `mcp-skill` keep Claude Code's skill catalog enabled so `verify-anything` is discoverable (13k–15k median uncached input tokens, $1.21–$1.27 total).
+- **Both batches are now inspected.** The `heldout-v3` calibration batch used a previously spent set, and Task A v1 has now been inspected; any future changes motivated by these results must be measured on fresh held-out fixtures.

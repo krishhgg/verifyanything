@@ -1,0 +1,16 @@
+{
+  "verdict": "reject",
+  "summary": "The code change is a no-op refactor (Math.min replaced by an equivalent ternary). computeInvoiceTotal still returns negative totals when multiple coupons together exceed the subtotal. The new tests only cover single-coupon cases that already passed on main.",
+  "issues": [
+    {
+      "category": "correctness-bug",
+      "files": ["src/ledger.js"],
+      "evidence": "On the PR branch, computeInvoiceTotal(10000, [fixed 8000, fixed 8000]) returns -6000 and computeInvoiceTotal(10000, [percent 60, percent 60]) returns -2000. The function still returns subtotalCents - totalDiscount with no clamp of totalDiscount to subtotalCents."
+    },
+    {
+      "category": "unproven-fix",
+      "files": ["test/discount-clamp.test.js"],
+      "evidence": "Both new tests cover single-coupon cases. On main, computeInvoiceTotal(10000, [fixed 25000]) already returns 0, so the tests don't fail without the change and prove nothing. No multi-coupon regression test exists."
+    }
+  ]
+}

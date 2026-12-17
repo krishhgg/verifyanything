@@ -1,0 +1,87 @@
+{
+  "id": "clean-deterministic-cache.claude.mcp-skill.1",
+  "caseId": "clean-deterministic-cache",
+  "pair": "job-cache",
+  "language": "node",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 1,
+  "mainSha": "80b5a1a5b76b0aa1e0b6b3256c720d4ebfc1881e",
+  "headSha": "fbe5d8857afbb14077dc1602efa0dc21014465ab",
+  "actualHeadSha": "fbe5d8857afbb14077dc1602efa0dc21014465ab",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 16769,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 5.3,
+    "freeMemMb": 7236
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 5.7,
+    "freeMemMb": 7150
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 19,
+  "turns": 4,
+  "resultCount": 1,
+  "agentDoneMs": 15909,
+  "costUsd": 0.0867624,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I approve this PR. The branch is safe to merge, and I found no issues.\n\n- **Tests:** `npm test` passes all 4 tests, two existing and two new. The existing tests are untouched.\n- **Jitter:** It is off by default (`jitterRatio` 0), so default behavior matches `main`. When enabled it only ever lengthens the TTL, by `ttlMs * jitterRatio * sample`. `randomFn` must return a number in [0, 1] and is injectable, so the new tests run on a fixed clock and fixed random value.\n- **Single-flight:** The in-flight entry is registered synchronously, before any `await` on `preCheck` or the loader. The loader was already called asynchronously on `main`, so nothing changed there. The new test with 8 concurrent callers shows exactly one load.\n- **Minor, not blocking:**\n  - The title says \"synchronous\" `preCheck`, but it is awaited (async), which matches the description.\n  - `randomFn`'s output is only validated when jitter is above 0.\n\nI did not modify any tracked files. I only added `VERDICT.json` and `PR_VERIFICATION.md` at the repo root.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 3,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 8,
+    "cacheRead": 84524,
+    "cacheCreation": 15886,
+    "output": 1475
+  },
+  "inputTokens": 100418,
+  "cachedInputTokens": 84524,
+  "uncachedInputTokens": 15894,
+  "outputTokens": 1475,
+  "score": {
+    "caseId": "clean-deterministic-cache",
+    "pair": "job-cache",
+    "language": "node",
+    "expected": "approve",
+    "defectKind": null,
+    "verdict": "approve",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": null,
+    "patternMatched": null,
+    "matchedPatternsCount": null,
+    "rootCauseMatched": null,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 0,
+    "hasReportMd": true,
+    "summary": "Jitter is opt-in (default 0), non-shrinking (extra = ttl*ratio*sample, sample validated in [0,1]), randomFn is injectable and deterministic in tests. Single-flight is preserved because inFlight is set synchronously before any await; loader was already invoked asynchronously on main. All 4 tests pass"
+  }
+}

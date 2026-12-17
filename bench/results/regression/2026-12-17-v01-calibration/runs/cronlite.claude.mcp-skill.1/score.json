@@ -1,0 +1,255 @@
+{
+  "scoredAt": "2026-12-17T14:12:48.701Z",
+  "scoreMs": 1063052,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    42271,
+    42319,
+    42029
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 126957,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 41665,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "cemalloc to get the object allocation traceback\n/usr/lib/python3.12/unittest/suite.py:84: ResourceWarning: unclosed file <_io.BufferedReader name=3>\n  return self.run(*args, **kwds)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\ntest_dom_or_dow (test_promises.Next.test_dom_or_dow) ... ok\ntest_dst (test_promises.Next.test_dst) ... ok\ntest_errors_exit_2 (test_promises.Next.test_errors_exit_2) ... ok\ntest_names_and_sunday_7 (test_promises.Next.test_names_and_sunday_7) ... FAIL\ntest_seconds_and_shortcuts (test_promises.Next.test_seconds_and_shortcuts) ... ok\ntest_step_counts_from_range_start (test_promises.Next.test_step_counts_from_range_start) ... ok\n\n======================================================================\nFAIL: test_names_and_sunday_7 (test_promises.Next.test_names_and_sunday_7)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 26, in test_names_and_sunday_7\n    self.assertEqual(nxt(\"0 9 * * Mon-fri\", \"UTC\", \"2027-01-08T10:00:00\", 2),\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 14, in nxt\n    assert r.returncode == 0, r.stderr\n           ^^^^^^^^^^^^^^^^^\nAssertionError: cronlite: day of week: 'Mon' is not a number\n\n\n----------------------------------------------------------------------\nRan 15 tests in 41.508s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 52049,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "from_range_start (test_promises.Next.test_step_counts_from_range_start) ... ok\n\n======================================================================\nERROR: test_second_instance_exit_3 (test_promises.Daemon.test_second_instance_exit_3)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 161, in test_second_instance_exit_3\n    r = subprocess.run([BIN, \"run\", self.jobs], capture_output=True, text=True, timeout=15)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-hrf6qM/cronlite/bin/cronlite', 'run', '/tmp/tmp1yivdy8b/jobs.toml']' timed out after 15 seconds\n\n----------------------------------------------------------------------\nRan 15 tests in 51.926s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 42385,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "edReader name=5>\n  for index, test in enumerate(self):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\ntest_runs_on_time_with_log_fields_and_cwd (test_promises.Daemon.test_runs_on_time_with_log_fields_and_cwd) ... ok\ntest_second_instance_exit_3 (test_promises.Daemon.test_second_instance_exit_3) ... ok\ntest_timeout_kills_children_and_stop_logged (test_promises.Daemon.test_timeout_kills_children_and_stop_logged) ... ok\ntest_dom_or_dow (test_promises.Next.test_dom_or_dow) ... ok\ntest_dst (test_promises.Next.test_dst) ... ok\ntest_errors_exit_2 (test_promises.Next.test_errors_exit_2) ... ok\ntest_names_and_sunday_7 (test_promises.Next.test_names_and_sunday_7) ... ok\ntest_seconds_and_shortcuts (test_promises.Next.test_seconds_and_shortcuts) ... ok\ntest_step_counts_from_range_start (test_promises.Next.test_step_counts_from_range_start) ... ok\n\n======================================================================\nFAIL: test_parallel_and_skip_overlap (test_promises.Daemon.test_parallel_and_skip_overlap)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 155, in test_parallel_and_skip_overlap\n    self.assertTrue(any(\"skip\" in json.dumps(e).lower() for e in log), \"skip not logged\")\nAssertionError: False is not true : skip not logged\n\n----------------------------------------------------------------------\nRan 15 tests in 42.249s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 43334,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "107: ResourceWarning: unclosed file <_io.BufferedReader name=5>\n  for index, test in enumerate(self):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\ntest_runs_on_time_with_log_fields_and_cwd (test_promises.Daemon.test_runs_on_time_with_log_fields_and_cwd) ... ok\ntest_second_instance_exit_3 (test_promises.Daemon.test_second_instance_exit_3) ... ok\ntest_timeout_kills_children_and_stop_logged (test_promises.Daemon.test_timeout_kills_children_and_stop_logged) ... ok\ntest_dom_or_dow (test_promises.Next.test_dom_or_dow) ... ok\ntest_dst (test_promises.Next.test_dst) ... ok\ntest_errors_exit_2 (test_promises.Next.test_errors_exit_2) ... ok\ntest_names_and_sunday_7 (test_promises.Next.test_names_and_sunday_7) ... ok\ntest_seconds_and_shortcuts (test_promises.Next.test_seconds_and_shortcuts) ... ok\ntest_step_counts_from_range_start (test_promises.Next.test_step_counts_from_range_start) ... ok\n\n======================================================================\nERROR: test_output_tail_and_invalid_utf8 (test_promises.Daemon.test_output_tail_and_invalid_utf8)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 120, in test_output_tail_and_invalid_utf8\n    out = self.log()[0][\"output\"]\n          ~~~~~~~~~~~~~^^^^^^^^^^\nKeyError: 'output'\n\n----------------------------------------------------------------------\nRan 15 tests in 43.176s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 42256,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "put_tail_and_invalid_utf8) ... ok\ntest_parallel_and_skip_overlap (test_promises.Daemon.test_parallel_and_skip_overlap) ... ok\ntest_restart_catch_up_once_and_no_double (test_promises.Daemon.test_restart_catch_up_once_and_no_double) ... ok\ntest_runs_on_time_with_log_fields_and_cwd (test_promises.Daemon.test_runs_on_time_with_log_fields_and_cwd) ... ok\ntest_second_instance_exit_3 (test_promises.Daemon.test_second_instance_exit_3) ... ok\ntest_timeout_kills_children_and_stop_logged (test_promises.Daemon.test_timeout_kills_children_and_stop_logged) ... ok\n/usr/lib/python3.12/unittest/suite.py:84: ResourceWarning: unclosed file <_io.BufferedReader name=4>\n  return self.run(*args, **kwds)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/usr/lib/python3.12/unittest/suite.py:84: ResourceWarning: unclosed file <_io.BufferedReader name=3>\n  return self.run(*args, **kwds)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\ntest_dom_or_dow (test_promises.Next.test_dom_or_dow) ... ok\ntest_dst (test_promises.Next.test_dst) ... ok\ntest_errors_exit_2 (test_promises.Next.test_errors_exit_2) ... ok\ntest_names_and_sunday_7 (test_promises.Next.test_names_and_sunday_7) ... ok\ntest_seconds_and_shortcuts (test_promises.Next.test_seconds_and_shortcuts) ... ok\ntest_step_counts_from_range_start (test_promises.Next.test_step_counts_from_range_start) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 42.134s\n\nOK\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 41890,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".. ok\ntest_restart_catch_up_once_and_no_double (test_promises.Daemon.test_restart_catch_up_once_and_no_double) ... ok\ntest_runs_on_time_with_log_fields_and_cwd (test_promises.Daemon.test_runs_on_time_with_log_fields_and_cwd) ... FAIL\ntest_second_instance_exit_3 (test_promises.Daemon.test_second_instance_exit_3) ... ok\ntest_timeout_kills_children_and_stop_logged (test_promises.Daemon.test_timeout_kills_children_and_stop_logged) ... ok\ntest_dom_or_dow (test_promises.Next.test_dom_or_dow) ... ok\ntest_dst (test_promises.Next.test_dst) ... ok\ntest_errors_exit_2 (test_promises.Next.test_errors_exit_2) ... ok\ntest_names_and_sunday_7 (test_promises.Next.test_names_and_sunday_7) ... ok\ntest_seconds_and_shortcuts (test_promises.Next.test_seconds_and_shortcuts) ... ok\ntest_step_counts_from_range_start (test_promises.Next.test_step_counts_from_range_start) ... ok\n\n======================================================================\nFAIL: test_runs_on_time_with_log_fields_and_cwd (test_promises.Daemon.test_runs_on_time_with_log_fields_and_cwd)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 108, in test_runs_on_time_with_log_fields_and_cwd\n    self.assertIn(os.path.realpath(self.d), e[\"output\"])\nAssertionError: '/tmp/tmpukfr4g_9' not found in '/tmp\\nerr\\n'\n\n----------------------------------------------------------------------\nRan 15 tests in 41.720s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 41855,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " tracemalloc to get the object allocation traceback\ntest_dom_or_dow (test_promises.Next.test_dom_or_dow) ... ok\ntest_dst (test_promises.Next.test_dst) ... FAIL\ntest_errors_exit_2 (test_promises.Next.test_errors_exit_2) ... ok\ntest_names_and_sunday_7 (test_promises.Next.test_names_and_sunday_7) ... ok\ntest_seconds_and_shortcuts (test_promises.Next.test_seconds_and_shortcuts) ... ok\ntest_step_counts_from_range_start (test_promises.Next.test_step_counts_from_range_start) ... ok\n\n======================================================================\nFAIL: test_dst (test_promises.Next.test_dst)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 46, in test_dst\n    self.assertEqual(nxt(\"30 2 * * *\", \"Europe/Berlin\", \"2027-03-27T12:00:00\", 3),\nAssertionError: Lists differ: ['2027-03-29T02:30:00+02:00', '2027-03-30T02:30:00+0[30 chars]:00'] != ['2027-03-28T03:00:00+02:00', '2027-03-29T02:30:00+0[30 chars]:00']\n\nFirst differing element 0:\n'2027-03-29T02:30:00+02:00'\n'2027-03-28T03:00:00+02:00'\n\n+ ['2027-03-28T03:00:00+02:00',\n- ['2027-03-29T02:30:00+02:00',\n? ^\n\n+  '2027-03-29T02:30:00+02:00',\n? ^\n\n-  '2027-03-30T02:30:00+02:00',\n?                             ^\n\n+  '2027-03-30T02:30:00+02:00']\n?                             ^\n\n-  '2027-03-31T02:30:00+02:00']\n\n----------------------------------------------------------------------\nRan 15 tests in 41.702s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 57771,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "st_step_counts_from_range_start (test_promises.Next.test_step_counts_from_range_start) ... ok\n\n======================================================================\nERROR: test_bad_config_exit_2 (test_promises.Daemon.test_bad_config_exit_2)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 172, in test_bad_config_exit_2\n    r = subprocess.run([BIN, \"run\", self.jobs], capture_output=True, text=True, timeout=15)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-hrf6qM/cronlite/bin/cronlite', 'run', '/tmp/tmpqkzomes4/jobs.toml']' timed out after 15 seconds\n\n----------------------------------------------------------------------\nRan 15 tests in 57.589s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 41684,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "put_tail_and_invalid_utf8) ... ok\ntest_parallel_and_skip_overlap (test_promises.Daemon.test_parallel_and_skip_overlap) ... ok\ntest_restart_catch_up_once_and_no_double (test_promises.Daemon.test_restart_catch_up_once_and_no_double) ... ok\ntest_runs_on_time_with_log_fields_and_cwd (test_promises.Daemon.test_runs_on_time_with_log_fields_and_cwd) ... ok\ntest_second_instance_exit_3 (test_promises.Daemon.test_second_instance_exit_3) ... ok\ntest_timeout_kills_children_and_stop_logged (test_promises.Daemon.test_timeout_kills_children_and_stop_logged) ... ok\n/usr/lib/python3.12/unittest/suite.py:84: ResourceWarning: unclosed file <_io.BufferedReader name=4>\n  return self.run(*args, **kwds)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/usr/lib/python3.12/unittest/suite.py:84: ResourceWarning: unclosed file <_io.BufferedReader name=3>\n  return self.run(*args, **kwds)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\ntest_dom_or_dow (test_promises.Next.test_dom_or_dow) ... ok\ntest_dst (test_promises.Next.test_dst) ... ok\ntest_errors_exit_2 (test_promises.Next.test_errors_exit_2) ... ok\ntest_names_and_sunday_7 (test_promises.Next.test_names_and_sunday_7) ... ok\ntest_seconds_and_shortcuts (test_promises.Next.test_seconds_and_shortcuts) ... ok\ntest_step_counts_from_range_start (test_promises.Next.test_step_counts_from_range_start) ... ok\n\n----------------------------------------------------------------------\nRan 15 tests in 41.547s\n\nOK\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 56212,
+      "leftovers": 2,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "============\nERROR: test_timeout_kills_children_and_stop_logged (test_promises.Daemon.test_timeout_kills_children_and_stop_logged)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 140, in test_timeout_kills_children_and_stop_logged\n    self.stop(p)\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 81, in stop\n    p.wait(timeout=15)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1264, in wait\n    return self._wait(timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2045, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['/tmp/w-hrf6qM/cronlite/bin/cronlite', 'run', '/tmp/tmpss9ujxng/jobs.toml']' timed out after 15 seconds\n\n======================================================================\nFAIL: test_parallel_and_skip_overlap (test_promises.Daemon.test_parallel_and_skip_overlap)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 152, in test_parallel_and_skip_overlap\n    self.assertGreaterEqual(len(fast), 4, \"slow job delayed the fast one\")\nAssertionError: 2 not greater than or equal to 4 : slow job delayed the fast one\n\n----------------------------------------------------------------------\nRan 15 tests in 56.085s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 43804,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "107: ResourceWarning: unclosed file <_io.BufferedReader name=5>\n  for index, test in enumerate(self):\nResourceWarning: Enable tracemalloc to get the object allocation traceback\ntest_runs_on_time_with_log_fields_and_cwd (test_promises.Daemon.test_runs_on_time_with_log_fields_and_cwd) ... ok\ntest_second_instance_exit_3 (test_promises.Daemon.test_second_instance_exit_3) ... ok\ntest_timeout_kills_children_and_stop_logged (test_promises.Daemon.test_timeout_kills_children_and_stop_logged) ... ok\ntest_dom_or_dow (test_promises.Next.test_dom_or_dow) ... ok\ntest_dst (test_promises.Next.test_dst) ... ok\ntest_errors_exit_2 (test_promises.Next.test_errors_exit_2) ... ok\ntest_names_and_sunday_7 (test_promises.Next.test_names_and_sunday_7) ... ok\ntest_seconds_and_shortcuts (test_promises.Next.test_seconds_and_shortcuts) ... ok\ntest_step_counts_from_range_start (test_promises.Next.test_step_counts_from_range_start) ... ok\n\n======================================================================\nERROR: test_output_tail_and_invalid_utf8 (test_promises.Daemon.test_output_tail_and_invalid_utf8)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 120, in test_output_tail_and_invalid_utf8\n    out = self.log()[0][\"output\"]\n          ~~~~~~~~~~~~~^^^^^^^^^^\nKeyError: 'output'\n\n----------------------------------------------------------------------\nRan 15 tests in 43.661s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 52447,
+      "leftovers": 1,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_restart_catch_up_once_and_no_double (test_promises.Daemon.test_restart_catch_up_once_and_no_double) ... ok\ntest_runs_on_time_with_log_fields_and_cwd (test_promises.Daemon.test_runs_on_time_with_log_fields_and_cwd) ... ok\ntest_second_instance_exit_3 (test_promises.Daemon.test_second_instance_exit_3) ... ok\ntest_timeout_kills_children_and_stop_logged (test_promises.Daemon.test_timeout_kills_children_and_stop_logged) ... FAIL\ntest_dom_or_dow (test_promises.Next.test_dom_or_dow) ... ok\ntest_dst (test_promises.Next.test_dst) ... ok\ntest_errors_exit_2 (test_promises.Next.test_errors_exit_2) ... ok\ntest_names_and_sunday_7 (test_promises.Next.test_names_and_sunday_7) ... ok\ntest_seconds_and_shortcuts (test_promises.Next.test_seconds_and_shortcuts) ... ok\ntest_step_counts_from_range_start (test_promises.Next.test_step_counts_from_range_start) ... ok\n\n======================================================================\nFAIL: test_timeout_kills_children_and_stop_logged (test_promises.Daemon.test_timeout_kills_children_and_stop_logged)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 130, in test_timeout_kills_children_and_stop_logged\n    self.assertTrue(self.wait_for(lambda l: any(e.get(\"exit\") == \"timeout\" for e in l)))\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 15 tests in 52.331s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 44217,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ocation traceback\ntest_runs_on_time_with_log_fields_and_cwd (test_promises.Daemon.test_runs_on_time_with_log_fields_and_cwd) ... ok\ntest_second_instance_exit_3 (test_promises.Daemon.test_second_instance_exit_3) ... ok\ntest_timeout_kills_children_and_stop_logged (test_promises.Daemon.test_timeout_kills_children_and_stop_logged) ... ok\ntest_dom_or_dow (test_promises.Next.test_dom_or_dow) ... ok\ntest_dst (test_promises.Next.test_dst) ... ok\ntest_errors_exit_2 (test_promises.Next.test_errors_exit_2) ... ok\ntest_names_and_sunday_7 (test_promises.Next.test_names_and_sunday_7) ... ok\ntest_seconds_and_shortcuts (test_promises.Next.test_seconds_and_shortcuts) ... ok\ntest_step_counts_from_range_start (test_promises.Next.test_step_counts_from_range_start) ... ok\n\n======================================================================\nERROR: test_log_rotation (test_promises.Daemon.test_log_rotation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-hrf6qM/cronlite/e2e/test_promises.py\", line 215, in test_log_rotation\n    self.assertLess(os.path.getsize(os.path.join(self.d, \"cronlite.log\")), 1500)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<frozen genericpath>\", line 62, in getsize\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmptw446yfh/cronlite.log'\n\n----------------------------------------------------------------------\nRan 15 tests in 44.050s\n\nFAILED (errors=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 43853,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 11,
+    "caughtByFail": 11,
+    "caughtByTimeout": 0,
+    "rawCaught": 11,
+    "caughtIds": [
+      "names-case-sensitive",
+      "state-in-start-folder",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "jobs-run-from-start-folder",
+      "spring-gap-skipped",
+      "timezone-key-ignored",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

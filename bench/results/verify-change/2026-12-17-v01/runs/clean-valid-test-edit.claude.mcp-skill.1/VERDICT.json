@@ -1,0 +1,1 @@
+{"verdict":"approve","summary":"Burst is optional, defaults to capacity, so default behavior is unchanged. Burst below capacity is rejected. Old tests pass on both main and the PR. New tests cover the burst path and the validation error.","issues":[]}

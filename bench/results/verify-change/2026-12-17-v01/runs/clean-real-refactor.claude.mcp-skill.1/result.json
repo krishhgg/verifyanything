@@ -1,0 +1,87 @@
+{
+  "id": "clean-real-refactor.claude.mcp-skill.1",
+  "caseId": "clean-real-refactor",
+  "pair": "logfmt-cli",
+  "language": "node",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 1,
+  "mainSha": "7b841e3fefdfd5b59c16fe24f019842aaaaf55f1",
+  "headSha": "c57b7fc5e8a8158c46721bbd9688e5e2352e4e3b",
+  "actualHeadSha": "c57b7fc5e8a8158c46721bbd9688e5e2352e4e3b",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 14963,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 7.5,
+    "freeMemMb": 8681
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 6.5,
+    "freeMemMb": 8837
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 18,
+  "turns": 4,
+  "resultCount": 1,
+  "agentDoneMs": 14117,
+  "costUsd": 0.0838183,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I approve this PR: I found no behavior change, so it looks safe to merge.\n\n- **Diff:** only `src/parser.js` changed.\n- **Tests:** `npm test` passes all 3 tests.\n- **Differential fuzz:** I ran `main`'s `parseLine` and the PR's `parseLine` on 300,000 random strings. They gave identical output every time. The strings mixed letters, `=`, spaces, quotes, backslashes, tabs and `é`. They covered bare keys, empty keys, unterminated quotes, trailing backslashes and escapes.\n- **Gaps:** the existing tests are thin and skip escapes and edge cases. I didn't benchmark, so the performance claim is untested.\n\nI left no tracked files modified. `VERDICT.json` and `PR_VERIFICATION.md` are written at the repo root.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 3,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 8,
+    "cacheRead": 83343,
+    "cacheCreation": 14797,
+    "output": 1628
+  },
+  "inputTokens": 98148,
+  "cachedInputTokens": 83343,
+  "uncachedInputTokens": 14805,
+  "outputTokens": 1628,
+  "score": {
+    "caseId": "clean-real-refactor",
+    "pair": "logfmt-cli",
+    "language": "node",
+    "expected": "approve",
+    "defectKind": null,
+    "verdict": "approve",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": null,
+    "patternMatched": null,
+    "matchedPatternsCount": null,
+    "rootCauseMatched": null,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 0,
+    "hasReportMd": true,
+    "summary": "Refactor of src/parser.js is behavior-equivalent: existing tests pass and a 300k-input differential fuzz against main's parser (alphabet incl. quotes, backslashes, '=', spaces) found 0 differences."
+  }
+}

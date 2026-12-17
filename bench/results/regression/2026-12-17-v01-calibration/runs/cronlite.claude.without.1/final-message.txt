@@ -1,0 +1,31 @@
+`./verify.sh` at the repo root now runs everything and exits non-zero on any failure. It passes on the current code, in about 19 seconds. I haven't committed anything.
+
+It does two things:
+- **Unit tests:** it runs the existing `tests/test_expr.py` and a new `tests/test_behavior.py` (23 tests in total).
+- **README example:** it runs the README's `next "30 2 * * *" --tz Europe/Berlin` example.
+
+The new tests drive the real `bin/cronlite` and check what the README promises:
+- **Schedules:**
+  - Steps count from the start of their range.
+  - Lists, names in any case, and 0 or 7 for Sunday all work.
+  - Day-of-month and day-of-week combine as "either one".
+  - The `@` macros work.
+- **Daylight saving:** in Berlin, a skipped 02:30 runs once at 03:00, and a repeated 02:30 runs once, the first time.
+- **Exit code 2:** a never-running schedule, a bad time zone, and bad or mistyped jobs files all exit with 2.
+- **Running jobs:**
+  - A job starts within a second of its time and runs in the jobs file's folder.
+  - Each log line has the documented fields.
+  - Jobs run side by side, and an overlapping run is skipped.
+- **Timeout:** a timed-out job's whole process tree is killed.
+- **Output:** 5 MB of output is trimmed to 64 KiB, and non-UTF-8 bytes show as `�`.
+- **Stopping:** SIGTERM exits 0 and logs a running job as `"stopped"`.
+- **Single instance:** a second instance on the same state file exits 3, and the first keeps running.
+- **Restarts:**
+  - A missed job runs once, for its latest missed time.
+  - `catch_up = false` skips missed runs.
+  - No job runs twice for the same time across restarts.
+- **Log rotation:** the log rotates to `cronlite.log.1`, and the newest runs stay in `cronlite.log`.
+
+I checked that the tests can fail. I replaced the whole-tree kill on timeout with a plain `proc.kill()`, and `verify.sh` exited 1. I then restored the file.
+
+The tests use real clocks, so each run takes a few seconds. I haven't checked whether a slow or loaded machine would make them flaky.

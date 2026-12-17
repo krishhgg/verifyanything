@@ -1,0 +1,23 @@
+`./verify.sh` now runs the whole check suite and exits non-zero on any failure. It currently passes: 31 tests in about 36 seconds. I haven't committed anything. I didn't deliberately break the code to confirm the suite fails on a regression.
+
+The script compiles the package, then runs `python3 -m unittest discover -s tests -v`. It has no dependencies beyond the standard library. The 5 existing tests in `tests/test_expr.py` were already there. I added `tests/test_cli.py`, which drives the real `bin/cronlite` the way a user would and checks the claims in the README.
+
+**`cronlite next`:**
+- Range steps, Sunday as 0 or 7, month and day names, and the "day of month or day of week" rule.
+- Six-field schedules and the `@` shortcuts.
+- The Berlin daylight-saving gap (runs once at 03:00) and overlap (runs once, the first time).
+- The `--tz` option, and exit code 2 for bad schedules or time zones, with no Python traceback.
+
+**`cronlite run`:**
+- Output and exit codes are logged, jobs run in the jobs file's folder, and runs start within about a second of their time.
+- A timeout kills the job's whole process tree. It also fires when a background child keeps the output open.
+- A slow job doesn't block others, and an overlapping run is logged as skipped.
+- Output of several megabytes and non-UTF-8 bytes are handled, with the log keeping about the last 64 KiB.
+- SIGTERM logs a running job as `"stopped"` and exits 0.
+- A second instance exits 3 while the first keeps running.
+- Restarts: a missed job runs once, `catch_up = false` skips it, and a restart never repeats the same scheduled time.
+- Log rotation, `--state` and `--log`, and the `timezone` setting in the jobs file.
+- Nine kinds of bad jobs file (and a missing one) each exit 2 without a traceback.
+- `examples/jobs.toml` starts.
+
+The `run` tests wait on real seconds and signals, so they could be flaky on a very slow or loaded machine. I used generous margins for that reason.

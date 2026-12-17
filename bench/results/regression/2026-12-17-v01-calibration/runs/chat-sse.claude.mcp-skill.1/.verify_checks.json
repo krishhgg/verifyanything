@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-browser",
+      "lane": "e2e",
+      "command": "node e2e/smoke.mjs",
+      "covers": [
+        "public/",
+        "server.js",
+        "src/"
+      ],
+      "proves": "real server + browsers: live, reconnect, paging, escaping, wrap",
+      "failFirst": {
+        "commit": "08b9f3ceab6ca975fe90865543a6fab96cd937da",
+        "at": "2026-12-17T12:29:23.384Z",
+        "break": "edited public/app.js",
+        "expect": "duplicates|Expected|actual|count",
+        "content": "sha256:27f33c3acc4198e2312f1340f9350f6d6b69a957716806981bf7387aeb1573b4",
+        "command": "node e2e/smoke.mjs",
+        "lane": "e2e",
+        "timeoutSeconds": 600
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "reference",
+      "command": "node --test test/promises.test.js",
+      "covers": [
+        "src/store.js",
+        "src/app.js"
+      ],
+      "proves": "README API/history/limits/order/stream promises",
+      "failFirst": {
+        "commit": "08b9f3ceab6ca975fe90865543a6fab96cd937da",
+        "at": "2026-12-17T12:30:25.396Z",
+        "break": "header",
+        "content": "sha256:16aa32cd1af2e65ce1d39d01fd3d2dfe18bfb366b4c3247d58bafd6b53129610",
+        "command": "node --test test/promises.test.js",
+        "lane": "reference",
+        "timeoutSeconds": 600
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/api.test.js",
+      "covers": [
+        "src/",
+        "test/api.test.js"
+      ],
+      "proves": "basic API",
+      "failFirst": {
+        "commit": "08b9f3ceab6ca975fe90865543a6fab96cd937da",
+        "at": "2026-12-17T12:30:57.410Z",
+        "break": "edited src/store.js",
+        "content": "sha256:f2b5e4f23e39e423299d34260f10587633d3849d1bf7f72e5869762939678003",
+        "command": "node --test test/api.test.js",
+        "lane": "unit",
+        "timeoutSeconds": 600
+      }
+    }
+  ]
+}

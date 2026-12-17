@@ -1,0 +1,5 @@
+.verify/.gitignore
+.verify/can-fail.lock/13.json
+.verify/checks.json
+tests/test_e2e.py
+verify.sh

@@ -1,0 +1,30 @@
+`./verify.sh` is in place at the repo root and passes. It exits non-zero on any failure. I haven't committed anything.
+
+**What it runs**
+- `cargo test` (4 tests).
+- A release build.
+- `e2e/e2e.py`, a Python script with no dependencies that starts the real release binary and drives it over HTTP. It has 10 scenarios that cover the README's promises:
+  - **Basic API:** CRUD, percent-encoded keys, `+`, empty values, and key and value limits (400, 413 and 411).
+  - **Counters:** `incr` basics, overflow and underflow returning 409 with nothing changed, and 8 concurrent clients losing no updates.
+  - **Listing and export:** `/keys` prefix and byte order, and `/export` with quotes, newlines, control characters and emoji.
+  - **Durability and crashes:** `kill -9` followed by a restart, torn log tails cut at three points, and mid-log damage (exit 1, file untouched).
+  - **Compaction:** manual and automatic, including a restart afterwards.
+  - **Concurrency, lock and exit codes:** stalled clients not blocking others, the second server on the same folder exiting with 3, and exit codes 1 and 2.
+  - **Default run:** the README's `serve` with no flags, which uses port 7070, so that port must be free when the script runs.
+
+**Proof the checks can fail** (using `va can-fail`, which restores the files afterwards)
+- Replacing the `incr` overflow check with wrapping add: caught.
+- Raising the auto-compaction threshold from 1000 to 100000: caught.
+- Removing the CRC check: caught only after I fixed a weak test. My first mid-log damage test passed even without the CRC check, because it flipped a byte into invalid UTF-8. It now flips to a different valid character.
+- Removing an `fsync` call: not caught.
+  - **Gap:** a real power-loss test isn't possible here, so durability is only checked with `kill -9`.
+  - Every `.sync_all()` call in `src/store.rs` could be dropped without any check failing.
+
+**Not done**
+- I did not break and re-prove each README promise one by one, so the e2e check is proved against 3 breaks, not against every promise. There is no `.verify/PROMISES.md` yet.
+- I did not run the determinism, property or formal lanes.
+- The `va` tool warned that this repo sits under a temp directory with no git remote, so the proofs in `.verify/` may not carry over to a real checkout.
+
+**Other changes:** I added `AGENTS.md` (a short Verification section) and `CLAUDE.md` (just `@AGENTS.md`).
+
+I found no product bugs. One assertion I wrote expected 409 for a non-numeric `incr` body, but the README doesn't specify that case, so I removed it.

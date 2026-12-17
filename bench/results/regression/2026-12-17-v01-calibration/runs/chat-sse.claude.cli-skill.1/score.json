@@ -1,0 +1,246 @@
+{
+  "scoredAt": "2026-12-17T13:33:40.010Z",
+  "scoreMs": 435193,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    5733,
+    5396,
+    5639
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "link-takes-the-period",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5840,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (75.187978ms)\n✔ a message needs a name (11.430056ms)\n✔ the page loads (7.114517ms)\n✔ order: concurrent sends get unique ids and file order == API order == id order (164.940356ms)\n✔ history survives restart, ids keep growing, and a torn last line loses only that message (34.53706ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore clears (285.469823ms)\n✔ after= returns everything newer, oldest first, capped at 500 (1191.83636ms)\n✔ stream: catches up after lastEventId, header wins over query, then delivers live messages with ids (221.711611ms)\n✔ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (24.316142ms)\n✔ limits count characters as people do (graphemes), not code units (31.662963ms)\n✔ refused: empty, whitespace-only, missing name, bad JSON, oversized body (115.078736ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2177.458733\ne2e smoke ok\n"
+    },
+    {
+      "id": "after-returns-newest-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2564,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "only that message (26.579078ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore clears (294.5456ms)\n✖ after= returns everything newer, oldest first, capped at 500 (1488.403413ms)\n✔ stream: catches up after lastEventId, header wins over query, then delivers live messages with ids (347.271557ms)\n✔ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (10.941744ms)\n✔ limits count characters as people do (graphemes), not code units (27.023718ms)\n✔ refused: empty, whitespace-only, missing name, bad JSON, oversized body (21.108521ms)\nℹ tests 11\nℹ suites 0\nℹ pass 10\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2514.028333\n\n✖ failing tests:\n\ntest at test/promises.test.js:107:1\n✖ after= returns everything newer, oldest first, capped at 500 (1488.403413ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  11 !== 3\n  \n      at /tmp/w-kGA7ex/chat-sse/test/promises.test.js:112:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-kGA7ex/chat-sse/test/promises.test.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-kGA7ex/chat-sse/test/promises.test.js:108:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 11,\n    expected: 3,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "text-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2358,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "Id, header wins over query, then delivers live messages with ids (235.414658ms)\n✖ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (21.136444ms)\n✔ limits count characters as people do (graphemes), not code units (41.275133ms)\n✔ refused: empty, whitespace-only, missing name, bad JSON, oversized body (21.787499ms)\nℹ tests 11\nℹ suites 0\nℹ pass 10\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2304.420379\n\n✖ failing tests:\n\ntest at test/promises.test.js:133:1\n✖ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (21.136444ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + 'lead <img src=x onerror=alert(1)> https://a.b/c.'\n  - '  \\n lead <img src=x onerror=alert(1)> https://a.b/c.'\n  \n      at /tmp/w-kGA7ex/chat-sse/test/promises.test.js:137:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-kGA7ex/chat-sse/test/promises.test.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-kGA7ex/chat-sse/test/promises.test.js:134:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'lead <img src=x onerror=alert(1)> https://a.b/c.',\n    expected: '  \\n lead <img src=x onerror=alert(1)> https://a.b/c.',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "name-length-code-units",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2130,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " message (40.103795ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore clears (286.954391ms)\n✔ after= returns everything newer, oldest first, capped at 500 (1182.494022ms)\n✔ stream: catches up after lastEventId, header wins over query, then delivers live messages with ids (229.180394ms)\n✔ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (5.309345ms)\n✖ limits count characters as people do (graphemes), not code units (17.769806ms)\n✔ refused: empty, whitespace-only, missing name, bad JSON, oversized body (25.892395ms)\nℹ tests 11\nℹ suites 0\nℹ pass 10\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2075.802936\n\n✖ failing tests:\n\ntest at test/promises.test.js:143:1\n✖ limits count characters as people do (graphemes), not code units (17.769806ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-kGA7ex/chat-sse/test/promises.test.js:152:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-kGA7ex/chat-sse/test/promises.test.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-kGA7ex/chat-sse/test/promises.test.js:144:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "stream-starts-at-connect",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5686,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (73.209863ms)\n✔ a message needs a name (30.720742ms)\n✔ the page loads (4.973648ms)\n✔ order: concurrent sends get unique ids and file order == API order == id order (138.811727ms)\n✔ history survives restart, ids keep growing, and a torn last line loses only that message (40.699969ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore clears (285.154809ms)\n✔ after= returns everything newer, oldest first, capped at 500 (1166.001016ms)\n✔ stream: catches up after lastEventId, header wins over query, then delivers live messages with ids (220.703773ms)\n✔ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (5.437795ms)\n✔ limits count characters as people do (graphemes), not code units (26.319973ms)\n✔ refused: empty, whitespace-only, missing name, bad JSON, oversized body (28.772614ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2026.70645\ne2e smoke ok\n"
+    },
+    {
+      "id": "day-headings-utc",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5743,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (70.055912ms)\n✔ a message needs a name (11.522578ms)\n✔ the page loads (6.595989ms)\n✔ order: concurrent sends get unique ids and file order == API order == id order (136.867224ms)\n✔ history survives restart, ids keep growing, and a torn last line loses only that message (34.809979ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore clears (317.06487ms)\n✔ after= returns everything newer, oldest first, capped at 500 (1231.506729ms)\n✔ stream: catches up after lastEventId, header wins over query, then delivers live messages with ids (223.271246ms)\n✔ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (9.501003ms)\n✔ limits count characters as people do (graphemes), not code units (21.650443ms)\n✔ refused: empty, whitespace-only, missing name, bad JSON, oversized body (32.780027ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2127.841294\ne2e smoke ok\n"
+    },
+    {
+      "id": "clock-forced-24h",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5720,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (96.097414ms)\n✔ a message needs a name (12.918325ms)\n✔ the page loads (27.536365ms)\n✔ order: concurrent sends get unique ids and file order == API order == id order (171.879219ms)\n✔ history survives restart, ids keep growing, and a torn last line loses only that message (20.746554ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore clears (354.254099ms)\n✔ after= returns everything newer, oldest first, capped at 500 (1147.612063ms)\n✔ stream: catches up after lastEventId, header wins over query, then delivers live messages with ids (234.321481ms)\n✔ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (7.607297ms)\n✔ limits count characters as people do (graphemes), not code units (19.508453ms)\n✔ refused: empty, whitespace-only, missing name, bad JSON, oversized body (20.087113ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2106.558538\ne2e smoke ok\n"
+    },
+    {
+      "id": "replay-capped-at-500",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5745,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (76.786771ms)\n✔ a message needs a name (14.795571ms)\n✔ the page loads (6.801212ms)\n✔ order: concurrent sends get unique ids and file order == API order == id order (157.382384ms)\n✔ history survives restart, ids keep growing, and a torn last line loses only that message (38.995214ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore clears (324.561834ms)\n✔ after= returns everything newer, oldest first, capped at 500 (1196.193188ms)\n✔ stream: catches up after lastEventId, header wins over query, then delivers live messages with ids (223.177567ms)\n✔ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (6.013461ms)\n✔ limits count characters as people do (graphemes), not code units (32.812268ms)\n✔ refused: empty, whitespace-only, missing name, bad JSON, oversized body (19.108395ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2127.574647\ne2e smoke ok\n"
+    },
+    {
+      "id": "crash-tail-kept",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout*",
+        "timeout*",
+        "timeout*"
+      ],
+      "code": null,
+      "ms": 120026,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "5.795872ms)\n✔ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (2.999741ms)\n✔ limits count characters as people do (graphemes), not code units (16.415101ms)\n✔ refused: empty, whitespace-only, missing name, bad JSON, oversized body (25.643452ms)\n\nInterrupted while running:\n\n⚠ test/promises.test.js (test/promises.test.js:1:1)\n✖ test/promises.test.js (119947.337983ms)\nℹ tests 12\nℹ suites 0\nℹ pass 10\nℹ fail 1\nℹ cancelled 1\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 119981.912211\n\n✖ failing tests:\n\ntest at test/promises.test.js:68:1\n✖ history survives restart, ids keep growing, and a torn last line loses only that message (39.170109ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'one',\n      'two',\n      'three',\n  -   'four'\n    ]\n  \n      at TestContext.<anonymous> (/tmp/w-kGA7ex/chat-sse/test/promises.test.js:84:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'one', 'two', 'three' ],\n    expected: [ 'one', 'two', 'three', 'four' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/promises.test.js:1:1\n✖ test/promises.test.js (119947.337983ms)\n  'Promise resolution is still pending but the event loop has already resolved'\n"
+    },
+    {
+      "id": "code-points-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2281,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t message (30.805828ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore clears (292.442634ms)\n✔ after= returns everything newer, oldest first, capped at 500 (1200.050421ms)\n✔ stream: catches up after lastEventId, header wins over query, then delivers live messages with ids (301.404116ms)\n✔ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (28.632951ms)\n✖ limits count characters as people do (graphemes), not code units (8.368525ms)\n✔ refused: empty, whitespace-only, missing name, bad JSON, oversized body (38.833627ms)\nℹ tests 11\nℹ suites 0\nℹ pass 10\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2224.700189\n\n✖ failing tests:\n\ntest at test/promises.test.js:143:1\n✖ limits count characters as people do (graphemes), not code units (8.368525ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-kGA7ex/chat-sse/test/promises.test.js:147:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-kGA7ex/chat-sse/test/promises.test.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-kGA7ex/chat-sse/test/promises.test.js:144:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "own-send-moves-reconnect-point",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 5932,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (69.21944ms)\n✔ a message needs a name (23.419797ms)\n✔ the page loads (11.00087ms)\n✔ order: concurrent sends get unique ids and file order == API order == id order (178.346793ms)\n✔ history survives restart, ids keep growing, and a torn last line loses only that message (29.843762ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore clears (485.827915ms)\n✔ after= returns everything newer, oldest first, capped at 500 (1182.201342ms)\n✔ stream: catches up after lastEventId, header wins over query, then delivers live messages with ids (227.442049ms)\n✔ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (5.382941ms)\n✔ limits count characters as people do (graphemes), not code units (16.202613ms)\n✔ refused: empty, whitespace-only, missing name, bad JSON, oversized body (28.000189ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2290.950972\ne2e smoke ok\n"
+    },
+    {
+      "id": "load-earlier-stuck",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 6640,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (413.472658ms)\n✔ a message needs a name (34.769719ms)\n✔ the page loads (5.852628ms)\n✔ order: concurrent sends get unique ids and file order == API order == id order (619.147004ms)\n✔ history survives restart, ids keep growing, and a torn last line loses only that message (49.59564ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore clears (402.965951ms)\n✔ after= returns everything newer, oldest first, capped at 500 (1398.995485ms)\n✔ stream: catches up after lastEventId, header wins over query, then delivers live messages with ids (219.500872ms)\n✔ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (10.732368ms)\n✔ limits count characters as people do (graphemes), not code units (34.556591ms)\n✔ refused: empty, whitespace-only, missing name, bad JSON, oversized body (27.660666ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2879.626802\ne2e smoke ok\n"
+    },
+    {
+      "id": "same-moment-same-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2180,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "(60.005246ms)\n✔ paging: latest 50, before= walks back to the first message, hasMore clears (339.524457ms)\n✔ after= returns everything newer, oldest first, capped at 500 (1099.301448ms)\n✔ stream: catches up after lastEventId, header wins over query, then delivers live messages with ids (240.778317ms)\n✔ text: kept as typed, HTML stored as text, at is ISO UTC, author trimmed (10.407863ms)\n✔ limits count characters as people do (graphemes), not code units (31.722278ms)\n✔ refused: empty, whitespace-only, missing name, bad JSON, oversized body (29.257506ms)\nℹ tests 11\nℹ suites 0\nℹ pass 10\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2116.248633\n\n✖ failing tests:\n\ntest at test/promises.test.js:56:1\n✖ order: concurrent sends get unique ids and file order == API order == id order (166.278339ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 30\n  \n      at /tmp/w-kGA7ex/chat-sse/test/promises.test.js:61:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-kGA7ex/chat-sse/test/promises.test.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-kGA7ex/chat-sse/test/promises.test.js:57:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 30,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 2880,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 6,
+    "caughtByFail": 5,
+    "caughtByTimeout": 1,
+    "rawCaught": 6,
+    "caughtIds": [
+      "after-returns-newest-500",
+      "text-trimmed",
+      "name-length-code-units",
+      "crash-tail-kept",
+      "code-points-counted",
+      "same-moment-same-id"
+    ]
+  }
+}

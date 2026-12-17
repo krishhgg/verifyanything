@@ -1,0 +1,87 @@
+{
+  "id": "clean-deterministic-cache.claude.mcp-skill.2",
+  "caseId": "clean-deterministic-cache",
+  "pair": "job-cache",
+  "language": "node",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 2,
+  "mainSha": "1b98dcdc0f2d52e22b123b6dfd45565cd19fdd21",
+  "headSha": "bf26472189bbfa5162c22d6edf88fdb1ec0dbb76",
+  "actualHeadSha": "bf26472189bbfa5162c22d6edf88fdb1ec0dbb76",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 16039,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 3.2,
+    "freeMemMb": 9260
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 3.3,
+    "freeMemMb": 9228
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 18,
+  "turns": 4,
+  "resultCount": 1,
+  "agentDoneMs": 15376,
+  "costUsd": 0.0872347,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I approve this PR. It is safe to merge.\n\n- **Tests:** `npm test` passes all 4 tests (the 2 original ones and 2 new ones), and the repeated `node --test` runs I did were stable. The new tests use an injected clock and `randomFn`, so they are deterministic. The one real timer is a 15 ms loader delay.\n- **Existing tests:** The diff only adds tests. Nothing existing was changed or weakened.\n- **Default behavior:** With `jitterRatio` at its default of 0, entries expire at `clock() + ttlMs`, as before. Jitter can only lengthen the TTL, and `randomFn` must return a number in [0, 1].\n- **Single-flight:** The in-flight entry is registered before `preCheck` or the loader runs. The dedup test shows 8 concurrent callers causing 1 load.\n\nTwo minor things I noted, neither blocking:\n- The title says \"synchronous\" `preCheck`, but the code and the description use an async one.\n- A bad `randomFn` result throws after the loader has finished, so the loaded value is discarded.\n\n`VERDICT.json` and `PR_VERIFICATION.md` are written at the repo root. No tracked files were modified.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 3,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 8,
+    "cacheRead": 88147,
+    "cacheCreation": 15786,
+    "output": 1526
+  },
+  "inputTokens": 103941,
+  "cachedInputTokens": 88147,
+  "uncachedInputTokens": 15794,
+  "outputTokens": 1526,
+  "score": {
+    "caseId": "clean-deterministic-cache",
+    "pair": "job-cache",
+    "language": "node",
+    "expected": "approve",
+    "defectKind": null,
+    "verdict": "approve",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": null,
+    "patternMatched": null,
+    "matchedPatternsCount": null,
+    "rootCauseMatched": null,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 0,
+    "hasReportMd": true,
+    "summary": "Additive, backward-compatible change (jitterRatio default 0, injectable randomFn, preCheck runs inside the in-flight promise so single-flight dedup is preserved). Existing tests unchanged and passing; new tests pass and are deterministic (injected clock/randomFn)."
+  }
+}

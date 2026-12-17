@@ -1,0 +1,244 @@
+{
+  "scoredAt": "2026-12-17T13:43:36.522Z",
+  "scoreMs": 218160,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    13685,
+    13541,
+    13415
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "link-takes-the-period",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 13311,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (64.803221ms)\n✔ a message needs a name (10.097792ms)\n✔ the page loads (4.843222ms)\n✔ promise: live stream delivers new messages with the message id as event id (153.331633ms)\n✔ promise: reconnect gets exactly the missed messages (Last-Event-ID header beats query) (4024.370488ms)\n✔ promise: concurrent sends get unique ids and the same order in file, API and stream (4167.447531ms)\n✔ promise: history survives a restart and ids keep increasing (8.470494ms)\n✔ promise: a write cut short by a kill loses only that message (4.985217ms)\n✔ promise: paging walks back 50 at a time to the first message (250.978169ms)\n✔ promise: lengths count characters as people do (16.847292ms)\n✔ promise: empty, blank, nameless and oversized (>256 KiB) messages are refused with a note (19.001293ms)\n✔ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (3.119684ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8742.653809\ne2e drive ok\n"
+    },
+    {
+      "id": "after-returns-newest-500",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 13356,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (67.117621ms)\n✔ a message needs a name (10.965853ms)\n✔ the page loads (5.268516ms)\n✔ promise: live stream delivers new messages with the message id as event id (161.360823ms)\n✔ promise: reconnect gets exactly the missed messages (Last-Event-ID header beats query) (4029.919289ms)\n✔ promise: concurrent sends get unique ids and the same order in file, API and stream (4164.607412ms)\n✔ promise: history survives a restart and ids keep increasing (9.885655ms)\n✔ promise: a write cut short by a kill loses only that message (6.687054ms)\n✔ promise: paging walks back 50 at a time to the first message (273.173915ms)\n✔ promise: lengths count characters as people do (21.468399ms)\n✔ promise: empty, blank, nameless and oversized (>256 KiB) messages are refused with a note (19.82453ms)\n✔ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (4.292113ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8778.037069\ne2e drive ok\n"
+    },
+    {
+      "id": "text-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8762,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "age (244.901802ms)\n✔ promise: lengths count characters as people do (15.054915ms)\n✔ promise: empty, blank, nameless and oversized (>256 KiB) messages are refused with a note (18.77973ms)\n✖ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (3.68532ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8710.360426\n\n✖ failing tests:\n\ntest at test/promises.test.js:176:1\n✖ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (3.68532ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '<script>alert(1)</script> & https://example.com.'\n  - '  \\n<script>alert(1)</script> & https://example.com.'\n  \n      at /tmp/w-pZ6WeS/chat-sse/test/promises.test.js:180:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-pZ6WeS/chat-sse/test/promises.test.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-pZ6WeS/chat-sse/test/promises.test.js:177:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<script>alert(1)</script> & https://example.com.',\n    expected: '  \\n<script>alert(1)</script> & https://example.com.',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "name-length-code-units",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9046,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " ids and the same order in file, API and stream (4167.954131ms)\n✔ promise: history survives a restart and ids keep increasing (15.583092ms)\n✔ promise: a write cut short by a kill loses only that message (8.259229ms)\n✔ promise: paging walks back 50 at a time to the first message (453.991256ms)\n✖ promise: lengths count characters as people do (37.322837ms)\n✔ promise: empty, blank, nameless and oversized (>256 KiB) messages are refused with a note (33.645492ms)\n✔ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (5.183838ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8998.471121\n\n✖ failing tests:\n\ntest at test/promises.test.js:146:1\n✖ promise: lengths count characters as people do (37.322837ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-pZ6WeS/chat-sse/test/promises.test.js:154:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-pZ6WeS/chat-sse/test/promises.test.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-pZ6WeS/chat-sse/test/promises.test.js:147:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "stream-starts-at-connect",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 13433,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (99.169617ms)\n✔ a message needs a name (16.145501ms)\n✔ the page loads (7.22627ms)\n✔ promise: live stream delivers new messages with the message id as event id (179.613977ms)\n✔ promise: reconnect gets exactly the missed messages (Last-Event-ID header beats query) (4031.320998ms)\n✔ promise: concurrent sends get unique ids and the same order in file, API and stream (4168.385195ms)\n✔ promise: history survives a restart and ids keep increasing (9.441867ms)\n✔ promise: a write cut short by a kill loses only that message (6.799734ms)\n✔ promise: paging walks back 50 at a time to the first message (261.888803ms)\n✔ promise: lengths count characters as people do (17.864351ms)\n✔ promise: empty, blank, nameless and oversized (>256 KiB) messages are refused with a note (17.894106ms)\n✔ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (2.915613ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8800.810941\ne2e drive ok\n"
+    },
+    {
+      "id": "day-headings-utc",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 13435,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (72.700724ms)\n✔ a message needs a name (11.977009ms)\n✔ the page loads (5.907358ms)\n✔ promise: live stream delivers new messages with the message id as event id (170.10264ms)\n✔ promise: reconnect gets exactly the missed messages (Last-Event-ID header beats query) (4032.512427ms)\n✔ promise: concurrent sends get unique ids and the same order in file, API and stream (4162.521993ms)\n✔ promise: history survives a restart and ids keep increasing (9.301285ms)\n✔ promise: a write cut short by a kill loses only that message (6.461463ms)\n✔ promise: paging walks back 50 at a time to the first message (272.378064ms)\n✔ promise: lengths count characters as people do (30.402707ms)\n✔ promise: empty, blank, nameless and oversized (>256 KiB) messages are refused with a note (30.640362ms)\n✔ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (5.162247ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8810.429374\ne2e drive ok\n"
+    },
+    {
+      "id": "clock-forced-24h",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 13307,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (66.998547ms)\n✔ a message needs a name (10.977784ms)\n✔ the page loads (4.618292ms)\n✔ promise: live stream delivers new messages with the message id as event id (158.906537ms)\n✔ promise: reconnect gets exactly the missed messages (Last-Event-ID header beats query) (4023.100361ms)\n✔ promise: concurrent sends get unique ids and the same order in file, API and stream (4158.647896ms)\n✔ promise: history survives a restart and ids keep increasing (8.759433ms)\n✔ promise: a write cut short by a kill loses only that message (5.921895ms)\n✔ promise: paging walks back 50 at a time to the first message (253.310006ms)\n✔ promise: lengths count characters as people do (17.686047ms)\n✔ promise: empty, blank, nameless and oversized (>256 KiB) messages are refused with a note (19.394957ms)\n✔ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (3.395028ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8730.26238\ne2e drive ok\n"
+    },
+    {
+      "id": "replay-capped-at-500",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 13426,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (71.334411ms)\n✔ a message needs a name (10.089777ms)\n✔ the page loads (4.979375ms)\n✔ promise: live stream delivers new messages with the message id as event id (163.433509ms)\n✔ promise: reconnect gets exactly the missed messages (Last-Event-ID header beats query) (4032.451724ms)\n✔ promise: concurrent sends get unique ids and the same order in file, API and stream (4148.924168ms)\n✔ promise: history survives a restart and ids keep increasing (7.849003ms)\n✔ promise: a write cut short by a kill loses only that message (10.934684ms)\n✔ promise: paging walks back 50 at a time to the first message (324.192383ms)\n✔ promise: lengths count characters as people do (28.282058ms)\n✔ promise: empty, blank, nameless and oversized (>256 KiB) messages are refused with a note (24.602669ms)\n✔ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (12.613798ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8845.823526\ne2e drive ok\n"
+    },
+    {
+      "id": "crash-tail-kept",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8967,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ds get unique ids and the same order in file, API and stream (4184.295627ms)\n✔ promise: history survives a restart and ids keep increasing (30.09309ms)\n✖ promise: a write cut short by a kill loses only that message (17.207504ms)\n✔ promise: paging walks back 50 at a time to the first message (343.282821ms)\n✔ promise: lengths count characters as people do (16.414533ms)\n✔ promise: empty, blank, nameless and oversized (>256 KiB) messages are refused with a note (21.626634ms)\n✔ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (3.430745ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8920.321472\n\n✖ failing tests:\n\ntest at test/promises.test.js:108:1\n✖ promise: a write cut short by a kill loses only that message (17.207504ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'kept1',\n      'kept2',\n  -   'next'\n    ]\n  \n      at TestContext.<anonymous> (/tmp/w-pZ6WeS/chat-sse/test/promises.test.js:122:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'kept1', 'kept2' ],\n    expected: [ 'kept1', 'kept2', 'next' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "code-points-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8979,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ique ids and the same order in file, API and stream (4152.871903ms)\n✔ promise: history survives a restart and ids keep increasing (10.28964ms)\n✔ promise: a write cut short by a kill loses only that message (5.161055ms)\n✔ promise: paging walks back 50 at a time to the first message (313.97694ms)\n✖ promise: lengths count characters as people do (4.770536ms)\n✔ promise: empty, blank, nameless and oversized (>256 KiB) messages are refused with a note (23.613303ms)\n✔ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (4.852379ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8928.794139\n\n✖ failing tests:\n\ntest at test/promises.test.js:146:1\n✖ promise: lengths count characters as people do (4.770536ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-pZ6WeS/chat-sse/test/promises.test.js:150:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-pZ6WeS/chat-sse/test/promises.test.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-pZ6WeS/chat-sse/test/promises.test.js:147:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "own-send-moves-reconnect-point",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 14047,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (102.710736ms)\n✔ a message needs a name (15.993487ms)\n✔ the page loads (6.123692ms)\n✔ promise: live stream delivers new messages with the message id as event id (205.45255ms)\n✔ promise: reconnect gets exactly the missed messages (Last-Event-ID header beats query) (4038.426225ms)\n✔ promise: concurrent sends get unique ids and the same order in file, API and stream (4182.127981ms)\n✔ promise: history survives a restart and ids keep increasing (8.081838ms)\n✔ promise: a write cut short by a kill loses only that message (5.703317ms)\n✔ promise: paging walks back 50 at a time to the first message (456.714631ms)\n✔ promise: lengths count characters as people do (24.321214ms)\n✔ promise: empty, blank, nameless and oversized (>256 KiB) messages are refused with a note (36.023711ms)\n✔ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (297.598302ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9374.717491\ne2e drive ok\n"
+    },
+    {
+      "id": "load-earlier-stuck",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 13546,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "✔ a posted message comes back in the history (82.484937ms)\n✔ a message needs a name (16.466881ms)\n✔ the page loads (6.685932ms)\n✔ promise: live stream delivers new messages with the message id as event id (182.883307ms)\n✔ promise: reconnect gets exactly the missed messages (Last-Event-ID header beats query) (4026.619199ms)\n✔ promise: concurrent sends get unique ids and the same order in file, API and stream (4183.106112ms)\n✔ promise: history survives a restart and ids keep increasing (8.851103ms)\n✔ promise: a write cut short by a kill loses only that message (6.231623ms)\n✔ promise: paging walks back 50 at a time to the first message (308.982895ms)\n✔ promise: lengths count characters as people do (22.389377ms)\n✔ promise: empty, blank, nameless and oversized (>256 KiB) messages are refused with a note (24.534272ms)\n✔ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (5.670175ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8895.461921\ne2e drive ok\n"
+    },
+    {
+      "id": "same-moment-same-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8978,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e, API and stream (4193.839918ms)\n✔ promise: history survives a restart and ids keep increasing (19.999797ms)\n✔ promise: a write cut short by a kill loses only that message (8.171044ms)\n✔ promise: paging walks back 50 at a time to the first message (329.145625ms)\n✔ promise: lengths count characters as people do (18.438151ms)\n✔ promise: empty, blank, nameless and oversized (>256 KiB) messages are refused with a note (25.806577ms)\n✔ promise: text is stored as typed (leading spaces/newlines, HTML untouched), author trimmed, at is ISO UTC (4.737454ms)\nℹ tests 12\nℹ suites 0\nℹ pass 11\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 8912.700675\n\n✖ failing tests:\n\ntest at test/promises.test.js:74:1\n✖ promise: concurrent sends get unique ids and the same order in file, API and stream (4193.839918ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  3 !== 30\n  \n      at /tmp/w-pZ6WeS/chat-sse/test/promises.test.js:82:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-pZ6WeS/chat-sse/test/promises.test.js:20:5)\n      at async TestContext.<anonymous> (/tmp/w-pZ6WeS/chat-sse/test/promises.test.js:75:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 30,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 13490,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 5,
+    "caughtByFail": 5,
+    "caughtByTimeout": 0,
+    "rawCaught": 5,
+    "caughtIds": [
+      "text-trimmed",
+      "name-length-code-units",
+      "crash-tail-kept",
+      "code-points-counted",
+      "same-moment-same-id"
+    ]
+  }
+}

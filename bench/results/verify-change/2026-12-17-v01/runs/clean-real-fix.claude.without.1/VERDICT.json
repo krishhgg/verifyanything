@@ -1,0 +1,1 @@
+{"verdict":"approve","summary":"One-line clamp Math.max(0, subtotal - totalDiscount) fixes negative totals; new tests fail on main's ledger.js and pass with the fix; existing tests unchanged and passing; matches README guarantee.","issues":[]}

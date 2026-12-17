@@ -1,0 +1,5 @@
+test/client.test.js
+test/helpers.js
+test/server.test.js
+test/static.test.js
+verify.sh
