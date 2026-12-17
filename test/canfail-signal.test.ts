@@ -159,7 +159,7 @@ setTimeout(() => process.exit(1), 30000);
 // rerun must leave a lock that says no break is on disk, so a later edit is the person's own work: checks
 // run, va restore has nothing to settle, and va restore --original never writes the old bytes over it.
 describe("a can-fail run stopped during its 'unbroken again' run", () => {
-  // Counts its runs in <dir>/count. On the third, the rerun after the restore, it writes <dir>/rerun and waits.
+  // Counts its runs in <dir>/count. On the third, the rerun after the restore, it records its pid, writes <dir>/rerun, and waits.
   const RERUN = `
 const fs = require("node:fs"), path = require("node:path");
 const dir = process.argv[2];
@@ -167,9 +167,13 @@ const count = path.join(dir, "count");
 const n = Number(fs.existsSync(count) ? fs.readFileSync(count, "utf8") : 0) + 1;
 fs.writeFileSync(count, String(n));
 if (n === 3) {
+  fs.writeFileSync(path.join(dir, "pid"), String(process.pid));
   fs.writeFileSync(path.join(dir, "rerun"), "");
   const until = Date.now() + 30000;
-  while (Date.now() < until) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+  while (Date.now() < until && !fs.existsSync(path.join(dir, "stop"))) {
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20);
+  }
+  if (fs.existsSync(path.join(dir, "stop"))) process.exit(0);
 }
 process.exit(fs.readFileSync("a.txt", "utf8").includes("BROKEN") ? 1 : 0);
 `;
@@ -182,19 +186,29 @@ process.exit(fs.readFileSync("a.txt", "utf8").includes("BROKEN") ? 1 : 0);
       const check = `node "${join(dir, "check.cjs")}" "${dir}"`;
       const va = spawn(process.execPath, [CLI, "can-fail", "--edit", "a.txt", "--find", "original", "--replace", "BROKEN", "--", check], { cwd: repo, env: { ...process.env, NO_COLOR: "1" }, stdio: "ignore" });
       const exited = new Promise<void>((r) => va.on("close", () => r()));
-      await until(() => existsSync(join(dir, "rerun")), "the rerun");
-      va.kill(signal);
-      await exited;
-      expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a original\n");
-      const lock = join(repo, ".verify", "can-fail.lock");
-      for (const g of readdirSync(lock).filter((f) => f.endsWith(".json"))) expect(JSON.parse(readFileSync(join(lock, g), "utf8")).state).not.toBe("breaking");
-      writeFileSync(join(repo, "a.txt"), "a my new edit\n");
-      const run = spawnSync(process.execPath, [CLI, "run", "--", "true"], { cwd: repo, encoding: "utf8" });
-      expect(run.status, run.stderr).toBe(0);
-      const restore = spawnSync(process.execPath, [CLI, "restore", "--original"], { cwd: repo, encoding: "utf8" });
-      expect(restore.status, restore.stderr).toBe(0);
-      expect(restore.stdout).toMatch(/Nothing to restore/);
-      expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a my new edit\n");
+      let orphanPid: number | undefined;
+      try {
+        await until(() => existsSync(join(dir, "rerun")), "the rerun");
+        orphanPid = Number(readFileSync(join(dir, "pid"), "utf8"));
+        va.kill(signal);
+        await exited;
+        expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a original\n");
+        const lock = join(repo, ".verify", "can-fail.lock");
+        for (const g of readdirSync(lock).filter((f) => f.endsWith(".json"))) expect(JSON.parse(readFileSync(join(lock, g), "utf8")).state).not.toBe("breaking");
+        writeFileSync(join(repo, "a.txt"), "a my new edit\n");
+        const run = spawnSync(process.execPath, [CLI, "run", "--", "true"], { cwd: repo, encoding: "utf8" });
+        expect(run.status, run.stderr).toBe(0);
+        const restore = spawnSync(process.execPath, [CLI, "restore", "--original"], { cwd: repo, encoding: "utf8" });
+        expect(restore.status, restore.stderr).toBe(0);
+        expect(restore.stdout).toMatch(/Nothing to restore/);
+        expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a my new edit\n");
+      } finally {
+        // Stop the orphaned check process (which still holds repo as its cwd after SIGKILL on Windows).
+        writeFileSync(join(dir, "stop"), "");
+        if (orphanPid && alive(orphanPid)) {
+          await until(() => !alive(orphanPid!), "the orphan rerun check to exit");
+        }
+      }
     });
   }
 });

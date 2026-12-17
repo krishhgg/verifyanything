@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -60,7 +61,7 @@ describe("concurrent writes", () => {
     // Worker threads that start together on a barrier hit the gap between counting and copying far
     // more often than processes that start a few milliseconds apart.
     const repo = makeRepo({ "README.md": "x\n" });
-    const evidence = join(ROOT, "dist", "core", "evidence.js");
+    const evidence = pathToFileURL(join(ROOT, "dist", "core", "evidence.js")).href;
     const run = (await import(evidence)).startRun(repo) as { dir: string };
     const workers = 8;
     const barrier = new SharedArrayBuffer(4);

@@ -1,12 +1,13 @@
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { checkCanFail } from "../src/core/canFail.js";
 import { scratchCopyWarning } from "../src/core/checks.js";
 import { hasWindowsOnlyQuoting, shellJoin } from "../src/core/exec.js";
 import { copyBase } from "../src/setup/copy.js";
 import { resolveLauncher } from "../src/setup/clients.js";
+import { expectLinear, growth, LINEAR_GROWTH } from "./growth.js";
 import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -132,5 +133,52 @@ describe("cross-platform path and command helpers", () => {
     expect(res.entry.verdict).toBe("can-fail");
     expect(res.entry.restored).toBe(true);
     expect(readFileSync(join(repo, "src", "a.js")).equals(before)).toBe(true);
+  });
+
+  it("handles Windows 15.625 ms cpuUsage tick quantization in growth() without hiding quadratic scaling", () => {
+    const TICK_US = 15_625;
+    let clockUs = 0;
+    const spy = vi.spyOn(process, "cpuUsage").mockImplementation((prev?: NodeJS.CpuUsage) => {
+      const snapped = Math.floor(clockUs / TICK_US) * TICK_US;
+      return prev ? { user: snapped - prev.user, system: 0 } : { user: snapped, system: 0 };
+    });
+    try {
+      // Linear work: 4.9 ms at n=1 -> single call snaps to 0 ms, 16n = 78.4 ms (>= 64 ms) -> batched small recovers ~4.9 ms.
+      const lin = growth(
+        (k) => k,
+        1,
+        (k) => {
+          clockUs += k * 4_900;
+        },
+      );
+      expect(lin.small).toBeGreaterThan(3);
+      expect(lin.ratio).toBeLessThan(LINEAR_GROWTH);
+
+      // Quadratic work: 4.8 ms at n=1, 256 * 4.8 ms at 16n -> still fails expectLinear.
+      expect(() =>
+        expectLinear(
+          "quadratic",
+          (k) => k,
+          1,
+          (k) => {
+            clockUs += k * k * 4_800;
+          },
+        ),
+      ).toThrow();
+
+      // Tiny quadratic work: 0.3 ms at n=1, 256 * 0.3 ms = 76.8 ms at 16n -> still fails expectLinear.
+      expect(() =>
+        expectLinear(
+          "tiny-quadratic",
+          (k) => k,
+          1,
+          (k) => {
+            clockUs += k * k * 300;
+          },
+        ),
+      ).toThrow();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

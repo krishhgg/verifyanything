@@ -71,7 +71,7 @@ export function cleanupTemp(): void {
       const code = (e as NodeJS.ErrnoException).code;
       if (process.platform === "win32" && (code === "EPERM" || code === "EACCES")) {
         makeWritable(d);
-        rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+        rmSync(d, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
       } else {
         throw e;
       }

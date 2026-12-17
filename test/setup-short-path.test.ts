@@ -53,13 +53,27 @@ afterEach(() => {
   Object.defineProperty(process, "platform", origPlatform);
 });
 
+const DIR_LINK = process.platform === "win32" ? "junction" : "dir";
+
+/** On Windows NTFS with 8.3 names enabled, mkdir(longname-runneradmin) already creates LONGNA~1; reuse it. */
+function makeShortAlias(longPath: string, shortPath: string): void {
+  if (
+    process.platform === "win32" &&
+    realFs.existsSync(shortPath) &&
+    realFs.realpathSync.native(shortPath).toLowerCase() === realFs.realpathSync.native(longPath).toLowerCase()
+  ) {
+    return;
+  }
+  symlinkSync(longPath, shortPath, DIR_LINK);
+}
+
 describe("stand-in home containment with Windows 8.3-style short ancestor names", () => {
   it("allows nonexistent targets inside a stand-in home reached by a short ancestor name", () => {
     const root = tempDir("va-short-");
     const longHome = join(root, "longname-runneradmin");
     const shortHome = join(root, "LONGNA~1");
     mkdirSync(longHome, { recursive: true });
-    symlinkSync(longHome, shortHome, "dir");
+    makeShortAlias(longHome, shortHome);
     shortAliasDir = shortHome;
 
     const ctx: SetupContext = {
@@ -79,8 +93,8 @@ describe("stand-in home containment with Windows 8.3-style short ancestor names"
     const outside = join(root, "outside");
     mkdirSync(join(longHome, ".claude"), { recursive: true });
     mkdirSync(outside, { recursive: true });
-    symlinkSync(longHome, shortHome, "dir");
-    symlinkSync(outside, join(longHome, ".claude", "skills"), "dir");
+    makeShortAlias(longHome, shortHome);
+    symlinkSync(outside, join(longHome, ".claude", "skills"), DIR_LINK);
     shortAliasDir = shortHome;
 
     const ctx: SetupContext = {
@@ -99,7 +113,7 @@ describe("stand-in home containment with Windows 8.3-style short ancestor names"
     const longDir = join(root, "longname-runneradmin");
     const shortDir = join(root, "LONGNA~1");
     mkdirSync(longDir, { recursive: true });
-    symlinkSync(longDir, shortDir, "dir");
+    makeShortAlias(longDir, shortDir);
     const repo = makeRepo({ "a.txt": "a\n" }, { git: false });
     const envFile = join(shortDir, ".env");
     writeFileSync(join(longDir, ".env"), "SECRET=abc123\n");
