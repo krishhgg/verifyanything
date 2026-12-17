@@ -1,6 +1,6 @@
 import { type Stats, chmodSync, closeSync, constants, cpSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, delimiter, dirname, isAbsolute, join, parse, relative, resolve, sep, win32 } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, join, parse, posix, relative, resolve, sep, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
@@ -275,8 +275,8 @@ export function resolveLauncher(mode: LauncherMode = "auto", node: NodeInstall =
   const realBase = copyBase(node.home, true, node.platform, node.env);
   const inManagedCopy = isCopy(root) || isManagedCopyDir(root, placeBase, node.platform) || isManagedCopyDir(root, realBase, node.platform);
   if (mode === "copy" || (mode === "auto" && (installed(root) || inManagedCopy))) {
-    const dir = (node.platform === "win32" ? win32.join : join)(placeBase, packageVersion());
-    const script = (node.platform === "win32" ? win32.join : join)(dir, "dist", "cli.js");
+    const dir = (node.platform === "win32" ? win32.join : posix.join)(placeBase, packageVersion());
+    const script = (node.platform === "win32" ? win32.join : posix.join)(dir, "dist", "cli.js");
     const built = forPlatform({ command, args: [script, "mcp"] }, node);
     const damagedRunningCopy =
       inManagedCopy && (!isCopy(root) || !copyHasValidHash(root) || copyChanged(root))
@@ -312,7 +312,16 @@ export function resolveHome(given?: string): { home: string; realHome: boolean }
     // Missing, or not readable: not a home setup can use.
   }
   if (!folder) throw new Error(`No folder at ${home}, which ${from} names. Fix the path, or ${from === "VA_HOME" ? "unset VA_HOME" : "leave out --home"} to use your home folder.`);
-  const real = realpathOr(home) === realpathOr(homedir());
+  const nativeReal = (p: string): string => {
+    try {
+      return realpathSync.native(p);
+    } catch {
+      return realpathOr(p);
+    }
+  };
+  const realHomePath = nativeReal(homedir());
+  const givenHomePath = nativeReal(home);
+  const real = process.platform === "win32" ? givenHomePath.toLowerCase() === realHomePath.toLowerCase() : givenHomePath === realHomePath;
   return { home: real ? homedir() : home, realHome: real };
 }
 
@@ -1562,8 +1571,16 @@ function resolvePathFollowingSymlinks(p: string): string {
     } catch (e) {
       const code = (e as NodeJS.ErrnoException).code;
       if (code === "ENOENT") {
-        missingAncestor = next;
-        cur = next;
+        // Canonicalize the deepest existing ancestor so Windows 8.3 short paths (e.g. RUNNER~1)
+        // match standInRealHome / realpathSync.native.
+        try {
+          cur = realpathSync.native(cur);
+        } catch {
+          // Keep cur if the ancestor cannot be canonicalized.
+        }
+        const canonicalNext = join(cur, seg);
+        missingAncestor = canonicalNext;
+        cur = canonicalNext;
         continue;
       }
       throw e;

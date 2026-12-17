@@ -11,7 +11,7 @@ import { cleanupTemp, tempDir } from "./helpers.js";
 afterAll(cleanupTemp);
 
 const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
-const ENV = ["HOME", "PATH", "VA_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "GEMINI_CLI_HOME"] as const;
+const ENV = ["HOME", "USERPROFILE", "PATH", "VA_HOME", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "GEMINI_CLI_HOME"] as const;
 let saved: Partial<Record<(typeof ENV)[number], string>> = {};
 beforeEach(() => {
   saved = Object.fromEntries(ENV.map((k) => [k, process.env[k]]));
@@ -195,6 +195,7 @@ describe("the home setup acts on", () => {
   it("treats an empty VA_HOME as unset", () => {
     const fake = tempDir("va-realhome-");
     process.env.HOME = fake;
+    process.env.USERPROFILE = fake;
     process.env.VA_HOME = "";
     const ctx = makeContext({ launcher: "local" });
     expect(ctx).toMatchObject({ home: fake, realHome: true });
@@ -219,6 +220,7 @@ describe("the home setup acts on", () => {
   it("knows the real home however its path is spelled", () => {
     const fake = tempDir("va-realhome-");
     process.env.HOME = fake;
+    process.env.USERPROFILE = fake;
     process.env.CODEX_HOME = join(fake, "codex-elsewhere");
     for (const spelled of [fake, `${fake}/`, join(fake, ".", "x", "..")]) {
       const ctx = makeContext({ home: spelled, launcher: "local" });

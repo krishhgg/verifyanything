@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { hostname } from "node:os";
-import { dirname, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { runAndRecord } from "../src/core/checks.js";
 import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
@@ -32,7 +32,7 @@ function deadPid(): number {
 function hostile(kind: "legacy" | "generation", commit: boolean): { repo: string; victim: string } {
   const repo = makeRepo({ "payload.txt": PAYLOAD });
   const victim = join(dirname(repo), `victim-${Math.random().toString(36).slice(2)}.txt`);
-  const snapshots = [{ path: `../${victim.split("/").at(-1)}`, existed: true, sha256: sha(PAYLOAD), backup: join(repo, "payload.txt"), brokenExists: false }];
+  const snapshots = [{ path: `../${basename(victim)}`, existed: true, sha256: sha(PAYLOAD), backup: join(repo, "payload.txt"), brokenExists: false }];
   mkdirSync(join(repo, ".verify"), { recursive: true });
   if (kind === "legacy") writeFileSync(join(repo, ".verify", "can-fail.lock"), JSON.stringify({ pid: deadPid(), snapshots }));
   else {

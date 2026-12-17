@@ -1394,7 +1394,7 @@ function repoRootsPosix(repo: string): string[] {
   };
   add(repo);
   try {
-    add(realpathSync(repo));
+    add(realpathSync.native(repo));
   } catch {
     // Non-existent synthetic repo path (e.g. unit test fixture): keep the literal path.
   }

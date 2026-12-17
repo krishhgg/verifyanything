@@ -11,6 +11,7 @@ import { currentRunId, gatePassed, recordArtifact, recordNote, startRun, type Ch
 import { buildReport, closeLine } from "./core/report.js";
 import { planPublish, publishEvidence } from "./core/publish.js";
 import { runDoctor } from "./core/doctor.js";
+import { shellJoin } from "./core/exec.js";
 import { runFormal } from "./core/formal.js";
 import { GitReadError, repoRoot } from "./core/git.js";
 import { splitGlobList } from "./core/glob.js";
@@ -199,11 +200,6 @@ function out(value: unknown, asJson: boolean, human: () => string): void {
  */
 function failsGate(e: CheckEntry): boolean {
   return !gatePassed(e);
-}
-
-function shellJoin(args: string[]): string {
-  if (args.length === 1) return args[0]!;
-  return args.map((a) => (/^[A-Za-z0-9_./:=@%+,-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`)).join(" ");
 }
 
 function repoFrom(values: { repo?: string }, positional?: string): string {

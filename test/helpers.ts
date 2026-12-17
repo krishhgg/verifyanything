@@ -7,8 +7,8 @@ import type { SetupContext } from "../src/setup/clients.js";
 const made: string[] = [];
 
 export function tempDir(prefix = "va-test-"): string {
-  // Real path: on macOS the temp dir is under /var, a symlink to /private/var, and git reports the real one.
-  const dir = realpathSync(mkdtempSync(join(tmpdir(), prefix)));
+  // Real path: on macOS /var links to /private/var, and on Windows native realpath expands 8.3 short names (RUNNER~1 -> runneradmin) to match git.
+  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), prefix)));
   made.push(dir);
   return dir;
 }
@@ -42,6 +42,8 @@ export function makeRepo(files: Record<string, string>, opts: { git?: boolean } 
     git(root, "init", "-q", "-b", "main");
     git(root, "config", "user.name", "Test");
     git(root, "config", "user.email", "test@example.com");
+    git(root, "config", "core.autocrlf", "false");
+    git(root, "config", "core.longpaths", "true");
     git(root, "add", "-A");
     git(root, "commit", "-q", "-m", "initial");
   }
@@ -98,8 +100,20 @@ export function fakeGitHub(repo: string, opts: { ownerRepo?: string; remote?: st
   const run = `for a; do last="$a"; done\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed 's/^git-/git /')"\n`;
   writeFileSync(ssh, `#!/bin/sh\n# Stands in for ssh to github.com: runs the git command it was given against the repos in this folder.\n${opts.ssh ?? run}`, { mode: 0o755 });
   git(repo, "remote", "add", opts.remote ?? "origin", `git@github.com:${ownerRepo}.git`);
-  git(repo, "config", "core.sshCommand", ssh);
+  // Forward slashes and quotes so Git for Windows' MSYS2 sh does not strip backslashes or split spaces.
+  git(repo, "config", "core.sshCommand", `'${ssh.replace(/\\/g, "/")}'`);
   return bare;
+}
+
+/** Asserts that a child terminated by VA_FAULT (SIGKILL) died abruptly (SIGKILL on POSIX, non-zero exit on Windows). */
+export function expectKilled(r: { status: number | null; signal: NodeJS.Signals | null }): void {
+  if (process.platform === "win32") {
+    if (r.signal !== "SIGKILL" && !(r.status !== null && r.status !== 0)) {
+      throw new Error(`expected child to be killed, got status=${String(r.status)} signal=${String(r.signal)}`);
+    }
+  } else if (r.signal !== "SIGKILL") {
+    throw new Error(`expected SIGKILL, got status=${String(r.status)} signal=${String(r.signal)}`);
+  }
 }
 
 

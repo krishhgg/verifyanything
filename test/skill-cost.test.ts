@@ -9,7 +9,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { describe, expect, it } from "vitest";
 import { createServer } from "../src/mcp/server.js";
 
-const SKILL = readFileSync(join(import.meta.dirname, "..", "skill", "verify-anything", "SKILL.md"), "utf8");
+const SKILL = readFileSync(join(import.meta.dirname, "..", "skill", "verify-anything", "SKILL.md"), "utf8").replace(/\r\n/g, "\n");
 
 async function setupPrompt(): Promise<string> {
   const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();

@@ -419,7 +419,7 @@ function canonical(path: string): string {
     head = parent;
   }
   try {
-    head = realpathSync(head);
+    head = realpathSync.native(head);
   } catch {
     // Keep the unresolved path; the containment check below still applies.
   }
@@ -717,7 +717,7 @@ function removeNewFolders(repo: string, s: Snapshot): void {
 /** What to do about a file a 0.1.0 lock lists that no longer holds its original bytes. */
 function unverifiable(repo: string, s: Snapshot): string {
   const putBack = s.existed && s.backup ? `put the original back from the repo root with: cp -- ${shellWord(repoRelative(repo, backupPath(repo, s.backup)))} ${shellWord(s.path)}` : "delete it";
-  return `${s.path} differs from before an interrupted can-fail run. That run was from an older va, which did not record what its break wrote, so va cannot tell the break from later edits and left the file as it is. If ${s.path} holds only the break, ${putBack}. To keep it as it is, delete ${relative(repo, lockDir(repo))}. Then rerun.`;
+  return `${s.path} differs from before an interrupted can-fail run. That run was from an older va, which did not record what its break wrote, so va cannot tell the break from later edits and left the file as it is. If ${s.path} holds only the break, ${putBack}. To keep it as it is, delete ${VERIFY_DIR}/${LOCK}. Then rerun.`;
 }
 
 /** What the path held before the run, for a message about a file the restore left as it is. */
@@ -1870,7 +1870,7 @@ export function recoverInterruptedBreak(repoInput: string, opts: { resolve?: Res
  * executable, which is the one part of the mode a patch sets.
  */
 function patchedContents(repo: string, patchFile: string, paths: string[], sources: string[], strip: number): Map<string, { content?: Body; mode?: number; exec?: boolean }> {
-  const scratch = realpathSync(mkdtempSync(join(tmpdir(), "va-patch-")));
+  const scratch = realpathSync.native(mkdtempSync(join(tmpdir(), "va-patch-")));
   const scratchEnv = { ...process.env, GIT_CEILING_DIRECTORIES: dirname(scratch) };
   try {
     // A repo of its own, with the repo's attributes and line-ending settings, so git apply converts line

@@ -128,12 +128,21 @@ describe("the name attach stores a file under", () => {
   it("keeps only letters and digits of the extension, never a control byte or other text after it", () => {
     const repo = makeRepo({ "a.txt": "a\n" });
     const dir = tempDir("va-ev-");
-    const cases: [string, string][] = [
-      ["shot.md\u001b[k", "shot.md"],
-      ["notes.TXT", "notes.txt"],
-      ["notes.\u202etxt", "notes"],
-      ["page.html\u0007", "page.html"],
-    ];
+    const cases: [string, string][] =
+      process.platform === "win32"
+        ? [
+            // Windows NTFS forbids control bytes (0x00-0x1f) in filenames; use non-alphanumeric suffixes instead.
+            ["shot.md[k", "shot.md"],
+            ["notes.TXT", "notes.txt"],
+            ["notes.\u202etxt", "notes"],
+            ["page.html;1", "page.html"],
+          ]
+        : [
+            ["shot.md\u001b[k", "shot.md"],
+            ["notes.TXT", "notes.txt"],
+            ["notes.\u202etxt", "notes"],
+            ["page.html\u0007", "page.html"],
+          ];
     const stored = cases.map(([name]) => {
       writeFileSync(join(dir, name), "# heading\n");
       return recordArtifact(repo, { path: join(dir, name), label: "Shot" }).path;

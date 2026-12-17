@@ -983,3 +983,21 @@ export function probe(name: string, args: string[], opts: { timeoutMs?: number; 
     return { ok: false, output: (err.stderr || err.stdout || err.message || "").toString().trim() };
   }
 }
+
+/**
+ * Joins an argv list passed after `--` into one shell command string suitable for `runCommand`.
+ * A single argument is returned as-is (the caller already passed a full shell command string);
+ * multiple arguments are quoted for `/bin/sh` on POSIX or `cmd.exe` on Windows.
+ */
+export function shellJoin(args: string[], platform: NodeJS.Platform = process.platform): string {
+  if (args.length === 1) return args[0]!;
+  if (platform === "win32") {
+    return args
+      .map((a) => {
+        if (a !== "" && /^[A-Za-z0-9_./:=@+,-]+$/.test(a)) return a;
+        return `"${a.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"`;
+      })
+      .join(" ");
+  }
+  return args.map((a) => (/^[A-Za-z0-9_./:=@%+,-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`)).join(" ");
+}

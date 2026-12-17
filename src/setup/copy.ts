@@ -20,9 +20,9 @@ export function copyBase(home: string, realHome: boolean, platform: NodeJS.Platf
     const local = realHome && env.LOCALAPPDATA && win32.isAbsolute(env.LOCALAPPDATA) ? env.LOCALAPPDATA : win32.join(home, "AppData", "Local");
     return win32.join(local, "verifyanything");
   }
-  if (platform === "darwin") return join(home, "Library", "Application Support", "verifyanything");
-  const data = realHome && env.XDG_DATA_HOME && isAbsolute(env.XDG_DATA_HOME) ? env.XDG_DATA_HOME : join(home, ".local", "share");
-  return join(data, "verifyanything");
+  if (platform === "darwin") return posix.join(home, "Library", "Application Support", "verifyanything");
+  const data = realHome && env.XDG_DATA_HOME && posix.isAbsolute(env.XDG_DATA_HOME) ? env.XDG_DATA_HOME : posix.join(home, ".local", "share");
+  return posix.join(data, "verifyanything");
 }
 
 export interface CopyPlan {
@@ -58,7 +58,7 @@ function findPackage(from: string, name: string): string | undefined {
   for (let d = from; ; d = dirname(d)) {
     if (basename(d) !== "node_modules") {
       const p = join(d, "node_modules", name);
-      if (existsSync(join(p, "package.json"))) return realpathSync(p);
+      if (existsSync(join(p, "package.json"))) return realpathSync.native(p);
     }
     if (dirname(d) === d) return undefined;
   }
@@ -85,7 +85,7 @@ function placedFor(placed: Map<string, string>, dest: string, name: string): str
  * would not find it either.
  */
 function packageTree(root: string): { packages: CopyPlan["packages"]; problem?: string } {
-  const top = realpathSync(root);
+  const top = realpathSync.native(root);
   const placed = new Map<string, string>();
   const packages: CopyPlan["packages"] = [{ src: top, dest: "" }];
   const queue: { src: string; dest: string; depth: number }[] = [{ src: top, dest: "", depth: 0 }];
@@ -127,7 +127,7 @@ function packageFiles(src: string, files?: string[]): string[] {
       return; // A link that points nowhere.
     }
     if (st.isDirectory()) {
-      const real = realpathSync(abs);
+      const real = realpathSync.native(abs);
       if (seen.has(real)) return;
       seen.add(real);
       for (const name of readdirSync(abs).sort()) {
@@ -236,20 +236,21 @@ export function othersCanChange(
   dir: string,
   io: { lstat: typeof lstatSync; stat: typeof statSync; exists: (p: string) => boolean; realpath: (p: string) => string; uid?: number } = { lstat: lstatSync, stat: statSync, exists: existsSync, realpath: realpathSync },
 ): string | undefined {
-  if (process.platform === "win32" || (io.uid === undefined && typeof process.getuid !== "function")) return undefined;
+  if (io.uid === undefined && (process.platform === "win32" || typeof process.getuid !== "function")) return undefined;
   const uid = io.uid ?? process.getuid!();
+  const dirOf = dir.startsWith("/") ? posix.dirname : dirname;
   let existing = dir;
-  while (!io.exists(existing) && dirname(existing) !== existing) existing = dirname(existing);
+  while (!io.exists(existing) && dirOf(existing) !== existing) existing = dirOf(existing);
   const folders = new Set<string>();
   // Both the path as written and the folders its links lead to.
-  for (let p = existing; ; p = dirname(p)) {
+  for (let p = existing; ; p = dirOf(p)) {
     folders.add(p);
-    if (dirname(p) === p) break;
+    if (dirOf(p) === p) break;
   }
   try {
-    for (let p = io.realpath(existing); ; p = dirname(p)) {
+    for (let p = io.realpath(existing); ; p = dirOf(p)) {
       folders.add(p);
-      if (dirname(p) === p) break;
+      if (dirOf(p) === p) break;
     }
   } catch {
     // A link that leads nowhere: the folders as written are all there is to check.
@@ -650,7 +651,7 @@ function sha256Hex(data: string | Buffer): string {
 
 function realpathOrCopy(p: string): string {
   try {
-    return realpathSync(p);
+    return realpathSync.native(p);
   } catch {
     return p;
   }

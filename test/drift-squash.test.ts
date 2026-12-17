@@ -200,8 +200,8 @@ describe("drift after a squash merge, for covers that match no file", () => {
 describe("drift after a squash merge, review findings", () => {
   it("needs review when a covered script loses its executable bit", () => {
     const repo = makeRepo({ "run.sh": "#!/bin/sh\necho ok\n" });
-    chmodSync(join(repo, "run.sh"), 0o755);
-    git(repo, "add", "-A");
+    if (process.platform !== "win32") chmodSync(join(repo, "run.sh"), 0o755);
+    git(repo, "update-index", "--chmod=+x", "run.sh");
     git(repo, "commit", "-q", "-m", "make run.sh executable");
     upsertCheck(repo, { id: "a", lane: "unit", command: "./run.sh", covers: ["run.sh"] });
     git(repo, "add", "-A");

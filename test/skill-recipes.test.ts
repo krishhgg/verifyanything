@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
 const SKILL = join(import.meta.dirname, "..", "skill", "verify-anything");
-const read = (file: string): string => readFileSync(join(SKILL, file), "utf8");
+const read = (file: string): string => readFileSync(join(SKILL, file), "utf8").replace(/\r\n/g, "\n");
 
 /** Every fenced bash block in a Markdown file, without its fence and with list indentation removed. */
 function bashBlocks(markdown: string): string[] {

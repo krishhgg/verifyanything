@@ -6,6 +6,7 @@
 // next to the .cmd file first.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, win32 } from "node:path";
 import fc from "fast-check";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -32,7 +33,9 @@ const PATH = [NPM_DIR, "C:\\Program Files\\nodejs", "C:\\Program Files\\Git\\cmd
 /** Files on the pretend Windows machine, by lower-case path, since NTFS ignores case: Node and an npm-installed Claude Code. */
 let files = new Set<string>();
 const addFiles = (...paths: string[]): void => paths.forEach((p) => files.add(p.toLowerCase()));
-const windowsPath = (p: unknown): p is string => typeof p === "string" && /^[A-Za-z]:\\/.test(p);
+const realTempPrefixes = [...new Set([tmpdir(), realFs.realpathSync.native(tmpdir())].map((d) => `${d.toLowerCase().replace(/\\+$/, "")}\\`))];
+const windowsPath = (p: unknown): p is string =>
+  typeof p === "string" && /^[A-Za-z]:\\/.test(p) && !realTempPrefixes.some((prefix) => p.toLowerCase().startsWith(prefix));
 /** Calls to anything but `where`, which the stand-in answers itself. */
 let started: { file: string; args: string[]; verbatim: boolean }[] = [];
 /** How many times something ran `where`. */

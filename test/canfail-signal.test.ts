@@ -2,7 +2,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+import { cleanupTemp, expectKilled, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -44,7 +44,8 @@ function alive(pid: number): boolean {
   }
 }
 
-describe("a can-fail run stopped by a signal during the broken pass", () => {
+// Windows has no POSIX SIGINT/SIGTERM/SIGHUP signal delivery to child processes (child.kill calls TerminateProcess).
+describe.skipIf(process.platform === "win32")("a can-fail run stopped by a signal during the broken pass", () => {
   // SIGHUP is what a closed terminal or a dropped ssh session sends.
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) {
     it(`stops the check before it restores, so ${signal} leaves the original bytes`, async () => {
@@ -83,7 +84,7 @@ if (!fs.readFileSync("a.txt", "utf8").includes("BROKEN")) process.exit(0);
 fs.writeFileSync(path.join(process.argv[2], "broken"), "");
 setTimeout(() => process.exit(1), 30000);
 `;
-  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  for (const signal of process.platform === "win32" ? ([] as const) : (["SIGINT", "SIGTERM"] as const)) {
     it(`says after ${signal} that the check did not run again on the restored files`, async () => {
       const repo = makeRepo({ "a.txt": "a original\n" });
       const dir = tempDir("va-signal-");
@@ -108,8 +109,8 @@ setTimeout(() => process.exit(1), 30000);
 
   it("is in va restore's output after a run that was killed outright", () => {
     const repo = makeRepo({ "a.txt": "a original\n" });
-    const killed = spawnSync(process.execPath, [CLI, "can-fail", "--edit", "a.txt", "--find", "original", "--replace", "BROKEN", "--", "true"], { cwd: repo, env: { ...process.env, VA_FAULT: "break-file" } });
-    expect(killed.signal).toBe("SIGKILL");
+    const killed = spawnSync(process.execPath, [CLI, "can-fail", "--edit", "a.txt", "--find", "original", "--replace", "BROKEN", "--", 'node -e ""'], { cwd: repo, env: { ...process.env, VA_FAULT: "break-file" } });
+    expectKilled(killed);
     const restore = spawnSync(process.execPath, [CLI, "restore"], { cwd: repo, encoding: "utf8", env: { ...process.env, NO_COLOR: "1" } });
     expect(restore.status).toBe(0);
     expect(restore.stdout).toBe(
@@ -119,7 +120,7 @@ setTimeout(() => process.exit(1), 30000);
 });
 
 // One MCP server serves several repos. A signal must put every repo back before the process exits.
-describe("an MCP server stopped by a signal while check_can_fail runs in two repos", () => {
+describe.skipIf(process.platform === "win32")("an MCP server stopped by a signal while check_can_fail runs in two repos", () => {
   // Passes on the clean pass. On the broken pass it writes <dir>/<tag>-broken and sleeps until killed.
   const SLEEPER = `
 const fs = require("node:fs"), path = require("node:path");
@@ -173,7 +174,7 @@ if (n === 3) {
 process.exit(fs.readFileSync("a.txt", "utf8").includes("BROKEN") ? 1 : 0);
 `;
 
-  for (const signal of ["SIGINT", "SIGKILL"] as const) {
+  for (const signal of process.platform === "win32" ? (["SIGKILL"] as const) : (["SIGINT", "SIGKILL"] as const)) {
     it(`${signal} leaves no break in the lock, so an edit made afterwards is kept and checks run`, async () => {
       const repo = makeRepo({ "a.txt": "a original\n" });
       const dir = tempDir("va-rerun-");

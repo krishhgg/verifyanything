@@ -102,7 +102,7 @@ describe("a run closed while a check runs", () => {
     spawnSync(process.execPath, [cli, "new-run"], { cwd: repo, env });
     const first = currentRunId(repo)!;
     const started = join(tempDir("va-started-"), "started");
-    const run = spawn(process.execPath, [cli, "run", "--", "sh", "-c", `touch ${started}; sleep 2`], { cwd: repo, env, stdio: ["ignore", "pipe", "pipe"] });
+    const run = spawn(process.execPath, [cli, "run", "--", "node", "-e", `require('node:fs').writeFileSync('${started.replace(/\\/g, "/")}', ''); setTimeout(() => {}, 2000)`], { cwd: repo, env, stdio: ["ignore", "pipe", "pipe"] });
     let out = "";
     run.stdout.on("data", (d: Buffer) => (out += d.toString()));
     const exited = new Promise((r) => run.on("close", r));

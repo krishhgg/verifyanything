@@ -141,7 +141,7 @@ describe.skipIf(!python)("can-fail on a Python check", () => {
     expect(res.entry.verdict).toBe("can-fail");
     expect(readFileSync(join(repo, "lib.py"), "utf8")).toBe(LIB);
     const after = runPython(repo);
-    expect(after.stdout).toBe("f() = 1\n");
+    expect(after.stdout.replace(/\r\n/g, "\n")).toBe("f() = 1\n");
     expect(after.status).toBe(0);
     expect(loadRegistry(repo).checks[0]!.failFirst).toBeDefined();
   });
@@ -163,7 +163,7 @@ describe.skipIf(!python)("can-fail on a Python check", () => {
     const res = await checkCanFail(repo, { checkId: "bug", edits: [{ file: "lib.py", find: "return 2", replace: "return 1" }] });
     expect(res.entry.verdict).toBe("reproduces");
     const after = runPython(repo);
-    expect(after.stdout).toBe("f() = 2\n");
+    expect(after.stdout.replace(/\r\n/g, "\n")).toBe("f() = 2\n");
     expect(after.status).toBe(1);
   });
 });
@@ -176,10 +176,12 @@ describe.skipIf(!make)("can-fail on a make-built C check", () => {
       Makefile: "t: t.c lib.c\n\tcc -o t t.c lib.c\n",
       ".gitignore": "t\n",
     });
-    upsertCheck(repo, { id: "c", lane: "unit", command: "make -s t && ./t", covers: ["lib.c"] });
+    const runBin = process.platform === "win32" ? ".\\t" : "./t";
+    upsertCheck(repo, { id: "c", lane: "unit", command: `make -s t && ${runBin}`, covers: ["lib.c"] });
     const res = await checkCanFail(repo, { checkId: "c", edits: [{ file: "lib.c", find: "a + b", replace: "a - b" }] });
     expect(res.entry.verdict).toBe("can-fail");
-    const after = spawnSync("sh", ["-c", "make -s t && ./t"], { cwd: repo, encoding: "utf8" });
-    expect(after.stdout).toBe("PASS\n");
+    expect(spawnSync("make", ["-s", "t"], { cwd: repo, encoding: "utf8" }).status).toBe(0);
+    const after = spawnSync(join(repo, process.platform === "win32" ? "t.exe" : "t"), [], { cwd: repo, encoding: "utf8" });
+    expect(after.stdout.replace(/\r\n/g, "\n")).toBe("PASS\n");
   });
 });

@@ -154,7 +154,7 @@ describe("folders a break creates", () => {
   it("are kept when something else was put in them meanwhile", async () => {
     const repo = fixBranch();
     const patch = ["--- /dev/null", "+++ b/src/plugins/x.js", "@@ -0,0 +1 @@", "+module.exports = 1;", ""].join("\n");
-    const command = "if [ -e src/plugins/x.js ]; then echo mine > src/plugins/notes.txt; exit 1; fi";
+    const command = `node -e "const fs=require('node:fs'); if(fs.existsSync('src/plugins/x.js')){fs.writeFileSync('src/plugins/notes.txt','mine\\n'); process.exit(1);}"`;
     const res = await checkCanFail(repo, { command, patch });
     expect(res.entry.verdict).toBe("can-fail");
     expect(existsSync(join(repo, "src", "plugins", "x.js"))).toBe(false);
@@ -173,7 +173,7 @@ describe.skipIf(spawnSync("cc", ["--version"], { stdio: "ignore" }).status !== 0
     });
     git(repo, "add", "-A");
     git(repo, "commit", "-q", "-m", "add add3");
-    upsertCheck(repo, { id: "t", lane: "unit", command: "cc -o t tests/t.c lib.c && ./t", covers: ["lib.c"] });
+    upsertCheck(repo, { id: "t", lane: "unit", command: `cc -o t tests/t.c lib.c && ${process.platform === "win32" ? ".\\t" : "./t"}`, covers: ["lib.c"] });
     const res = await checkCanFail(repo, { checkId: "t", againstRef: "main" });
     expect(res.entry.verdict).toBe("wrong-reason");
     expect(res.entry.crash).toMatch(/undefined reference to `add3'|Undefined symbols|undefined symbol/);

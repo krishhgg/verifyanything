@@ -11,7 +11,7 @@ import { runAndRecord, upsertCheck } from "../src/core/checks.js";
 import { checkDeterminism } from "../src/core/determinism.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
-import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+import { cleanupTemp, expectKilled, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -254,7 +254,7 @@ describe("va same and check_determinism while can-fail has a break on disk", () 
       cwd: repo,
       env: { ...process.env, VA_FAULT: "break-file" },
     });
-    expect(killed.signal).toBe("SIGKILL");
+    expectKilled(killed);
     expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a BROKEN\n");
     const same = va(repo, "same", "--", "cat", "a.txt");
     expect(same.code).toBe(1);

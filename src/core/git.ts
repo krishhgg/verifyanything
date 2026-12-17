@@ -192,7 +192,7 @@ function onePath(out: string | undefined): string | undefined {
 /** A path with its links resolved, or the path itself when it cannot be resolved. */
 function real(path: string): string {
   try {
-    return realpathSync(path);
+    return realpathSync.native(path);
   } catch {
     return path;
   }
@@ -206,8 +206,10 @@ function real(path: string): string {
  * holds for a plain repo, a linked worktree, and a submodule.
  */
 export function gitTopLevel(cwd: string): string | undefined {
-  const top = onePath(git(cwd, ["rev-parse", "--show-toplevel"]));
-  if (!top) return undefined;
+  const rawTop = onePath(git(cwd, ["rev-parse", "--show-toplevel"]));
+  if (!rawTop) return undefined;
+  // On Windows, git prints forward slashes (C:/Users/...); normalize to native OS separators.
+  const top = process.platform === "win32" ? resolve(rawTop) : rawTop;
   const gitDir = onePath(git(cwd, ["rev-parse", "--absolute-git-dir"]));
   if (!gitDir || real(dirname(gitDir)) === real(top)) return top;
   const fromTop = onePath(git(top, ["rev-parse", "--absolute-git-dir"]));

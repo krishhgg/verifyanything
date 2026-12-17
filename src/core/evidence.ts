@@ -355,6 +355,7 @@ const LOCK_BYTES = 64 * 1024;
  * call that reads it take memory or wait forever, so anything else is refused with what to do.
  */
 function readLock(path: string): string | undefined {
+  const maxAttempts = process.platform === "win32" ? 8 : 3;
   for (let attempt = 1; ; attempt++) {
     let st: Stats;
     try {
@@ -365,8 +366,12 @@ function readLock(path: string): string | undefined {
     const read = st.isSymbolicLink() ? { problem: "is a symbolic link" } : readFile(path, LOCK_BYTES);
     if ("bytes" in read) return read.bytes.toString("utf8");
     // A regular file that failed to read was most likely released, or released and taken again, after the
-    // lstat. Look again: a lock that is gone is free, and one that came back is read afresh.
-    if (st.isFile() && attempt < 3) continue;
+    // lstat (or transiently locked by NTFS rename on Windows). Look again: a lock that is gone is free,
+    // and one that came back is read afresh.
+    if (st.isFile() && attempt < maxAttempts) {
+      if (process.platform === "win32") sleepSync(5);
+      continue;
+    }
     throw new Error(`${path} ${read.problem}, so va did not write it and does not read it. If no agent or va command is working in this repo, delete ${path}, then retry.`);
   }
 }
@@ -1489,7 +1494,7 @@ export function recordArtifact(
   const given = resolve(repo, opts.path);
   if (!existsSync(given) || !statSync(given).isFile()) throw new Error(`No file at ${given}`);
   // A link is judged, copied, and recorded by the file it leads to, so a repo path cannot hide where the bytes came from.
-  const real = realpathSync(given);
+  const real = realpathSync.native(given);
   const shown = real === given ? opts.path : `${opts.path} (a link to ${real})`;
   if (isCommandLog(real)) {
     throw new Error(
@@ -1501,7 +1506,7 @@ export function recordArtifact(
   const refused = (r: Refusal): Error => new Error(`Refused to keep ${shown}. ${r.why} ${r.instead}`);
   // Folders above the repo say nothing about a file in it: a repo can sit under ~/.codex/worktrees. A file
   // outside the repo is judged by its whole path.
-  const rel = relative(realpathSync(repo), real);
+  const rel = relative(realpathSync.native(repo), real);
   const outside = isAbsolute(rel) || rel === ".." || rel.startsWith(`..${sep}`);
   const byName = nameRefusal(outside ? real : rel);
   if (byName) throw refused(byName);

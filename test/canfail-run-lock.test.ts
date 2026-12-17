@@ -4,7 +4,7 @@ import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { loadRegistry, runAndRecord, upsertCheck } from "../src/core/checks.js";
-import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
+import { cleanupTemp, expectKilled, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -85,7 +85,7 @@ describe("running a check while can-fail has a break on disk", () => {
       cwd: repo,
       env: { ...process.env, VA_FAULT: "break-file" },
     });
-    expect(killed.signal).toBe("SIGKILL");
+    expectKilled(killed);
     expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a BROKEN\n");
     const run = va(repo, "run", "--", "true");
     expect(run.code).toBe(1);
@@ -104,7 +104,7 @@ describe("running a check while can-fail has a break on disk", () => {
     writeFileSync(patch, git(repo, "diff"));
     git(repo, "checkout", "--", ".");
     const killed = spawnSync(process.execPath, [CLI, "can-fail", "--patch", patch, "--", "true"], { cwd: repo, env: { ...process.env, VA_FAULT: "break-file#30" } });
-    expect(killed.signal).toBe("SIGKILL");
+    expectKilled(killed);
     const run = va(repo, "run", "--", "true");
     expect(run.code).toBe(1);
     expect(run.err).toMatch(
@@ -177,7 +177,7 @@ describe("registering a check while can-fail has a break on disk", () => {
       cwd: repo,
       env: { ...process.env, VA_FAULT: "break-file" },
     });
-    expect(killed.signal).toBe("SIGKILL");
+    expectKilled(killed);
     const add = va(repo, "checks", "add", "b", "--lane", "unit", "--", "true");
     expect(add.code).toBe(1);
     expect(add.err).toMatch(/was interrupted and left its break in a\.txt\. Run va restore, then rerun\./);

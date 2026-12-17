@@ -89,7 +89,8 @@ describe("can-fail --patch", () => {
     expect(existsSync(join(repo, "w"))).toBe(false);
   });
 
-  it("applies a patch that only changes a file's mode, and puts the mode back", async () => {
+  // NTFS has no POSIX executable mode bits.
+  it.skipIf(process.platform === "win32")("applies a patch that only changes a file's mode, and puts the mode back", async () => {
     const repo = makeRepo({ ...LEAP_REPO, "tool.sh": "echo hi\n" });
     chmodSync(join(repo, "tool.sh"), 0o644);
     const patch = ["diff --git a/tool.sh b/tool.sh", "old mode 100644", "new mode 100755"].join("\n");
@@ -98,7 +99,7 @@ describe("can-fail --patch", () => {
     expect(statSync(join(repo, "tool.sh")).mode & 0o777).toBe(0o644);
   });
 
-  it("leaves a mode someone else set while the break was applied, and says so", async () => {
+  it.skipIf(process.platform === "win32")("leaves a mode someone else set while the break was applied, and says so", async () => {
     const repo = makeRepo({ ...LEAP_REPO, "tool.sh": "echo hi\n" });
     chmodSync(join(repo, "tool.sh"), 0o644);
     const patch = ["diff --git a/tool.sh b/tool.sh", "old mode 100644", "new mode 100755"].join("\n");
@@ -162,7 +163,7 @@ describe("can-fail --patch applies what git apply accepts", () => {
     expect(readFileSync(join(repo, "src/add.js"), "utf8")).toBe("exports.add = (a, b) => a + b;\r\n");
     const patch = diffOf(repo, () => writeFiles(repo, { "src/add.js": "exports.add = (a, b) => a - b;\r\n" }));
     const seen = join(tempDir("va-seen-"), "seen");
-    const res = await checkCanFail(repo, { command: `node -e "require('fs').appendFileSync('${seen}', require('fs').readFileSync('src/add.js'))" && node test/add.test.js`, patch, expect: "AssertionError" });
+    const res = await checkCanFail(repo, { command: `node -e "require('fs').appendFileSync('${seen.replace(/\\/g, "/")}', require('fs').readFileSync('src/add.js'))" && node test/add.test.js`, patch, expect: "AssertionError" });
     expect(res.entry.verdict).toBe("can-fail");
     // Unbroken, broken, and unbroken again after the restore.
     expect(readFileSync(seen, "utf8")).toBe("exports.add = (a, b) => a + b;\r\nexports.add = (a, b) => a - b;\r\nexports.add = (a, b) => a + b;\r\n");
