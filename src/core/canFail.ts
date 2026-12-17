@@ -1694,11 +1694,16 @@ function checkRunOwner(repo: string, r: CheckRunRecord): Owner {
   return ownerOf(repo, r, () => activeCheckRuns.has(r.id));
 }
 
-/** How long waitForCheckRuns reuses a confirmed processStart check, checking pidAlive in between to avoid spawning ps/powershell every 500 ms. */
+/**
+ * How long waitForCheckRuns reuses a confirmed running owner, checking pidAlive in between.
+ * Skips repeated powershell.exe starts on Windows and `ps -o lstart=` calls on macOS (on macOS,
+ * `pidAlive` still checks `ps -o stat=` for zombies). Never caches `"unknown"` owners (such as
+ * foreign hosts or foreign Linux PID namespaces), where host `pidAlive` does not apply.
+ */
 const VERIFY_OWNER_TTL_MS = 5_000;
 
 /** The check runs registered in the repo whose process is still running. Deletes the files of the rest. */
-function liveCheckRuns(repo: string, verified?: Map<string, { owner: "running" | "unknown"; at: number }>): { record: CheckRunRecord; file: string; owner: Owner }[] {
+function liveCheckRuns(repo: string, verified?: Map<string, number>): { record: CheckRunRecord; file: string; owner: Owner }[] {
   refuseLockLinks(repo);
   const dir = checkRunsDir(repo);
   let names: string[];
@@ -1708,6 +1713,7 @@ function liveCheckRuns(repo: string, verified?: Map<string, { owner: "running" |
     if ((e as NodeJS.ErrnoException).code === "ENOENT" || (e as NodeJS.ErrnoException).code === "ENOTDIR") return [];
     throw e;
   }
+  const ownNs = currentPidNs();
   const live: { record: CheckRunRecord; file: string; owner: Owner }[] = [];
   for (const name of names.filter((n) => /^[A-Za-z0-9-]+\.json$/.test(n))) {
     const file = join(dir, name);
@@ -1727,20 +1733,21 @@ function liveCheckRuns(repo: string, verified?: Map<string, { owner: "running" |
       throw e;
     }
     if (typeof record?.pid !== "number") throw notOurs;
-    const key = `${file}\0${record.pid}\0${record.pidStart ?? ""}`;
-    const cached = verified?.get(key);
+    const sameNs = record.pidNs === undefined || ownNs === undefined || record.pidNs === ownNs;
+    const key = `${file}\0${record.pid}\0${record.pidStart ?? ""}\0${record.pidNs ?? ""}`;
+    const lastVerified = verified?.get(key);
     let owner: Owner;
-    if (cached && Date.now() - cached.at < VERIFY_OWNER_TTL_MS && record.pid !== process.pid && record.host === hostname()) {
+    if (lastVerified !== undefined && Date.now() - lastVerified < VERIFY_OWNER_TTL_MS && record.pid !== process.pid && record.host === hostname() && sameNs) {
       if (pidAlive(repo, record.pid)) {
-        owner = cached.owner;
+        owner = "running";
       } else {
         verified!.delete(key);
         owner = "gone";
       }
     } else {
       owner = checkRunOwner(repo, record);
-      if (owner !== "gone" && record.pid !== process.pid && record.host === hostname() && record.pidStart && verified) {
-        verified.set(key, { owner, at: Date.now() });
+      if (owner === "running" && record.pid !== process.pid && record.host === hostname() && sameNs && record.pidStart && verified) {
+        verified.set(key, Date.now());
       } else {
         verified?.delete(key);
       }
@@ -1759,7 +1766,7 @@ function liveCheckRuns(repo: string, verified?: Map<string, { owner: "running" |
  */
 async function waitForCheckRuns(repo: string, related: string[], trace: Trace, onWait?: (message: string) => void): Promise<void> {
   let told = false;
-  const verified = new Map<string, { owner: "running" | "unknown"; at: number }>();
+  const verified = new Map<string, number>();
   for (let wait = 25; ; wait = Math.min(wait * 2, 500)) {
     const live = [repo, ...related].flatMap((root) => liveCheckRuns(root, verified).map((c) => ({ ...c, place: placeOf(repo, root) })));
     if (!live.length) break;

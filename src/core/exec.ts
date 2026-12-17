@@ -585,7 +585,9 @@ const nodeModulesFolder = (dir: string): boolean => /(^|[\\/])node_modules([\\/]
 export function realpathNative(path: string): string {
   try {
     return realpathSync.native(path);
-  } catch {
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENOTDIR" || code === "ELOOP" || code === "EACCES" || code === "EPERM") throw e;
     return realpathSync(path);
   }
 }
@@ -1013,4 +1015,9 @@ export function shellJoin(args: string[], platform: NodeJS.Platform = process.pl
       .join(" ");
   }
   return args.map((a) => (/^[A-Za-z0-9_./:=@%+,-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`)).join(" ");
+}
+
+/** Whether `shellJoin(args, "win32")` produced quoting that behaves differently under POSIX `sh` (embedded quotes, `%`, `$`, or backticks). */
+export function hasWindowsOnlyQuoting(args: string[], joined: string): boolean {
+  return args.length > 1 && (joined.includes("%%cd:~,%") || args.some((a) => /["%$`]/.test(a)));
 }

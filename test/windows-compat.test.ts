@@ -1,10 +1,10 @@
 import { readFileSync, realpathSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { checkCanFail } from "../src/core/canFail.js";
 import { scratchCopyWarning } from "../src/core/checks.js";
-import { shellJoin } from "../src/core/exec.js";
+import { hasWindowsOnlyQuoting, shellJoin } from "../src/core/exec.js";
 import { copyBase } from "../src/setup/copy.js";
 import { resolveLauncher } from "../src/setup/clients.js";
 import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
@@ -77,6 +77,13 @@ describe("cross-platform path and command helpers", () => {
     expect(shellJoin(["./run.sh", "arg"], "win32")).toBe('"./run.sh" arg');
     expect(() => shellJoin(["node", "-e", "a\nb"], "win32")).toThrow(/line break/);
     expect(shellJoin(["node", "-e", "setTimeout(() => {}, 30000)"], "linux")).toBe("node -e 'setTimeout(() => {}, 30000)'");
+
+    // Windows-only quoting detection flags embedded quotes, %, $, and backticks, but not plain args.
+    expect(hasWindowsOnlyQuoting(["node", "-e", 'console.log("a")'], shellJoin(["node", "-e", 'console.log("a")'], "win32"))).toBe(true);
+    expect(hasWindowsOnlyQuoting(["echo", "%PATH%"], shellJoin(["echo", "%PATH%"], "win32"))).toBe(true);
+    expect(hasWindowsOnlyQuoting(["echo", "$HOME"], shellJoin(["echo", "$HOME"], "win32"))).toBe(true);
+    expect(hasWindowsOnlyQuoting(["echo", "`id`"], shellJoin(["echo", "`id`"], "win32"))).toBe(true);
+    expect(hasWindowsOnlyQuoting(["npm", "test"], shellJoin(["npm", "test"], "win32"))).toBe(false);
   });
 
   it("uses POSIX separators for linux and darwin copyBase and launcher paths on every host OS", () => {
@@ -99,9 +106,15 @@ describe("cross-platform path and command helpers", () => {
       const shortSpelling = rawTmp + repo.slice(nativeTmp.length);
       expect(scratchCopyWarning(shortSpelling)).toMatch(/under the temp directory/);
     }
-    // Real repo checkout outside tmpdir must not get a scratch-copy warning.
-    const checkout = join(import.meta.dirname, "..");
-    expect(scratchCopyWarning(checkout)).toBeUndefined();
+    // Adding a git remote clears the scratch-copy warning even under tmpdir (works inside scratch clones too).
+    git(repo, "remote", "add", "origin", "https://example.com/acme/demo.git");
+    expect(scratchCopyWarning(repo)).toBeUndefined();
+    // A non-temp directory (such as home, unless tests run with HOME under tmpdir) is not a scratch copy.
+    const home = homedir();
+    const norm = (p: string): string => (process.platform === "win32" ? p.toLowerCase() : p);
+    if (!norm(realpathSync.native(home)).startsWith(norm(nativeTmp))) {
+      expect(scratchCopyWarning(home)).toBeUndefined();
+    }
   });
 
   it("restores files byte-for-byte with core.autocrlf=true during can-fail", async () => {

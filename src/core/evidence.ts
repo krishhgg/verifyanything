@@ -757,7 +757,7 @@ function sealKey(repo: string): SealKey | undefined {
   if (known === undefined) {
     try {
       const gitDir = resolve(repo, execGit(["rev-parse", "--git-common-dir"], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim());
-      known = { gitDir: realpathSync.native(gitDir) };
+      known = { gitDir: realpathNative(gitDir) };
     } catch {
       known = null; // Not a git repository.
     }
