@@ -1,5 +1,5 @@
 import { execGit } from "./exec.js";
-import { chmodSync, existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync } from "node:fs";
+import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { bare, escaped } from "./text.js";
 
@@ -707,10 +707,47 @@ export function unsetGitRepoEnv(base: NodeJS.ProcessEnv = process.env): NodeJS.P
   return out;
 }
 
+function isReadOnlyGitError(reason: string): boolean {
+  return /read-only file system|EROFS|permission denied|operation not permitted/i.test(reason);
+}
+
+/**
+ * Populate `dir` with the tracked files of `commit` without writing to `.git/`, used as a fallback when
+ * `.git/` is mounted read-only (for example inside Codex's `workspace-write` sandbox). Uses
+ * `read-tree --reset -u` with `GIT_WORK_TREE=dir` so `.gitattributes` (EOL/ident/etc.) comes from
+ * `commit`'s tree rather than `cwd`'s working tree, while disabling repo-local filter drivers and
+ * submodule recursion just like {@link createDetachedWorktree}.
+ */
+function populateReadOnlyTree(cwd: string, dir: string, commit: string, cleanEnv: NodeJS.ProcessEnv): void {
+  const gitDir = resolve(cwd, execGit(["rev-parse", "--git-dir"], { cwd, env: cleanEnv, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim());
+  const names = repoFilterDrivers(cwd, cleanEnv, { repo: cwd, strict: true });
+  const env: NodeJS.ProcessEnv = { ...cleanEnv, GIT_DIR: gitDir, GIT_WORK_TREE: dir };
+  if (names.length) {
+    let n = Number(env.GIT_CONFIG_COUNT) || 0;
+    for (const name of names) {
+      for (const [key, value] of [["clean", ""], ["smudge", ""], ["process", ""], ["required", "false"]] as const) {
+        env[`GIT_CONFIG_KEY_${n}`] = `filter.${name}.${key}`;
+        env[`GIT_CONFIG_VALUE_${n}`] = value;
+        n += 1;
+      }
+    }
+    env.GIT_CONFIG_COUNT = String(n);
+  }
+  const idx = join(dirname(dir), `.va-ro-index-${process.pid}`);
+  env.GIT_INDEX_FILE = idx;
+  mkdirSync(dir, { recursive: true });
+  try {
+    execGit(["-c", "submodule.recurse=false", "read-tree", "--reset", "-u", commit], { cwd: dir, repo: cwd, env, stdio: ["ignore", "pipe", "pipe"] });
+  } finally {
+    rmSync(idx, { force: true });
+  }
+}
+
 /**
  * Check out `commit` into a new detached temporary worktree at `dir`, with hooks, fsmonitor,
  * submodule recursion, repository-binding Git env vars, and repo-local filter drivers disabled —
  * including filters enabled only inside linked worktrees via conditional `includeIf.gitdir` rules.
+ * Falls back to a read-only `read-tree --reset -u` tree when `.git/` is read-only.
  */
 export function createDetachedWorktree(cwd: string, dir: string, commit: string): void {
   const cleanEnv = withoutGitRepoEnv();
@@ -719,6 +756,16 @@ export function createDetachedWorktree(cwd: string, dir: string, commit: string)
     execGit(addArgs, { cwd, env: workingTreeEnv(cwd, undefined, cleanEnv), stdio: ["ignore", "pipe", "pipe"] });
   } catch (e) {
     const err = readError(cwd, addArgs, e);
+    if (isReadOnlyGitError(err.reason)) {
+      try {
+        populateReadOnlyTree(cwd, dir, commit, cleanEnv);
+        return;
+      } catch (roErr) {
+        removeTempDir(dir);
+        const roRead = readError(cwd, ["read-tree"], roErr);
+        throw new Error(`Could not create a temporary worktree for ${escaped(commit)}: ${roRead.reason}.`);
+      }
+    }
     throw new Error(`Could not create a temporary worktree for ${escaped(commit)}: ${err.reason}.`);
   }
   const checkoutArgs = ["-c", "submodule.recurse=false", "checkout", "--force", "--detach", "HEAD"];

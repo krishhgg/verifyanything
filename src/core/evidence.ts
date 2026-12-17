@@ -1,13 +1,13 @@
 import { closeSync, constants, type Stats, copyFileSync, existsSync, fstatSync, linkSync, lstatSync, mkdirSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync, writeSync } from "node:fs";
 import { constants as bufferConstants } from "node:buffer";
-import { homedir, hostname } from "node:os";
+import { homedir, hostname, tmpdir } from "node:os";
 import { join, resolve, relative, extname, basename, dirname, isAbsolute, posix, sep } from "node:path";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { assertNoBreakOnDisk } from "./canFail.js";
 import { collectDiffChecks, type DiffCheckFile, type DiffChecks } from "./diffChecks.js";
 import { fileShare, shareSum } from "./freshness.js";
 import { currentBranch, dirtyFiles, hasRawBytes, headCommit, isGitRepo, nameBytes, namePath, treeBlobs, untrackedFiles, worktreeBlobs } from "./git.js";
-import { execGit, pidAlive, tail, type CommandResult, passed } from "./exec.js";
+import { currentPidNs, execGit, pidAlive, tail, type CommandResult, passed } from "./exec.js";
 import { artifactKind, HEAD_BYTES, keepingOf, MASK_LIMIT, maskedText, nameRefusal, TOO_LARGE, type Refusal } from "./keep.js";
 import { readFile, readFileText } from "./files.js";
 import { maskSecrets } from "./secrets.js";
@@ -303,10 +303,12 @@ const RUN_PATHS = ["runs/", "runs/CURRENT", "runs/state.lock", "runs/va-probe/ru
 function assertRunsIgnored(repo: string): void {
   // Without --verbose, git prints only the paths a rule ignores: short paths, never a rule, and a path a
   // ! rule brings back is left out. Every path must come back.
+  // Pass the fixed ASCII RUN_PATHS as arguments rather than --stdin: Node's synchronous stdin pipe hangs
+  // in network-disabled Linux sandboxes such as Codex workspace-write.
   let out: string;
   let failed: string | undefined;
   try {
-    out = execGit(["check-ignore", "--no-index", "--stdin", "-z"], { cwd: repo, encoding: "utf8", input: RUN_PATHS.join("\0"), stdio: ["pipe", "pipe", "pipe"] });
+    out = execGit(["check-ignore", "--no-index", "--", ...RUN_PATHS], { cwd: repo, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
   } catch (e) {
     const { status, stdout, stderr, message } = e as { status?: number; stdout?: unknown; stderr?: unknown; message?: string };
     // Exit 1: none of the paths is ignored. Outside git there is nothing to check. Any other failure refuses.
@@ -317,7 +319,7 @@ function assertRunsIgnored(repo: string): void {
       failed = (typeof stderr === "string" && stderr.trim()) || message || "git check-ignore failed";
     }
   }
-  const ignored = new Set(out.split("\0").filter(Boolean));
+  const ignored = new Set(out.split(/\r?\n/).filter(Boolean));
   const open = RUN_PATHS.find((p) => !ignored.has(p));
   if (failed) throw new Error(`va could not ask git whether ${VERIFY_DIR}/runs/ is ignored (${failed.split("\n")[0]}), so it records no evidence there. Fix what git reports, then rerun.`);
   if (open) {
@@ -396,14 +398,17 @@ function lockIsStale(path: string): boolean {
     return false; // Gone already: not stale, just free.
   }
   if (text === undefined) return false;
-  let owner: { pid?: unknown; host?: unknown } | undefined;
+  let owner: { pid?: unknown; host?: unknown; pidNs?: unknown } | undefined;
   try {
     owner = JSON.parse(text) as typeof owner;
   } catch {
     owner = undefined;
   }
   if (typeof owner?.pid !== "number") return Date.now() - mtimeMs > OWNERLESS_STALE_MS;
-  // A lock from another machine on a shared disk cannot be checked, so it is never broken.
+  // A lock from another machine or another Linux PID namespace (e.g. a separate Codex sandbox on the same
+  // host) cannot be checked, so it is never broken automatically.
+  const ownNs = currentPidNs();
+  if (typeof owner.pidNs === "string" && ownNs !== undefined && owner.pidNs !== ownNs) return false;
   // A zombie holder is gone too: a va killed under a parent that never reaps it, such as a shell that exec'd.
   return owner.host === hostname() && !pidAlive(dirname(path), owner.pid);
 }
@@ -430,7 +435,8 @@ function breakStaleLock(path: string, owner: string): boolean {
  * holder makes it throw `busy`. A lock whose owner died is taken over.
  */
 export function withFileLock<T>(path: string, busy: string, fn: () => T): T {
-  const owner = JSON.stringify({ pid: process.pid, host: hostname(), at: new Date().toISOString() });
+  const pidNs = currentPidNs();
+  const owner = JSON.stringify({ pid: process.pid, host: hostname(), ...(pidNs ? { pidNs } : {}), at: new Date().toISOString() });
   if (!createExclusive(path, owner)) {
     if (lockIsStale(path)) breakStaleLock(path, owner);
     if (!createExclusive(path, owner)) throw new Error(busy);
@@ -444,7 +450,8 @@ export function withFileLock<T>(path: string, busy: string, fn: () => T): T {
 
 /** withFileLock for work that awaits: the lock is held until the promise settles. */
 export async function withFileLockAsync<T>(path: string, busy: string, fn: () => Promise<T>): Promise<T> {
-  const owner = JSON.stringify({ pid: process.pid, host: hostname(), at: new Date().toISOString() });
+  const pidNs = currentPidNs();
+  const owner = JSON.stringify({ pid: process.pid, host: hostname(), ...(pidNs ? { pidNs } : {}), at: new Date().toISOString() });
   if (!createExclusive(path, owner)) {
     if (lockIsStale(path)) breakStaleLock(path, owner);
     if (!createExclusive(path, owner)) throw new Error(busy);
@@ -469,7 +476,8 @@ export function withStateLock<T>(repoInput: string, fn: () => T): T {
   const path = join(dir, STATE_LOCK);
   if (heldLocks.has(path)) return fn();
   // The random id tells two holders apart, even one process taking the lock twice in a millisecond.
-  const owner = JSON.stringify({ pid: process.pid, host: hostname(), at: new Date().toISOString(), id: randomBytes(4).toString("hex") });
+  const pidNs = currentPidNs();
+  const owner = JSON.stringify({ pid: process.pid, host: hostname(), ...(pidNs ? { pidNs } : {}), at: new Date().toISOString(), id: randomBytes(4).toString("hex") });
   const started = Date.now();
   let holder: string | undefined;
   let since = started;
@@ -561,18 +569,135 @@ export function userStateDir(): string {
   return process.platform === "win32" ? join(homedir(), "AppData", "Local", "verifyanything") : join(homedir(), ".local", "state", "verifyanything");
 }
 
+/** True when creating a missing key file was rejected by a read-only filesystem or sandbox boundary. */
+function isReadOnlyCreateError(e: unknown): boolean {
+  const code = (e as NodeJS.ErrnoException | undefined)?.code;
+  return code === "EROFS" || code === "EACCES" || code === "EPERM";
+}
+
+/**
+ * Creates `dir` and any missing parent directories one level at a time so an `EROFS`/`EACCES`/`EPERM`
+ * failure on an existing read-only ancestor surfaces directly instead of Node's `mkdirSync(..., { recursive: true })`
+ * masking it as `ENOENT` on the leaf.
+ */
+function mkdirParents(dir: string, mode: number): void {
+  const missing: string[] = [];
+  let cur = dir;
+  while (!existsSync(cur)) {
+    missing.push(cur);
+    const parent = dirname(cur);
+    if (parent === cur) break;
+    cur = parent;
+  }
+  for (let i = missing.length - 1; i >= 0; i--) {
+    try {
+      mkdirSync(missing[i]!, { mode });
+    } catch (e) {
+      if ((e as NodeJS.ErrnoException).code !== "EEXIST") throw e;
+    }
+  }
+}
+
+/**
+ * Per-user fallback state directory under the OS temp folder, used ONLY when `userStateDir()` does not yet
+ * hold `run-seal-key` and cannot be written (for example inside a read-only-$HOME sandbox such as Codex
+ * workspace-write). Keyed by uid and a hash of `userStateDir()` so different homes never share a key.
+ */
+function sandboxUserStateDir(): string {
+  const uid = typeof process.getuid === "function" ? String(process.getuid()) : "user";
+  const homeTag = createHash("sha256").update(userStateDir()).digest("hex").slice(0, 12);
+  return join(tmpdir(), `verifyanything-state-${uid}-${homeTag}`);
+}
+
+/**
+ * Reads (and when `create` is true, creates) the per-user sandbox fallback key under `tmpdir()`.
+ * Verifies directory and file ownership, non-symlink status, and private 0700/0600 permissions on POSIX so
+ * another local user cannot spoof or pre-create the key in a shared temp directory.
+ */
+function readSafeTmpUserKey(create: boolean): Buffer | undefined {
+  // Windows has no POSIX uid ownership check on shared temp dirs; only use the tmpdir fallback on POSIX.
+  if (process.platform === "win32") return undefined;
+  const dir = sandboxUserStateDir();
+  const file = join(dir, "run-seal-key");
+  const myUid = typeof process.getuid === "function" ? process.getuid() : undefined;
+  const checkPrivateOwned = (st: Stats, kind: "dir" | "file"): boolean => {
+    if (st.isSymbolicLink()) return false;
+    if (kind === "dir" ? !st.isDirectory() : !st.isFile()) return false;
+    if (myUid !== undefined && (st.uid !== myUid || (st.mode & 0o077) !== 0)) return false;
+    return true;
+  };
+  let dirSt: Stats | undefined;
+  try {
+    dirSt = lstatSync(dir);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== "ENOENT" || !create) return undefined;
+    try {
+      mkdirSync(dir, { mode: 0o700 });
+    } catch (mkErr) {
+      if ((mkErr as NodeJS.ErrnoException).code !== "EEXIST") return undefined;
+    }
+    try {
+      dirSt = lstatSync(dir);
+    } catch {
+      return undefined;
+    }
+  }
+  if (!checkPrivateOwned(dirSt, "dir")) return undefined;
+
+  let fileSt: Stats | undefined;
+  try {
+    fileSt = lstatSync(file);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== "ENOENT" || !create) return undefined;
+    const tmp = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
+    try {
+      writeFileSync(tmp, randomBytes(32).toString("hex"), { flag: "wx", mode: 0o600 });
+      try {
+        linkSync(tmp, file);
+      } catch (linkErr) {
+        if ((linkErr as NodeJS.ErrnoException).code !== "EEXIST") return undefined;
+      } finally {
+        rmSync(tmp, { force: true });
+      }
+      fileSt = lstatSync(file);
+    } catch {
+      return undefined;
+    }
+  }
+  if (!checkPrivateOwned(fileSt, "file")) return undefined;
+  let text: string;
+  try {
+    text = readFileSync(file, "utf8").trim();
+  } catch {
+    return undefined;
+  }
+  if (!/^[0-9a-f]{64}$/.test(text)) return undefined;
+  return Buffer.from(text, "hex");
+}
+
 /**
  * The 32 random bytes in `file`, made on first use. The key appears whole or not at all: written to a temp
  * file, then linked into place. A key va cannot load fails closed: without it va could not tell its runs
- * from shipped ones.
+ * from shipped ones. When `allowMissingReadOnly` is true, returns undefined ONLY if `file` genuinely does
+ * not exist (ENOENT) and creating it fails with a read-only/sandbox error; an existing corrupt or unreadable
+ * file still fails closed.
  */
-function keyIn(file: string, what: string, fix: string): Buffer {
+function keyIn(file: string, what: string, fix: string, allowMissingReadOnly?: false): Buffer;
+function keyIn(file: string, what: string, fix: string, allowMissingReadOnly: true): Buffer | undefined;
+function keyIn(file: string, what: string, fix: string, allowMissingReadOnly = false): Buffer | undefined {
   const known = keyFiles.get(file);
   if (known) return known;
+  let exists = true;
+  try {
+    lstatSync(file);
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") exists = false;
+    else throw new Error(`va could not create or read ${file}, ${what} (${(e as Error).message}). ${fix}`);
+  }
   let text: string;
   try {
-    if (!existsSync(file)) {
-      mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
+    if (!exists) {
+      mkdirParents(dirname(file), 0o700);
       const tmp = `${file}.${process.pid}.${randomBytes(4).toString("hex")}.tmp`;
       writeFileSync(tmp, randomBytes(32).toString("hex"), { flag: "wx", mode: 0o600 });
       try {
@@ -585,6 +710,7 @@ function keyIn(file: string, what: string, fix: string): Buffer {
     }
     text = readFileSync(file, "utf8").trim();
   } catch (e) {
+    if (!exists && allowMissingReadOnly && isReadOnlyCreateError(e)) return undefined;
     throw new Error(`va could not create or read ${file}, ${what} (${(e as Error).message}). ${fix}`);
   }
   if (!/^[0-9a-f]{64}$/.test(text)) {
@@ -600,12 +726,25 @@ const clones = new Map<string, { gitDir: string } | null>();
 
 /** The key that seals the runs va makes in this repository, or undefined outside git, where va cannot tell its runs from shipped ones. */
 interface SealKey {
-  /** This person's key on this machine. */
+  /** This person's key on this machine (from userStateDir, or safe tmpdir fallback when home is read-only). */
   user: Buffer;
-  /** The random key in this clone's git folder, which every worktree of the clone shares. */
-  clone: Buffer;
+  /** True when `user` came from the tmpdir sandbox fallback rather than userStateDir(). */
+  userFromSandbox: boolean;
+  /** The random key in this clone's git folder, or null when .git is read-only and has no key yet. */
+  clone: Buffer | null;
   /** The real path of this clone's git folder. */
   gitDir: string;
+  /** Device + inode + creation-time identity of this clone's git folder, binding read-only/sandbox seals to this clone instance. */
+  gitId: string;
+}
+
+function gitDirIdentity(gitDir: string): string {
+  try {
+    const st = lstatSync(gitDir, { bigint: true });
+    return `${gitDir}\0${st.dev}:${st.ino}:${st.birthtimeNs}`;
+  } catch {
+    return gitDir;
+  }
 }
 
 function sealKey(repo: string): SealKey | undefined {
@@ -620,18 +759,59 @@ function sealKey(repo: string): SealKey | undefined {
     clones.set(repo, known);
   }
   if (!known) return undefined;
-  const clone = keyIn(join(known.gitDir, "verifyanything-run-key"), "the key that marks the runs it makes in this repository", "Make git's folder writable, then rerun.");
+  const gitId = gitDirIdentity(known.gitDir);
+  const clone = keyIn(
+    join(known.gitDir, "verifyanything-run-key"),
+    "the key that marks the runs it makes in this repository",
+    "Make git's folder writable, then rerun.",
+    true,
+  ) ?? null;
   const state = userStateDir();
-  const user = keyIn(
-    join(state, "run-seal-key"),
+  const stateKeyFile = join(state, "run-seal-key");
+  const primaryUser = keyIn(
+    stateKeyFile,
     "your key that marks the runs va makes on this machine",
     `Make ${state} writable, then rerun.`,
+    true,
   );
-  return { user, clone, gitDir: known.gitDir };
+  if (primaryUser) {
+    return { user: primaryUser, userFromSandbox: false, clone, gitDir: known.gitDir, gitId };
+  }
+  const tmpUser = readSafeTmpUserKey(true);
+  if (tmpUser) {
+    return { user: tmpUser, userFromSandbox: true, clone, gitDir: known.gitDir, gitId };
+  }
+  throw new Error(
+    `va could not create or read ${stateKeyFile}, your key that marks the runs va makes on this machine (read-only home and temp fallback unavailable). Run va once outside the sandbox or make ${state} writable, then rerun.`,
+  );
+}
+
+function sealOfReadOnlyGit(user: Buffer, gitId: string, runId: string, startedAt: string): string {
+  return createHmac("sha256", user).update(`va-run-seal-rogit-1\0${gitId}\0${runId}\0${startedAt}`).digest("hex");
+}
+
+function sealOfSandbox(user: Buffer, gitId: string, runId: string, startedAt: string): string {
+  return createHmac("sha256", user).update(`va-run-seal-sandbox-1\0${gitId}\0${runId}\0${startedAt}`).digest("hex");
 }
 
 function sealOf(key: SealKey, runId: string, startedAt: string): string {
+  if (key.userFromSandbox) return sealOfSandbox(key.user, key.gitId, runId, startedAt);
+  if (key.clone === null) return sealOfReadOnlyGit(key.user, key.gitId, runId, startedAt);
   return createHmac("sha256", key.user).update(`va-run-seal-2\0${key.clone.toString("hex")}\0${key.gitDir}\0${runId}\0${startedAt}`).digest("hex");
+}
+
+function sealMatches(key: SealKey, runId: string, startedAt: string, seal: string): boolean {
+  if (seal === sealOf(key, runId, startedAt)) return true;
+  // A run recorded inside a read-only-.git sandbox (va-run-seal-rogit-1) still belongs to this user and
+  // this clone once the repo is used outside the sandbox where .git/verifyanything-run-key exists.
+  if (!key.userFromSandbox && key.clone !== null && seal === sealOfReadOnlyGit(key.user, key.gitId, runId, startedAt)) return true;
+  // A run recorded inside a read-only-$HOME sandbox (va-run-seal-sandbox-1) still belongs to this user and
+  // this clone once checked outside the sandbox, as long as the private tmpdir fallback key exists.
+  if (!key.userFromSandbox) {
+    const tmpUser = readSafeTmpUserKey(false);
+    if (tmpUser && seal === sealOfSandbox(tmpUser, key.gitId, runId, startedAt)) return true;
+  }
+  return false;
 }
 
 /**
@@ -649,7 +829,7 @@ function runRefusal(repo: string, runId: string, info: RunInfo | undefined): str
     }
   }
   const key = sealKey(repo);
-  if (key && info && (typeof info.seal !== "string" || info.seal !== sealOf(key, runId, String(info.startedAt)))) return `Run ${runId} has no seal from va in this repository on this machine`;
+  if (key && info && (typeof info.seal !== "string" || !sealMatches(key, runId, String(info.startedAt), info.seal))) return `Run ${runId} has no seal from va in this repository on this machine`;
   return undefined;
 }
 
