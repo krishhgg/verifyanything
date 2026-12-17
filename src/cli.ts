@@ -664,6 +664,9 @@ async function main(argv: string[]): Promise<void> {
         if (!values.json && /^\s*(?:va|npx\s+(?:-y\s+)?verifyanything)\b/.test(command)) {
           process.stderr.write(`Warning: check "${id}" invokes va (${command}). Registered checks and ./verify.sh should call repo-owned commands so CI and fresh clones without va do not fail.\n`);
         }
+        if (!values.json && process.platform === "win32" && after.length > 1 && (command.includes("%%cd:~,%") || after.some((a) => a.includes('"')))) {
+          process.stderr.write(`Warning: check "${id}" was saved with Windows cmd.exe quoting (${command}), which will not run under POSIX sh. For cross-platform checks, pass one portable command string or call a script file.\n`);
+        }
         const res = upsertCheck(repoFrom(values), {
           id,
           lane,

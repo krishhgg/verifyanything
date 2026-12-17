@@ -3,9 +3,9 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, chmodSync, copyFileSync, type Dirent, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
-import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
+import { basename, dirname, join, resolve, relative, isAbsolute, win32 } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
-import { CommandCancelled, currentCancelSignal, currentPidNs, execGit, killRunningCommands, passed, pidAlive, programFile, realpathNative, repoFolder, runCommand, STOP_GRACE_MS, trustedPathEnv, type CommandResult } from "./exec.js";
+import { CommandCancelled, currentCancelSignal, currentPidNs, execGit, killRunningCommands, passed, pidAlive, probeEnv, programFile, realpathNative, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
 import { withManagedLauncherPath } from "../setup/copy.js";
 import { TOOL_DIRS } from "./files.js";
 import { gitTopLevel, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
@@ -274,7 +274,7 @@ function sha(buf: Buffer): string {
  * new process took, such as pid 1 in a restarted container, has another start time. On Linux it is the boot
  * id and the clock ticks since boot from /proc, so a process from before a reboot never matches either.
  */
-function processStart(repo: string, pid: number): string | undefined {
+export function processStart(repo: string, pid: number): string | undefined {
   if (!Number.isInteger(pid) || pid <= 0) return undefined;
   if (process.platform === "linux") {
     try {
@@ -293,10 +293,12 @@ function processStart(repo: string, pid: number): string | undefined {
     const ps = programFile("powershell", avoid);
     if (!ps || !/\.(exe|com)$/i.test(ps)) return undefined;
     try {
+      // probeEnv strips PSModulePath (avoiding PowerShell 7 -> 5.1 autoload breakage and repo module hijacking)
+      // alongside other code-loading env vars and filters PATH to trusted folders.
       const out = execFileSync(
         ps,
         ["-NoProfile", "-NonInteractive", "-Command", `(Get-Process -Id ${pid} -ErrorAction Stop).StartTime.ToUniversalTime().Ticks`],
-        { cwd: dirname(ps), env: trustedPathEnv(process.env, avoid), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 },
+        { cwd: win32.dirname(ps), env: probeEnv(avoid), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 },
       ).trim();
       return /^\d+$/.test(out) ? `win:${out}` : undefined;
     } catch {
@@ -1692,8 +1694,11 @@ function checkRunOwner(repo: string, r: CheckRunRecord): Owner {
   return ownerOf(repo, r, () => activeCheckRuns.has(r.id));
 }
 
+/** How long waitForCheckRuns reuses a confirmed processStart check, checking pidAlive in between to avoid spawning ps/powershell every 500 ms. */
+const VERIFY_OWNER_TTL_MS = 5_000;
+
 /** The check runs registered in the repo whose process is still running. Deletes the files of the rest. */
-function liveCheckRuns(repo: string): { record: CheckRunRecord; file: string; owner: Owner }[] {
+function liveCheckRuns(repo: string, verified?: Map<string, { owner: "running" | "unknown"; at: number }>): { record: CheckRunRecord; file: string; owner: Owner }[] {
   refuseLockLinks(repo);
   const dir = checkRunsDir(repo);
   let names: string[];
@@ -1722,7 +1727,24 @@ function liveCheckRuns(repo: string): { record: CheckRunRecord; file: string; ow
       throw e;
     }
     if (typeof record?.pid !== "number") throw notOurs;
-    const owner = checkRunOwner(repo, record);
+    const key = `${file}\0${record.pid}\0${record.pidStart ?? ""}`;
+    const cached = verified?.get(key);
+    let owner: Owner;
+    if (cached && Date.now() - cached.at < VERIFY_OWNER_TTL_MS && record.pid !== process.pid && record.host === hostname()) {
+      if (pidAlive(repo, record.pid)) {
+        owner = cached.owner;
+      } else {
+        verified!.delete(key);
+        owner = "gone";
+      }
+    } else {
+      owner = checkRunOwner(repo, record);
+      if (owner !== "gone" && record.pid !== process.pid && record.host === hostname() && record.pidStart && verified) {
+        verified.set(key, { owner, at: Date.now() });
+      } else {
+        verified?.delete(key);
+      }
+    }
     if (owner !== "gone") live.push({ record, file, owner });
     else rmSync(file, { force: true }); // its process is gone
   }
@@ -1737,8 +1759,9 @@ function liveCheckRuns(repo: string): { record: CheckRunRecord; file: string; ow
  */
 async function waitForCheckRuns(repo: string, related: string[], trace: Trace, onWait?: (message: string) => void): Promise<void> {
   let told = false;
+  const verified = new Map<string, { owner: "running" | "unknown"; at: number }>();
   for (let wait = 25; ; wait = Math.min(wait * 2, 500)) {
-    const live = [repo, ...related].flatMap((root) => liveCheckRuns(root).map((c) => ({ ...c, place: placeOf(repo, root) })));
+    const live = [repo, ...related].flatMap((root) => liveCheckRuns(root, verified).map((c) => ({ ...c, place: placeOf(repo, root) })));
     if (!live.length) break;
     const rel = (c: { file: string; place: Place }): string => c.place.show(relative(c.place.root, c.file).split("\\").join("/"));
     const inRoot = (c: { file: string; place: Place }): string => relative(c.place.root, c.file).split("\\").join("/");

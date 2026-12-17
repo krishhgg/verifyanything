@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readlinkSync, realpathSync, statSync, type Dirent } from "node:fs";
+import { existsSync, readdirSync, readlinkSync, statSync, type Dirent } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
-import { passed, runCommand, type CommandResult } from "./exec.js";
+import { passed, realpathNative, runCommand, type CommandResult } from "./exec.js";
 import { withManagedLauncherPath } from "../setup/copy.js";
 import { loadCrash } from "./crash.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, defaultBase, dirtyFiles, GitReadError, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
@@ -278,7 +278,7 @@ function tempRoots(): string[] {
   for (const dir of [tmpdir(), "/tmp", "/var/tmp"]) {
     roots.add(dir);
     try {
-      roots.add(realpathSync.native(dir));
+      roots.add(realpathNative(dir));
     } catch {
       // Not on this system.
     }
@@ -294,7 +294,7 @@ function tempRoots(): string[] {
 export function scratchCopyWarning(repoInput: string): string | undefined {
   let repo = resolve(repoInput);
   try {
-    repo = realpathSync.native(repo);
+    repo = realpathNative(repo);
   } catch {
     // Keep resolved path when repo cannot be canonicalized.
   }
@@ -866,7 +866,7 @@ export function linkedMarkdown(readme: string): Set<string> {
 function verifySkillIssues(repo: string, checks: CheckDef[]): FeatureMapIssue[] {
   const real = (path: string): string | undefined => {
     try {
-      return realpathSync.native(path);
+      return realpathNative(path);
     } catch {
       return undefined;
     }

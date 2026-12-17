@@ -1,5 +1,5 @@
-import { execGit } from "./exec.js";
-import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync } from "node:fs";
+import { execGit, realpathNative } from "./exec.js";
+import { chmodSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, rmSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { bare, escaped } from "./text.js";
 
@@ -192,7 +192,7 @@ function onePath(out: string | undefined): string | undefined {
 /** A path with its links resolved, or the path itself when it cannot be resolved. */
 function real(path: string): string {
   try {
-    return realpathSync.native(path);
+    return realpathNative(path);
   } catch {
     return path;
   }

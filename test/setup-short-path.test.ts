@@ -1,8 +1,9 @@
-import { lstatSync, mkdirSync, symlinkSync } from "node:fs";
+import { lstatSync, mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { recordArtifact } from "../src/core/evidence.js";
 import { planSetup, type SetupContext } from "../src/setup/clients.js";
-import { cleanupTemp, tempDir } from "./helpers.js";
+import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
 // On Windows, an 8.3 short name (such as C:\Users\RUNNER~1) reports isSymbolicLink() === false from
 // lstatSync while realpathSync.native expands it to the long name (C:\Users\runneradmin). Simulating
@@ -10,16 +11,23 @@ import { cleanupTemp, tempDir } from "./helpers.js";
 // canonicalization inside resolvePathFollowingSymlinks on every platform.
 vi.mock("node:fs", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:fs")>();
-  return { ...real, lstatSync: vi.fn(real.lstatSync) };
+  return {
+    ...real,
+    lstatSync: vi.fn(real.lstatSync),
+    realpathSync: Object.assign(vi.fn(real.realpathSync), { native: vi.fn(real.realpathSync.native) }),
+  };
 });
 const realFs = await vi.importActual<typeof import("node:fs")>("node:fs");
 
 afterAll(cleanupTemp);
 
 let shortAliasDir = "";
+let shortPathMap: { shortPrefix: string; longPrefix: string } | undefined;
+const origPlatform = Object.getOwnPropertyDescriptor(process, "platform")!;
 
 beforeEach(() => {
   shortAliasDir = "";
+  shortPathMap = undefined;
   vi.mocked(lstatSync).mockImplementation(((p: Parameters<typeof lstatSync>[0], opts?: Parameters<typeof lstatSync>[1]) => {
     const st = realFs.lstatSync(p, opts as never);
     if (shortAliasDir && typeof p === "string" && p === shortAliasDir && st) {
@@ -30,6 +38,19 @@ beforeEach(() => {
     }
     return st;
   }) as typeof lstatSync);
+  vi.mocked(realpathSync).mockImplementation(((p: string, opts?: unknown) => {
+    if (shortPathMap && typeof p === "string" && p.startsWith(shortPathMap.shortPrefix)) return p;
+    return realFs.realpathSync(p, opts as never);
+  }) as typeof realpathSync);
+  vi.mocked(realpathSync.native).mockImplementation(((p: string, opts?: unknown) => {
+    if (shortPathMap && typeof p === "string" && p.startsWith(shortPathMap.shortPrefix)) {
+      return shortPathMap.longPrefix + p.slice(shortPathMap.shortPrefix.length);
+    }
+    return realFs.realpathSync.native(p, opts as never);
+  }) as typeof realpathSync.native);
+});
+afterEach(() => {
+  Object.defineProperty(process, "platform", origPlatform);
 });
 
 describe("stand-in home containment with Windows 8.3-style short ancestor names", () => {
@@ -71,5 +92,40 @@ describe("stand-in home containment with Windows 8.3-style short ancestor names"
     const skillAction = actions.find((a) => a.kind === "install-skill");
     expect(skillAction?.blocked).toMatch(/outside stand-in home/);
     expect(basename(shortHome)).toBe("LONGNA~1");
+  });
+
+  it("does not label a Windows 8.3 short-path refusal as a symlink in recordArtifact, while real symlinks still are", () => {
+    const root = tempDir("va-attach-short-");
+    const longDir = join(root, "longname-runneradmin");
+    const shortDir = join(root, "LONGNA~1");
+    mkdirSync(longDir, { recursive: true });
+    symlinkSync(longDir, shortDir, "dir");
+    const repo = makeRepo({ "a.txt": "a\n" }, { git: false });
+    const envFile = join(shortDir, ".env");
+    writeFileSync(join(longDir, ".env"), "SECRET=abc123\n");
+    const linkToEnv = join(longDir, "notes.txt");
+    symlinkSync(join(longDir, ".env"), linkToEnv);
+
+    Object.defineProperty(process, "platform", { ...origPlatform, value: "win32" });
+    shortPathMap = { shortPrefix: shortDir, longPrefix: longDir };
+
+    // Reached via 8.3 short path only (realpathSync returns unchanged shortDir, native expands to longDir): not a symlink.
+    let shortErr = "";
+    try {
+      recordArtifact(repo, { path: envFile, label: "env" });
+    } catch (e) {
+      shortErr = (e as Error).message;
+    }
+    expect(shortErr).toMatch(/Refused to keep/);
+    expect(shortErr).not.toContain("(a link to ");
+
+    // A genuine symlink still reports its resolved target.
+    let linkErr = "";
+    try {
+      recordArtifact(repo, { path: linkToEnv, label: "notes" });
+    } catch (e) {
+      linkErr = (e as Error).message;
+    }
+    expect(linkErr).toContain("(a link to ");
   });
 });
