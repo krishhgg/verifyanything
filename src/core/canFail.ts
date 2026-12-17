@@ -5,7 +5,7 @@ import { appendFileSync, chmodSync, copyFileSync, type Dirent, existsSync, linkS
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
-import { CommandCancelled, currentCancelSignal, currentPidNs, execGit, killRunningCommands, passed, pidAlive, programFile, realpathNative, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
+import { CommandCancelled, currentCancelSignal, currentPidNs, execGit, killRunningCommands, passed, pidAlive, programFile, realpathNative, repoFolder, runCommand, STOP_GRACE_MS, trustedPathEnv, type CommandResult } from "./exec.js";
 import { withManagedLauncherPath } from "../setup/copy.js";
 import { TOOL_DIRS } from "./files.js";
 import { gitTopLevel, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
@@ -288,7 +288,21 @@ function processStart(repo: string, pid: number): string | undefined {
       return undefined;
     }
   }
-  if (process.platform === "win32") return undefined;
+  if (process.platform === "win32") {
+    const avoid = [repoFolder(repo)];
+    const ps = programFile("powershell", avoid);
+    if (!ps || !/\.(exe|com)$/i.test(ps)) return undefined;
+    try {
+      const out = execFileSync(
+        ps,
+        ["-NoProfile", "-NonInteractive", "-Command", `(Get-Process -Id ${pid} -ErrorAction Stop).StartTime.ToUniversalTime().Ticks`],
+        { cwd: dirname(ps), env: trustedPathEnv(process.env, avoid), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 },
+      ).trim();
+      return /^\d+$/.test(out) ? `win:${out}` : undefined;
+    } catch {
+      return undefined;
+    }
+  }
   // By full path from PATH, as va starts every program, never from the repo or the current folder: a repo's
   // own bin/ps on PATH would run its code.
   const ps = programFile("ps", [repoFolder(repo)]);

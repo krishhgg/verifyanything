@@ -21,7 +21,7 @@ const CHECK = `node -e "process.exit(require('fs').readFileSync('lib/mul.mjs', '
 function superproject(): { app: string; lib: string } {
   const lib = makeRepo({ "mul.mjs": MUL });
   const app = makeRepo({ "app.mjs": "export {};\n" });
-  git(app, "-c", "protocol.file.allow=always", "submodule", "add", "-q", lib, "lib");
+  git(app, "-c", "core.autocrlf=false", "-c", "protocol.file.allow=always", "submodule", "add", "-q", lib, "lib");
   git(app, "commit", "-q", "-m", "add lib");
   return { app, lib };
 }
@@ -137,11 +137,12 @@ function gates(): { dir: string; command: (tag: string, file: string) => string;
 function nested(): { app: string; lib: string } {
   const source = makeRepo({ "a.txt": "a original\n" });
   const app = makeRepo({ "app.txt": "app original\n" });
-  git(app, "-c", "protocol.file.allow=always", "submodule", "add", "-q", source, "lib");
+  git(app, "-c", "core.autocrlf=false", "-c", "protocol.file.allow=always", "submodule", "add", "-q", source, "lib");
   git(app, "commit", "-q", "-m", "add lib");
   const lib = join(app, "lib");
   git(lib, "config", "user.name", "Test");
   git(lib, "config", "user.email", "test@example.com");
+  git(lib, "config", "core.autocrlf", "false");
   return { app, lib };
 }
 

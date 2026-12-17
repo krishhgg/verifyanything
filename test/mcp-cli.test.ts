@@ -129,7 +129,7 @@ describe("CLI", () => {
     expect(expected.out).toContain("each exited with code 3, as expected");
     expect(va(repo, "same", "--expect-exit", "x", "--", "node", "-e", "0").err).toContain("--expect-exit must be a whole number");
 
-    const run = va(repo, "run", "--", "node -e 'process.exit(2)'");
+    const run = va(repo, "run", "--", "node", "-e", "process.exit(2)");
     expect(run.code).toBe(1);
     expect(run.out).toContain("FAIL (exit 2)");
 

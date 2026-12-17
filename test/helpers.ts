@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from "node:fs";
+import { chmodSync, lstatSync, mkdtempSync, mkdirSync, readdirSync, writeFileSync, rmSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -50,8 +50,33 @@ export function makeRepo(files: Record<string, string>, opts: { git?: boolean } 
   return root;
 }
 
+function makeWritable(path: string): void {
+  try {
+    const st = lstatSync(path);
+    if (st.isSymbolicLink()) return;
+    chmodSync(path, st.isDirectory() ? 0o700 : 0o600);
+    if (st.isDirectory()) {
+      for (const entry of readdirSync(path)) makeWritable(join(path, entry));
+    }
+  } catch {
+    // Best effort before rmSync.
+  }
+}
+
 export function cleanupTemp(): void {
-  for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true });
+  for (const d of made.splice(0)) {
+    try {
+      rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    } catch (e) {
+      const code = (e as NodeJS.ErrnoException).code;
+      if (process.platform === "win32" && (code === "EPERM" || code === "EACCES")) {
+        makeWritable(d);
+        rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+      } else {
+        throw e;
+      }
+    }
+  }
 }
 
 /** A tiny Node project whose test suite passes, for fail-first and run tests. */

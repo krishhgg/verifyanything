@@ -122,10 +122,10 @@ describe("a lock folder that leads outside the repo", () => {
     mkdirSync(join(project, "src"), { recursive: true });
     writeFileSync(join(project, "src", "a.js"), "module.exports = 1;\n");
     git(project, "init", "-q", "-b", "main");
-    git(project, "-c", "protocol.file.allow=always", "submodule", "add", "-q", src, ".verify");
+    git(project, "-c", "core.autocrlf=false", "-c", "protocol.file.allow=always", "submodule", "add", "-q", src, ".verify");
     git(project, "add", "-A");
     git(project, "commit", "-q", "-m", "init");
-    git(top, "-c", "protocol.file.allow=always", "clone", "-q", "--recurse-submodules", project, "clone");
+    git(top, "-c", "core.autocrlf=false", "-c", "protocol.file.allow=always", "clone", "-q", "--recurse-submodules", project, "clone");
     return join(top, "clone");
   }
 
