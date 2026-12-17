@@ -9,11 +9,11 @@ npx verifyanything setup
 Tests passing is not proof when the agent wrote the tests too. Verify Anything gives your agent a repeatable verification method and composable CLI tools to build real checks, prove each check can fail, and attach evidence to a PR:
 
 - a project-local **verify skill** that launches your real app and drives it the way a user does, with screenshots, video, or terminal transcripts as evidence;
-- **deterministic replay** and **refactor diffing** (`va same`), so "it glitched once" becomes "frame 160, seed 2, here is the state" and refactors are checked byte-for-byte against `main`;
+- **deterministic replay** and **refactor diffing** (`va same`), so "it glitched once" becomes "frame 160, seed 2, here is the state" and refactors are checked against `main` by comparing normalized command output (and `--file` targets byte for byte);
 - **property-based tests** and **reference vectors** for logic whose right answer lives outside the code;
 - **formal checks** (`va formal` for TLA+/TLC via Java 11+ or Docker, plus Kani, Verus, and Lean) for the orderings nobody clicks through: retries, crashes, locks, money, privileged system calls;
 - **fail-first proof** (`va can-fail`) for every check, with crash-safe byte-for-byte restore, because a check you have never seen fail proves nothing;
-- a **PR evidence report** (`va report`) with check results, fail-first proofs, PR-diff test-tampering checks, screenshots, and an honest list of what was not verified.
+- a **PR evidence report** (`va report`) with check results, fail-first proofs, changed test and check files from the PR diff, screenshots, and an honest list of what was not verified.
 
 It works on web apps, browser games, APIs, MCP servers, CLIs, desktop apps (Electron, Tauri, native macOS), mobile apps, and libraries, in any language.
 
@@ -29,7 +29,7 @@ npx verifyanything setup
 
 Choose your agents (**Claude Code**, **Codex**, **Cursor**, **Gemini CLI**), review the exact changes, and approve. The agents setup finds on your computer start out selected: press Space to toggle a choice, then Enter. By default, setup installs the `verify-anything` skill (the method your agent follows) and a fixed per-user `va` CLI launcher so your agent can run `va` directly without adding MCP tools to every prompt. Pass `--mcp` (or answer Yes when prompted) if you also want the optional `verifyanything` MCP server registered. Setup backs up every config file it edits and changes nothing until you approve. Then restart your agent.
 
-Open a repo and copy-paste one of these prompts (naming `verify-anything` explicitly ensures your agent loads the skill instead of falling back to ad-hoc checks):
+Open a repo and copy-paste one of these prompts (naming `verify-anything` explicitly helps your agent load the skill instead of falling back to ad-hoc checks):
 
 **Set up verification for a repo:**
 
@@ -51,7 +51,7 @@ Use the verify-anything skill to check for verification drift and update stale c
 
 ### Use it from the terminal (composable CLI)
 
-Every tool the agent uses is a standalone CLI building block. Install globally to put `va` on your `PATH`, or use the per-user launcher `va setup` installed:
+Every tool the agent uses is a standalone CLI building block. Install globally to put `va` on your `PATH` (or invoke the per-user launcher `npx verifyanything setup` installed by full path: `~/.local/share/verifyanything/bin/va` on Linux, `~/Library/Application Support/verifyanything/bin/va` on macOS, `%LOCALAPPDATA%\verifyanything\bin\va.cmd` on Windows):
 
 ```bash
 npm install --global verifyanything
@@ -79,11 +79,11 @@ Prove a bug-fix test fails on the base branch, diff a refactor against `main`, c
 va can-fail --check unit --against main                         # prove new test fails on main
 va same --against main -- node scripts/render-fixture.mjs       # diff refactor output vs main
 va same --times 3 --match "hash (\w+)" -- npm run replay:node --also "npm run replay:chromium"
-va run --check unit --repeat 5                                  # measure flakiness (fails on any disagreement)
+va run --check unit --repeat 5                                  # measure flakiness (fails if any attempt fails or disagrees)
 va formal specs/                                                # run TLA+/TLC specs (Java 11+ or Docker)
 ```
 
-For each change, start a fresh evidence run, run only the checks the change touches, attach proof, write the PR report (checking the PR diff against `main` for weakened or skipped tests), and gate drift in CI:
+For each change, start a fresh evidence run, run only the checks the change touches, attach proof, write the PR report (listing changed, deleted, or replaced test and check files against `main`), and gate drift in CI:
 
 ```bash
 va new-run
@@ -93,20 +93,20 @@ va report --base main --not-verified "Safari was not tested" --close
 va drift --strict
 ```
 
-A run keeps results until it is closed, so starting each change with `va new-run` keeps another commit's results out of its report. To render attached images in a GitHub PR, `va publish` previews what it would push to a `verify-evidence/<run>` branch on `github.com`, and `va publish --yes --plan <fingerprint>` pushes that exact plan.
+A run keeps results until it is closed, so starting each change with `va new-run` keeps another commit's results out of its report. To render attached images in a GitHub PR, `va publish` previews what it would push to a `verify-evidence/<run>` branch on `github.com`, and `va publish --yes --plan <fingerprint>` pushes that exact plan. Right after `va report --close`, it publishes the run you just closed.
 
 `va --help` lists every command and flag. Every command except `va mcp` supports `--json`.
 
 ## How it works
 
-1. **Survey.** Reads the repo and reports what a user touches, how it launches, which tests and verification already exist, the agent rule files, CI commands, and three kinds of hotspots: concurrency/retries/state-machines/money/privileges (formal candidates), randomness/clock reads (determinism candidates), and pure logic like parsers and math (property-test candidates). Every claim cites the file behind it, and guesses are marked as guesses.
+1. **Survey.** Reads the repo and reports what a user touches, how it launches, which tests and verification already exist, the agent rule files, CI commands, and three kinds of hotspots: code with concurrency, retries, state machines, money, or privileges (formal candidates); code that reads random numbers or the clock (determinism candidates); and pure logic like parsers and math (property-test candidates). Every claim cites the file behind it, and guesses are marked as guesses.
 2. **Plan.** Turns the survey into lanes, each with a verdict (`present`, `recommended`, `optional`, `skip`), the reason, the files, the tool choice, the steps, and the bar for done. It also drafts the `Verification` section for `AGENTS.md`.
 3. **Build.** Your agent follows the skill to build a standalone `./verify.sh` (which never depends on `va`), repo rules, a project-local verify skill and feature map, and whatever deeper lanes fit. Every scripted check goes into `.verify/checks.json` with the files it covers.
 4. **Prove.** `va can-fail` runs each check on the current code, plants a break (or checks out the base branch's product files with `--against`), confirms the check fails for the expected reason (`--expect`), and restores every file byte for byte.
-5. **Report.** Run outputs, screenshots, and videos land in `.verify/runs/` (gitignored). `va report` renders PR-ready Markdown and flags deleted, skipped, or weakened tests in the diff against `--base`. `va publish` optionally pushes approved evidence to a `verify-evidence/<run>` branch on `github.com`.
+5. **Report.** Run outputs, screenshots, and videos land in `.verify/runs/` (gitignored). `va report` renders PR-ready Markdown and, with `--base`, lists changed, deleted, or replaced test and check files, registry edits, and checks not re-proven. `va publish` optionally pushes approved evidence to a `verify-evidence/<run>` branch on `github.com`.
 6. **Maintain.** Each check records the commit and file contents where it last matched the code. `va drift` (and `va drift --strict`) lists checks whose covered code changed since then or that lack a valid fail-first proof.
 
-The repo — not the agent thread — carries what the next agent needs: `AGENTS.md`, `verify.sh`, `.agents/skills/verify-<app>/`, and `.verify/checks.json`. Open a fresh agent on the next task and it verifies the same way.
+The repo, not the agent thread, carries what the next agent needs: `AGENTS.md`, `verify.sh`, `.agents/skills/verify-<app>/`, and `.verify/checks.json`. Open a fresh agent on the next task and it verifies the same way.
 
 ## Lanes
 
@@ -128,21 +128,18 @@ By default, after you review the plan and approve, `va setup` installs only:
 - the `verify-anything` skill folder for each agent you select; and
 - a fixed per-user `va` CLI launcher and versioned package copy inside your user data folder (`~/.local/share/verifyanything/` on Linux, `~/Library/Application Support/verifyanything/` on macOS, `%LOCALAPPDATA%\verifyanything\` on Windows).
 
-Agent MCP configs are not touched unless you pass `--mcp` (or opt in interactively). Every edited config file is backed up first, user-owned files are never overwritten without `--force`, and `va uninstall` cleanly restores backups and removes what setup added (or use `va uninstall --no-mcp` / `va uninstall --no-skill` to remove only one). Nothing ever runs `npx` inside a repo (which would trust the repo's `.npmrc`).
+Agent MCP configs are not touched unless you pass `--mcp` (or opt in interactively). Every edited config file is backed up first, user-owned files are never overwritten without `--force`, and `va uninstall` removes what setup added and restores saved backups when nothing else in a config changed (or use `va uninstall --no-mcp` / `va uninstall --no-skill` to remove only one). Nothing ever runs `npx` inside a repo (which would trust the repo's `.npmrc`).
 
-For the full details — Node path pinning across version managers (Homebrew, fnm, nvm, Volta, asdf, mise), backup/uninstall mechanics, manual MCP setup for other agents, secret masking, and `va publish` privacy rules — see [docs/security.md](https://github.com/krishhgg/verifyanything/blob/main/docs/security.md).
+For the full details on Node path pinning across version managers (Homebrew, fnm, nvm, Volta, asdf, mise), backup and uninstall behavior, manual MCP setup for other agents, sandbox and Windows details, secret masking, and `va publish` privacy rules, see [docs/security.md](https://github.com/krishhgg/verifyanything/blob/main/docs/security.md).
 
 ## Known limits
 
-Verify Anything is v0.1. Here is what our benchmarks and CI actually show today:
+Verify Anything is v0.1. Here is what our benchmarks and tests actually show today:
 
-- **Bug-catch rate vs time on held-out apps:** On held-out regression sets, agent-authored suites caught roughly similar shares of hidden bugs with and without Verify Anything (within noise on clean-passing repos), while spending **~2–4.6× more wall time** to drive real apps and prove checks fail-first. The v0.1 CLI-vs-MCP calibration and PR-verification batches ran on **Claude Code only** (Codex hit its host usage quota and Gemini CLI was not installed on the benchmark host); CLI + Skill stayed the default on a catch-rate tie with zero observed MCP calls under the CLI-first skill and ~1.1k fewer first-turn prompt tokens. Full data and methodology: [docs/benchmark.md](https://github.com/krishhgg/verifyanything/blob/main/docs/benchmark.md).
-- **Passive skill discovery:** On generic prompts that do not name the skill (for example, `"Review and verify this branch"`), Claude Code loaded `verify-anything` **0/32 times** in our PR-verification benchmark. Mention `verify-anything` in your prompt or link it from `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`.
-- **Platform support:**
-  - **Linux and macOS:** Full test suite, live-CLI e2e (Claude Code, Codex, Cursor, and Gemini CLI on Linux), and TLA+/TLC formal checks run in CI.
-  - **Windows:** Core CLI, `setup`, `can-fail`, `report`, `drift`, and `1,889` unit/integration tests pass in Windows CI (`windows-latest`, 0 failures). POSIX-only behaviors (`SIGINT`/`SIGTERM`/`SIGHUP` graceful child signaling, POSIX file modes, `mkfifo`) are skipped or use Windows equivalents (`taskkill /T /F`, PowerShell process-start probes), and `va checks add -- ...` warns when saved quoting is `cmd.exe`-specific.
-- **Sandboxed agents (e.g., Codex `workspace-write`):** Supported when `.git/` or `$HOME` is read-only (locks and runs fall back to a writable temp directory) and across PID namespaces; `va can-fail` still requires write access to the covered working-tree files it temporarily breaks and restores.
-- **Publishing evidence:** `va publish` supports `github.com` remotes only. On other git hosts, attach the files from `.verify/runs/<run>/` by hand.
+- **Bug-catch rate vs time:** On held-out apps, agents caught similar shares of bugs with and without Verify Anything (within noise on clean-passing repos), while runs took roughly 0.9× to 4.6× as long depending on the agent and repo (most extra turns went to surveying, planning, writing repo rules and verify skills, and registering checks). Our latest CLI-vs-MCP and PR-review batches ran on Claude Code only because Codex hit its usage limit and Gemini CLI was not installed on the benchmark machine. Full data and methods: [docs/benchmark.md](https://github.com/krishhgg/verifyanything/blob/main/docs/benchmark.md).
+- **Automatic skill loading:** On generic PR-review prompts that did not name the skill (measured before the latest `SKILL.md` description update), Claude Code loaded no skill at all, including its built-in `verify` and `code-review` skills, in 0 of 32 runs. Name `verify-anything` in your prompt or link it from `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`.
+- **Platforms and sandboxes:** Full test suites and real-agent checks run in CI on Linux and macOS (TLA+ model checking runs on Linux CI). On Windows, the core CLI, setup, `can-fail`, reports, and drift work, while Unix-only signal and permission features are skipped or adapted (the Windows workflow runs on `main` and manual dispatch; the latest completed run passed 1,889 tests with 261 skipped). Sandboxed agent environments such as Codex's `workspace-write` are handled too, though `va can-fail` still needs write access to the project files it temporarily edits. Technical details: [docs/security.md](https://github.com/krishhgg/verifyanything/blob/main/docs/security.md).
+- **Publishing evidence:** `va publish` supports `github.com` repositories only. On other git hosts, attach the files from `.verify/runs/<run>/` by hand.
 
 ## FAQ
 

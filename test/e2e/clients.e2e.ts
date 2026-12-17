@@ -12,7 +12,22 @@ import { stableNodePath } from "../../src/setup/clients.js";
 // here can read or write the real ~/.claude.json, ~/.codex, ~/.cursor, or ~/.gemini.
 // A CLI that is not installed skips its test, and the skip reason names the CLI.
 
-const CLIENTS = { claude: has("claude"), codex: has("codex"), "cursor-agent": has("cursor-agent"), gemini: has("gemini") };
+function canLaunch(bin: string): boolean {
+  if (!has(bin)) return false;
+  try {
+    launch(bin, []);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const CLIENTS = {
+  claude: canLaunch("claude"),
+  codex: canLaunch("codex"),
+  "cursor-agent": canLaunch("cursor-agent"),
+  gemini: canLaunch("gemini"),
+};
 
 beforeAll(() => {
   const missing = Object.entries(CLIENTS).filter(([, ok]) => !ok).map(([bin]) => bin);
@@ -24,7 +39,11 @@ afterAll(cleanupTemp);
 // as a project config and holds every server for approval.
 function run(bin: string, args: string[], env: NodeJS.ProcessEnv, cwd: string = tempDir("va-e2e-cwd-")): { code: number; out: string; err: string } {
   const l = launch(bin, args);
-  const r = spawnSync(l.file, l.args, { cwd, encoding: "utf8", timeout: 90_000, env: { ...process.env, ...env, NO_COLOR: "1" }, windowsVerbatimArguments: l.windowsVerbatimArguments });
+  const childEnv: NodeJS.ProcessEnv = { ...process.env, ...env, NO_COLOR: "1" };
+  for (const [k, v] of Object.entries(env)) {
+    if (v === undefined) delete childEnv[k];
+  }
+  const r = spawnSync(l.file, l.args, { cwd, encoding: "utf8", timeout: 90_000, env: childEnv, windowsVerbatimArguments: l.windowsVerbatimArguments });
   return { code: r.status ?? -1, out: r.stdout, err: r.stderr };
 }
 
@@ -110,10 +129,17 @@ describe("real agent CLIs read the config setup wrote", () => {
     const home = standInHome({
       ".gemini/settings.json": JSON.stringify({ mcpServers: { other: { command: "other-server", args: [] } } }, null, 2) + "\n",
     });
-    const env = { HOME: home, GEMINI_CLI_HOME: home };
+    const trustedFoldersPath = join(home, ".gemini", "trustedFolders.json");
+    const env: NodeJS.ProcessEnv = {
+      HOME: home,
+      GEMINI_CLI_HOME: home,
+      GEMINI_CLI_TRUSTED_FOLDERS_PATH: trustedFoldersPath,
+      GEMINI_CLI_SYSTEM_SETTINGS_PATH: undefined,
+      GEMINI_CLI_TRUST_WORKSPACE: undefined,
+    };
     const cwd = tempDir("va-e2e-cwd-");
     // Gemini CLI disables user-level MCP servers in untrusted folders; trust only this temp cwd.
-    writeFileSync(join(home, ".gemini", "trustedFolders.json"), JSON.stringify({ [cwd]: "TRUST_FOLDER" }, null, 2) + "\n");
+    writeFileSync(trustedFoldersPath, JSON.stringify({ [cwd]: "TRUST_FOLDER" }, null, 2) + "\n");
 
     const setup = va(["setup", "--home", home, "--client", "gemini-cli", "--mcp", "--yes"]);
     expect(setup.code, setup.out + setup.err).toBe(0);

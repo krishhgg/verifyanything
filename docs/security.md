@@ -1,17 +1,17 @@
-# Security, Setup Internals, and Privacy
+# Security, setup internals, and privacy
 
-This document explains what `va setup` and `va uninstall` change on your machine, how Verify Anything keeps repo files from hijacking your agent's tools, and what stays local versus what `va publish` pushes.
+This document explains what `va setup` and `va uninstall` change on your machine, how Verify Anything keeps repo files from hijacking your agent's tools, how sandboxed and Windows environments work, and what stays local versus what `va publish` pushes.
 
 ## What `va setup` installs
 
 By default, after you review the plan and approve:
 
 1. **The `verify-anything` skill** is copied into each selected agent's skills folder (Claude Code, Codex, Cursor, and Gemini CLI, or `~/.agents/skills` when no `--client` is selected).
-2. **A fixed `va` CLI launcher** is installed in your user data folder:
+2. **A fixed `va` CLI launcher** is installed in your user data folder (`~/.local/share/verifyanything` on Linux, `~/Library/Application Support/verifyanything` on macOS, `%LOCALAPPDATA%\verifyanything` on Windows):
    - Linux: `~/.local/share/verifyanything/bin/va`
    - macOS: `~/Library/Application Support/verifyanything/bin/va`
    - Windows: `%LOCALAPPDATA%\verifyanything\bin\va.cmd`
-3. **A pinned copy of Verify Anything** is stored under `<data-dir>/verifyanything/<version>` and invoked by the launcher with Node by full path.
+3. **A pinned copy of Verify Anything** is stored in a `<version>` subfolder of that user data folder (for example, `~/.local/share/verifyanything/0.1.0`) and invoked by the launcher with Node by full path.
 
 Your agents' MCP config files are left untouched unless you pass `--mcp`, opt into MCP during interactive setup, or already have a setup-created `verifyanything` MCP entry (which setup keeps up to date).
 
@@ -25,7 +25,7 @@ When you opt into MCP, setup adds one server entry named `verifyanything` in eac
 - Custom settings you add to that entry (such as `env` vars or longer timeouts) are preserved across re-runs of `va setup`; setup updates only the launch command and lists kept settings in its plan.
 - Environment overrides respected by each agent are honored by setup: `CODEX_HOME`, `CLAUDE_CONFIG_DIR`, and `GEMINI_CLI_HOME`.
 - If Claude Code keeps settings in the older `~/.claude/.config.json`, setup edits that file. An empty `.config.json` next to `~/.claude.json` is left untouched and `~/.claude.json` is edited instead.
-- With `--home <dir>`, setup ignores all three environment variables and refuses to read or write anything outside that existing directory.
+- With `--home <dir>` pointing to a stand-in folder, setup ignores all three environment variables and changes nothing outside that existing folder. (When `--home` names your real home, those environment variables still apply.)
 
 ### Other agents & manual MCP setup
 
@@ -34,6 +34,8 @@ Any agent that reads skills from `~/.agents/skills` can be set up from your home
 ```bash
 npx verifyanything@latest setup --yes
 ```
+
+Running `npx verifyanything@latest uninstall` with no `--client` removes both `~/.agents/skills/verify-anything` and the managed `va` launcher once no other agent skill remains. An uninstall that names a specific agent leaves `~/.agents/skills` and the launcher intact for other agents.
 
 Any agent that supports stdio MCP servers can point directly at Node and the globally installed CLI script by full path (`which node` and `npm root -g` on POSIX, or `where node` in a fresh Command Prompt outside any repo on Windows):
 
@@ -54,7 +56,7 @@ Agents start tools and MCP servers with their working directory set to the repos
 
 Verify Anything avoids both:
 
-- The managed `va` launcher and optional MCP entry start a per-user copy with Node by full path — nothing is downloaded when an agent runs `va`, and nothing in the open repo can redirect what runs.
+- The managed `va` launcher and optional MCP entry start a per-user copy with Node by full path. Nothing is downloaded when an agent runs `va`, and nothing in the open repo can redirect what runs.
 - Setup chooses a stable full path to Node that survives upgrades where safe: Homebrew's `bin/node`, fnm's default alias, or an installer's system `PATH` link, verifying first that it starts cleanly with only system directories on `PATH` and matches the running Node version.
 - For **nvm** (no upgrade-stable path) and **Volta / asdf / mise** (whose shims select or download a Node version based on the open repository's config), setup writes the exact path of the Node version you ran setup with.
 - If you later uninstall that Node version, `va doctor` reports `registered, but <path> no longer exists`. Run `npx verifyanything@latest setup` again from your home folder to update the command while keeping your custom entry settings.
@@ -73,11 +75,18 @@ Setup never overwrites files or entries it did not create unless you pass `--for
   - The managed `va` launcher is removed once no setup-installed skill remains; the versioned package copy is removed once no agent config or launcher starts it (including hand-written entries).
   - Use `va uninstall --no-skill` to remove MCP entries while keeping skills and the `va` launcher, or `va uninstall --no-mcp` to remove skills (and the launcher once none remain) while keeping MCP entries.
 
-## Repo files, `can-fail` recovery, and sandboxes
+## Repo files, `can-fail` recovery, sandboxes, and Windows
 
-- In a repository, Verify Anything writes only what you or your agent ask for: tracked `.verify/PLAN.md`, `.verify/PROMISES.md`, and `.verify/checks.json`, plus gitignored `.verify/runs/` for evidence. Nothing is committed or pushed automatically.
-- `va can-fail` takes a lock, edits covered files to plant a break, runs the check, and restores every modified file byte for byte. If killed mid-run, the next `va` command refuses to proceed until `va restore` puts the original bytes back.
-- **Sandboxed environments (e.g. Codex `workspace-write`):** When `.git/` or `$HOME` is read-only or network sockets are restricted, Verify Anything falls back to a writable temporary state directory for locks and run evidence and preserves lock ownership across PID namespaces. `va can-fail` still requires write access to the working-tree files it temporarily modifies and restores.
+- **Repo state:** In a repository, Verify Anything writes only what you or your agent ask for: tracked `.verify/PLAN.md`, `.verify/PROMISES.md`, and `.verify/checks.json`, plus gitignored `.verify/runs/` for evidence and `.verify/can-fail.lock` for active `can-fail` locks. Nothing is committed or pushed automatically.
+- **`can-fail` recovery:** `va can-fail` takes a lock in `.verify/can-fail.lock`, edits covered files to plant a break, runs the check, and restores every modified file byte for byte. If killed mid-run, the next `va can-fail` recovers automatically and puts the original bytes back, while other check runs refuse to proceed until `va restore` settles the break.
+- **Sandboxed environments (e.g., Codex `workspace-write` on Linux):**
+  - Locks and evidence runs still live inside `.verify/`.
+  - When `.git/` is read-only, run sealing falls back from `.git/va-run-seal-key` to `.git`'s identity rather than failing.
+  - When `$HOME` is read-only on POSIX and the per-user `run-seal-key` cannot be written to your user data folder, run sealing falls back to a private `0700`/`0600` key under the OS temp directory (verified owned by the current uid and not a symlink).
+  - When networking is disabled via seccomp (`CODEX_SANDBOX_NETWORK_DISABLED=1` on Linux), child process stdio uses private `0600` POSIX FIFOs instead of `AF_UNIX` socketpairs so child output is not dropped or hung.
+  - Locks created in a different Linux PID namespace cannot be checked for liveness across namespaces, so `va` treats the owner as unknown and refuses to break the lock automatically until you run `va restore --force-stale`.
+  - `va can-fail` still requires write access to the covered working-tree files it temporarily breaks and restores.
+- **Windows:** Check trees are terminated directly with `taskkill /T /F` (Windows has no POSIX `SIGINT`/`SIGTERM`/`SIGHUP` graceful delivery), stale-lock ownership checks use a trusted PowerShell `Get-Process` start-time probe with `PSModulePath` stripped, and `va checks add -- ...` prints a warning when saved quoting is `cmd.exe`-specific.
 
 ## Privacy, secret masking, and `va publish`
 
@@ -85,5 +94,5 @@ Everything runs locally. Your agent's model provider sees the tool output your a
 
 - **Command logs stay local:** Raw stdout/stderr from check runs can contain secrets, so `va attach` refuses Verify Anything's own command logs. Copy only the specific lines you want to share into a file or quote them in a note.
 - **Refused files:** `va attach` refuses credential files (such as `.env`, `.envrc`, keys, `credentials.json`, agent credential files, and `gh` `hosts.yml`) and container formats it cannot mask (such as archives including Playwright `.zip` traces, databases, and PDFs).
-- **Masking:** Reports and attached text artifacts mask credentials in common formats as `***`, though masking is best-effort and cannot guarantee every custom format. Images and videos are kept byte for byte because Verify Anything cannot read text inside pixels — never capture tokens, passwords, or session cookies in screenshots or recordings.
+- **Masking:** Reports and attached text artifacts mask credentials in common formats as `***`, though masking is best-effort and cannot guarantee every custom format. Images and videos are kept byte for byte because Verify Anything cannot read text inside pixels: never capture tokens, passwords, or session cookies in screenshots or recordings.
 - **Explicit publish review:** `va publish` supports `github.com` remotes only. Running `va publish` first prints a plan listing every file it would push to a `verify-evidence/<run>` branch and what was masked in each. Nothing is pushed until you run `va publish --yes --plan <fingerprint>` with that exact plan's fingerprint.
