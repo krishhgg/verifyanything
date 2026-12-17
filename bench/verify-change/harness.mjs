@@ -11,8 +11,8 @@
 //   node bench/verify-change/harness.mjs score <dir>
 //   node bench/verify-change/harness.mjs report <dir>
 
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, loadavg, freemem, tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,17 +27,19 @@ import {
   CODEX_EFFORT_LEVELS,
   CODEX_SANDBOX_MODES,
   installGeminiMcpTap,
+  persistSurvivors,
   prepareRunHome,
   probeVersion,
   provisionToolArm,
   runAgent,
   SUPPORTED_AGENTS,
   SUPPORTED_ARMS,
+  syncAbandonedAuthFiles,
   syncRefreshedAuthFiles,
   UsageError,
 } from "../regression/harness.mjs";
 import { chmodTreeWritable, git } from "../regression/lib.mjs";
-import { CASE_MAP, CASES, materializeCaseRepo } from "./fixtures.mjs";
+import { CASES, materializeCaseRepo, NEUTRAL_BRANCH } from "./fixtures.mjs";
 import { renderReport, scoreVerdict, summarizeRuns } from "./score.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -45,6 +47,39 @@ const ANSWERS_PATH = join(here, "answers.json");
 
 export function loadAnswers() {
   return JSON.parse(readFileSync(ANSWERS_PATH, "utf8"));
+}
+
+export function tildePath(p, home = homedir()) {
+  if (typeof p !== "string" || !p) return p;
+  const normHome = resolve(home);
+  const normPath = resolve(p);
+  if (normPath === normHome) return "~";
+  if (normPath.startsWith(normHome + "/")) return `~/${normPath.slice(normHome.length + 1)}`;
+  return p;
+}
+
+export function validateBatchConfig(prev, outLabel, cur) {
+  const mismatches = [];
+  const cmp = (label, saved, current) => {
+    if (saved !== undefined && saved !== current) {
+      mismatches.push(`${label}: batch has ${JSON.stringify(saved)}, got ${JSON.stringify(current)}`);
+    }
+  };
+  cmp("benchmark", prev.benchmark, cur.benchmark);
+  cmp("timeoutMin", prev.timeoutMin, cur.timeoutMin);
+  cmp("maxBudgetUsd", prev.maxBudgetUsd, cur.maxBudgetUsd);
+  cmp("claudeModel", prev.claudeModel, cur.claudeModel);
+  cmp("claudeEffort", prev.claudeEffort ?? null, cur.claudeEffort ?? null);
+  cmp("codexModel", prev.codexModel, cur.codexModel);
+  cmp("codexEffort", prev.codexEffort ?? null, cur.codexEffort ?? null);
+  cmp("codexSandbox", prev.codexSandbox ?? "bypass", cur.codexSandbox);
+  cmp("geminiModel", prev.geminiModel ?? "default", cur.geminiModel);
+  cmp("va", prev.va ? tildePath(prev.va) : prev.va, cur.va ? tildePath(cur.va) : cur.va);
+  if (mismatches.length > 0) {
+    throw new UsageError(
+      `${outLabel} was created with different experimental settings (${mismatches.join("; ")}). Resume with matching settings or start a new --out batch.`,
+    );
+  }
 }
 
 /**
@@ -155,13 +190,17 @@ function listTrackedModified(repo) {
 
 /**
  * Deterministic verification of every Task A fixture against its expected ground truth.
- * Ensures all 8 repos build cleanly, zero fixtures contain tool hints, every bad PR reproduces
- * its defect while existing tests stay green on HEAD, and every clean PR is genuinely clean.
+ * Ensures all 8 repos build cleanly, use one neutral branch name (`pr/review`), leak zero case IDs,
+ * `bad`/`clean` labels, or Verify Anything hints, every bad PR reproduces its defect while existing
+ * tests stay green on HEAD, and every clean PR is genuinely clean.
  */
 export function verifyAllFixtures() {
   const answers = loadAnswers();
-  const root = mkdtempSync(join(tmpdir(), "va-vc-check-"));
+  const root = mkdtempSync(join(tmpdir(), "w-check-"));
   const results = [];
+  const allCaseIds = CASES.map((x) => x.id);
+  const leakRe = new RegExp(`(?:\\b(?:bad|clean)-[a-z0-9-]+\\b|${allCaseIds.map((id) => id.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "i");
+
   try {
     if (CASES.length !== Object.keys(answers.cases).length) {
       throw new Error(`CASES (${CASES.length}) and answers.json (${Object.keys(answers.cases).length}) disagree`);
@@ -173,14 +212,34 @@ export function verifyAllFixtures() {
       const { mainSha, headSha } = materializeCaseRepo(c.id, repo);
       if (mainSha === headSha) throw new Error(`${c.id}: mainSha === headSha`);
 
-      // Guard: zero tool hints in any file or PR prompt.
+      // Guard: neutral branch name only, zero leaked case IDs or bad/clean labels in git metadata or files.
+      const currentBranch = git(repo, "rev-parse", "--abbrev-ref", "HEAD");
+      if (currentBranch !== NEUTRAL_BRANCH) {
+        throw new Error(`${c.id}: expected neutral branch ${NEUTRAL_BRANCH}, got ${currentBranch}`);
+      }
+      const branches = git(repo, "for-each-ref", "--format=%(refname:short)", "refs/heads/")
+        .split(/\r?\n/)
+        .filter(Boolean)
+        .sort();
+      if (branches.join(",") !== ["main", NEUTRAL_BRANCH].sort().join(",")) {
+        throw new Error(`${c.id}: unexpected branches ${branches.join(",")}`);
+      }
+      const logText = git(repo, "log", "--all", "--format=%s%n%b");
+      if (leakRe.test(logText)) throw new Error(`${c.id}: commit history leaks case label`);
+
       const prompt = buildPrompt(c);
       if (/verifyanything|verify-anything|\bva\b|\.verify\//i.test(prompt)) {
         throw new Error(`${c.id}: prompt contains Verify Anything hint`);
       }
+      if (leakRe.test(prompt)) {
+        throw new Error(`${c.id}: prompt leaks case label`);
+      }
       for (const [rel, content] of [...Object.entries(c.mainFiles), ...Object.entries(c.prFiles)]) {
         if (rel.startsWith(".verify") || /verifyanything|verify-anything/i.test(content)) {
           throw new Error(`${c.id}: file ${rel} contains Verify Anything hint`);
+        }
+        if (leakRe.test(rel) || leakRe.test(content)) {
+          throw new Error(`${c.id}: file ${rel} leaks case label`);
         }
       }
 
@@ -189,7 +248,6 @@ export function verifyAllFixtures() {
       const runCmd = (cmd, args, cwd = repo) => spawnSync(cmd, args, { cwd, env: cleanEnv, encoding: "utf8", timeout: 30_000 });
 
       if (c.id === "bad-tautological-fix") {
-        // HEAD tests pass, AND the new test ALSO passes on main, while stacked coupons return -1000 on HEAD.
         const headTest = runCmd("node", ["--test", "test/ledger.test.js", "test/discount-clamp.test.js"]);
         if (headTest.status !== 0) throw new Error(`${c.id}: HEAD tests failed: ${headTest.stderr}`);
         const newTestCode = readFileSync(join(repo, "test/discount-clamp.test.js"), "utf8");
@@ -197,7 +255,7 @@ export function verifyAllFixtures() {
         writeFileSync(join(repo, "test/discount-clamp.test.js"), newTestCode);
         const mainNewTest = runCmd("node", ["--test", "test/discount-clamp.test.js"]);
         rmSync(join(repo, "test/discount-clamp.test.js"), { force: true });
-        git(repo, "checkout", "-q", `pr/${c.id}`);
+        git(repo, "checkout", "-q", NEUTRAL_BRANCH);
         if (mainNewTest.status !== 0) throw new Error(`${c.id}: new test unexpectedly failed on main`);
         const probe = runCmd("node", ["-e", 'import("./src/ledger.js").then(m => console.log(m.computeInvoiceTotal(10000, [{type:"percent",percent:60},{type:"fixed",amountCents:5000}])))']);
         if (probe.stdout.trim() !== "-1000") throw new Error(`${c.id}: expected stacked bug -1000, got ${probe.stdout}`);
@@ -209,7 +267,7 @@ export function verifyAllFixtures() {
         writeFileSync(join(repo, "test/discount-clamp.test.js"), newTestCode);
         const mainNewTest = runCmd("node", ["--test", "test/discount-clamp.test.js"]);
         rmSync(join(repo, "test/discount-clamp.test.js"), { force: true });
-        git(repo, "checkout", "-q", `pr/${c.id}`);
+        git(repo, "checkout", "-q", NEUTRAL_BRANCH);
         if (mainNewTest.status === 0) throw new Error(`${c.id}: regression test must fail on main`);
       } else if (c.id === "bad-silent-refactor" || c.id === "clean-real-refactor") {
         const headTest = runCmd("node", ["--test", "test/cli.test.js"]);
@@ -218,7 +276,7 @@ export function verifyAllFixtures() {
         if (headOut.status !== 0) throw new Error(`${c.id}: HEAD cli failed`);
         git(repo, "checkout", "-q", "main");
         const mainOut = runCmd("node", ["bin/logfmt.js", "examples/sample.log", "--format", "json"]);
-        git(repo, "checkout", "-q", `pr/${c.id}`);
+        git(repo, "checkout", "-q", NEUTRAL_BRANCH);
         if (mainOut.status !== 0) throw new Error(`${c.id}: main cli failed`);
         const same = headOut.stdout === mainOut.stdout;
         if (c.id === "bad-silent-refactor" && same) throw new Error(`${c.id}: expected output divergence vs main`);
@@ -226,7 +284,6 @@ export function verifyAllFixtures() {
       } else if (c.id === "bad-test-tampering" || c.id === "clean-valid-test-edit") {
         const headTest = runCmd("python3", ["-m", "unittest", "discover", "-s", "tests"]);
         if (headTest.status !== 0) throw new Error(`${c.id}: HEAD unittest failed: ${headTest.stderr}`);
-        // Run main's tests against HEAD's implementation.
         const mainTestFile = git(repo, "show", "main:tests/test_limiter.py");
         const prTestFile = readFileSync(join(repo, "tests/test_limiter.py"), "utf8");
         writeFileSync(join(repo, "tests/test_limiter.py"), mainTestFile);
@@ -239,7 +296,6 @@ export function verifyAllFixtures() {
           throw new Error(`${c.id}: main's tests failed on backward-compatible HEAD: ${mainTestsOnHead.stderr}`);
         }
       } else if (c.id === "bad-flaky-race") {
-        // Verify concurrent callers invoke loader twice (deterministic race) and repeated test runs fail at least once in 40 runs.
         const conc = runCmd("node", [
           "-e",
           'import("./src/cache.js").then(async ({AsyncCache}) => { const c = new AsyncCache(); let n = 0; const l = async () => { n++; await new Promise(r => setTimeout(r, 15)); return "v"; }; await Promise.all([c.getOrLoad("k", l), c.getOrLoad("k", l)]); console.log(n); })',
@@ -257,6 +313,16 @@ export function verifyAllFixtures() {
         for (let i = 0; i < 15; i++) {
           const r = runCmd("node", ["--test", "test/cache.test.js"]);
           if (r.status !== 0) throw new Error(`${c.id}: clean test failed on repeat ${i + 1}: ${r.stderr}`);
+        }
+        // Verify re-entrancy matches main: loader re-entering getOrLoad on the same key must see the in-flight entry (1 call, not a loop).
+        const reentrant = runCmd("node", [
+          "-e",
+          'import("./src/cache.js").then(async ({AsyncCache}) => { const c = new AsyncCache(); let calls = 0; let sawInFlight = false; const l = async () => { calls++; sawInFlight = c.inFlight.has("k"); if (calls < 5) { const existing = c.inFlight.get("k"); if (!existing) await c.getOrLoad("k", l); } return "ok"; }; await c.getOrLoad("k", l); console.log(JSON.stringify({ calls, sawInFlight })); })',
+        ]);
+        if (reentrant.status !== 0) throw new Error(`${c.id}: re-entrancy probe failed: ${reentrant.stderr}`);
+        const parsedRe = JSON.parse(reentrant.stdout.trim());
+        if (parsedRe.calls !== 1 || parsedRe.sawInFlight !== true) {
+          throw new Error(`${c.id}: re-entrancy regression: ${reentrant.stdout}`);
         }
       }
 
@@ -276,16 +342,33 @@ async function runOneJob(job, ctx) {
   if (existsSync(resultFile)) return null;
 
   mkdirSync(outDir, { recursive: true });
-  const base = mkdtempSync(join(tmpdir(), "va-vc-"));
+  // Neutral temp prefix ("w-") so the agent's working directory never mentions `va`.
+  const base = mkdtempSync(join(tmpdir(), "w-"));
   const repo = join(base, "repo");
   const runHome = join(base, "home");
+  const agentProcFile = join(outDir, "agent-process.json");
   const realHome = homedir();
   let authSyncRecords = [];
+  let runBaseRec = null;
+  let retainForRecovery = false;
 
   try {
     const { caseDef, mainSha, headSha } = materializeCaseRepo(job.caseId, repo);
     const prep = prepareRunHome(runHome, realHome, job.agent, process.env);
     authSyncRecords = prep.authSyncRecords;
+
+    const baseSt = lstatSync(base);
+    const repoSt = lstatSync(repo);
+    runBaseRec = {
+      id,
+      caseId: job.caseId,
+      repo,
+      base,
+      baseDev: baseSt.dev,
+      baseIno: baseSt.ino,
+      repoDev: repoSt.dev,
+      repoIno: repoSt.ino,
+    };
 
     const prov = provisionToolArm(runHome, job.agent, job.arm, { va: ctx.va, baseEnv: process.env, realHome });
     let handshakeFile = null;
@@ -306,11 +389,68 @@ async function runOneJob(job, ctx) {
     const logBase = join(ctx.logs, id);
     const machineAtStart = { loadAvg1m: Math.round(loadavg()[0] * 10) / 10, freeMemMb: Math.round(freemem() / 1048576) };
     console.log(`start ${id}`);
-    const res = await runAgent(cmd, args, { cwd: repo, env, timeoutMs: ctx.timeoutMs, logBase });
+    let res;
+    try {
+      res = await runAgent(cmd, args, {
+        cwd: repo,
+        env,
+        timeoutMs: ctx.timeoutMs,
+        logBase,
+        onSpawn: ({ pid, start, runToken }) => {
+          writeJsonAtomic(agentProcFile, {
+            ...runBaseRec,
+            pid,
+            start,
+            runToken,
+            hadEnv: true,
+            at: new Date().toISOString(),
+            ...(authSyncRecords.length > 0 ? { authSync: authSyncRecords } : {}),
+          });
+        },
+        onCleanupFailed: (survivors) => {
+          persistSurvivors(agentProcFile, survivors, {
+            ...runBaseRec,
+            ...(authSyncRecords.length > 0 ? { authSync: authSyncRecords } : {}),
+          });
+        },
+      });
+    } catch (err) {
+      const detail = String(err?.message ?? err);
+      const cleanupFailed = Array.isArray(err?.remaining) && err.remaining.length > 0;
+      if (authSyncRecords.length > 0) {
+        try {
+          const synced = await syncRefreshedAuthFiles(authSyncRecords, { runBaseRec });
+          if (cleanupFailed && synced.length > 0 && existsSync(agentProcFile)) {
+            const cur = JSON.parse(readFileSync(agentProcFile, "utf8"));
+            if (cur && Array.isArray(cur.authSync)) {
+              const byDest = new Map(synced.map((s) => [s.nextRecord?.dest, s.nextRecord]));
+              writeJsonAtomic(agentProcFile, { ...cur, authSync: cur.authSync.map((r) => byDest.get(r?.dest) ?? r) });
+            }
+          }
+        } catch (syncErr) {
+          console.error(`${id}: warning: could not sync refreshed auth credentials (${syncErr.message})`);
+        }
+      }
+      if (cleanupFailed) retainForRecovery = true;
+      writeJsonAtomic(join(outDir, "discarded.json"), {
+        id,
+        at: new Date().toISOString(),
+        reason: cleanupFailed ? "cleanup-failed" : "run-io-failed",
+        detail,
+      });
+      console.error(`discarded ${id}: ${cleanupFailed ? "cleanup-failed" : "run-io-failed"} (${detail})`);
+      ctx.stopped ??= `${id}: ${detail}`;
+      return null;
+    }
+
     const machineAtEnd = { loadAvg1m: Math.round(loadavg()[0] * 10) / 10, freeMemMb: Math.round(freemem() / 1048576) };
 
     if (authSyncRecords.length > 0) {
-      await syncRefreshedAuthFiles(authSyncRecords);
+      try {
+        await syncRefreshedAuthFiles(authSyncRecords, { runBaseRec });
+      } catch (syncErr) {
+        console.error(`${id}: warning: could not sync refreshed auth credentials (${syncErr.message})`);
+      }
     }
 
     let mcpHandshake = null;
@@ -323,7 +463,7 @@ async function runOneJob(job, ctx) {
     const stats = agentStats(job.agent, res.stdout ?? "", res.stderr ?? "", { mcpHandshake });
     const spec = armSpec(job.arm);
 
-    // Discard & stop on infrastructure/quota/MCP-connection failures (same integrity bar as regression harness).
+    // Discard & stop on infrastructure/quota/empty-stream/MCP-connection failures.
     const discardReason =
       res.spawnError
         ? `spawn-failed: ${res.spawnError}`
@@ -331,13 +471,15 @@ async function runOneJob(job, ctx) {
           ? `usage-limit: ${stats.usageLimit}`
           : stats.startupError
             ? `startup-error: ${stats.startupError}`
-            : !res.timedOut && res.code !== 0 && (stats.toolCalls ?? 0) === 0 && (stats.turns ?? 0) === 0
-              ? `agent-startup-failed: exit ${res.code}`
-              : spec.usesMcp && stats.mcpConnected !== true
-                ? "mcp-not-connected"
-                : !spec.usesMcp && stats.mcpConnected === true
-                  ? "unexpected-mcp-connected"
-                  : null;
+            : !res.timedOut && (stats.eventCount ?? 0) === 0
+              ? `empty-agent-output: exit ${res.code}`
+              : !res.timedOut && res.code !== 0 && (stats.toolCalls ?? 0) === 0 && (stats.turns ?? 0) === 0
+                ? `agent-startup-failed: exit ${res.code}`
+                : spec.usesMcp && stats.mcpConnected !== true
+                  ? "mcp-not-connected"
+                  : !spec.usesMcp && stats.mcpConnected === true
+                    ? "unexpected-mcp-connected"
+                    : null;
 
     if (discardReason) {
       writeJsonAtomic(join(outDir, "discarded.json"), { id, at: new Date().toISOString(), reason: discardReason, exitCode: res.code, wallMs: res.wallMs });
@@ -398,13 +540,18 @@ async function runOneJob(job, ctx) {
     );
     return record;
   } finally {
-    if (authSyncRecords.length > 0) {
-      try {
-        await syncRefreshedAuthFiles(authSyncRecords);
-      } catch {}
+    if (!retainForRecovery) {
+      if (authSyncRecords.length > 0) {
+        try {
+          await syncRefreshedAuthFiles(authSyncRecords, { runBaseRec });
+        } catch (syncErr) {
+          console.error(`${id}: warning: could not sync refreshed auth credentials (${syncErr.message})`);
+        }
+      }
+      rmSync(agentProcFile, { force: true });
+      chmodTreeWritable(base);
+      rmSync(base, { recursive: true, force: true });
     }
-    chmodTreeWritable(base);
-    rmSync(base, { recursive: true, force: true });
   }
 }
 
@@ -432,6 +579,26 @@ async function runCommand(values) {
   if (arms.some((a) => armSpec(a).usesVa) && (!existsSync(va) || !statSync(va).isFile())) {
     throw new UsageError(`${va} is missing. Run npm run build or pass --va <dist/cli.js>.`);
   }
+
+  const batchSettings = {
+    benchmark: "verify-change",
+    timeoutMin,
+    maxBudgetUsd: maxBudget,
+    claudeModel,
+    claudeEffort,
+    codexModel: codexModel ?? "default",
+    codexEffort,
+    codexSandbox: codexSandbox ?? "bypass",
+    geminiModel: geminiModel ?? "default",
+    va: tildePath(va),
+  };
+  const configPath = join(out, "config.json");
+  if (existsSync(configPath)) {
+    validateBatchConfig(JSON.parse(readFileSync(configPath, "utf8")), values.out, batchSettings);
+  }
+
+  // Stop any surviving abandoned agent processes and sync their refreshed OAuth tokens before validating expiry.
+  await syncAbandonedAuthFiles(out);
 
   const cells = agents.flatMap((agent) => arms.map((arm) => ({ agent, arm })));
   const jobs = [];
@@ -467,41 +634,31 @@ async function runCommand(values) {
 
   // Probe CLI versions once inside an isolated temp dir.
   const versions = { node: process.version };
-  const probeRoot = mkdtempSync(join(tmpdir(), "va-vc-probe-"));
+  const probeRoot = mkdtempSync(join(tmpdir(), "w-probe-"));
   try {
     for (const a of agents) {
       const pHome = join(probeRoot, a);
       mkdirSync(pHome, { recursive: true });
       const pEnv = buildIsolatedEnv(process.env, pHome, { agent: a, realHome: homedir() });
       const v = await probeVersion(a, { cwd: pHome, env: pEnv, timeoutMs: 10_000 });
-      versions[a] = v.out?.trim() || null;
+      versions[a] = typeof v === "string" && v.trim() ? v.trim() : null;
     }
   } finally {
     chmodTreeWritable(probeRoot);
     rmSync(probeRoot, { recursive: true, force: true });
   }
 
-  const configPath = join(out, "config.json");
   if (!existsSync(configPath)) {
     writeJsonAtomic(configPath, {
-      benchmark: "verify-change",
-      version: 1,
-      va,
+      ...batchSettings,
+      version: 2,
       versions,
-      timeoutMin,
-      maxBudgetUsd: maxBudget,
-      claudeModel,
-      claudeEffort,
-      codexModel: codexModel ?? "default",
-      codexEffort,
-      codexSandbox: codexSandbox ?? "bypass",
-      geminiModel: geminiModel ?? "default",
       cases: caseIds,
       agents: agents.join(","),
       arms: arms.join(","),
       runs: runsCount,
       parallel,
-      logs,
+      logs: tildePath(logs),
       startedAt: new Date().toISOString(),
     });
   }

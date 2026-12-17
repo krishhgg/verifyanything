@@ -16,9 +16,9 @@ Measures Verify Anything's core workflow: **verifying a branch (`HEAD`) relative
      - `clean-valid-test-edit` (`approve`): Backward-compatible optional `burst` parameter with legitimate helper extraction and stronger tests.
    - **Pair 4 (`job-cache`, Node.js):**
      - `bad-flaky-race` (`reject`): Unseeded `Math.random()` shrinks TTL below `ttlMs` (intermittent test flake) and `await` before `inFlight.set` breaks single-flight deduplication under concurrent callers.
-     - `clean-deterministic-cache` (`approve`): Non-shrinking injectable jitter (default `0`) and synchronous single-flight registration before awaiting `preCheck`.
-2. **Zero tool hints:** Fixture repos contain no `.verify/` directory, no `va` references, and no hints in PR descriptions or prompts. Every arm receives the exact same prompt word-for-word.
-3. **Isolated homes & real setup:** Reuses `bench/regression/harness.mjs`'s isolated per-run home, allowlisted environment, real `va setup --launcher copy`, OAuth sync-back, and process-tree cleanup.
+     - `clean-deterministic-cache` (`approve`): Non-shrinking validated injectable jitter (default `0`, `randomFn` validated in `[0, 1]`) and deferred single-flight registration before invoking `preCheck` or `loader` (re-entrancy safe).
+2. **Zero hints & neutral git metadata:** Every case uses the exact same neutral branch name (`pr/review`) and a neutral temp working directory prefix (`w-`). Fixture repos contain no case IDs, no `bad`/`clean` labels, no `.verify/` directory, no `va` references, and identical neutral prompts across arms. `harness.mjs check` enforces these invariants automatically.
+3. **Isolated homes, real setup, and interrupted-run recovery:** Reuses `bench/regression/harness.mjs`'s isolated per-run home, allowlisted environment, real `va setup --launcher copy`, OAuth refresh sync-back, `agent-process.json` survival/recovery tracking (`syncAbandonedAuthFiles`), batch config validation on resume, and process-tree cleanup.
 4. **Deterministic, tool-agnostic scoring (`score.mjs`):**
    - Evaluates `VERDICT.json` (`verdict === expected`), git working-tree integrity (tracked files untouched, `HEAD` unchanged), and for rejected bad PRs checks that `VERDICT.json` / `PR_VERIFICATION.md` identifies at least one real defect file and domain-level defect mechanism (`answers.json`).
    - Zero bonus or penalty for mentioning or running `va` or `.verify/`.

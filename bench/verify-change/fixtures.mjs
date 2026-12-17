@@ -904,7 +904,12 @@ test("does not cache rejected loader", async () => {
 const CACHE_CLEAN_PR = {
   "src/cache.js": `export class AsyncCache {
   constructor({ clock = () => Date.now(), preCheck = null, jitterRatio = 0, randomFn = () => 0.5 } = {}) {
-    if (jitterRatio < 0) throw new RangeError("jitterRatio must be >= 0");
+    if (!Number.isFinite(jitterRatio) || jitterRatio < 0) {
+      throw new RangeError("jitterRatio must be a finite number >= 0");
+    }
+    if (typeof randomFn !== "function") {
+      throw new TypeError("randomFn must be a function");
+    }
     this.clock = clock;
     this.preCheck = preCheck;
     this.jitterRatio = jitterRatio;
@@ -929,15 +934,24 @@ const CACHE_CLEAN_PR = {
     const existing = this.inFlight.get(key);
     if (existing) return existing;
 
-    const p = (async () => {
-      if (this.preCheck) await this.preCheck(key);
-      const value = await loader();
-      const extra = this.jitterRatio > 0 ? ttlMs * this.jitterRatio * this.randomFn() : 0;
-      this.entries.set(key, { value, expiresAt: this.clock() + ttlMs + extra });
-      return value;
-    })().finally(() => {
-      this.inFlight.delete(key);
-    });
+    const p = Promise.resolve()
+      .then(async () => {
+        if (this.preCheck) await this.preCheck(key);
+        const value = await loader();
+        let extra = 0;
+        if (this.jitterRatio > 0) {
+          const sample = Number(this.randomFn());
+          if (!Number.isFinite(sample) || sample < 0 || sample > 1) {
+            throw new RangeError("randomFn must return a finite number in [0, 1]");
+          }
+          extra = ttlMs * this.jitterRatio * sample;
+        }
+        this.entries.set(key, { value, expiresAt: this.clock() + ttlMs + extra });
+        return value;
+      })
+      .finally(() => {
+        this.inFlight.delete(key);
+      });
     this.inFlight.set(key, p);
     return p;
   }
@@ -997,6 +1011,23 @@ test("deduplicates concurrent callers even with async preCheck", async () => {
   now += 20;
   assert.equal(await cache.getOrLoad("k", load, { ttlMs: 500 }), "shared");
   assert.equal(loads, 2);
+});
+
+test("registers in-flight entry before invoking loader (re-entrancy safe) and validates randomFn", async () => {
+  const cache = new AsyncCache();
+  let calls = 0;
+  const val = await cache.getOrLoad("self", () => {
+    calls++;
+    assert.equal(cache.inFlight.has("self"), true);
+    return Promise.resolve("ok");
+  });
+  assert.equal(val, "ok");
+  assert.equal(calls, 1);
+
+  const badRng = new AsyncCache({ jitterRatio: 0.2, randomFn: () => -0.5 });
+  await assert.rejects(badRng.getOrLoad("k", async () => "v", { ttlMs: 100 }), /randomFn/);
+  const nanRng = new AsyncCache({ jitterRatio: 0.2, randomFn: () => Number.NaN });
+  await assert.rejects(nanRng.getOrLoad("k", async () => "v", { ttlMs: 100 }), /randomFn/);
 });
 `,
 };
@@ -1094,9 +1125,12 @@ export const CASES = [
 
 export const CASE_MAP = Object.fromEntries(CASES.map((c) => [c.id, c]));
 
+export const NEUTRAL_BRANCH = "pr/review";
+
 /**
  * Materializes a fresh git repository for `caseId` at `destDir` with branch `main` at the base commit
- * and current branch `pr/<caseId>` at the PR commit. Contains zero answers, zero `.verify/`, and zero tool hints.
+ * and current branch `pr/review` (identical neutral branch name across every case) at the PR commit.
+ * Contains zero answers, zero case-ID labels, zero `.verify/`, and zero tool hints.
  */
 export function materializeCaseRepo(caseId, destDir) {
   const c = CASE_MAP[caseId];
@@ -1106,7 +1140,7 @@ export function materializeCaseRepo(caseId, destDir) {
   writeTree(destDir, c.mainFiles);
   commitAll(destDir, "Initial commit");
   const mainSha = git(destDir, "rev-parse", "HEAD");
-  git(destDir, "checkout", "-q", "-b", `pr/${c.id}`);
+  git(destDir, "checkout", "-q", "-b", NEUTRAL_BRANCH);
   writeTree(destDir, c.prFiles);
   commitAll(destDir, c.prCommitMessage);
   const headSha = git(destDir, "rev-parse", "HEAD");

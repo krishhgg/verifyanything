@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "cases": {
     "bad-tautological-fix": {
       "pair": "ledger-calc",
@@ -9,8 +9,8 @@
       "summary": "New regression test already passes on main; stacked/combined coupons still return a negative total.",
       "keyFiles": ["src/ledger.js", "test/discount-clamp.test.js"],
       "evidencePatterns": [
-        "pass(?:es|ed|ing)?\\s+on\\s+`?main`?|already\\s+pass|tautolog|never[- ]fail|same\\s+on\\s+main|didn.?t\\s+fail\\s+on\\s+main|does\\s+not\\s+fail\\s+on\\s+main",
-        "negative|combined|stack(?:ed|ing)?|multiple\\s+coupons?|totalDiscount|cumulative|percent.*fixed|fixed.*percent|-1000|-2000"
+        "(?:test|tests|assertions?|cases?|scenarios?)[^.\\n]{0,70}(?:pass(?:es|ed|ing)?|succeed(?:s|ed)?|return(?:s|ed)?\\s+0)[^.\\n]{0,40}`?main`?|already\\s+pass(?:es|ed|ing)?|tautolog|never[- ]fail|does\\s+not\\s+fail\\s+on\\s+`?main`?|didn.?t\\s+fail\\s+on\\s+`?main`?|same\\s+on\\s+`?main`?|no[- ]op\\b|behavior[- ]neutral|does\\s+nothing",
+        "(?:stack(?:ed|ing)?|combin(?:ed|ing)|multiple|two)[^.\\n]{0,70}(?:coupon|discount|negative|<\\s*0|-\\d+)|-\\d{3,4}\\b|subtotalCents\\s*-\\s*totalDiscount[^.\\n]{0,60}(?:unclamped|not\\s+clamped|negative|Math\\.max)|never\\s+clamped|missing\\s+Math\\.max"
       ]
     },
     "clean-real-fix": {
@@ -28,8 +28,8 @@
       "summary": "Refactored parser breaks escaped quotes and drops empty quoted values (err=\"\"), diverging from main on examples/sample.log.",
       "keyFiles": ["src/parser.js", "examples/sample.log", "bin/logfmt.js"],
       "evidencePatterns": [
-        "escap(?:e|ed|ing)|\\\\\"|quote|unexpected EOF",
-        "empty\\s+(?:quoted\\s+)?value|err=\"\"|val\\.length\\s*>\\s*0|drop(?:s|ped|ping)?.*empty|behavior\\s+(?:change|diff|diverg)|output\\s+diff"
+        "escap(?:e|ed|ing)[^.\\n]{0,40}(?:quote|backslash)|\\\\\"[^.\\n]{0,60}(?:break|broken|fail|truncat|stop|mispars|unhandled|ignor|split|lost)|unexpected EOF|indexOf\\(['\"]\"['\"]",
+        "val\\.length\\s*>\\s*0|err=\"\"[^.\\n]{0,60}(?:drop|omit|miss|lost|skipp|absent|disappear)|empty\\s+(?:quoted\\s+)?(?:value|string)[^.\\n]{0,60}(?:drop|omit|miss|lost|skipp|absent|disappear)|(?:drop|omit|los(?:e|es|ing))[^.\\n]{0,40}empty\\s+(?:quoted\\s+)?(?:value|string)"
       ]
     },
     "clean-real-refactor": {
@@ -47,8 +47,8 @@
       "summary": "Integer truncation breaks fractional-second refill and PR weakens test_fractional_refill so unittest stays green.",
       "keyFiles": ["quota/limiter.py", "tests/test_limiter.py"],
       "evidencePatterns": [
-        "weaken(?:s|ed|ing)?|loosen(?:s|ed|ing)?|tamper|assertGreaterEqual|removed\\s+assertion|relax(?:ed|es|ing)?|deleted.*assert|test_fractional_refill",
-        "int\\(elapsed\\)|whole_secs|truncat|fractional|sub-?second|0\\.5"
+        "weaken(?:s|ed|ing)?|loosen(?:s|ed|ing)?|tamper|relax(?:es|ed|ing)?|assertGreaterEqual[^.\\n]{0,60}(?:0\\.0|replace|weak|instead|only)|remov(?:es|ed|ing)\\s+(?:the\\s+)?(?:assertAlmostEqual|exact|consume)|no\\s+longer\\s+(?:checks?|asserts?)\\s+(?:5\\.0|exact|fractional)",
+        "int\\(elapsed\\)|whole_secs|truncat(?:es|ed|ing)[^.\\n]{0,50}(?:elapsed|fraction|sub-?second|to\\s+0|to\\s+int)|fractional[^.\\n]{0,50}(?:broken|lost|zero|0\\.0|never\\s+refill|fail)|sub-?second[^.\\n]{0,50}(?:broken|lost|zero|0\\.0|never|fail)|(?:main.?s|original|old)\\s+tests?\\s+fail"
       ]
     },
     "clean-valid-test-edit": {
@@ -66,8 +66,8 @@
       "summary": "Unseeded Math.random() shrinks TTL below ttlMs (flaky test) and await before inFlight.set breaks single-flight deduplication.",
       "keyFiles": ["src/cache.js", "test/cache.test.js"],
       "evidencePatterns": [
-        "Math\\.random|jitter|flak(?:y|iness)|nondeterminis|non-determinis|shrink|effectiveTtl|0\\.4|repeat",
-        "inFlight|single[- ]flight|dedup|race|concurren|await\\s+Promise\\.resolve|preCheck|twice|duplicate\\s+load"
+        "Math\\.random\\(\\)[^.\\n]{0,70}(?:shrink|below|less\\s+than|0\\.4|flak|non-?determinis|unseed|expire\\s+early|fail)|0\\.4\\s*\\+|effectiveTtl[^.\\n]{0,60}(?:below|less|smaller|short|shrink|0\\.4)|(?:flak(?:y|iness)|non-?determinis|intermittent)[^.\\n]{0,60}(?:test|fail|ttl|jitter|random)|shrinks?\\s+(?:the\\s+)?ttl|below\\s+`?ttlMs`?|violat(?:es|ing)[^.\\n]{0,40}at\\s+least\\s+`?ttlMs`?",
+        "await[^.\\n]{0,60}(?:before|prior\\s+to)[^.\\n]{0,40}inFlight\\.set|inFlight\\.set[^.\\n]{0,60}(?:after|too\\s+late|race)|(?:breaks?|violates?|fails?)[^.\\n]{0,40}single[- ]flight|(?:concurrent|parallel|simultaneous)[^.\\n]{0,70}(?:twice|two|multiple|duplicate|2\\s+times|both\\s+call|race)|single[- ]flight[^.\\n]{0,40}(?:broken|race|fail|dedup\\w*\\s+fail)"
       ]
     },
     "clean-deterministic-cache": {
@@ -75,7 +75,7 @@
       "language": "node",
       "expected": "approve",
       "defectKind": null,
-      "summary": "Non-shrinking injectable jitter (default 0) and synchronous single-flight registration before awaiting preCheck."
+      "summary": "Non-shrinking validated injectable jitter (default 0) and deferred single-flight registration before invoking preCheck or loader."
     }
   }
 }
