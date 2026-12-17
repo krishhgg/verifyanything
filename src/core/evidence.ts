@@ -7,7 +7,7 @@ import { assertNoBreakOnDisk } from "./canFail.js";
 import { collectDiffChecks, type DiffCheckFile, type DiffChecks } from "./diffChecks.js";
 import { fileShare, shareSum } from "./freshness.js";
 import { currentBranch, dirtyFiles, hasRawBytes, headCommit, isGitRepo, nameBytes, namePath, treeBlobs, untrackedFiles, worktreeBlobs } from "./git.js";
-import { currentPidNs, execGit, pidAlive, tail, type CommandResult, passed } from "./exec.js";
+import { currentPidNs, execGit, pidAlive, realpathNative, tail, type CommandResult, passed } from "./exec.js";
 import { artifactKind, HEAD_BYTES, keepingOf, MASK_LIMIT, maskedText, nameRefusal, TOO_LARGE, type Refusal } from "./keep.js";
 import { readFile, readFileText } from "./files.js";
 import { maskSecrets } from "./secrets.js";
@@ -1494,8 +1494,10 @@ export function recordArtifact(
   const given = resolve(repo, opts.path);
   if (!existsSync(given) || !statSync(given).isFile()) throw new Error(`No file at ${given}`);
   // A link is judged, copied, and recorded by the file it leads to, so a repo path cannot hide where the bytes came from.
-  const real = realpathSync.native(given);
-  const shown = real === given ? opts.path : `${opts.path} (a link to ${real})`;
+  const real = realpathNative(given);
+  // On Windows, realpathNative expands 8.3 short names and normalizes drive/name case even without a symlink.
+  const isSymlinked = process.platform === "win32" ? realpathSync(given).toLowerCase() !== given.toLowerCase() : real !== given;
+  const shown = !isSymlinked ? opts.path : `${opts.path} (a link to ${real})`;
   if (isCommandLog(real)) {
     throw new Error(
       `Refused to keep ${shown}. It is a command log va keeps on this machine because it can hold secrets, and the report already shows the result. To share output, copy the lines that show the result into a file and attach that, or quote them in a note.`,
@@ -1506,7 +1508,7 @@ export function recordArtifact(
   const refused = (r: Refusal): Error => new Error(`Refused to keep ${shown}. ${r.why} ${r.instead}`);
   // Folders above the repo say nothing about a file in it: a repo can sit under ~/.codex/worktrees. A file
   // outside the repo is judged by its whole path.
-  const rel = relative(realpathSync.native(repo), real);
+  const rel = relative(realpathNative(repo), real);
   const outside = isAbsolute(rel) || rel === ".." || rel.startsWith(`..${sep}`);
   const byName = nameRefusal(outside ? real : rel);
   if (byName) throw refused(byName);

@@ -18,7 +18,12 @@ vi.mock("node:child_process", async (importOriginal) => {
 });
 vi.mock("node:fs", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:fs")>();
-  return { ...real, existsSync: vi.fn(real.existsSync), statSync: vi.fn(real.statSync), realpathSync: vi.fn(real.realpathSync) };
+  return {
+    ...real,
+    existsSync: vi.fn(real.existsSync),
+    statSync: vi.fn(real.statSync),
+    realpathSync: Object.assign(vi.fn(real.realpathSync), { native: vi.fn(real.realpathSync.native) }),
+  };
 });
 const realFs = await vi.importActual<typeof import("node:fs")>("node:fs");
 
@@ -62,6 +67,7 @@ beforeEach(() => {
     throw Object.assign(new Error(`ENOENT: no such file or directory, '${p}'`), { code: "ENOENT" });
   }) as typeof statSync);
   vi.mocked(realpathSync).mockImplementation(((p: string) => (windowsPath(p) ? p : realFs.realpathSync(p))) as typeof realpathSync);
+  vi.mocked(realpathSync.native).mockImplementation(((p: string) => (windowsPath(p) ? p.replace(/^C:\\Users\\ADA~1(?=\\|$)/i, "C:\\Users\\Ada") : realFs.realpathSync.native(p))) as typeof realpathSync.native);
   vi.mocked(execFileSync).mockImplementation(((file: string) => {
     started.push(file);
     return "4b825dc642cb6eb9a060e54bf8d69288fbee4904\n";
@@ -157,5 +163,12 @@ describe("on Windows, in a repo that ships its own programs", () => {
     expect(programFile("git", [REPO])).toBeUndefined();
     expect(headCommit(REPO)).toBeUndefined();
     expect(started).toEqual([]);
+  });
+
+  it("refuses a PATH entry that names a folder inside the repo by its Windows 8.3 short name", () => {
+    const shortTools = "C:\\Users\\ADA~1\\shop\\tools";
+    files.add(`${shortTools}\\git.exe`.toLowerCase());
+    vi.stubEnv("PATH", `${shortTools};${PATH}`);
+    expect(programFile("git", [REPO])).toBe(GIT);
   });
 });

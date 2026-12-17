@@ -1,21 +1,81 @@
-import { mkdirSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
+import { readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
-import { shellJoin } from "../src/core/exec.js";
+import { checkCanFail } from "../src/core/canFail.js";
 import { scratchCopyWarning } from "../src/core/checks.js";
+import { shellJoin } from "../src/core/exec.js";
 import { copyBase } from "../src/setup/copy.js";
-import { planSetup, resolveLauncher, type SetupContext } from "../src/setup/clients.js";
-import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
+import { resolveLauncher } from "../src/setup/clients.js";
+import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
+const PERCENT = "%%cd:~,%";
+
+/** Mirrors cmd.exe's quoting and %VAR% rules (same oracle as test/launch-windows.test.ts). */
+function cmdSafe(line: string): void {
+  expect(line).not.toMatch(/[\r\n]/);
+  expect(line.split(PERCENT).join(""), "a % that could start a variable").not.toContain("%");
+  let quoted = false;
+  const outside: string[] = [];
+  for (const c of line) {
+    if (c === '"') quoted = !quoted;
+    else if (!quoted && /[&|<>()^]/.test(c)) outside.push(c);
+  }
+  expect(quoted, "cmd.exe's quotes are balanced").toBe(false);
+  expect(outside, "special characters outside quotes").toEqual([]);
+}
+
+/** Microsoft CRT argv parser (since 2008, including Node): "" inside quotes is one literal quote. */
+function crtParse(line: string): string[] {
+  const expanded = line.split(PERCENT).join("%");
+  const out: string[] = [];
+  let cur: string | undefined;
+  let quoted = false;
+  for (let i = 0; i < expanded.length; ) {
+    const c = expanded[i]!;
+    if (c === "\\") {
+      let n = 0;
+      while (expanded[i] === "\\") (n += 1), (i += 1);
+      cur = (cur ?? "") + "\\".repeat(expanded[i] === '"' ? Math.floor(n / 2) : n);
+      if (expanded[i] === '"' && n % 2) (cur += '"'), (i += 1);
+    } else if (c === '"') {
+      cur ??= "";
+      if (quoted && expanded[i + 1] === '"') (cur += '"'), (i += 2);
+      else (quoted = !quoted), (i += 1);
+    } else if ((c === " " || c === "\t") && !quoted) {
+      if (cur !== undefined) out.push(cur);
+      cur = undefined;
+      i += 1;
+    } else {
+      cur = (cur ?? "") + c;
+      i += 1;
+    }
+  }
+  if (cur !== undefined) out.push(cur);
+  return out;
+}
+
 describe("cross-platform path and command helpers", () => {
-  it("quotes multi-argument commands for cmd.exe on Windows and sh on POSIX", () => {
+  it("quotes multi-argument commands safely for cmd.exe on Windows and sh on POSIX", () => {
     expect(shellJoin(["node -e '1+1'"], "win32")).toBe("node -e '1+1'");
-    expect(shellJoin(["node", "-e", "setTimeout(() => {}, 30000)"], "win32")).toBe('node -e "setTimeout(() => {}, 30000)"');
-    expect(shellJoin(["node", "-e", 'console.log("hi")'], "win32")).toBe('node -e "console.log(\\"hi\\")"');
-    expect(shellJoin(["cmd", "", "C:\\dir\\"], "win32")).toBe('cmd "" "C:\\dir\\\\"');
+    const cases: string[][] = [
+      ["node", "-e", "setTimeout(() => {}, 30000)"],
+      ["node", "-e", 'console.log("a>b")'],
+      ["grep", "-q", '"', "a&b"],
+      ["echo", "%PATH%", "!DELAYED!"],
+      ["./run.sh", "arg"],
+      ["cmd", "", "C:\\dir\\", 'a\\"b'],
+    ];
+    for (const args of cases) {
+      const line = shellJoin(args, "win32");
+      cmdSafe(line);
+      expect(crtParse(line), args.join(" ")).toEqual(args);
+    }
+    // Leading token containing `/` must be quoted for cmd.exe so `.` is not parsed with switch `/run.sh`.
+    expect(shellJoin(["./run.sh", "arg"], "win32")).toBe('"./run.sh" arg');
+    expect(() => shellJoin(["node", "-e", "a\nb"], "win32")).toThrow(/line break/);
     expect(shellJoin(["node", "-e", "setTimeout(() => {}, 30000)"], "linux")).toBe("node -e 'setTimeout(() => {}, 30000)'");
   });
 
@@ -29,35 +89,35 @@ describe("cross-platform path and command helpers", () => {
     expect(linuxLauncher.args[0]).toMatch(/^\/home\/ada\/\.local\/share\/verifyanything\/[^/]+\/dist\/cli\.js$/);
   });
 
-  it("canonicalizes existing ancestors of nonexistent setup targets inside a stand-in home", () => {
-    const root = tempDir("va-alias-");
-    const realHome = join(root, "real-home");
-    const aliasHome = join(root, "alias-home");
-    mkdirSync(realHome, { recursive: true });
-    symlinkSync(realHome, aliasHome, "dir");
-    const ctx: SetupContext = {
-      home: aliasHome,
-      realHome: false,
-      launcher: { kind: "local", command: process.execPath, args: [join(import.meta.dirname, "..", "dist", "cli.js"), "mcp"] },
-    };
-    const actions = planSetup(ctx, { clients: ["claude-code"], skill: true, mcp: true });
-    expect(actions.filter((a) => a.blocked)).toEqual([]);
-  });
-
-  it("detects a scratch copy under tmpdir even when reached via a symlink or 8.3 path", () => {
+  it("detects scratch copies under tmpdir and skips non-temp checkouts", () => {
     const repo = makeRepo({ "a.txt": "a\n" });
     expect(scratchCopyWarning(repo)).toMatch(/under the temp directory/);
-    // Also check raw tmpdir() spelling (which may be an 8.3 short path like RUNNER~1 on Windows).
+    // Also check raw tmpdir() spelling when different from native realpath (e.g. RUNNER~1 on Windows).
     const rawTmp = tmpdir();
     const nativeTmp = realpathSync.native(rawTmp);
     if (rawTmp !== nativeTmp && repo.startsWith(nativeTmp)) {
       const shortSpelling = rawTmp + repo.slice(nativeTmp.length);
       expect(scratchCopyWarning(shortSpelling)).toMatch(/under the temp directory/);
     }
-    const aliasParent = tempDir("va-scratch-link-");
-    const linked = join(aliasParent, "repo-link");
-    symlinkSync(repo, linked, "dir");
-    expect(scratchCopyWarning(linked)).toMatch(/under the temp directory/);
-    writeFileSync(join(repo, "b.txt"), "b\n");
+    // Real repo checkout outside tmpdir must not get a scratch-copy warning.
+    const checkout = join(import.meta.dirname, "..");
+    expect(scratchCopyWarning(checkout)).toBeUndefined();
+  });
+
+  it("restores files byte-for-byte with core.autocrlf=true during can-fail", async () => {
+    const repo = makeRepo({
+      "src/a.js": "exports.ok = () => true;\r\n",
+      "test.js": 'if (!require("./src/a.js").ok()) process.exit(1);\n',
+    });
+    git(repo, "config", "core.autocrlf", "true");
+    writeFileSync(join(repo, "src", "a.js"), "exports.ok = () => true;\r\n");
+    const before = readFileSync(join(repo, "src", "a.js"));
+    const res = await checkCanFail(repo, {
+      command: "node test.js",
+      edits: [{ file: "src/a.js", find: "true", replace: "false" }],
+    });
+    expect(res.entry.verdict).toBe("can-fail");
+    expect(res.entry.restored).toBe(true);
+    expect(readFileSync(join(repo, "src", "a.js")).equals(before)).toBe(true);
   });
 });

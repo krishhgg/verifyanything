@@ -1,11 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, chmodSync, copyFileSync, type Dirent, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, type Dirent, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
-import { CommandCancelled, currentCancelSignal, currentPidNs, execGit, killRunningCommands, passed, pidAlive, programFile, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
+import { CommandCancelled, currentCancelSignal, currentPidNs, execGit, killRunningCommands, passed, pidAlive, programFile, realpathNative, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
 import { withManagedLauncherPath } from "../setup/copy.js";
 import { TOOL_DIRS } from "./files.js";
 import { gitTopLevel, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
@@ -419,7 +419,7 @@ function canonical(path: string): string {
     head = parent;
   }
   try {
-    head = realpathSync.native(head);
+    head = realpathNative(head);
   } catch {
     // Keep the unresolved path; the containment check below still applies.
   }
@@ -1870,7 +1870,7 @@ export function recoverInterruptedBreak(repoInput: string, opts: { resolve?: Res
  * executable, which is the one part of the mode a patch sets.
  */
 function patchedContents(repo: string, patchFile: string, paths: string[], sources: string[], strip: number): Map<string, { content?: Body; mode?: number; exec?: boolean }> {
-  const scratch = realpathSync.native(mkdtempSync(join(tmpdir(), "va-patch-")));
+  const scratch = realpathNative(mkdtempSync(join(tmpdir(), "va-patch-")));
   const scratchEnv = { ...process.env, GIT_CEILING_DIRECTORIES: dirname(scratch) };
   try {
     // A repo of its own, with the repo's attributes and line-ending settings, so git apply converts line

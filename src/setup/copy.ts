@@ -53,12 +53,20 @@ function manifest(dir: string): Manifest {
   return JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as Manifest;
 }
 
+function realpathNative(p: string): string {
+  try {
+    return realpathSync.native(p);
+  } catch {
+    return realpathSync(p);
+  }
+}
+
 /** The folder Node loads package `name` from for code in `from`: node_modules/<name> in `from` or the nearest folder above it. */
 function findPackage(from: string, name: string): string | undefined {
   for (let d = from; ; d = dirname(d)) {
     if (basename(d) !== "node_modules") {
       const p = join(d, "node_modules", name);
-      if (existsSync(join(p, "package.json"))) return realpathSync.native(p);
+      if (existsSync(join(p, "package.json"))) return realpathNative(p);
     }
     if (dirname(d) === d) return undefined;
   }
@@ -85,7 +93,7 @@ function placedFor(placed: Map<string, string>, dest: string, name: string): str
  * would not find it either.
  */
 function packageTree(root: string): { packages: CopyPlan["packages"]; problem?: string } {
-  const top = realpathSync.native(root);
+  const top = realpathNative(root);
   const placed = new Map<string, string>();
   const packages: CopyPlan["packages"] = [{ src: top, dest: "" }];
   const queue: { src: string; dest: string; depth: number }[] = [{ src: top, dest: "", depth: 0 }];
@@ -127,7 +135,7 @@ function packageFiles(src: string, files?: string[]): string[] {
       return; // A link that points nowhere.
     }
     if (st.isDirectory()) {
-      const real = realpathSync.native(abs);
+      const real = realpathNative(abs);
       if (seen.has(real)) return;
       seen.add(real);
       for (const name of readdirSync(abs).sort()) {
@@ -651,7 +659,7 @@ function sha256Hex(data: string | Buffer): string {
 
 function realpathOrCopy(p: string): string {
   try {
-    return realpathSync.native(p);
+    return realpathNative(p);
   } catch {
     return p;
   }

@@ -581,10 +581,19 @@ export function windowsShell(env: NodeJS.ProcessEnv = process.env): string {
 /** A node_modules folder on PATH. npx adds node_modules/.bin of the repo it runs in, and of each folder above it. */
 const nodeModulesFolder = (dir: string): boolean => /(^|[\\/])node_modules([\\/]|$)/i.test(dir);
 
+/** Canonicalizes `path` using OS native realpath (expanding Windows 8.3 short names), falling back to JS realpathSync if native fails (e.g. RAM disks). */
+export function realpathNative(path: string): string {
+  try {
+    return realpathSync.native(path);
+  } catch {
+    return realpathSync(path);
+  }
+}
+
 /** A path with links resolved, or the path itself when it cannot be resolved. */
 function real(path: string): string {
   try {
-    return realpathSync(path);
+    return realpathNative(path);
   } catch {
     return path;
   }
@@ -992,10 +1001,14 @@ export function probe(name: string, args: string[], opts: { timeoutMs?: number; 
 export function shellJoin(args: string[], platform: NodeJS.Platform = process.platform): string {
   if (args.length === 1) return args[0]!;
   if (platform === "win32") {
+    const broken = args.find((a) => /[\r\n]/.test(a));
+    if (broken !== undefined) throw new Error(`cmd.exe cannot pass on a line break in a command argument on Windows: ${JSON.stringify(broken)}`);
     return args
-      .map((a) => {
-        if (a !== "" && /^[A-Za-z0-9_./:=@+,-]+$/.test(a)) return a;
-        return `"${a.replace(/(\\*)"/g, '$1$1\\"').replace(/(\\+)$/, "$1$1")}"`;
+      .map((a, i) => {
+        // On cmd.exe, a leading token with `/` (e.g. `./run.sh`) is parsed as command `.` with switch `/run.sh` unless quoted.
+        const safe = i === 0 ? /^[A-Za-z0-9_.:=@+,-]+$/ : /^[A-Za-z0-9_./:=@+,-]+$/;
+        if (a !== "" && safe.test(a)) return a;
+        return cmdArgument(a);
       })
       .join(" ");
   }
