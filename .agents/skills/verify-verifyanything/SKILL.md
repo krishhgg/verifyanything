@@ -31,7 +31,7 @@ Shell variables do not carry over between an agent's tool calls. Write the root 
 
 Ready when Doctor prints `healthy:`. Any number of runs can go side by side: each has its own fixture directory and its own tmux server, on the socket named after the root (`tmux -L va-verify-AbC123`).
 
-**Never run `va setup`, `va uninstall`, or `va doctor` without `--home <root>/home` or `VA_HOME=<root>/home`.** Without it they read and edit your real `~/.claude.json`, `~/.codex/config.toml`, and `~/.cursor/mcp.json`. The same goes for the client CLIs you use to read the configs back: always set `HOME=<root>/home`.
+**Never run `va setup`, `va uninstall`, or `va doctor` without `--home <root>/home` or `VA_HOME=<root>/home`.** Without it they read and edit your real `~/.claude.json`, `~/.codex/config.toml`, `~/.cursor/mcp.json`, and `~/.gemini/settings.json`. The same goes for the client CLIs you use to read the configs back: always set `HOME=<root>/home`.
 
 ## Doctor
 

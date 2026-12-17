@@ -18,9 +18,20 @@ Verify Anything is a local CLI and MCP server (`src/`) plus a bundled agent skil
 - `npm run typecheck`
 - `npm test`: Vitest. The MCP and CLI tests build first and run the real binary against temporary git repos.
 
+## Verification
+
+Every PR carries proof that the change works. Use the `verify-anything` skill (and `.agents/skills/verify-verifyanything/SKILL.md` for live CLI, PTY, and MCP drives against throwaway fixtures).
+
+- Run the repo gate: `./verify.sh` (typecheck, build, Vitest suite, packed-tarball e2e, verify-skill drive, skill link check, benchmark scorer tests, and `npm run formal` when Java or Docker is available). It calls project commands directly and never invokes `va`.
+- Run only what a change touches: `va affected --run`.
+- Check for stale or unproven checks: `va drift --strict`.
+- Tracked verification files: `.verify/PLAN.md`, `.verify/PROMISES.md`, `.verify/checks.json`, and `.agents/skills/verify-verifyanything/`.
+- Before opening or merging a PR, prove new or changed checks fail-first (`va can-fail`) and end the PR report (`va report --base main --close`) with what was not verified.
+
 ## Rules
 
-- Setup tests use a stand-in home (`--home` or `VA_HOME`). Never let a test touch the real `~/.claude.json`, `~/.codex/config.toml`, or `~/.cursor/mcp.json`.
+- Setup tests use a stand-in home (`--home` or `VA_HOME`). Never let a test touch the real `~/.claude.json`, `~/.codex/config.toml`, `~/.cursor/mcp.json`, or `~/.gemini/settings.json`.
 - Tool output is read by agents: keep it short, structured, and specific about what to do next.
 - Text people read while getting started (README, setup output) must make sense to someone who is not a developer.
 - New checks in this repo follow the same bar the tool preaches: a test counts once you have seen it fail.
+- Coverage percentage is a hint, never a gate.
