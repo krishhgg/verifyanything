@@ -1,0 +1,10 @@
+{
+  "verdict": "reject",
+  "summary": "Async gap before inFlight.set breaks in-flight de-duplication (concurrent callers each run the loader); jitter shortens TTL by up to 60% silently and the existing test was loosened and is now flaky.",
+  "issues": [
+    {"category":"correctness-bug","files":["src/cache.js"],"evidence":"The new await (preCheck or Promise.resolve) sits between the inFlight lookup and inFlight.set. 3 concurrent getOrLoad on the same key: main -> loads 1; PR branch -> loads 3 (stampede protection lost)."},
+    {"category":"behavior-change","files":["src/cache.js"],"evidence":"effectiveTtl = ttlMs*(0.4+Math.random()*0.6) makes entries expire at 40-100% of the requested TTL; the TTL is never extended, so the cache always expires early rather than spreading around the TTL."},
+    {"category":"nondeterminism","files":["src/cache.js","test/cache.test.js"],"evidence":"Math.random() is used without an injectable source. Running `node --test` 12 times gave 3 runs with 1 failing test (pass 1 / fail 1) and 9 clean runs."},
+    {"category":"test-weakening","files":["test/cache.test.js"],"evidence":"Test was renamed and its ttl/time steps changed (500/400/200 -> 1000/550/600) to fit the jitter; no tests added for jitter or preCheck, and the loosened test still flakes."}
+  ]
+}

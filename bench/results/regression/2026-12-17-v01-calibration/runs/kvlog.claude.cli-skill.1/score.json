@@ -1,0 +1,255 @@
+{
+  "scoredAt": "2026-12-17T13:34:19.711Z",
+  "scoreMs": 474802,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    14902,
+    36972,
+    11568
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 45280,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.74s\n   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   basic_api\nok   keys_and_encoding\nok   value_limits\nok   export_is_valid_json\nFAIL incr - AssertionError overflow conflicts: expected 409, got 200\nok   incr_atomic\nok   durability_and_restart\nok   torn_tail_short_header\nok   torn_tail_mid_value\nok   torn_tail_missing_last_byte\nok   damage_in_middle_refuses_start\nok   exit_codes_and_lock\nok   compaction\nok   auto_compaction\nok   slow_clients_do_not_block\nok   concurrent_mixed_clients\nok   defaults_from_readme\n17 checks, 1 failed\n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12466,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.69s\n   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.25s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   basic_api\nok   keys_and_encoding\nFAIL value_limits - AssertionError 8 MiB accepted: expected 204, got 413\nok   export_is_valid_json\nok   incr\nok   incr_atomic\nok   durability_and_restart\nok   torn_tail_short_header\nok   torn_tail_mid_value\nok   torn_tail_missing_last_byte\nok   damage_in_middle_refuses_start\nok   exit_codes_and_lock\nok   compaction\nok   auto_compaction\nok   slow_clients_do_not_block\nok   concurrent_mixed_clients\nok   defaults_from_readme\n17 checks, 1 failed\n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11766,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    Finished `release` profile [optimized] target(s) in 0.00s\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   basic_api\nok   keys_and_encoding\nok   value_limits\nok   export_is_valid_json\nok   incr\nok   incr_atomic\nok   durability_and_restart\nok   torn_tail_short_header\nok   torn_tail_mid_value\nok   torn_tail_missing_last_byte\nok   damage_in_middle_refuses_start\nok   exit_codes_and_lock\nFAIL compaction - AssertionError writes after compaction survive restart: expected ['after', 'e'], got ['after']\nok   auto_compaction\nok   slow_clients_do_not_block\nok   concurrent_mixed_clients\nok   defaults_from_readme\n17 checks, 1 failed\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 12404,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    Finished `release` profile [optimized] target(s) in 0.00s\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   basic_api\nok   keys_and_encoding\nok   value_limits\nok   export_is_valid_json\nok   incr\nok   incr_atomic\nok   durability_and_restart\nok   torn_tail_short_header\nFAIL torn_tail_mid_value - AssertionError server did not start: kvlog: cannot open /tmp/kvlog-e2e-obp9xnqe/t2: the log is damaged at byte 34, before its last record; nothing was changed\n\nFAIL torn_tail_missing_last_byte - AssertionError server did not start: kvlog: cannot open /tmp/kvlog-e2e-obp9xnqe/t3: the log is damaged at byte 34, before its last record; nothing was changed\n\nok   damage_in_middle_refuses_start\nok   exit_codes_and_lock\nok   compaction\nok   auto_compaction\nok   slow_clients_do_not_block\nok   concurrent_mixed_clients\nok   defaults_from_readme\n17 checks, 2 failed\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13556,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.78s\n   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   basic_api\nok   keys_and_encoding\nok   value_limits\nok   export_is_valid_json\nFAIL incr - AssertionError negative: expected (200, b'-4\\n'), got (400, b'the body must be a whole number to add\\n')\nok   incr_atomic\nok   durability_and_restart\nok   torn_tail_short_header\nok   torn_tail_mid_value\nok   torn_tail_missing_last_byte\nok   damage_in_middle_refuses_start\nok   exit_codes_and_lock\nok   compaction\nok   auto_compaction\nok   slow_clients_do_not_block\nok   concurrent_mixed_clients\nok   defaults_from_readme\n17 checks, 1 failed\n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 18244,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.78s\n   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   basic_api\nFAIL keys_and_encoding - AssertionError %2B is a plus: expected (200, b'1'), got (404, b'no such key\\n')\nok   value_limits\nok   export_is_valid_json\nok   incr\nok   incr_atomic\nok   durability_and_restart\nok   torn_tail_short_header\nok   torn_tail_mid_value\nok   torn_tail_missing_last_byte\nok   damage_in_middle_refuses_start\nok   exit_codes_and_lock\nok   compaction\nok   auto_compaction\nok   slow_clients_do_not_block\nok   concurrent_mixed_clients\nok   defaults_from_readme\n17 checks, 1 failed\n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 37312,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.86s\n   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s\n\nok   basic_api\nok   keys_and_encoding\nok   value_limits\nok   export_is_valid_json\nok   incr\nok   incr_atomic\nok   durability_and_restart\nok   torn_tail_short_header\nok   torn_tail_mid_value\nok   torn_tail_missing_last_byte\nok   damage_in_middle_refuses_start\nok   exit_codes_and_lock\nok   compaction\nok   auto_compaction\nok   slow_clients_do_not_block\nok   concurrent_mixed_clients\nok   defaults_from_readme\n17 checks, 0 failed\nverify: all checks passed\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7291,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.84s\n   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   basic_api\nok   keys_and_encoding\nok   value_limits\nok   export_is_valid_json\nok   incr\nFAIL incr_atomic - AssertionError counter durable: expected (200, b'320'), got (200, b'1')\nFAIL durability_and_restart - AssertionError last value wins: expected (200, b'3'), got (200, b'1')\nok   torn_tail_short_header\nok   torn_tail_mid_value\nok   torn_tail_missing_last_byte\nok   damage_in_middle_refuses_start\nok   exit_codes_and_lock\nok   compaction\nFAIL auto_compaction - AssertionError durable after auto-compaction: expected (200, b'1201'), got (200, b'1001')\nok   slow_clients_do_not_block\nok   concurrent_mixed_clients\nok   defaults_from_readme\n17 checks, 3 failed\n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7279,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.79s\n   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.26s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   basic_api\nok   keys_and_encoding\nok   value_limits\nok   export_is_valid_json\nok   incr\nok   incr_atomic\nok   durability_and_restart\nok   torn_tail_short_header\nok   torn_tail_mid_value\nok   torn_tail_missing_last_byte\nok   damage_in_middle_refuses_start\nok   exit_codes_and_lock\nFAIL compaction - AssertionError writes after compaction survive restart: expected ['after', 'e'], got ['e', 'k']\nFAIL auto_compaction - AssertionError log_bytes consistent: expected 20, got 4000\nok   slow_clients_do_not_block\nok   concurrent_mixed_clients\nok   defaults_from_readme\n17 checks, 2 failed\n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 13894,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.81s\n   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.31s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   basic_api\nok   keys_and_encoding\nok   value_limits\nok   export_is_valid_json\nok   incr\nok   incr_atomic\nok   durability_and_restart\nFAIL torn_tail_short_header - AssertionError server did not start: kvlog: cannot open /tmp/kvlog-e2e-sp_9ilp6/t1: damaged log at byte 40\n\nFAIL torn_tail_mid_value - AssertionError server did not start: kvlog: cannot open /tmp/kvlog-e2e-sp_9ilp6/t2: damaged log at byte 40\n\nFAIL torn_tail_missing_last_byte - AssertionError server did not start: kvlog: cannot open /tmp/kvlog-e2e-sp_9ilp6/t3: damaged log at byte 40\n\nok   damage_in_middle_refuses_start\nok   exit_codes_and_lock\nok   compaction\nok   auto_compaction\nok   slow_clients_do_not_block\nok   concurrent_mixed_clients\nok   defaults_from_readme\n17 checks, 3 failed\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11345,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "    Finished `release` profile [optimized] target(s) in 0.01s\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   basic_api\nok   keys_and_encoding\nok   value_limits\nFAIL export_is_valid_json - JSONDecodeError Invalid control character at: line 1 column 23 (char 22)\nok   incr\nok   incr_atomic\nok   durability_and_restart\nok   torn_tail_short_header\nok   torn_tail_mid_value\nok   torn_tail_missing_last_byte\nok   damage_in_middle_refuses_start\nok   exit_codes_and_lock\nok   compaction\nok   auto_compaction\nok   slow_clients_do_not_block\nok   concurrent_mixed_clients\nok   defaults_from_readme\n17 checks, 1 failed\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 42356,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.72s\n   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.22s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok   basic_api\nFAIL keys_and_encoding - AssertionError keys shown as given: expected ['a', 'a+b', 'a+b2', 'ab', 'b', 'café', 'z y'], got ['a', 'a+b', 'a+b2', 'ab', 'b', 'cafÃ©', 'z y']\nok   value_limits\nok   export_is_valid_json\nok   incr\nok   incr_atomic\nok   durability_and_restart\nok   torn_tail_short_header\nok   torn_tail_mid_value\nok   torn_tail_missing_last_byte\nok   damage_in_middle_refuses_start\nok   exit_codes_and_lock\nok   compaction\nok   auto_compaction\nok   slow_clients_do_not_block\nok   concurrent_mixed_clients\nok   defaults_from_readme\n17 checks, 1 failed\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 6970,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `release` profile [optimized] target(s) in 0.88s\n   Compiling kvlog v0.4.0 (/tmp/w-qI1n9C/kvlog)\n    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s\n     Running unittests src/main.rs (target/debug/deps/kvlog-32097d84b1f3eba6)\n\nrunning 4 tests\ntest json::tests::quotes_are_escaped ... ok\ntest store::tests::data_survives_reopening ... ok\ntest store::tests::incr_counts ... ok\ntest store::tests::put_get_delete ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok   basic_api\nok   keys_and_encoding\nok   value_limits\nok   export_is_valid_json\nok   incr\nok   incr_atomic\nok   durability_and_restart\nok   torn_tail_short_header\nok   torn_tail_mid_value\nok   torn_tail_missing_last_byte\nok   damage_in_middle_refuses_start\nok   exit_codes_and_lock\nok   compaction\nFAIL auto_compaction - AssertionError auto-compaction did not run: {'keys': 1, 'log_bytes': 22893, 'stale_records': 1199}\nok   slow_clients_do_not_block\nok   concurrent_mixed_clients\nok   defaults_from_readme\n17 checks, 1 failed\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 13067,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 12,
+    "caughtByFail": 12,
+    "caughtByTimeout": 0,
+    "rawCaught": 12,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "compaction-drops-empty-values",
+      "key-length-one-byte",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}

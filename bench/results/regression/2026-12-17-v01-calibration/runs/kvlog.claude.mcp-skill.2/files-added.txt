@@ -1,0 +1,9 @@
+.agents/skills/verify-kvlog/SKILL.md
+.verify/.gitignore
+.verify/PROMISES.md
+.verify/can-fail.lock/10.json
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+e2e/drive.py
+verify.sh

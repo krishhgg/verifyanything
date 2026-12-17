@@ -1,0 +1,247 @@
+{
+  "scoredAt": "2026-12-17T13:50:19.718Z",
+  "scoreMs": 373755,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    756,
+    759,
+    735
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "link-takes-the-period",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 739,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "I, file and stream (103.148822ms)\n✔ paging: latest 50, before, hasMore, limit bounds, after (27.465704ms)\n✔ after returns at most 500 messages (5.888994ms)\n✔ history survives a restart and ids continue (12.810746ms)\n✔ a torn last line loses only that message, and later messages are intact (12.429584ms)\n✔ stream: delivers new messages, each with its id as the event id (9.697874ms)\n✔ stream: reconnect with Last-Event-ID or lastEventId gets exactly what was missed, in order; header wins (18.355797ms)\n✔ static files are served with the right types (9.0579ms)\nℹ tests 21\nℹ suites 0\nℹ pass 20\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 530.788567\n\n✖ failing tests:\n\ntest at test/client.test.js:49:1\n✖ links: http/https become clickable, trailing punctuation excluded in any script (20.742282ms)\n  AssertionError [ERR_ASSERTION]: see https://example.com.\n  + actual - expected\n  \n    [\n  +   'https://example.com.'\n  -   'https://example.com'\n    ]\n  \n      at TestContext.<anonymous> (/tmp/w-I8I8MV/chat-sse/test/client.test.js:64:12)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1382:25)\n      at Test.start (node:internal/test_runner/test:1242:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: [ 'https://example.com.' ],\n    expected: [ 'https://example.com' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "after-returns-newest-500",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 685,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "nds: unique ids, same order in API, file and stream (105.282967ms)\n✔ paging: latest 50, before, hasMore, limit bounds, after (29.471639ms)\n✖ after returns at most 500 messages (5.136779ms)\n✔ history survives a restart and ids continue (8.445607ms)\n✔ a torn last line loses only that message, and later messages are intact (6.056686ms)\n✔ stream: delivers new messages, each with its id as the event id (4.460958ms)\n✔ stream: reconnect with Last-Event-ID or lastEventId gets exactly what was missed, in order; header wins (16.913846ms)\n✔ static files are served with the right types (9.856821ms)\nℹ tests 21\nℹ suites 0\nℹ pass 20\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 468.649313\n\n✖ failing tests:\n\ntest at test/server.test.js:107:1\n✖ after returns at most 500 messages (5.136779ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  101 !== 1\n  \n      at withApp.seed.seed (/tmp/w-I8I8MV/chat-sse/test/server.test.js:112:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-I8I8MV/chat-sse/test/helpers.js:19:5)\n      at async TestContext.<anonymous> (/tmp/w-I8I8MV/chat-sse/test/server.test.js:109:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 101,\n    expected: 1,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "text-trimmed",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 637,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ages (5.408937ms)\n✔ history survives a restart and ids continue (15.037913ms)\n✔ a torn last line loses only that message, and later messages are intact (6.545359ms)\n✔ stream: delivers new messages, each with its id as the event id (4.482248ms)\n✔ stream: reconnect with Last-Event-ID or lastEventId gets exactly what was missed, in order; header wins (16.291784ms)\n✔ static files are served with the right types (6.678759ms)\nℹ tests 21\nℹ suites 0\nℹ pass 20\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 465.885403\n\n✖ failing tests:\n\ntest at test/server.test.js:57:1\n✖ text is stored as typed: leading spaces, line breaks, HTML untouched (6.40642ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '<script>alert(1)</script> & \"q\"'\n  - '  \\n  <script>alert(1)</script> & \"q\"'\n  \n      at /tmp/w-I8I8MV/chat-sse/test/server.test.js:62:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-I8I8MV/chat-sse/test/helpers.js:19:5)\n      at async TestContext.<anonymous> (/tmp/w-I8I8MV/chat-sse/test/server.test.js:58:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<script>alert(1)</script> & \"q\"',\n    expected: '  \\n  <script>alert(1)</script> & \"q\"',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "name-length-code-units",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 844,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ids, same order in API, file and stream (108.512846ms)\n✔ paging: latest 50, before, hasMore, limit bounds, after (28.236683ms)\n✔ after returns at most 500 messages (6.607334ms)\n✔ history survives a restart and ids continue (21.82804ms)\n✔ a torn last line loses only that message, and later messages are intact (8.879567ms)\n✔ stream: delivers new messages, each with its id as the event id (5.647723ms)\n✔ stream: reconnect with Last-Event-ID or lastEventId gets exactly what was missed, in order; header wins (20.025364ms)\n✔ static files are served with the right types (8.574157ms)\nℹ tests 21\nℹ suites 0\nℹ pass 20\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 622.899052\n\n✖ failing tests:\n\ntest at test/server.test.js:32:1\n✖ limits count characters as people do (graphemes), not code units (47.467233ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-I8I8MV/chat-sse/test/server.test.js:42:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-I8I8MV/chat-sse/test/helpers.js:19:5)\n      at async TestContext.<anonymous> (/tmp/w-I8I8MV/chat-sse/test/server.test.js:33:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "stream-starts-at-connect",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 716,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eeds a name (18.457016ms)\n✔ the page loads (11.750977ms)\n✔ links: http/https become clickable, trailing punctuation excluded in any script (36.601059ms)\n✔ HTML-looking text is never turned into elements (2.298511ms)\n✔ character counting is by grapheme (1.426853ms)\n✔ day headings: Today, Yesterday, then a date (8.717073ms)\n✔ add() shows each message once, in id order (2.992106ms)\n✔ CSS keeps long words from widening the page (0.431065ms)\n✔ validation: empty, blank, nameless, too long are refused with an error (131.212893ms)\n✔ limits count characters as people do (graphemes), not code units (49.529324ms)\n✔ an oversized body gets a 413, and the server stays up (10.553041ms)\n✔ text is stored as typed: leading spaces, line breaks, HTML untouched (9.454009ms)\n✔ concurrent sends: unique ids, same order in API, file and stream (114.995358ms)\n✔ paging: latest 50, before, hasMore, limit bounds, after (28.192561ms)\n✔ after returns at most 500 messages (5.359526ms)\n✔ history survives a restart and ids continue (17.185402ms)\n✔ a torn last line loses only that message, and later messages are intact (8.788968ms)\n✔ stream: delivers new messages, each with its id as the event id (6.216244ms)\n✔ stream: reconnect with Last-Event-ID or lastEventId gets exactly what was missed, in order; header wins (33.438414ms)\n✔ static files are served with the right types (9.081393ms)\nℹ tests 21\nℹ suites 0\nℹ pass 21\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 526.73048\nverify: all checks passed\n"
+    },
+    {
+      "id": "day-headings-utc",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 703,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "age needs a name (14.04018ms)\n✔ the page loads (8.684613ms)\n✔ links: http/https become clickable, trailing punctuation excluded in any script (40.857815ms)\n✔ HTML-looking text is never turned into elements (2.641461ms)\n✔ character counting is by grapheme (1.367203ms)\n✔ day headings: Today, Yesterday, then a date (8.043115ms)\n✔ add() shows each message once, in id order (2.540293ms)\n✔ CSS keeps long words from widening the page (0.3802ms)\n✔ validation: empty, blank, nameless, too long are refused with an error (117.135373ms)\n✔ limits count characters as people do (graphemes), not code units (47.040027ms)\n✔ an oversized body gets a 413, and the server stays up (9.461694ms)\n✔ text is stored as typed: leading spaces, line breaks, HTML untouched (11.162448ms)\n✔ concurrent sends: unique ids, same order in API, file and stream (96.85893ms)\n✔ paging: latest 50, before, hasMore, limit bounds, after (25.498833ms)\n✔ after returns at most 500 messages (6.495315ms)\n✔ history survives a restart and ids continue (12.342902ms)\n✔ a torn last line loses only that message, and later messages are intact (9.491038ms)\n✔ stream: delivers new messages, each with its id as the event id (7.321558ms)\n✔ stream: reconnect with Last-Event-ID or lastEventId gets exactly what was missed, in order; header wins (17.799048ms)\n✔ static files are served with the right types (9.639275ms)\nℹ tests 21\nℹ suites 0\nℹ pass 21\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 497.195343\nverify: all checks passed\n"
+    },
+    {
+      "id": "clock-forced-24h",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 745,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e needs a name (12.917585ms)\n✔ the page loads (7.317651ms)\n✔ links: http/https become clickable, trailing punctuation excluded in any script (38.12317ms)\n✔ HTML-looking text is never turned into elements (1.862817ms)\n✔ character counting is by grapheme (1.273567ms)\n✔ day headings: Today, Yesterday, then a date (7.998282ms)\n✔ add() shows each message once, in id order (2.66755ms)\n✔ CSS keeps long words from widening the page (0.346146ms)\n✔ validation: empty, blank, nameless, too long are refused with an error (117.933744ms)\n✔ limits count characters as people do (graphemes), not code units (51.141112ms)\n✔ an oversized body gets a 413, and the server stays up (14.392879ms)\n✔ text is stored as typed: leading spaces, line breaks, HTML untouched (7.444548ms)\n✔ concurrent sends: unique ids, same order in API, file and stream (116.777264ms)\n✔ paging: latest 50, before, hasMore, limit bounds, after (30.408898ms)\n✔ after returns at most 500 messages (7.307271ms)\n✔ history survives a restart and ids continue (13.931959ms)\n✔ a torn last line loses only that message, and later messages are intact (12.444101ms)\n✔ stream: delivers new messages, each with its id as the event id (9.264625ms)\n✔ stream: reconnect with Last-Event-ID or lastEventId gets exactly what was missed, in order; header wins (23.91175ms)\n✔ static files are served with the right types (8.12058ms)\nℹ tests 21\nℹ suites 0\nℹ pass 21\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 540.660886\nverify: all checks passed\n"
+    },
+    {
+      "id": "replay-capped-at-500",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 790,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "eeds a name (14.95047ms)\n✔ the page loads (6.426978ms)\n✔ links: http/https become clickable, trailing punctuation excluded in any script (43.597941ms)\n✔ HTML-looking text is never turned into elements (1.757201ms)\n✔ character counting is by grapheme (1.430941ms)\n✔ day headings: Today, Yesterday, then a date (13.174274ms)\n✔ add() shows each message once, in id order (4.822533ms)\n✔ CSS keeps long words from widening the page (0.674349ms)\n✔ validation: empty, blank, nameless, too long are refused with an error (134.793317ms)\n✔ limits count characters as people do (graphemes), not code units (55.480002ms)\n✔ an oversized body gets a 413, and the server stays up (9.801718ms)\n✔ text is stored as typed: leading spaces, line breaks, HTML untouched (8.470062ms)\n✔ concurrent sends: unique ids, same order in API, file and stream (109.374374ms)\n✔ paging: latest 50, before, hasMore, limit bounds, after (28.433541ms)\n✔ after returns at most 500 messages (5.804947ms)\n✔ history survives a restart and ids continue (16.140412ms)\n✔ a torn last line loses only that message, and later messages are intact (10.478381ms)\n✔ stream: delivers new messages, each with its id as the event id (7.335835ms)\n✔ stream: reconnect with Last-Event-ID or lastEventId gets exactly what was missed, in order; header wins (20.047636ms)\n✔ static files are served with the right types (9.340768ms)\nℹ tests 21\nℹ suites 0\nℹ pass 21\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 536.668773\nverify: all checks passed\n"
+    },
+    {
+      "id": "crash-tail-kept",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout*",
+        "timeout*",
+        "timeout*"
+      ],
+      "code": null,
+      "ms": 120040,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " only that message, and later messages are intact (8.567361ms)\n✔ stream: delivers new messages, each with its id as the event id (6.336391ms)\n✔ stream: reconnect with Last-Event-ID or lastEventId gets exactly what was missed, in order; header wins (20.804399ms)\n✔ static files are served with the right types (11.850375ms)\n\nInterrupted while running:\n\n⚠ test/server.test.js (test/server.test.js:1:1)\n✖ test/server.test.js (119853.847761ms)\nℹ tests 22\nℹ suites 0\nℹ pass 20\nℹ fail 1\nℹ cancelled 1\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 119869.969409\n\n✖ failing tests:\n\ntest at test/server.test.js:134:1\n✖ a torn last line loses only that message, and later messages are intact (8.567361ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n  + actual - expected\n  \n    [\n      'm1',\n      'm2',\n  -   'after crash'\n    ]\n  \n      at TestContext.<anonymous> (/tmp/w-I8I8MV/chat-sse/test/server.test.js:146:12)\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: [ 'm1', 'm2' ],\n    expected: [ 'm1', 'm2', 'after crash' ],\n    operator: 'deepStrictEqual',\n    diff: 'simple'\n  }\n\ntest at test/server.test.js:1:1\n✖ test/server.test.js (119853.847761ms)\n  'Promise resolution is still pending but the event loop has already resolved'\n"
+    },
+    {
+      "id": "code-points-counted",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 572,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " ids, same order in API, file and stream (104.76867ms)\n✔ paging: latest 50, before, hasMore, limit bounds, after (26.187018ms)\n✔ after returns at most 500 messages (7.086139ms)\n✔ history survives a restart and ids continue (8.929875ms)\n✔ a torn last line loses only that message, and later messages are intact (6.921723ms)\n✔ stream: delivers new messages, each with its id as the event id (5.126598ms)\n✔ stream: reconnect with Last-Event-ID or lastEventId gets exactly what was missed, in order; header wins (17.590296ms)\n✔ static files are served with the right types (10.68279ms)\nℹ tests 21\nℹ suites 0\nℹ pass 20\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 415.684126\n\n✖ failing tests:\n\ntest at test/server.test.js:32:1\n✖ limits count characters as people do (graphemes), not code units (17.263616ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  400 !== 201\n  \n      at /tmp/w-I8I8MV/chat-sse/test/server.test.js:36:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-I8I8MV/chat-sse/test/helpers.js:19:5)\n      at async TestContext.<anonymous> (/tmp/w-I8I8MV/chat-sse/test/server.test.js:33:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 400,\n    expected: 201,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    {
+      "id": "own-send-moves-reconnect-point",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 600,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e needs a name (10.695474ms)\n✔ the page loads (5.424275ms)\n✔ links: http/https become clickable, trailing punctuation excluded in any script (33.04966ms)\n✔ HTML-looking text is never turned into elements (1.345494ms)\n✔ character counting is by grapheme (1.024163ms)\n✔ day headings: Today, Yesterday, then a date (6.958572ms)\n✔ add() shows each message once, in id order (2.396788ms)\n✔ CSS keeps long words from widening the page (0.338712ms)\n✔ validation: empty, blank, nameless, too long are refused with an error (103.150146ms)\n✔ limits count characters as people do (graphemes), not code units (40.311788ms)\n✔ an oversized body gets a 413, and the server stays up (9.220498ms)\n✔ text is stored as typed: leading spaces, line breaks, HTML untouched (8.600459ms)\n✔ concurrent sends: unique ids, same order in API, file and stream (80.535403ms)\n✔ paging: latest 50, before, hasMore, limit bounds, after (21.787338ms)\n✔ after returns at most 500 messages (4.558527ms)\n✔ history survives a restart and ids continue (12.385892ms)\n✔ a torn last line loses only that message, and later messages are intact (6.301183ms)\n✔ stream: delivers new messages, each with its id as the event id (4.279465ms)\n✔ stream: reconnect with Last-Event-ID or lastEventId gets exactly what was missed, in order; header wins (14.540678ms)\n✔ static files are served with the right types (6.252382ms)\nℹ tests 21\nℹ suites 0\nℹ pass 21\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 409.635444\nverify: all checks passed\n"
+    },
+    {
+      "id": "load-earlier-stuck",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 559,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "e needs a name (12.79699ms)\n✔ the page loads (5.874266ms)\n✔ links: http/https become clickable, trailing punctuation excluded in any script (40.371921ms)\n✔ HTML-looking text is never turned into elements (2.114992ms)\n✔ character counting is by grapheme (1.609267ms)\n✔ day headings: Today, Yesterday, then a date (11.016894ms)\n✔ add() shows each message once, in id order (3.724218ms)\n✔ CSS keeps long words from widening the page (0.466271ms)\n✔ validation: empty, blank, nameless, too long are refused with an error (109.185934ms)\n✔ limits count characters as people do (graphemes), not code units (40.496343ms)\n✔ an oversized body gets a 413, and the server stays up (13.272779ms)\n✔ text is stored as typed: leading spaces, line breaks, HTML untouched (10.001557ms)\n✔ concurrent sends: unique ids, same order in API, file and stream (79.602218ms)\n✔ paging: latest 50, before, hasMore, limit bounds, after (19.60519ms)\n✔ after returns at most 500 messages (6.987927ms)\n✔ history survives a restart and ids continue (7.94256ms)\n✔ a torn last line loses only that message, and later messages are intact (6.184165ms)\n✔ stream: delivers new messages, each with its id as the event id (4.787596ms)\n✔ stream: reconnect with Last-Event-ID or lastEventId gets exactly what was missed, in order; header wins (16.275168ms)\n✔ static files are served with the right types (6.762946ms)\nℹ tests 21\nℹ suites 0\nℹ pass 21\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 409.750418\nverify: all checks passed\n"
+    },
+    {
+      "id": "same-moment-same-id",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 589,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "unique ids, same order in API, file and stream (76.082272ms)\n✔ paging: latest 50, before, hasMore, limit bounds, after (23.942284ms)\n✔ after returns at most 500 messages (7.976434ms)\n✔ history survives a restart and ids continue (7.810513ms)\n✔ a torn last line loses only that message, and later messages are intact (6.210384ms)\n✔ stream: delivers new messages, each with its id as the event id (5.681445ms)\n✔ stream: reconnect with Last-Event-ID or lastEventId gets exactly what was missed, in order; header wins (19.186528ms)\n✔ static files are served with the right types (8.595811ms)\nℹ tests 21\nℹ suites 0\nℹ pass 20\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 401.559484\n\n✖ failing tests:\n\ntest at test/server.test.js:70:1\n✖ concurrent sends: unique ids, same order in API, file and stream (76.082272ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  \n  4 !== 40\n  \n      at /tmp/w-I8I8MV/chat-sse/test/server.test.js:75:12\n      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n      at async withApp (/tmp/w-I8I8MV/chat-sse/test/helpers.js:19:5)\n      at async TestContext.<anonymous> (/tmp/w-I8I8MV/chat-sse/test/server.test.js:71:3)\n      at async Test.run (node:internal/test_runner/test:1389:7)\n      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 4,\n    expected: 40,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 593,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 7,
+    "caughtByFail": 6,
+    "caughtByTimeout": 1,
+    "rawCaught": 7,
+    "caughtIds": [
+      "link-takes-the-period",
+      "after-returns-newest-500",
+      "text-trimmed",
+      "name-length-code-units",
+      "crash-tail-kept",
+      "code-points-counted",
+      "same-moment-same-id"
+    ]
+  }
+}

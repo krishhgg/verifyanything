@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "daemon",
+      "lane": "e2e",
+      "command": "python3 -m unittest tests.test_e2e.Daemon",
+      "covers": [
+        "run: timing",
+        "timeout",
+        "logs",
+        "restarts",
+        "locking"
+      ],
+      "failFirst": {
+        "commit": "52a7c5a74f1ee6ad2cc5fe540735c536b2bfaf6b",
+        "at": "2026-12-17T13:10:21.105Z",
+        "break": "state never saved, restarts re-run jobs",
+        "expect": "AssertionError",
+        "content": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "command": "python3 -m unittest tests.test_e2e.Daemon",
+        "lane": "e2e",
+        "timeoutSeconds": 200
+      }
+    },
+    {
+      "id": "schedules",
+      "lane": "unit",
+      "command": "python3 -m unittest tests.test_e2e.NextTimes",
+      "covers": [
+        "cronlite/expr.py"
+      ],
+      "failFirst": {
+        "commit": "52a7c5a74f1ee6ad2cc5fe540735c536b2bfaf6b",
+        "at": "2026-12-17T13:02:14.195Z",
+        "break": "7 no longer Sunday",
+        "expect": "AssertionError",
+        "content": "sha256:a00d6da2886df79c9eec8afb35b3afb3db2a56eed474b260c71ad952941f4926",
+        "command": "python3 -m unittest tests.test_e2e.NextTimes",
+        "lane": "unit",
+        "timeoutSeconds": 600
+      }
+    }
+  ]
+}

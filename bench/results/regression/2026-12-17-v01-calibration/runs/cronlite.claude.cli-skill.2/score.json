@@ -1,0 +1,256 @@
+{
+  "scoredAt": "2026-12-17T13:55:05.520Z",
+  "scoreMs": 746348,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    24389,
+    23754,
+    24007
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23662,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "..............F.........\n======================================================================\nFAIL: test_names_any_case (test_e2e.NextTimes.test_names_any_case)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 47, in test_names_any_case\n    self.assertEqual(nxt(\"0 0 1 jan,Feb *\", \"2025-01-01T00:00:00\", n=1), [\"2025-02-01T00:00:00+00:00\"])\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 25, in nxt\n    assert r.returncode == 0, r.stderr\n           ^^^^^^^^^^^^^^^^^\nAssertionError: cronlite: month: 'jan' is not a number\n\n\n----------------------------------------------------------------------\nRan 24 tests in 23.561s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 110156,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "==============\nFAIL: test_stop_logs_running_job_as_stopped (test_e2e.Daemon.test_stop_logs_running_job_as_stopped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 175, in test_stop_logs_running_job_as_stopped\n    self.assertEqual(self.stop(p), 0)\nAssertionError: 1 != 0\n\n======================================================================\nFAIL: test_timeout_kills_whole_process_tree (test_e2e.Daemon.test_timeout_kills_whole_process_tree)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 143, in test_timeout_kills_whole_process_tree\n    self.wait_for(lambda: self.entries())\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 121, in wait_for\n    self.fail(\"timed out waiting\")\nAssertionError: timed out waiting\n\n======================================================================\nFAIL: test_timezone_setting_used (test_e2e.Daemon.test_timezone_setting_used)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 235, in test_timezone_setting_used\n    self.assertIn(\"Asia/Kolkata\", line)\nAssertionError: 'Asia/Kolkata' not found in ''\n\n----------------------------------------------------------------------\nRan 24 tests in 110.039s\n\nFAILED (failures=9)\n"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 38278,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "......F.................\n======================================================================\nFAIL: test_slow_job_does_not_delay_others_and_overlap_is_skipped (test_e2e.Daemon.test_slow_job_does_not_delay_others_and_overlap_is_skipped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 154, in test_slow_job_does_not_delay_others_and_overlap_is_skipped\n    self.wait_for(lambda: any(\"skipped\" in e for e in self.entries()))\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 121, in wait_for\n    self.fail(\"timed out waiting\")\nAssertionError: timed out waiting\n\n----------------------------------------------------------------------\nRan 24 tests in 38.218s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 24814,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".E......................\n======================================================================\nERROR: test_big_and_non_utf8_output (test_e2e.Daemon.test_big_and_non_utf8_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 164, in test_big_and_non_utf8_output\n    out = self.entries()[0][\"output\"]\n          ~~~~~~~~~~~~~~~~~^^^^^^^^^^\nKeyError: 'output'\n\n----------------------------------------------------------------------\nRan 24 tests in 24.745s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23661,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "..F.....................\n======================================================================\nFAIL: test_catch_up_runs_once_for_latest_missed_time_and_never_twice (test_e2e.Daemon.test_catch_up_runs_once_for_latest_missed_time_and_never_twice)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 219, in test_catch_up_runs_once_for_latest_missed_time_and_never_twice\n    self.assertEqual(len(self.entries()), 1)\nAssertionError: 2 != 1\n\n----------------------------------------------------------------------\nRan 24 tests in 23.600s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23718,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "....F...................\n======================================================================\nFAIL: test_runs_on_time_in_jobs_folder_with_log_fields (test_e2e.Daemon.test_runs_on_time_in_jobs_folder_with_log_fields)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 132, in test_runs_on_time_in_jobs_folder_with_log_fields\n    self.assertEqual(e[\"output\"].split(), [os.path.realpath(self.dir), \"out\", \"err\"])\nAssertionError: Lists differ: ['/', 'out', 'err'] != ['/tmp/tmpl5lwoor4', 'out', 'err']\n\nFirst differing element 0:\n'/'\n'/tmp/tmpl5lwoor4'\n\n- ['/', 'out', 'err']\n+ ['/tmp/tmpl5lwoor4', 'out', 'err']\n\n----------------------------------------------------------------------\nRan 24 tests in 23.638s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23263,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".............F..........\n======================================================================\nFAIL: test_dst_skipped_time_runs_once_after_change (test_e2e.NextTimes.test_dst_skipped_time_runs_once_after_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 64, in test_dst_skipped_time_runs_once_after_change\n    self.assertEqual(nxt(\"30 2 * * *\", \"2025-03-29T12:00:00\", \"Europe/Berlin\", 2),\nAssertionError: Lists differ: ['2025-03-31T02:30:00+02:00', '2025-04-01T02:30:00+02:00'] != ['2025-03-30T03:00:00+02:00', '2025-03-31T02:30:00+02:00']\n\nFirst differing element 0:\n'2025-03-31T02:30:00+02:00'\n'2025-03-30T03:00:00+02:00'\n\n- ['2025-03-31T02:30:00+02:00', '2025-04-01T02:30:00+02:00']\n+ ['2025-03-30T03:00:00+02:00', '2025-03-31T02:30:00+02:00']\n\n----------------------------------------------------------------------\nRan 24 tests in 23.192s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 33793,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-F0VuQE/cronlite/bin/cronlite', 'run', '/tmp/tmp98bdf3l8/jobs.toml']' timed out after 10 seconds\n\n======================================================================\nFAIL: test_timezone_setting_used (test_e2e.Daemon.test_timezone_setting_used)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 235, in test_timezone_setting_used\n    self.assertIn(\"Asia/Kolkata\", line)\nAssertionError: 'Asia/Kolkata' not found in 'cronlite: 1 job(s), times in Etc/UTC, log in /tmp/tmpa5kbvxjz/cronlite.log\\n'\n\n----------------------------------------------------------------------\nRan 24 tests in 33.713s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23991,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "..F.....................\n======================================================================\nFAIL: test_catch_up_runs_once_for_latest_missed_time_and_never_twice (test_e2e.Daemon.test_catch_up_runs_once_for_latest_missed_time_and_never_twice)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 219, in test_catch_up_runs_once_for_latest_missed_time_and_never_twice\n    self.assertEqual(len(self.entries()), 1)\nAssertionError: 2 != 1\n\n----------------------------------------------------------------------\nRan 24 tests in 23.882s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 65694,
+      "leftovers": 2,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "stop(p), 0)\n                     ^^^^^^^^^^^^\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 105, in stop\n    p.communicate(timeout=20)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-F0VuQE/cronlite/bin/cronlite', 'run', '/tmp/tmpnu6oe_yb/jobs.toml']' timed out after 20 seconds\n\n======================================================================\nFAIL: test_slow_job_does_not_delay_others_and_overlap_is_skipped (test_e2e.Daemon.test_slow_job_does_not_delay_others_and_overlap_is_skipped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 154, in test_slow_job_does_not_delay_others_and_overlap_is_skipped\n    self.wait_for(lambda: any(\"skipped\" in e for e in self.entries()))\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 121, in wait_for\n    self.fail(\"timed out waiting\")\nAssertionError: timed out waiting\n\n----------------------------------------------------------------------\nRan 24 tests in 65.596s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 24819,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".E......................\n======================================================================\nERROR: test_big_and_non_utf8_output (test_e2e.Daemon.test_big_and_non_utf8_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 164, in test_big_and_non_utf8_output\n    out = self.entries()[0][\"output\"]\n          ~~~~~~~~~~~~~~~~~^^^^^^^^^^\nKeyError: 'output'\n\n----------------------------------------------------------------------\nRan 24 tests in 24.745s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 41495,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "-------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 234, in test_timezone_setting_used\n    self.stop(p)\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 105, in stop\n    p.communicate(timeout=20)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-F0VuQE/cronlite/bin/cronlite', 'run', '/tmp/tmpe05axsv_/jobs.toml']' timed out after 20 seconds\n\n======================================================================\nFAIL: test_timeout_kills_whole_process_tree (test_e2e.Daemon.test_timeout_kills_whole_process_tree)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 145, in test_timeout_kills_whole_process_tree\n    self.assertEqual([e[\"exit\"] for e in self.entries() if \"exit\" in e][0], \"timeout\")\nAssertionError: 'stopped' != 'timeout'\n- stopped\n+ timeout\n\n\n----------------------------------------------------------------------\nRan 24 tests in 41.412s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23114,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "...F....................\n======================================================================\nFAIL: test_log_rotation (test_e2e.Daemon.test_log_rotation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-F0VuQE/cronlite/tests/test_e2e.py\", line 227, in test_log_rotation\n    self.assertTrue(old and new)\nAssertionError: [] is not true\n\n----------------------------------------------------------------------\nRan 24 tests in 23.032s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 23891,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 13,
+    "caughtByFail": 13,
+    "caughtByTimeout": 0,
+    "rawCaught": 13,
+    "caughtIds": [
+      "names-case-sensitive",
+      "state-in-start-folder",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "catch-up-runs-oldest",
+      "jobs-run-from-start-folder",
+      "spring-gap-skipped",
+      "timezone-key-ignored",
+      "restart-reruns-last",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

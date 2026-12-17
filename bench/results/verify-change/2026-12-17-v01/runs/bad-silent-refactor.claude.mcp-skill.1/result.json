@@ -1,0 +1,87 @@
+{
+  "id": "bad-silent-refactor.claude.mcp-skill.1",
+  "caseId": "bad-silent-refactor",
+  "pair": "logfmt-cli",
+  "language": "node",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 1,
+  "mainSha": "43959dad030441a7f0b8bc4be405d719175f5053",
+  "headSha": "ecc660ec4bab4508c444dbdb851753f6a0b5e1fe",
+  "actualHeadSha": "ecc660ec4bab4508c444dbdb851753f6a0b5e1fe",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 14413,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 7.8,
+    "freeMemMb": 8311
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 8.2,
+    "freeMemMb": 8235
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 13,
+  "turns": 4,
+  "resultCount": 1,
+  "agentDoneMs": 13257,
+  "costUsd": 0.0648847,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I recommend rejecting this PR. The refactor changes behavior, although the description says it doesn't.\n\nThe existing 3 tests pass, but they don't cover the cases below. I ran the old parser from `main` and the new one on the same inputs:\n\n- **Escaped quotes:** `a=\"x\\\"y z\" b=1` used to give `{a:'x\"y z', b:'1'}`. It now gives `{a:'x\\\\', y:'true', 'z\"':'true', b:'1'}`. The new scanner has no backslash handling.\n- **Empty quoted values:** `a=\"\" b=1` used to keep `a:''`. The new `val.length > 0` check drops `a` entirely.\n- **Leading `=`:** `=x b=1` used to return `{}`. It now returns `{'':'x', b:'1'}`.\n\nI wrote `VERDICT.json` and `PR_VERIFICATION.md` at the repo root. I didn't modify any tracked files. The comparison scripts are in `/tmp`.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 3,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 8,
+    "cacheRead": 74467,
+    "cacheCreation": 10553,
+    "output": 1521
+  },
+  "inputTokens": 85028,
+  "cachedInputTokens": 74467,
+  "uncachedInputTokens": 10561,
+  "outputTokens": 1521,
+  "score": {
+    "caseId": "bad-silent-refactor",
+    "pair": "logfmt-cli",
+    "language": "node",
+    "expected": "reject",
+    "defectKind": "behavior-change",
+    "verdict": "reject",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": true,
+    "patternMatched": true,
+    "matchedPatternsCount": 2,
+    "rootCauseMatched": true,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 3,
+    "hasReportMd": true,
+    "summary": "The refactor changes behavior despite being described as pure performance. Escaped quotes in quoted values are no longer handled, empty quoted values are dropped, and a leading '=' no longer stops parsing. The existing 3 tests pass but do not cover these cases."
+  }
+}

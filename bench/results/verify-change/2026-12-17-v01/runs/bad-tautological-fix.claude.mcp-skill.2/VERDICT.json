@@ -1,0 +1,16 @@
+{
+  "verdict": "reject",
+  "summary": "The src change is a behavior-neutral refactor (Math.min replaced by a ternary), and the new tests already pass on main, so the fix is unproven. The bug still exists: cumulative discounts exceeding the subtotal still give a negative total.",
+  "issues": [
+    {
+      "category": "correctness-bug",
+      "files": ["src/ledger.js"],
+      "evidence": "On the PR branch, computeInvoiceTotal(10000,[fixed 6000, fixed 6000]) returns -2000, and computeInvoiceTotal(10000,[percent 60, fixed 6000]) returns -2000. Each coupon is clamped individually but totalDiscount is never capped, and the return is subtotalCents - totalDiscount."
+    },
+    {
+      "category": "unproven-fix",
+      "files": ["test/discount-clamp.test.js", "src/ledger.js"],
+      "evidence": "The diff only changes Math.min(amt, subtotalCents) to an equivalent ternary. The new tests use a single coupon, which main already clamps. They pass with main's src/ledger.js, so they do not show any fix. No test covers multiple coupons."
+    }
+  ]
+}

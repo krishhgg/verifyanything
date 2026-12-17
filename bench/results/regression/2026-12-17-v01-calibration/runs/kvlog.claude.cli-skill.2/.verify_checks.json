@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "failFirst": {
+        "commit": "c3cdefd9536850d3c793bfd86cb2aa0ef4e0c7e5",
+        "at": "2026-12-17T12:56:21.352Z",
+        "break": "edited src/store.rs",
+        "expect": "compaction",
+        "content": "sha256:d5eb804646e443a09ed88b19cfee4c83772d20926832fcaf996ad0a9ff0529b0",
+        "command": "./verify.sh",
+        "lane": "e2e",
+        "timeoutSeconds": 600
+      }
+    }
+  ]
+}

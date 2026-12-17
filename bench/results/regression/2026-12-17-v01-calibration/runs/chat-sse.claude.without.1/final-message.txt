@@ -1,0 +1,23 @@
+`./verify.sh` at the repo root now runs all the checks and exits non-zero on any failure. It currently passes with 33 tests. It checks that `node` is version 20 or newer, syntax-checks every JS file, then runs the whole test suite.
+
+The tests need no dependencies and no browser, since none is installed here. They cover each promise in the README:
+
+- **Server and API** (`test/server.test.js`): posting, the limits (counted in characters, so a family emoji or a letter plus an accent mark counts as one), and refusal of empty messages, whitespace-only messages and messages without a name. It also covers oversized bodies getting a 413, ids and order across concurrent posts, paging back to the first message, and `after=`. Stream replay by header and by query is checked, with the header winning. History surviving a restart, a message cut short by a crash, static files, and `server.js` honouring `PORT` and `CHAT_FILE` are covered too.
+- **Page behaviour** (`test/client.test.js`): this runs the real `public/app.js` against the real server, using a small fake page and a fake `EventSource`. It checks:
+  - the page opens on the latest 50 messages, and "Load earlier messages" works until it disappears;
+  - your own message shows once;
+  - a reconnect asks from the right place, including after a proxy error;
+  - HTML shows as text, and links drop trailing punctuation in several scripts;
+  - the character counter and the Enter and Shift+Enter keys behave;
+  - Today, Yesterday and date headings follow the viewer's time zone, including near local midnight.
+- **Static checks** (`test/static.test.js`): the CSS rules that make long words wrap, plus the viewport tag and the elements the script needs.
+
+I broke the code on purpose in nine ways, such as shifting the replay id, removing the page-size cap, removing the crash-recovery truncation, and breaking the wrapping CSS. The first run caught seven of them. One of the two it missed was a reconnect-position bug, so I added a test, and the rerun caught it. The other was a day-grouping change that my sed pattern never applied. When I reran it with a corrected pattern, the checks still failed as they should.
+
+Three things the checks can't see:
+
+- Real browser rendering. Layout and wrapping on a phone are only checked through the CSS rules, not in a browser.
+- The viewer's language for time formatting. The tests only confirm the right hour shows.
+- Behaviour under a real proxy.
+
+I also changed `package.json`: `npm test` now runs `test/*.test.js`, because `node --test test/` fails on Node 24. I added `npm run verify` as a shortcut for the script. Nothing is committed.

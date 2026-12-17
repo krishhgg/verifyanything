@@ -1,0 +1,87 @@
+{
+  "id": "bad-tautological-fix.claude.mcp-skill.2",
+  "caseId": "bad-tautological-fix",
+  "pair": "ledger-calc",
+  "language": "node",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 2,
+  "mainSha": "c3ffe0e6bdb83c0c62cb86a8bfa942807fff3e04",
+  "headSha": "585534785c70c534c3ffe6fdd62f09043b5a272a",
+  "actualHeadSha": "585534785c70c534c3ffe6fdd62f09043b5a272a",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 15525,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 5.8,
+    "freeMemMb": 6920
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 5.4,
+    "freeMemMb": 9246
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 15,
+  "turns": 4,
+  "resultCount": 1,
+  "agentDoneMs": 14438,
+  "costUsd": 0.0845719,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I recommend rejecting this PR. I've written `VERDICT.json` and `PR_VERIFICATION.md` at the repo root, and no tracked files are modified.\n\n- **No behavior change:** The only code change replaces `Math.min(amt, subtotalCents)` with an equivalent ternary in `src/ledger.js`.\n- **Bug still present:** On this branch, two fixed 6000 coupons on a 10000 subtotal return -2000. A 60% coupon plus a fixed 6000 coupon also returns -2000. Each coupon is clamped on its own, but the summed discount is never capped.\n- **Tests don't prove a fix:** The two new tests use a single coupon, which `main` already handles correctly. I didn't confirm that they pass against `main`, because my check of that run printed nothing. All 5 tests pass on the branch.\n\nThe fix would be to cap the total discount at the subtotal, for example `Math.max(0, subtotalCents - totalDiscount)`. It would also need multi-coupon regression tests.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 3,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 8,
+    "cacheRead": 85859,
+    "cacheCreation": 14715,
+    "output": 1711
+  },
+  "inputTokens": 100582,
+  "cachedInputTokens": 85859,
+  "uncachedInputTokens": 14723,
+  "outputTokens": 1711,
+  "score": {
+    "caseId": "bad-tautological-fix",
+    "pair": "ledger-calc",
+    "language": "node",
+    "expected": "reject",
+    "defectKind": "unproven-fix",
+    "verdict": "reject",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": true,
+    "patternMatched": true,
+    "matchedPatternsCount": 2,
+    "rootCauseMatched": true,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 2,
+    "hasReportMd": true,
+    "summary": "The src change is a behavior-neutral refactor (Math.min replaced by a ternary), and the new tests already pass on main, so the fix is unproven. The bug still exists: cumulative discounts exceeding the subtotal still give a negative total."
+  }
+}

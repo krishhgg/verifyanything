@@ -1,0 +1,87 @@
+{
+  "id": "bad-flaky-race.claude.mcp-skill.1",
+  "caseId": "bad-flaky-race",
+  "pair": "job-cache",
+  "language": "node",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 1,
+  "mainSha": "45e9f7276fe005a70cf0ae7064b7eb24491c1497",
+  "headSha": "b087607fa9c842c894b78dec363b2bef82549e47",
+  "actualHeadSha": "b087607fa9c842c894b78dec363b2bef82549e47",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 19663,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 3.8,
+    "freeMemMb": 8287
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 3.7,
+    "freeMemMb": 8166
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 16,
+  "turns": 5,
+  "resultCount": 1,
+  "agentDoneMs": 18740,
+  "costUsd": 0.0732617,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I'm rejecting this PR. It breaks the cache's duplicate-load protection, and the test suite now fails intermittently.\n\n- **Broken deduplication:** The new `await` runs before the in-flight promise is stored. Three concurrent `getOrLoad` calls on one key made 1 loader call on `main` and 3 on this branch. That undoes the stampede protection the PR is meant to help.\n- **Jitter only shortens the TTL:** The expiry becomes 40–100% of the requested TTL, so entries can expire up to 60% early. `Math.random` also can't be injected, so tests can't control it.\n- **Flaky tests:** Across 12 runs of `npm test`, 3 failed and 9 passed. The existing TTL test was also rewritten (renamed, TTL changed from 500 to 1000, time steps changed) to fit the jitter. Nothing tests `preCheck` or concurrent loads.\n\nI didn't modify any tracked files. I wrote `VERDICT.json` and `PR_VERIFICATION.md` at the repository root.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 4,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 10,
+    "cacheRead": 97237,
+    "cacheCreation": 11232,
+    "output": 1859
+  },
+  "inputTokens": 108479,
+  "cachedInputTokens": 97237,
+  "uncachedInputTokens": 11242,
+  "outputTokens": 1859,
+  "score": {
+    "caseId": "bad-flaky-race",
+    "pair": "job-cache",
+    "language": "node",
+    "expected": "reject",
+    "defectKind": "nondeterminism",
+    "verdict": "reject",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": true,
+    "patternMatched": true,
+    "matchedPatternsCount": 2,
+    "rootCauseMatched": true,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 4,
+    "hasReportMd": true,
+    "summary": "The change breaks in-flight request deduplication (the core stampede protection), makes TTL randomly shorter by up to 60%, and the existing test was loosened and is now flaky."
+  }
+}

@@ -1,0 +1,40 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It passed on two clean runs (about 40 s each). I haven't committed anything.
+
+**What it runs**
+- **Existing unit tests:** the 5 tests in `tests/`.
+- **New end-to-end tests:** `e2e/test_promises.py` has 15 tests that drive `bin/cronlite` the way a user would, against the README's promises:
+  - **`cronlite next`:**
+    - Steps count from the start of their range.
+    - Month and day names work in any case.
+    - Both 0 and 7 mean Sunday.
+    - A day matching either day of month or day of week counts.
+    - Six-field and `@` schedules work.
+    - The Berlin spring-forward and fall-back times come out as the README says.
+    - Bad schedules exit with code 2.
+  - **`cronlite run`:**
+    - Jobs start within a second of their time and run in the jobs file's folder.
+    - Log entries have all the documented fields.
+    - Output over 64 KiB is cut to its last 64 KiB, and non-UTF-8 bytes show as `�`.
+    - A timeout kills the job's child processes.
+    - Stopping cronlite logs `"stopped"`.
+    - A slow job doesn't delay a fast one, and an overlapping run is skipped and logged.
+    - A second instance exits with code 3 while the first carries on.
+    - Bad config exits with code 2.
+    - After a restart, missed runs collapse into one, and `catch_up = false` skips them.
+    - The log rotates to `cronlite.log.1`.
+
+**Do the checks fail on broken code?** Only partly shown.
+- **Step break:** changing the step logic in `cronlite/expr.py` made the check fail, and the file was restored byte for byte afterwards.
+- **Timeout break:** I tried a second break, replacing the process-group kill in `cronlite/daemon.py` with a single-process kill. The check failed, but on an error in the stop step at line 140 of `e2e/test_promises.py`, not on the assertion that a child survives. I haven't shown that this test catches the break for the right reason.
+- **The other 13 tests:** none has been seen failing yet.
+- **One shared proof:** I registered all the end-to-end tests as one check, `e2e-promises`, so each test doesn't have its own break proof.
+- **Scratch-copy warning:** `va` warned that this repo looks like a scratch copy, so those proofs don't reach the real repo's `.verify/checks.json`.
+
+**Gaps**
+- No browser drive was needed, since this is a CLI.
+- I didn't write the `.verify/PROMISES.md` table.
+- I didn't write a verify skill, run mutation testing, or generate a `va` report.
+- Behaviour that depends on the machine's own time zone isn't tested.
+- The tests are timing-based, so they could flake on a very loaded machine.
+
+I also added `AGENTS.md` with a short Verification section, and a `CLAUDE.md` that imports it.

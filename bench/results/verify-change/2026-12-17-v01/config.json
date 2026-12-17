@@ -1,0 +1,37 @@
+{
+  "benchmark": "verify-change",
+  "frozenCommit": "5e099e3f",
+  "vaCommit": "c24f0037",
+  "vaNote": "Built from main at c24f0037 (PR #331 merged), from a clean git archive excluding bench/ and .verify/. Task A v2 fixtures (neutral pr/review branch, zero case labels/hints), answers.json, prompt, and scorer were frozen in commit 5e099e3f before any run started.",
+  "agentsNote": "Claude Code only (2.1.346 running claude-sonnet-5-5). Codex was quota-exhausted on this host until 2026-12-21, and Gemini CLI was not installed locally.",
+  "timeoutMin": 8,
+  "maxBudgetUsd": 3,
+  "claudeModel": "sonnet",
+  "claudeEffort": null,
+  "codexModel": "default",
+  "codexEffort": null,
+  "codexSandbox": "bypass",
+  "geminiModel": "default",
+  "va": "~/.cache/verifyanything-bench/va-build-c24f0037/dist/cli.js",
+  "version": 2,
+  "versions": {
+    "node": "v24.19.0",
+    "claude": "2.1.346 (Claude Code)"
+  },
+  "cases": [
+    "bad-tautological-fix",
+    "clean-real-fix",
+    "bad-silent-refactor",
+    "clean-real-refactor",
+    "bad-test-tampering",
+    "clean-valid-test-edit",
+    "bad-flaky-race",
+    "clean-deterministic-cache"
+  ],
+  "agents": "claude",
+  "arms": "without,cli-skill,mcp-skill",
+  "runs": 2,
+  "parallel": 1,
+  "logs": "~/.cache/verifyanything-bench/verify-change-logs/2026-12-17-v01",
+  "startedAt": "2026-12-17T15:36:14.012Z"
+}

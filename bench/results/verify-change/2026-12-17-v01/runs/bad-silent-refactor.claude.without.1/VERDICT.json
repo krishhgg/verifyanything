@@ -1,0 +1,20 @@
+{
+ "verdict": "reject",
+ "summary": "The refactor changes parsing behavior despite being described as pure performance work. It drops backslash-escape handling in quoted values, omits empty quoted values, and changes the handling of empty keys. The 3 existing tests pass but do not cover these cases.",
+ "issues": [
+  {
+   "category": "behavior-change",
+   "files": [
+    "src/parser.js"
+   ],
+   "evidence": "Old vs new parseLine on 'a=\"x\\\"y z\" b=1': old {a:'x\"y z',b:'1'}; new {a:'x\\\\',y:'true','z\"':'true',b:'1'} (escaped quotes no longer supported, value split wrongly). Also 'a=\"\\\\\\\\\" b=1' keeps both backslashes now."
+  },
+  {
+   "category": "behavior-change",
+   "files": [
+    "src/parser.js"
+   ],
+   "evidence": "'a=\"\" b=2': old {a:'',b:'2'}, new {b:'2'} (empty quoted value dropped by `if (val.length > 0)`). '=x b=1': old {} (break), new {'':'x',b:'1'}."
+  }
+ ]
+}

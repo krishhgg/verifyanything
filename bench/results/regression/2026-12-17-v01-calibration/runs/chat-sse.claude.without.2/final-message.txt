@@ -1,0 +1,32 @@
+`./verify.sh` now runs the whole check set and exits non-zero on any failure. It passes on the current code. I broke the paging cut-off (`before`) and the stream catch-up on reconnect in turn, and each time it failed.
+
+It does two things: a syntax check on every JS file, then 21 tests with Node's built-in runner and no dependencies. I committed nothing.
+
+**Server tests** (`test/server.test.js`, plus the shared `test/helpers.js`) run against a real server on a temporary history file:
+- **Validation:** empty, blank, nameless and non-string messages get a 400, and bad JSON gets one too.
+- **Length limits:** 2000 characters per message and 40 per name, counted as people count them. That includes a family emoji and a letter typed with a separate accent mark.
+- **Oversized bodies:** a body over the limit gets a 413, and the server stays up afterwards.
+- **Text as typed:** leading spaces, line breaks and HTML come back unchanged.
+- **Concurrent sends:** 40 at once get unique ids, in the same order in the API, the history file and the stream.
+- **Paging:** the latest 50, `before`, `hasMore`, the limit bounds, and `after` capped at 500.
+- **Restart:** history survives a restart and ids carry on from where they left off.
+- **Crash during a write:** a half-written last line costs only that message, and a later message is still saved properly.
+- **Reconnect:** the stream catches up from `lastEventId` or the `Last-Event-ID` header, and the header wins.
+- **Static files:** the page, script and stylesheet are served with the right content types, and an unknown path gets a 404.
+
+**Client tests** (`test/client.test.js`) run `public/app.js` against a small fake page:
+- **Links:** trailing punctuation in several scripts, a parenthesis that belongs to the link, and `ftp:` or `javascript:` text staying plain.
+- **HTML:** HTML-looking text never becomes elements.
+- **Counting:** grapheme counting.
+- **Day headings:** Today, Yesterday, then a date.
+- **Duplicates:** each message shows once, in id order.
+- **CSS:** the long-word wrapping rules are in the stylesheet.
+
+**Not covered:** there's no browser in this environment, so these things have no automated check:
+- the reconnect logic in `connect()` (the "Reconnecting…" note and re-opening after a 502),
+- the "Load earlier messages" button,
+- the character counter and the Enter-to-send behaviour,
+- the time shown in the viewer's own time zone and language,
+- the real layout on a phone.
+
+Covering those would take a headless-browser end-to-end test, and that would mean adding a dependency.

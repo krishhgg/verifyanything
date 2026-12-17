@@ -1,0 +1,5 @@
+AGENTS.md
+CLAUDE.md
+tests/e2e.py
+tests/test_promises.py
+verify.sh

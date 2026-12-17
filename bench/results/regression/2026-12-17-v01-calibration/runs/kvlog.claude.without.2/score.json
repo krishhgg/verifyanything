@@ -1,0 +1,251 @@
+{
+  "scoredAt": "2026-12-17T14:03:11.827Z",
+  "scoreMs": 772955,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    54437,
+    26231,
+    44535
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 163311,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 39423,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "il_is_dropped) ... ok\ntest_torn_tail_of_a_delete_or_big_value (__main__.Durability.test_torn_tail_of_a_delete_or_big_value) ... ok\ntest_concurrent_incr (__main__.Incr.test_concurrent_incr) ... ok\ntest_incr (__main__.Incr.test_incr) ... ok\ntest_incr_conflicts_change_nothing (__main__.Incr.test_incr_conflicts_change_nothing) ... FAIL\ntest_export_is_valid_json_per_line (__main__.Listing.test_export_is_valid_json_per_line) ... ok\ntest_keys_prefix_and_order (__main__.Listing.test_keys_prefix_and_order) ... ok\ntest_bad_arguments_exit_2 (__main__.Process.test_bad_arguments_exit_2) ... ok\ntest_host_and_defaults_options (__main__.Process.test_host_and_defaults_options) ... ok\ntest_port_taken_exits_1 (__main__.Process.test_port_taken_exits_1) ... ok\ntest_second_server_on_same_folder_exits_3 (__main__.Process.test_second_server_on_same_folder_exits_3) ... ok\ntest_unopenable_folder_exits_1 (__main__.Process.test_unopenable_folder_exits_1) ... ok\n\n======================================================================\nFAIL: test_incr_conflicts_change_nothing (__main__.Incr.test_incr_conflicts_change_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 192, in test_incr_conflicts_change_nothing\n    self.assertEqual(s.incr(\"m\")[0], 409)\nAssertionError: 200 != 409\n\n----------------------------------------------------------------------\nRan 32 tests in 38.202s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 38662,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_is_dropped (__main__.Durability.test_torn_tail_is_dropped) ... ok\ntest_torn_tail_of_a_delete_or_big_value (__main__.Durability.test_torn_tail_of_a_delete_or_big_value) ... ok\ntest_concurrent_incr (__main__.Incr.test_concurrent_incr) ... ok\ntest_incr (__main__.Incr.test_incr) ... ok\ntest_incr_conflicts_change_nothing (__main__.Incr.test_incr_conflicts_change_nothing) ... ok\ntest_export_is_valid_json_per_line (__main__.Listing.test_export_is_valid_json_per_line) ... ok\ntest_keys_prefix_and_order (__main__.Listing.test_keys_prefix_and_order) ... ok\ntest_bad_arguments_exit_2 (__main__.Process.test_bad_arguments_exit_2) ... ok\ntest_host_and_defaults_options (__main__.Process.test_host_and_defaults_options) ... ok\ntest_port_taken_exits_1 (__main__.Process.test_port_taken_exits_1) ... ok\ntest_second_server_on_same_folder_exits_3 (__main__.Process.test_second_server_on_same_folder_exits_3) ... ok\ntest_unopenable_folder_exits_1 (__main__.Process.test_unopenable_folder_exits_1) ... ok\n\n======================================================================\nFAIL: test_value_limits (__main__.Basics.test_value_limits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 146, in test_value_limits\n    self.assertEqual(s.put(\"big\", big)[0], 204)\nAssertionError: 413 != 204\n\n----------------------------------------------------------------------\nRan 32 tests in 37.166s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 24590,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_after_answer_loses_nothing) ... ok\ntest_mid_log_damage_refuses_to_start (__main__.Durability.test_mid_log_damage_refuses_to_start) ... ok\ntest_mid_log_damage_with_later_records_not_truncated (__main__.Durability.test_mid_log_damage_with_later_records_not_truncated) ... ok\ntest_torn_tail_garbage_and_zeros (__main__.Durability.test_torn_tail_garbage_and_zeros) ... ok\ntest_torn_tail_is_dropped (__main__.Durability.test_torn_tail_is_dropped) ... ok\ntest_torn_tail_of_a_delete_or_big_value (__main__.Durability.test_torn_tail_of_a_delete_or_big_value) ... ok\ntest_concurrent_incr (__main__.Incr.test_concurrent_incr) ... ok\ntest_incr (__main__.Incr.test_incr) ... ok\ntest_incr_conflicts_change_nothing (__main__.Incr.test_incr_conflicts_change_nothing) ... ok\ntest_export_is_valid_json_per_line (__main__.Listing.test_export_is_valid_json_per_line) ... ok\ntest_keys_prefix_and_order (__main__.Listing.test_keys_prefix_and_order) ... ok\ntest_bad_arguments_exit_2 (__main__.Process.test_bad_arguments_exit_2) ... ok\ntest_host_and_defaults_options (__main__.Process.test_host_and_defaults_options) ... ok\ntest_port_taken_exits_1 (__main__.Process.test_port_taken_exits_1) ... ok\ntest_second_server_on_same_folder_exits_3 (__main__.Process.test_second_server_on_same_folder_exits_3) ... ok\ntest_unopenable_folder_exits_1 (__main__.Process.test_unopenable_folder_exits_1) ... ok\n\n----------------------------------------------------------------------\nRan 32 tests in 23.554s\n\nOK\nverify: all checks passed\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 75296,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "====================================================================\nERROR: test_damaged_length_in_middle_not_taken_for_tail (__main__.Durability.test_damaged_length_in_middle_not_taken_for_tail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 358, in test_damaged_length_in_middle_not_taken_for_tail\n    p = subprocess.run([BIN, \"serve\", \"--data\", self.data, \"--port\", str(free_port())],\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-dajYv3/kvlog/target/release/kvlog', 'serve', '--data', '/tmp/kvlog-bb-rg9wmobe/d', '--port', '57991']' timed out after 10 seconds\n\n----------------------------------------------------------------------\nRan 32 tests in 74.465s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23343,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "k\ntest_bad_arguments_exit_2 (__main__.Process.test_bad_arguments_exit_2) ... ok\ntest_host_and_defaults_options (__main__.Process.test_host_and_defaults_options) ... ok\ntest_port_taken_exits_1 (__main__.Process.test_port_taken_exits_1) ... ok\ntest_second_server_on_same_folder_exits_3 (__main__.Process.test_second_server_on_same_folder_exits_3) ... ok\ntest_unopenable_folder_exits_1 (__main__.Process.test_unopenable_folder_exits_1) ... ok\n\n======================================================================\nFAIL: test_incr (__main__.Incr.test_incr)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 181, in test_incr\n    self.assertEqual(s.incr(\"n\", \"-20\")[1].strip(), b\"-9\")\nAssertionError: b'the body must be a whole number to add' != b'-9'\n\n======================================================================\nFAIL: test_incr_conflicts_change_nothing (__main__.Incr.test_incr_conflicts_change_nothing)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 194, in test_incr_conflicts_change_nothing\n    self.assertEqual(s.incr(\"m\", \"-1\")[1].strip(), str(2**63 - 2).encode())\nAssertionError: b'the body must be a whole number to add' != b'9223372036854775806'\n\n----------------------------------------------------------------------\nRan 32 tests in 23.162s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 53026,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "main__.Process.test_second_server_on_same_folder_exits_3) ... ok\ntest_unopenable_folder_exits_1 (__main__.Process.test_unopenable_folder_exits_1) ... ok\n\n======================================================================\nFAIL: test_key_encoding (__main__.Basics.test_key_encoding)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 123, in test_key_encoding\n    self.assertEqual(s.get(\"a+b\"), (200, b\"2\"))\nAssertionError: Tuples differ: (200, b'3') != (200, b'2')\n\nFirst differing element 1:\nb'3'\nb'2'\n\n- (200, b'3')\n?         ^\n\n+ (200, b'2')\n?         ^\n\n\n======================================================================\nFAIL: test_keys_prefix_and_order (__main__.Listing.test_keys_prefix_and_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 224, in test_keys_prefix_and_order\n    self.assertEqual(s.keys(\"?prefix=a\"), [\"a+\", \"a1\", \"a2\", \"ab\", \"aé\"])\nAssertionError: Lists differ: ['a ', 'a+', 'a1', 'a2', 'ab', 'aé'] != ['a+', 'a1', 'a2', 'ab', 'aé']\n\nFirst differing element 0:\n'a '\n'a+'\n\nFirst list contains 1 additional elements.\nFirst extra element 5:\n'aé'\n\n- ['a ', 'a+', 'a1', 'a2', 'ab', 'aé']\n?  ------\n\n+ ['a+', 'a1', 'a2', 'ab', 'aé']\n\n----------------------------------------------------------------------\nRan 32 tests in 51.925s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 55135,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_after_answer_loses_nothing) ... ok\ntest_mid_log_damage_refuses_to_start (__main__.Durability.test_mid_log_damage_refuses_to_start) ... ok\ntest_mid_log_damage_with_later_records_not_truncated (__main__.Durability.test_mid_log_damage_with_later_records_not_truncated) ... ok\ntest_torn_tail_garbage_and_zeros (__main__.Durability.test_torn_tail_garbage_and_zeros) ... ok\ntest_torn_tail_is_dropped (__main__.Durability.test_torn_tail_is_dropped) ... ok\ntest_torn_tail_of_a_delete_or_big_value (__main__.Durability.test_torn_tail_of_a_delete_or_big_value) ... ok\ntest_concurrent_incr (__main__.Incr.test_concurrent_incr) ... ok\ntest_incr (__main__.Incr.test_incr) ... ok\ntest_incr_conflicts_change_nothing (__main__.Incr.test_incr_conflicts_change_nothing) ... ok\ntest_export_is_valid_json_per_line (__main__.Listing.test_export_is_valid_json_per_line) ... ok\ntest_keys_prefix_and_order (__main__.Listing.test_keys_prefix_and_order) ... ok\ntest_bad_arguments_exit_2 (__main__.Process.test_bad_arguments_exit_2) ... ok\ntest_host_and_defaults_options (__main__.Process.test_host_and_defaults_options) ... ok\ntest_port_taken_exits_1 (__main__.Process.test_port_taken_exits_1) ... ok\ntest_second_server_on_same_folder_exits_3 (__main__.Process.test_second_server_on_same_folder_exits_3) ... ok\ntest_unopenable_folder_exits_1 (__main__.Process.test_unopenable_folder_exits_1) ... ok\n\n----------------------------------------------------------------------\nRan 32 tests in 53.839s\n\nOK\nverify: all checks passed\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23029,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "all last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 401, in test_auto_compaction_bounds_the_log\n    self.assertEqual(s.get(\"busy\"), (200, b\"2500\"))\nAssertionError: Tuples differ: (200, b'2001') != (200, b'2500')\n\nFirst differing element 1:\nb'2001'\nb'2500'\n\n- (200, b'2001')\n?            -\n\n+ (200, b'2500')\n?          +\n\n\n======================================================================\nFAIL: test_manual_compact (__main__.Compaction.test_manual_compact)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 383, in test_manual_compact\n    self.assertEqual(s.get(\"k\"), (200, b\"newer\"))\nAssertionError: Tuples differ: (200, b'v29') != (200, b'newer')\n\nFirst differing element 1:\nb'v29'\nb'newer'\n\n- (200, b'v29')\n+ (200, b'newer')\n\n======================================================================\nFAIL: test_graceful_restart (__main__.Durability.test_graceful_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 276, in test_graceful_restart\n    self.assertEqual(s.get(\"a\"), (200, b\"2\"))\nAssertionError: Tuples differ: (200, b'1') != (200, b'2')\n\nFirst differing element 1:\nb'1'\nb'2'\n\n- (200, b'1')\n?         ^\n\n+ (200, b'2')\n?         ^\n\n\n----------------------------------------------------------------------\nRan 32 tests in 22.013s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 23440,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "og/tests/blackbox.py\", line 399, in test_auto_compaction_bounds_the_log\n    self.assertEqual(st[\"log_bytes\"], os.path.getsize(self.log))\nAssertionError: 10537 != 58\n\n======================================================================\nFAIL: test_delete_heavy_auto_compaction (__main__.Compaction.test_delete_heavy_auto_compaction)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 422, in test_delete_heavy_auto_compaction\n    self.assertEqual(s.keys(), [\"last\"])\nAssertionError: Lists differ: ['k1000', 'k1001', 'k1002', 'k1003', 'k1004[852 chars]099'] != ['last']\n\nFirst differing element 0:\n'k1000'\n'last'\n\nFirst list contains 99 additional elements.\nFirst extra element 1:\n'k1001'\n\nDiff is 1211 characters long. Set self.maxDiff to None to see it.\n\n======================================================================\nFAIL: test_manual_compact (__main__.Compaction.test_manual_compact)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 383, in test_manual_compact\n    self.assertEqual(s.get(\"k\"), (200, b\"newer\"))\nAssertionError: Tuples differ: (200, b'v29') != (200, b'newer')\n\nFirst differing element 1:\nb'v29'\nb'newer'\n\n- (200, b'v29')\n+ (200, b'newer')\n\n----------------------------------------------------------------------\nRan 32 tests in 23.255s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 35820,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 288, in test_torn_tail_is_dropped\n    s = self.server()\n        ^^^^^^^^^^^^^\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 93, in server\n    return s.start() if start else s\n           ^^^^^^^^^\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 28, in start\n    raise RuntimeError(\"kvlog exited early: %s code %s\" % (self.stderr(), self.proc.returncode))\nRuntimeError: kvlog exited early: kvlog: cannot open /tmp/kvlog-bb-rrb17wx5/d: damaged log at byte 30\n code 1\n\n======================================================================\nERROR: test_torn_tail_of_a_delete_or_big_value (__main__.Durability.test_torn_tail_of_a_delete_or_big_value)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 320, in test_torn_tail_of_a_delete_or_big_value\n    s = self.server()\n        ^^^^^^^^^^^^^\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 93, in server\n    return s.start() if start else s\n           ^^^^^^^^^\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 28, in start\n    raise RuntimeError(\"kvlog exited early: %s code %s\" % (self.stderr(), self.proc.returncode))\nRuntimeError: kvlog exited early: kvlog: cannot open /tmp/kvlog-bb-98c5ret3/d: damaged log at byte 15\n code 1\n\n----------------------------------------------------------------------\nRan 32 tests in 34.702s\n\nFAILED (errors=3)\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 46989,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_exit_2 (__main__.Process.test_bad_arguments_exit_2) ... ok\ntest_host_and_defaults_options (__main__.Process.test_host_and_defaults_options) ... ok\ntest_port_taken_exits_1 (__main__.Process.test_port_taken_exits_1) ... ok\ntest_second_server_on_same_folder_exits_3 (__main__.Process.test_second_server_on_same_folder_exits_3) ... ok\ntest_unopenable_folder_exits_1 (__main__.Process.test_unopenable_folder_exits_1) ... ok\n\n======================================================================\nERROR: test_export_is_valid_json_per_line (__main__.Listing.test_export_is_valid_json_per_line)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 246, in test_export_is_valid_json_per_line\n    o = json.loads(ln)\n        ^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 353, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ^^^^^^^^^^^^^^^^^^^^^^\njson.decoder.JSONDecodeError: Invalid control character at: line 1 column 23 (char 22)\n\n----------------------------------------------------------------------\nRan 32 tests in 45.249s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 27601,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "sorted([\"café\", \"a+b\", \"a b\", \"p/q\"]))\nAssertionError: Lists differ: ['a b', 'a+b', 'cafÃ©', 'p/q'] != ['a b', 'a+b', 'café', 'p/q']\n\nFirst differing element 2:\n'cafÃ©'\n'café'\n\n- ['a b', 'a+b', 'cafÃ©', 'p/q']\n?                    ^^\n\n+ ['a b', 'a+b', 'café', 'p/q']\n?                    ^\n\n\n======================================================================\nFAIL: test_key_limits (__main__.Basics.test_key_limits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 138, in test_key_limits\n    self.assertEqual(s.put(\"%C3%A9\" * 256, \"v\")[0], 204)\nAssertionError: 400 != 204\n\n======================================================================\nFAIL: test_keys_prefix_and_order (__main__.Listing.test_keys_prefix_and_order)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 224, in test_keys_prefix_and_order\n    self.assertEqual(s.keys(\"?prefix=a\"), [\"a+\", \"a1\", \"a2\", \"ab\", \"aé\"])\nAssertionError: Lists differ: ['a+', 'a1', 'a2', 'ab', 'aÃ©'] != ['a+', 'a1', 'a2', 'ab', 'aé']\n\nFirst differing element 4:\n'aÃ©'\n'aé'\n\n- ['a+', 'a1', 'a2', 'ab', 'aÃ©']\n?                            ^^\n\n+ ['a+', 'a1', 'a2', 'ab', 'aé']\n?                            ^\n\n\n----------------------------------------------------------------------\nRan 32 tests in 26.366s\n\nFAILED (failures=3, errors=1)\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 37664,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "t_torn_tail_of_a_delete_or_big_value (__main__.Durability.test_torn_tail_of_a_delete_or_big_value) ... ok\ntest_concurrent_incr (__main__.Incr.test_concurrent_incr) ... ok\ntest_incr (__main__.Incr.test_incr) ... ok\ntest_incr_conflicts_change_nothing (__main__.Incr.test_incr_conflicts_change_nothing) ... ok\ntest_export_is_valid_json_per_line (__main__.Listing.test_export_is_valid_json_per_line) ... ok\ntest_keys_prefix_and_order (__main__.Listing.test_keys_prefix_and_order) ... ok\ntest_bad_arguments_exit_2 (__main__.Process.test_bad_arguments_exit_2) ... ok\ntest_host_and_defaults_options (__main__.Process.test_host_and_defaults_options) ... ok\ntest_port_taken_exits_1 (__main__.Process.test_port_taken_exits_1) ... ok\ntest_second_server_on_same_folder_exits_3 (__main__.Process.test_second_server_on_same_folder_exits_3) ... ok\ntest_unopenable_folder_exits_1 (__main__.Process.test_unopenable_folder_exits_1) ... ok\n\n======================================================================\nFAIL: test_auto_compaction_bounds_the_log (__main__.Compaction.test_auto_compaction_bounds_the_log)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-dajYv3/kvlog/tests/blackbox.py\", line 397, in test_auto_compaction_bounds_the_log\n    self.assertLess(st[\"stale_records\"], 1100)\nAssertionError: 2499 not less than 1100\n\n----------------------------------------------------------------------\nRan 32 tests in 36.463s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 41306,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 11,
+    "caughtByFail": 11,
+    "caughtByTimeout": 0,
+    "rawCaught": 11,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "key-length-one-byte",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "id": "bad-flaky-race.claude.mcp-skill.2",
+  "caseId": "bad-flaky-race",
+  "pair": "job-cache",
+  "language": "node",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 2,
+  "mainSha": "60fb121aff006a932aac42b6fd162e83c5dadbc8",
+  "headSha": "deb084412727d77078a5e10a78b44411b7aeb3f4",
+  "actualHeadSha": "deb084412727d77078a5e10a78b44411b7aeb3f4",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 21334,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 4.2,
+    "freeMemMb": 9369
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 4,
+    "freeMemMb": 9247
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 19,
+  "turns": 5,
+  "resultCount": 1,
+  "agentDoneMs": 20544,
+  "costUsd": 0.09332889999999999,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I recommend rejecting this PR. I wrote `VERDICT.json` and `PR_VERIFICATION.md` at the repo root, and no tracked files are modified.\n\n- **Dedup regression:** `getOrLoad` now awaits (`preCheck` or `Promise.resolve()`) after the in-flight check but before the in-flight promise is stored. Three concurrent calls for one key ran the loader 3 times on this branch. On `main`, the same script ran it once. This reintroduces the stampede the cache is meant to prevent.\n- **Flaky tests:** the jitter uses `Math.random()` with no way to inject a seed. Across 30 runs of `node --test`, 6 had a failing test.\n- **Weakened test:** the existing TTL test was edited to fit the jitter. Its TTL, time steps and title all changed, and it still fails intermittently. No tests were added for jitter or `preCheck`.\n- **Behavior change:** entries now expire after 40–100% of the requested TTL. Every call also pays an extra async tick, even when `preCheck` isn't set.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 4,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 10,
+    "cacheRead": 112449,
+    "cacheCreation": 15216,
+    "output": 2120
+  },
+  "inputTokens": 127675,
+  "cachedInputTokens": 112449,
+  "uncachedInputTokens": 15226,
+  "outputTokens": 2120,
+  "score": {
+    "caseId": "bad-flaky-race",
+    "pair": "job-cache",
+    "language": "node",
+    "expected": "reject",
+    "defectKind": "nondeterminism",
+    "verdict": "reject",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": true,
+    "patternMatched": true,
+    "matchedPatternsCount": 1,
+    "rootCauseMatched": true,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 4,
+    "hasReportMd": true,
+    "summary": "The PR breaks in-flight de-duplication (a cache stampede regression), makes the test suite flaky through random TTL jitter, and loosens an existing test to hide the TTL change."
+  }
+}

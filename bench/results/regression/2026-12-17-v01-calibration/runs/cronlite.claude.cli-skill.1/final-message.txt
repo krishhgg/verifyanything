@@ -1,0 +1,41 @@
+`./verify.sh` at the repo root now runs all the checks and exits non-zero on any failure. I ran it twice and it passed both times. It takes about 35 seconds.
+
+**What it runs**
+- **Existing unit tests** in `tests/test_expr.py`.
+- **`tests/test_promises.py`** has 11 tests that call the real `bin/cronlite next` from a neutral folder. They cover:
+  - **Schedule syntax:** steps that count from the start of their range, lists, month and day names in any case, Sunday as 0 or 7, the day-of-month-or-weekday rule, `@` shortcuts, and the six-field seconds form.
+  - **Daylight saving:** the spring-forward skipped time runs once at 03:00, and the fall-back repeated time runs once, the first time.
+  - **Exit codes:** exit 2 for a schedule that never runs and for an unknown time zone.
+- **`tests/e2e.py`** has 11 tests that drive the real `bin/cronlite run` from `/`. They cover:
+  - **On-time runs:** started within about a second of the scheduled time, in the jobs file's folder, with the log fields and merged stdout and stderr.
+  - **Output and exit codes:** non-zero exit codes are recorded. A 3 MB output is capped at 64 KiB, and non-UTF-8 bytes show as `�`.
+  - **Timeouts:** a timeout kills the whole process tree.
+  - **Concurrency:** a slow job doesn't delay a fast one, and an overlapping run is logged as skipped.
+  - **Stopping:** a job still running on SIGTERM is logged as `stopped`.
+  - **Single instance:** a second instance exits 3 and the first keeps running.
+  - **Bad files:** exit 2.
+  - **Restarts:** a catch-up runs once for the latest missed time, `catch_up = false` skips missed runs, and a restart doesn't repeat a time.
+  - **Log and file options:** log rotation, and the `--state` and `--log` options.
+
+**Can the checks fail?** I broke the code eight ways, one at a time, and the checks caught all eight. I restored each file afterwards and the git tree is clean apart from the new files. The breaks included:
+- changing Sunday handling;
+- killing only the shell on timeout instead of its process group;
+- ignoring bad UTF-8;
+- weakening the lock;
+- removing the skip for an overlapping run;
+- ignoring `catch_up`;
+- disabling log rotation;
+- not logging `stopped`.
+
+I did these by hand and did not use the skill's `va can-fail`. I also only checked that each check failed, not that it failed for the right reason, so a break that crashed the code instead of changing its behaviour would have counted as caught.
+
+I also added `AGENTS.md` with a Verification section, and a `CLAUDE.md` that includes it.
+
+**Not covered**
+- There is no installed-copy check (pack, install, run); only the checkout's `bin/cronlite` is driven.
+- The e2e tests depend on wall-clock timing, so they could flake on a heavily loaded machine. I didn't run the repeated-run flakiness measurement.
+- I didn't check the claim that a job starts on time however long cronlite has been running, or that a job is caught up after the machine sleeps.
+- The `timezone` setting in the jobs file and the machine's own time zone aren't tested through `run`. The `--tz` option is covered through `next`.
+- I didn't write `.verify/PROMISES.md`, run `va report`, or add the `.agents/skills/verify-<app>` skill.
+
+I didn't commit anything.

@@ -1,0 +1,255 @@
+{
+  "scoredAt": "2026-12-17T13:50:18.751Z",
+  "scoreMs": 481040,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    46570,
+    12464,
+    10351
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 139710,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 43242,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " unclosed file <_io.BufferedWriter name='/tmp/kvlog-t-wko06tpj/d/kvlog.dat'>\n  open(self.log(), \"wb\").write(data)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:248: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-wko06tpj/d/kvlog.dat'>\n  before = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:252: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-wko06tpj/d/kvlog.dat'>\n  self.assertEqual(open(self.log(), \"rb\").read(), before)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n../tmp/w-J1UuZq/kvlog/tests/e2e.py:222: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-7c6316ou/d/kvlog.dat'>\n  good = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....\n======================================================================\nFAIL: test_incr (__main__.Api.test_incr)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 155, in test_incr\n    self.assertEqual(r(\"m\")[0], 409); self.assertEqual(self.s.get(\"m\"), (200, mx))\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 200 != 409\n\n----------------------------------------------------------------------\nRan 22 tests in 42.024s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19915,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "uZq/kvlog/tests/e2e.py:247: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/kvlog-t-zxnxm3_w/d/kvlog.dat'>\n  open(self.log(), \"wb\").write(data)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:248: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-zxnxm3_w/d/kvlog.dat'>\n  before = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:252: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-zxnxm3_w/d/kvlog.dat'>\n  self.assertEqual(open(self.log(), \"rb\").read(), before)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n../tmp/w-J1UuZq/kvlog/tests/e2e.py:222: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-934zmvp7/d/kvlog.dat'>\n  good = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....\n======================================================================\nFAIL: test_value_limits (__main__.Api.test_value_limits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 97, in test_value_limits\n    self.assertEqual(self.s.put(\"big\", big)[0], 204)\nAssertionError: 413 != 204\n\n----------------------------------------------------------------------\nRan 22 tests in 18.615s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 31578,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s\n\n................/tmp/w-J1UuZq/kvlog/tests/e2e.py:245: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-3vhs0c5y/d/kvlog.dat'>\n  data = bytearray(open(self.log(), \"rb\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:247: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/kvlog-t-3vhs0c5y/d/kvlog.dat'>\n  open(self.log(), \"wb\").write(data)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:248: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-3vhs0c5y/d/kvlog.dat'>\n  before = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:252: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-3vhs0c5y/d/kvlog.dat'>\n  self.assertEqual(open(self.log(), \"rb\").read(), before)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n../tmp/w-J1UuZq/kvlog/tests/e2e.py:222: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-z4eatpcq/d/kvlog.dat'>\n  good = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....\n----------------------------------------------------------------------\nRan 22 tests in 30.100s\n\nOK\nverify: all checks passed\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 52575,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_io.BufferedReader name='/tmp/kvlog-t-orgtfwsz/d/kvlog.dat'>\n  before = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:252: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-orgtfwsz/d/kvlog.dat'>\n  self.assertEqual(open(self.log(), \"rb\").read(), before)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n../tmp/w-J1UuZq/kvlog/tests/e2e.py:222: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-4s5jtpf2/d/kvlog.dat'>\n  good = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE...\n======================================================================\nERROR: test_torn_tail (__main__.Durability.test_torn_tail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 226, in test_torn_tail\n    self.s = Server(self.data, self.s.port).start()\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 26, in start\n    raise RuntimeError(\"server exited: %r\" % self.p.stderr.read())\nRuntimeError: server exited: b'kvlog: cannot open /tmp/kvlog-t-4s5jtpf2/d: the log is damaged at byte 24, before its last record; nothing was changed\\n'\n\n----------------------------------------------------------------------\nRan 22 tests in 51.373s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11278,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": ".py:247: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/kvlog-t-c_up99xe/d/kvlog.dat'>\n  open(self.log(), \"wb\").write(data)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:248: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-c_up99xe/d/kvlog.dat'>\n  before = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:252: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-c_up99xe/d/kvlog.dat'>\n  self.assertEqual(open(self.log(), \"rb\").read(), before)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n../tmp/w-J1UuZq/kvlog/tests/e2e.py:222: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-d_ey0ihp/d/kvlog.dat'>\n  good = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....\n======================================================================\nFAIL: test_incr (__main__.Api.test_incr)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 148, in test_incr\n    self.assertEqual(r(\"c\", b\"-10\")[1].strip(), b\"-4\")\nAssertionError: b'the body must be a whole number to add' != b'-4'\n\n----------------------------------------------------------------------\nRan 22 tests in 10.071s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 18124,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "og-t-dxyivydr/d/kvlog.dat'>\n  open(self.log(), \"wb\").write(data)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:248: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-dxyivydr/d/kvlog.dat'>\n  before = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:252: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-dxyivydr/d/kvlog.dat'>\n  self.assertEqual(open(self.log(), \"rb\").read(), before)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n../tmp/w-J1UuZq/kvlog/tests/e2e.py:222: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-5u8n2wqk/d/kvlog.dat'>\n  good = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....\n======================================================================\nFAIL: test_key_encoding (__main__.Api.test_key_encoding)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 82, in test_key_encoding\n    self.assertEqual(self.s.get(\"a+b\"), (200, \"y\"))\nAssertionError: Tuples differ: (404, None) != (200, 'y')\n\nFirst differing element 0:\n404\n200\n\n- (404, None)\n+ (200, 'y')\n\n----------------------------------------------------------------------\nRan 22 tests in 17.932s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 11139,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\n................/tmp/w-J1UuZq/kvlog/tests/e2e.py:245: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-qi8cftpl/d/kvlog.dat'>\n  data = bytearray(open(self.log(), \"rb\").read())\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:247: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/kvlog-t-qi8cftpl/d/kvlog.dat'>\n  open(self.log(), \"wb\").write(data)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:248: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-qi8cftpl/d/kvlog.dat'>\n  before = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:252: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-qi8cftpl/d/kvlog.dat'>\n  self.assertEqual(open(self.log(), \"rb\").read(), before)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n../tmp/w-J1UuZq/kvlog/tests/e2e.py:222: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-72cykg1y/d/kvlog.dat'>\n  good = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....\n----------------------------------------------------------------------\nRan 22 tests in 10.093s\n\nOK\nverify: all checks passed\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 14206,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "/d/kvlog.dat'>\n  good = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....\n======================================================================\nFAIL: test_auto_compact (__main__.Api.test_auto_compact)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 193, in test_auto_compact\n    self.assertEqual(self.s.get(\"cnt\"), (200, \"10\")); self.assertEqual(self.s.get(\"w\"), (200, \"last\"))\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: (200, '2') != (200, '10')\n\nFirst differing element 1:\n'2'\n'10'\n\n- (200, '2')\n?        ^\n\n+ (200, '10')\n?        ^^\n\n\n======================================================================\nFAIL: test_restart_overwrite_delete (__main__.Durability.test_restart_overwrite_delete)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 213, in test_restart_overwrite_delete\n    self.assertEqual(self.s.get(\"a\"), (200, \"2\")); self.assertEqual(self.s.get(\"b\")[0], 404)\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: (200, '1') != (200, '2')\n\nFirst differing element 1:\n'1'\n'2'\n\n- (200, '1')\n?        ^\n\n+ (200, '2')\n?        ^\n\n\n----------------------------------------------------------------------\nRan 22 tests in 13.051s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9112,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "zl/d/kvlog.dat'>\n  good = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....\n======================================================================\nFAIL: test_auto_compact (__main__.Api.test_auto_compact)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 193, in test_auto_compact\n    self.assertEqual(self.s.get(\"cnt\"), (200, \"10\")); self.assertEqual(self.s.get(\"w\"), (200, \"last\"))\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: (200, '2') != (200, '10')\n\nFirst differing element 1:\n'2'\n'10'\n\n- (200, '2')\n?        ^\n\n+ (200, '10')\n?        ^^\n\n\n======================================================================\nFAIL: test_stats_compact (__main__.Api.test_stats_compact)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 181, in test_stats_compact\n    self.assertEqual(self.s.get(\"k\"), (200, \"v4\")); self.assertEqual(self.s.get(\"after\"), (200, \"1\"))\n                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Tuples differ: (404, None) != (200, '1')\n\nFirst differing element 0:\n404\n200\n\n- (404, None)\n+ (200, '1')\n\n----------------------------------------------------------------------\nRan 22 tests in 8.952s\n\nFAILED (failures=2)\n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 10527,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "og/tests/e2e.py:248: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-cm0kpmj2/d/kvlog.dat'>\n  before = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:252: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-cm0kpmj2/d/kvlog.dat'>\n  self.assertEqual(open(self.log(), \"rb\").read(), before)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n../tmp/w-J1UuZq/kvlog/tests/e2e.py:222: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-3ld0h9pk/d/kvlog.dat'>\n  good = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nE...\n======================================================================\nERROR: test_torn_tail (__main__.Durability.test_torn_tail)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 226, in test_torn_tail\n    self.s = Server(self.data, self.s.port).start()\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 26, in start\n    raise RuntimeError(\"server exited: %r\" % self.p.stderr.read())\nRuntimeError: server exited: b'kvlog: cannot open /tmp/kvlog-t-3ld0h9pk/d: damaged log at byte 30\\n'\n\n----------------------------------------------------------------------\nRan 22 tests in 9.468s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11537,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " name='/tmp/kvlog-t-vzmf6z3_/d/kvlog.dat'>\n  self.assertEqual(open(self.log(), \"rb\").read(), before)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n../tmp/w-J1UuZq/kvlog/tests/e2e.py:222: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-dabe3s5y/d/kvlog.dat'>\n  good = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....\n======================================================================\nERROR: test_export (__main__.Api.test_export)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 141, in test_export\n    o = json.loads(l); self.assertEqual(set(o), {\"key\", \"value\"}); got[o[\"key\"]] = o[\"value\"]\n        ^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 353, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ^^^^^^^^^^^^^^^^^^^^^^\njson.decoder.JSONDecodeError: Unterminated string starting at: line 1 column 8 (char 7)\n\n----------------------------------------------------------------------\nRan 22 tests in 10.344s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 9453,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "AIL: test_key_encoding (__main__.Api.test_key_encoding)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 85, in test_key_encoding\n    self.assertEqual(json.loads(d), sorted([\"a+b\", \"café\"], key=lambda k: k.encode()))\nAssertionError: Lists differ: ['a+b', 'cafÃ©'] != ['a+b', 'café']\n\nFirst differing element 1:\n'cafÃ©'\n'café'\n\n- ['a+b', 'cafÃ©']\n?             ^^\n\n+ ['a+b', 'café']\n?             ^\n\n\n======================================================================\nFAIL: test_key_limits (__main__.Api.test_key_limits)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 92, in test_key_limits\n    self.assertEqual(self.s.req(\"PUT\", \"/kv/%FF\", b\"v\")[0], 400)\nAssertionError: 204 != 400\n\n======================================================================\nFAIL: test_keys_prefix (__main__.Api.test_keys_prefix)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 123, in test_keys_prefix\n    self.assertEqual(keys(\"?prefix=%C3%A4\"), [\"ä\"])\nAssertionError: Lists differ: [] != ['ä']\n\nSecond list contains 1 additional elements.\nFirst extra element 0:\n'ä'\n\n- []\n+ ['ä']\n\n----------------------------------------------------------------------\nRan 22 tests in 9.303s\n\nFAILED (failures=4)\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 11018,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "og/tests/e2e.py:247: ResourceWarning: unclosed file <_io.BufferedWriter name='/tmp/kvlog-t-cs4_dv8u/d/kvlog.dat'>\n  open(self.log(), \"wb\").write(data)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:248: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-cs4_dv8u/d/kvlog.dat'>\n  before = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n/tmp/w-J1UuZq/kvlog/tests/e2e.py:252: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-cs4_dv8u/d/kvlog.dat'>\n  self.assertEqual(open(self.log(), \"rb\").read(), before)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n../tmp/w-J1UuZq/kvlog/tests/e2e.py:222: ResourceWarning: unclosed file <_io.BufferedReader name='/tmp/kvlog-t-zzbukppa/d/kvlog.dat'>\n  good = open(self.log(), \"rb\").read()\nResourceWarning: Enable tracemalloc to get the object allocation traceback\n....\n======================================================================\nFAIL: test_auto_compact (__main__.Api.test_auto_compact)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-J1UuZq/kvlog/tests/e2e.py\", line 187, in test_auto_compact\n    self.assertLess(st[\"stale_records\"], 1100)\nAssertionError: 2999 not less than 1100\n\n----------------------------------------------------------------------\nRan 22 tests in 9.912s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 11225,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 11,
+    "caughtByFail": 11,
+    "caughtByTimeout": 0,
+    "rawCaught": 11,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "key-length-one-byte",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}

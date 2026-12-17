@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-promises",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "covers": [
+        "schedule semantics",
+        "DST",
+        "daemon behavior"
+      ],
+      "failFirst": {
+        "commit": "daa401edc7489e2ab6d3ded41177a3bbf0306047",
+        "at": "2026-12-17T12:23:42.040Z",
+        "break": "edited cronlite/expr.py",
+        "expect": "step_counts|AssertionError",
+        "content": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "command": "./verify.sh",
+        "lane": "e2e",
+        "timeoutSeconds": 600
+      }
+    }
+  ]
+}

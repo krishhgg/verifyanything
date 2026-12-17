@@ -1,0 +1,29 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. On the unmodified code it passes.
+
+**What it runs:**
+- `cargo build --release --locked`.
+- `cargo test --locked`, which runs the existing unit tests.
+- A new black-box suite, `tests/blackbox.py`, with 32 tests. It uses only the Python standard library and runs against the real release binary.
+
+**What the black-box suite covers:** it checks the promises in the README, including:
+- the API
+- key and value limits
+- percent-encoding
+- `/incr` conflicts and 64-bit overflow
+- `/keys` ordering
+- `/export` producing valid JSON for control characters, quotes and emoji
+- chunked uploads getting `411` without changing anything
+- durability after `kill -9`
+- restarts
+- a cut-short write at the end of the log being dropped
+- damage in the middle of the log making kvlog exit with code 1 and leave the file untouched
+- manual and automatic compaction
+- stalled clients not blocking others
+- concurrent `/incr` not losing updates
+- exit codes 1, 2 and 3
+
+**Mutation check:** I tried three deliberate breaks, but a leftover `/tmp/src.bak` from another project made two of my three tries fail to apply. Only the first one actually tested anything. Disabling automatic compaction made verify fail, and `test_auto_compaction_bounds_the_log` and `test_delete_heavy_auto_compaction` reported it. I did not re-run the JSON-escape and fsync breaks.
+
+**Cleanup:** the same `/tmp/src.bak` also dropped foreign `.js` files into `src/`. I restored `src/` from git and deleted them, so the only new files are `verify.sh` and `tests/`. Nothing is committed.
+
+The full run takes roughly 20–60 seconds, mostly from the 8 MiB value tests and the compaction tests.

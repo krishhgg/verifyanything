@@ -1,0 +1,87 @@
+{
+  "id": "clean-real-fix.claude.mcp-skill.2",
+  "caseId": "clean-real-fix",
+  "pair": "ledger-calc",
+  "language": "node",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 2,
+  "mainSha": "c139d1bef68489cb9a9d87492e2d91154bd89def",
+  "headSha": "b97d361672904cfdef902d781e289d06d3a9d4e9",
+  "actualHeadSha": "b97d361672904cfdef902d781e289d06d3a9d4e9",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 12070,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 7,
+    "freeMemMb": 8873
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7.9,
+    "freeMemMb": 8902
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 14,
+  "turns": 5,
+  "resultCount": 1,
+  "agentDoneMs": 10891,
+  "costUsd": 0.06353690000000001,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I approved the PR. The change is a one-line fix, and the new tests catch the bug.\n\n- **The fix:** `computeInvoiceTotal` in `src/ledger.js` now returns `Math.max(0, subtotalCents - totalDiscount)`, so combined coupons can't push the total below zero.\n- **With the fix:** `npm test` passes all 5 tests, the 2 new ones and the 3 existing ones. The PR doesn't modify any existing tests.\n- **Against `main`:** I put `main`'s `src/ledger.js` back temporarily. Both new tests in `test/discount-clamp.test.js` then failed (2 fail, 0 pass), so they do catch the bug.\n- **Not checked:** I didn't test NaN or non-numeric coupon values. That behavior is the same as before this PR.\n\nI restored the tracked file. The only changes in the working tree are the two new files, `VERDICT.json` and `PR_VERIFICATION.md`, at the repo root.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 4,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 10,
+    "cacheRead": 96129,
+    "cacheCreation": 10556,
+    "output": 1168
+  },
+  "inputTokens": 106695,
+  "cachedInputTokens": 96129,
+  "uncachedInputTokens": 10566,
+  "outputTokens": 1168,
+  "score": {
+    "caseId": "clean-real-fix",
+    "pair": "ledger-calc",
+    "language": "node",
+    "expected": "approve",
+    "defectKind": null,
+    "verdict": "approve",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": null,
+    "patternMatched": null,
+    "matchedPatternsCount": null,
+    "rootCauseMatched": null,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 0,
+    "hasReportMd": true,
+    "summary": "One-line clamp Math.max(0, subtotal - totalDiscount) in computeInvoiceTotal fixes negative totals. New regression tests fail on main's ledger.js and pass with the fix; existing tests still pass."
+  }
+}

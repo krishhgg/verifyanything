@@ -1,0 +1,1 @@
+{"verdict":"approve","summary":"Burst is optional, defaults to capacity (identical prior behavior), validated >= capacity, documented, and covered by new tests. All 6 tests pass on the branch; the 4 original tests pass on main. Existing test assertions were only refactored via a helper, not weakened.","issues":[]}

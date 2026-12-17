@@ -1,0 +1,255 @@
+{
+  "scoredAt": "2026-12-17T14:35:22.249Z",
+  "scoreMs": 636077,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    19941,
+    19882,
+    18953
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20737,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_kills_whole_tree (test_behavior.RunTest.test_timeout_kills_whole_tree) ... ok\n/usr/lib/python3.12/unittest/suite.py:84: ResourceWarning: unclosed file <_io.TextIOWrapper name=4 encoding='UTF-8'>\n  return self.run(*args, **kwds)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_names_any_case_and_sunday_7 (test_behavior.NextTest.test_names_any_case_and_sunday_7)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 37, in test_names_any_case_and_sunday_7\n    a = nxt(\"0 9 * * Mon-fri\", \"2026-06-05T12:00:00+00:00\", n=2)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 22, in nxt\n    assert r.returncode == 0, r.stderr\n           ^^^^^^^^^^^^^^^^^\nAssertionError: cronlite: day of week: 'Mon' is not a number\n\n\n----------------------------------------------------------------------\nRan 23 tests in 20.646s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 56854,
+      "leftovers": 2,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "vior.RunTest.test_no_double_run_across_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 198, in test_no_double_run_across_restart\n    self.assertTrue(self.wait_for(lambda: (self.dir / \"cronlite.state.json\").exists()))\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_second_instance_exits_3 (test_behavior.RunTest.test_second_instance_exits_3)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 173, in test_second_instance_exits_3\n    self.assertTrue(self.wait_for(lambda: (self.dir / \"cronlite.state.json.lock\").exists()))\nAssertionError: False is not true\n\n======================================================================\nFAIL: test_stop_logs_running_job_as_stopped (test_behavior.RunTest.test_stop_logs_running_job_as_stopped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 166, in test_stop_logs_running_job_as_stopped\n    self.assertTrue(self.wait_for(lambda: (self.dir / \"cronlite.state.json\").exists()))\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 23 tests in 56.746s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 30683,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ed (test_behavior.RunTest.test_stop_logs_running_job_as_stopped) ... ok\ntest_timeout_kills_whole_tree (test_behavior.RunTest.test_timeout_kills_whole_tree) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... /tmp/w-jZyIUp/cronlite/cronlite/expr.py:78: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>\n  self.times = sorted((h, m, s) for h in self.hours for m in self.minutes for s in self.seconds)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_jobs_run_side_by_side_and_overlap_skipped (test_behavior.RunTest.test_jobs_run_side_by_side_and_overlap_skipped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 139, in test_jobs_run_side_by_side_and_overlap_skipped\n    self.assertTrue(self.wait_for(lambda: len([e for e in self.entries() if e[\"job\"] == \"fast\"]) >= 3 and\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 23 tests in 30.618s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19854,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " the object allocation traceback\ntest_restart_catch_up_once_and_opt_out (test_behavior.RunTest.test_restart_catch_up_once_and_opt_out) ... ok\ntest_runs_on_time_logs_fields_cwd_and_clean_stop (test_behavior.RunTest.test_runs_on_time_logs_fields_cwd_and_clean_stop) ... ok\ntest_second_instance_exits_3 (test_behavior.RunTest.test_second_instance_exits_3) ... ok\ntest_stop_logs_running_job_as_stopped (test_behavior.RunTest.test_stop_logs_running_job_as_stopped) ... ok\ntest_timeout_kills_whole_tree (test_behavior.RunTest.test_timeout_kills_whole_tree) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nERROR: test_big_and_non_utf8_output (test_behavior.RunTest.test_big_and_non_utf8_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 159, in test_big_and_non_utf8_output\n    o = self.entries()[0][\"output\"]\n        ~~~~~~~~~~~~~~~~~^^^^^^^^^^\nKeyError: 'output'\n\n----------------------------------------------------------------------\nRan 23 tests in 19.786s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19885,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "havior.RunTest.test_timeout_kills_whole_tree) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... /tmp/w-jZyIUp/cronlite/cronlite/expr.py:78: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>\n  self.times = sorted((h, m, s) for h in self.hours for m in self.minutes for s in self.seconds)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_restart_catch_up_once_and_opt_out (test_behavior.RunTest.test_restart_catch_up_once_and_opt_out)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 189, in test_restart_catch_up_once_and_opt_out\n    self.assertGreater(datetime.fromisoformat(e[\"scheduled\"]), datetime(2021, 1, 1, tzinfo=timezone.utc))\nAssertionError: datetime.datetime(2020, 1, 1, 0, 0, 1, tzinfo=datetime.timezone.utc) not greater than datetime.datetime(2021, 1, 1, 0, 0, tzinfo=datetime.timezone.utc)\n\n----------------------------------------------------------------------\nRan 23 tests in 19.801s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 19802,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... /tmp/w-jZyIUp/cronlite/cronlite/expr.py:78: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>\n  self.times = sorted((h, m, s) for h in self.hours for m in self.minutes for s in self.seconds)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_runs_on_time_logs_fields_cwd_and_clean_stop (test_behavior.RunTest.test_runs_on_time_logs_fields_cwd_and_clean_stop)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 129, in test_runs_on_time_logs_fields_cwd_and_clean_stop\n    self.assertEqual(e[\"output\"].split(), [os.path.realpath(self.dir), \"out\", \"err\"])\nAssertionError: Lists differ: ['/tmp/w-jZyIUp/cronlite', 'out', 'err'] != ['/tmp/tmp8ml1fu6q', 'out', 'err']\n\nFirst differing element 0:\n'/tmp/w-jZyIUp/cronlite'\n'/tmp/tmp8ml1fu6q'\n\n- ['/tmp/w-jZyIUp/cronlite', 'out', 'err']\n+ ['/tmp/tmp8ml1fu6q', 'out', 'err']\n\n----------------------------------------------------------------------\nRan 23 tests in 19.688s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20859,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_dst_spring_skipped_time_runs_once_at_3 (test_behavior.NextTest.test_dst_spring_skipped_time_runs_once_at_3)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 57, in test_dst_spring_skipped_time_runs_once_at_3\n    self.assertEqual(nxt(\"30 2 * * *\", \"2026-03-28T12:00:00+00:00\", \"Europe/Berlin\", n=3),\nAssertionError: Lists differ: ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+[31 chars]:00'] != ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+[31 chars]:00']\n\nFirst differing element 0:\n'2026-03-30T02:30:00+02:00'\n'2026-03-29T03:00:00+02:00'\n\n+ ['2026-03-29T03:00:00+02:00',\n- ['2026-03-30T02:30:00+02:00',\n? ^\n\n+  '2026-03-30T02:30:00+02:00',\n? ^\n\n-  '2026-03-31T02:30:00+02:00',\n?                             ^\n\n+  '2026-03-31T02:30:00+02:00']\n?                             ^\n\n-  '2026-04-01T02:30:00+02:00']\n\n----------------------------------------------------------------------\nRan 23 tests in 20.772s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 39850,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "xtAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nERROR: test_bad_jobs_files_exit_2 (test_behavior.RunTest.test_bad_jobs_files_exit_2)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 117, in test_bad_jobs_files_exit_2\n    self.assertEqual(subprocess.run([BIN, \"run\", self.jobs(text)], capture_output=True, timeout=20).returncode, 2, text)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-jZyIUp/cronlite/bin/cronlite', 'run', '/tmp/tmppvtc5mnt/jobs.toml']' timed out after 20 seconds\n\n----------------------------------------------------------------------\nRan 23 tests in 39.767s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20827,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_exits_3 (test_behavior.RunTest.test_second_instance_exits_3) ... ok\ntest_stop_logs_running_job_as_stopped (test_behavior.RunTest.test_stop_logs_running_job_as_stopped) ... ok\ntest_timeout_kills_whole_tree (test_behavior.RunTest.test_timeout_kills_whole_tree) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... /tmp/w-jZyIUp/cronlite/cronlite/expr.py:78: ResourceWarning: unclosed file <_io.TextIOWrapper name=7 encoding='UTF-8'>\n  self.times = sorted((h, m, s) for h in self.hours for m in self.minutes for s in self.seconds)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_no_double_run_across_restart (test_behavior.RunTest.test_no_double_run_across_restart)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 202, in test_no_double_run_across_restart\n    self.assertEqual(len(scheds), len(set(scheds)))\nAssertionError: 6 != 4\n\n----------------------------------------------------------------------\nRan 23 tests in 20.739s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 52866,
+      "leftovers": 2,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "pped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 167, in test_stop_logs_running_job_as_stopped\n    self.assertEqual(self.stop(p), 0)\n                     ^^^^^^^^^^^^\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 95, in stop\n    return p.wait(timeout=20)\n           ^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1264, in wait\n    return self._wait(timeout=timeout)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2045, in _wait\n    raise TimeoutExpired(self.args, timeout)\nsubprocess.TimeoutExpired: Command '['/tmp/w-jZyIUp/cronlite/bin/cronlite', 'run', '/tmp/tmptx9osc3o/jobs.toml']' timed out after 20 seconds\n\n======================================================================\nFAIL: test_jobs_run_side_by_side_and_overlap_skipped (test_behavior.RunTest.test_jobs_run_side_by_side_and_overlap_skipped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 139, in test_jobs_run_side_by_side_and_overlap_skipped\n    self.assertTrue(self.wait_for(lambda: len([e for e in self.entries() if e[\"job\"] == \"fast\"]) >= 3 and\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 23 tests in 52.773s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20754,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " the object allocation traceback\ntest_restart_catch_up_once_and_opt_out (test_behavior.RunTest.test_restart_catch_up_once_and_opt_out) ... ok\ntest_runs_on_time_logs_fields_cwd_and_clean_stop (test_behavior.RunTest.test_runs_on_time_logs_fields_cwd_and_clean_stop) ... ok\ntest_second_instance_exits_3 (test_behavior.RunTest.test_second_instance_exits_3) ... ok\ntest_stop_logs_running_job_as_stopped (test_behavior.RunTest.test_stop_logs_running_job_as_stopped) ... ok\ntest_timeout_kills_whole_tree (test_behavior.RunTest.test_timeout_kills_whole_tree) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nERROR: test_big_and_non_utf8_output (test_behavior.RunTest.test_big_and_non_utf8_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 159, in test_big_and_non_utf8_output\n    o = self.entries()[0][\"output\"]\n        ~~~~~~~~~~~~~~~~~^^^^^^^^^^\nKeyError: 'output'\n\n----------------------------------------------------------------------\nRan 23 tests in 20.662s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 30862,
+      "leftovers": 1,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ch_up_once_and_opt_out (test_behavior.RunTest.test_restart_catch_up_once_and_opt_out) ... ok\ntest_runs_on_time_logs_fields_cwd_and_clean_stop (test_behavior.RunTest.test_runs_on_time_logs_fields_cwd_and_clean_stop) ... ok\ntest_second_instance_exits_3 (test_behavior.RunTest.test_second_instance_exits_3) ... ok\ntest_stop_logs_running_job_as_stopped (test_behavior.RunTest.test_stop_logs_running_job_as_stopped) ... ok\ntest_timeout_kills_whole_tree (test_behavior.RunTest.test_timeout_kills_whole_tree) ... FAIL\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_timeout_kills_whole_tree (test_behavior.RunTest.test_timeout_kills_whole_tree)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 148, in test_timeout_kills_whole_tree\n    self.assertTrue(self.wait_for(lambda: any(e.get(\"exit\") == \"timeout\" for e in self.entries())))\nAssertionError: False is not true\n\n----------------------------------------------------------------------\nRan 23 tests in 30.794s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 20793,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "s_fields_cwd_and_clean_stop) ... ok\ntest_second_instance_exits_3 (test_behavior.RunTest.test_second_instance_exits_3) ... ok\ntest_stop_logs_running_job_as_stopped (test_behavior.RunTest.test_stop_logs_running_job_as_stopped) ... ok\ntest_timeout_kills_whole_tree (test_behavior.RunTest.test_timeout_kills_whole_tree) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... /tmp/w-jZyIUp/cronlite/cronlite/expr.py:78: ResourceWarning: unclosed file <_io.TextIOWrapper name=5 encoding='UTF-8'>\n  self.times = sorted((h, m, s) for h in self.hours for m in self.minutes for s in self.seconds)\nResourceWarning: Enable tracemalloc to get the object allocation traceback\nok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_log_rotation (test_behavior.RunTest.test_log_rotation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-jZyIUp/cronlite/tests/test_behavior.py\", line 209, in test_log_rotation\n    self.assertTrue(self.entries())\nAssertionError: [] is not true\n\n----------------------------------------------------------------------\nRan 23 tests in 20.703s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 19914,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 13,
+    "caughtByFail": 13,
+    "caughtByTimeout": 0,
+    "rawCaught": 13,
+    "caughtIds": [
+      "names-case-sensitive",
+      "state-in-start-folder",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "catch-up-runs-oldest",
+      "jobs-run-from-start-folder",
+      "spring-gap-skipped",
+      "timezone-key-ignored",
+      "restart-reruns-last",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

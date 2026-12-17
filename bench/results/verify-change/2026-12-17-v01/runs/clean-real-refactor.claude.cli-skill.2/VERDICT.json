@@ -1,0 +1,1 @@
+{"verdict":"approve","summary":"Refactor of src/parser.js is behavior-preserving: existing tests pass and a 300k-input differential fuzz against main's parser found 0 differences.","issues":[]}

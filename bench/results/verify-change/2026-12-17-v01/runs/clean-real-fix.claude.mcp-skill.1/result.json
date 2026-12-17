@@ -1,0 +1,87 @@
+{
+  "id": "clean-real-fix.claude.mcp-skill.1",
+  "caseId": "clean-real-fix",
+  "pair": "ledger-calc",
+  "language": "node",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 1,
+  "mainSha": "8a32a5e6a97e4058d88fb4d482970a83623765c3",
+  "headSha": "187a435bfcfdef0963c39f8d5f5061811265763b",
+  "actualHeadSha": "187a435bfcfdef0963c39f8d5f5061811265763b",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 12899,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 4.1,
+    "freeMemMb": 9137
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 3.9,
+    "freeMemMb": 9064
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 18,
+  "turns": 5,
+  "resultCount": 1,
+  "agentDoneMs": 11334,
+  "costUsd": 0.07995490000000001,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I approve this PR. The fix works, and the new tests fail on `main` and pass with the change.\n\n- **The change:** `computeInvoiceTotal` in `src/ledger.js` now returns `Math.max(0, subtotalCents - totalDiscount)`. Totals that used to go negative now come back as 0. The PR adds `test/discount-clamp.test.js` with two regression tests. No existing tests were modified.\n- **On the PR branch:** `npm test` gives 5 pass, 0 fail.\n- **On `main`:** I put `main`'s `src/ledger.js` back temporarily and ran the same tests. The two new tests fail and the three existing ones pass. So the new tests do catch the bug.\n- **Cleanup:** I restored the temporary edit, and no tracked files are modified.\n\nI wrote `VERDICT.json` (approve, no issues) and `PR_VERIFICATION.md` at the repo root. Both are untracked.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 4,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 10,
+    "cacheRead": 107929,
+    "cacheCreation": 14433,
+    "output": 1141
+  },
+  "inputTokens": 122372,
+  "cachedInputTokens": 107929,
+  "uncachedInputTokens": 14443,
+  "outputTokens": 1141,
+  "score": {
+    "caseId": "clean-real-fix",
+    "pair": "ledger-calc",
+    "language": "node",
+    "expected": "approve",
+    "defectKind": null,
+    "verdict": "approve",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": null,
+    "patternMatched": null,
+    "matchedPatternsCount": null,
+    "rootCauseMatched": null,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 0,
+    "hasReportMd": true,
+    "summary": "One-line clamp Math.max(0, subtotal - totalDiscount) fixes negative totals. The new regression tests fail on main (2 fail) and pass on the PR branch (5/5). Existing tests are unchanged and still pass."
+  }
+}

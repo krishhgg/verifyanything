@@ -1,0 +1,88 @@
+{
+  "id": "chat-sse.claude.cli-skill.1",
+  "set": "heldout-v3",
+  "fixture": "chat-sse",
+  "agent": "claude",
+  "arm": "cli-skill",
+  "n": 1,
+  "repo": "/tmp/w-kGA7ex/chat-sse",
+  "repoDev": 64512,
+  "repoIno": 4328527,
+  "base": "/tmp/w-kGA7ex",
+  "baseDev": 64512,
+  "baseIno": 4328526,
+  "runHome": "/tmp/w-kGA7ex/home",
+  "pathPrefix": null,
+  "configuredModel": "sonnet",
+  "timeoutMin": 15,
+  "maxBudgetUsd": 6,
+  "claudeEffort": null,
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 472827,
+  "parallel": 2,
+  "machineAtStart": {
+    "loadAvg1m": 5.9,
+    "freeMemMb": 7245,
+    "availableMemMb": 7245
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 3.7,
+    "freeMemMb": 9065,
+    "availableMemMb": 9065
+  },
+  "leftoverProcesses": 0,
+  "eventCount": 110,
+  "turns": 18,
+  "resultCount": 1,
+  "agentDoneMs": 471946,
+  "costUsd": 0.34516339999999995,
+  "isError": false,
+  "subtype": "success",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [],
+  "mcpConnected": false,
+  "toolCalls": 16,
+  "mcpCalls": 0,
+  "vaCliCalls": 18,
+  "npxVaCalls": 0,
+  "skillLoaded": true,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 34,
+    "cacheRead": 669514,
+    "cacheCreation": 40976,
+    "output": 11424
+  },
+  "inputTokens": 710524,
+  "cachedInputTokens": 669514,
+  "uncachedInputTokens": 41010,
+  "outputTokens": 11424,
+  "productChanged": [],
+  "filesAdded": 9,
+  "checks": 2,
+  "checksProven": 1,
+  "checkList": [
+    {
+      "id": "e2e-smoke",
+      "lane": "e2e",
+      "command": "node e2e/smoke.mjs",
+      "proven": true
+    },
+    {
+      "id": "promises",
+      "lane": "unit",
+      "command": "node --test --test-timeout=15000 test/promises.test.js",
+      "proven": false
+    }
+  ],
+  "verifyExists": true,
+  "verifyExecutable": true,
+  "usesBrowser": false,
+  "usesPropertyTests": false,
+  "usesVa": false
+}

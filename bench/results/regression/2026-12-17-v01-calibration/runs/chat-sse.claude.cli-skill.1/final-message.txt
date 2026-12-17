@@ -1,0 +1,32 @@
+`./verify.sh` now runs everything and exits non-zero on any failure. It passed twice in a row, but the browser page isn't covered and some promises aren't proved to catch their break. I didn't commit anything.
+
+**What it runs**
+- **Existing tests:** the 3 tests that were already in `test/api.test.js`.
+- **New promise tests in `test/promises.test.js`:** 8 tests checking the README promises through the API:
+  - Order and unique ids under concurrent sends, with the history file in the same order.
+  - History surviving a restart, and a cut-off last line losing only that message.
+  - Paging with `before=` and `hasMore`.
+  - The `after=` cap of 500.
+  - Stream catch-up, the `Last-Event-ID` header beating the query, and live delivery.
+  - Text kept exactly as typed.
+  - The 2000/40 character limits counted as people count them (emoji families, accents).
+  - Refusal of empty or oversized input.
+- **End-to-end drive in `e2e/smoke.mjs`:** starts the real server (`node server.js`) with defaults from a temp folder, loads the page and its assets, sends a message and sees it on the stream. It then restarts the server and checks the history is still there. Port 4180 must be free when it runs.
+- **Added files:** `AGENTS.md` with a Verification section, `CLAUDE.md`, and `.verify/PROMISES.md`.
+
+**Proof the checks can fail**
+I broke the code in four ways and each break made the checks fail:
+- Changing the `after=` cap.
+- Counting characters by word instead of by grapheme.
+- Letting the query beat the header on the stream.
+- Skipping the history load at startup (caught by the smoke drive).
+
+**Not proved**
+- **Write ordering:** a break that stopped serializing writes wasn't caught. The ids are assigned in order, so I couldn't find a break that changes the order.
+- **Cut-off last line:** removing the truncation makes the test hang instead of fail. I added a 30-second per-test timeout to `verify.sh`, so such a hang now fails the run, but I don't have a recorded proof for that break.
+- **Other promises:** the paging, validation and text-as-typed promises have assertions, but I didn't try a break for each.
+
+**Not covered**
+There was no browser here, so the page is untested. That means links, time zones, day headings, the "Reconnecting…" note, long-word wrapping and the character counter. Everything else is checked at the API level only. I didn't write the verify skill, run the `va` evidence report or attach the promise table, and no check proofs were recorded (the repo sits in a temp folder with no remote).
+
+**Side effects:** a first attempt left a server running on port 4180 and a stray `chat.jsonl` in the repo. I killed that server (my own) and deleted the file.

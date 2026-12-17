@@ -1,0 +1,249 @@
+{
+  "scoredAt": "2026-12-17T13:42:17.604Z",
+  "scoreMs": 108277,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    8000,
+    7161,
+    19339
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "counter-wraps",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2266,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s\n\nok   put 204\nok   get value\nok   get missing 404\nok   delete 204\nok   deleted -> 404\nok   utf8 key\nok   plus key literal\nok   plus != space\nok   keys byte order\nok   keys prefix\nok   keys prefix plus literal\nok   keys prefix raw plus\nok   keys prefix encoded\nok   key 512 ok\nok   key 513 400\nok   empty key 400\nok   multibyte key counts bytes\nok   bad utf8 key 400\nok   empty value\nok   8MiB ok\nok   8MiB+1 413\nok   non-utf8 value 400\nok   chunked 411\nok   chunked stores nothing\nok   export ends with newline\nok   export nasty roundtrip\nok   export shows keys as given\nok   incr default 1\nok   incr add\nok   incr negative\nok   incr non-number 409 unchanged\nTraceback (most recent call last):\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 190, in <module>\n    main()\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 106, in main\n    check(\"incr overflow 409 unchanged\", req(port, \"POST\", \"/incr/max\")[0] == 409 and req(port, \"GET\", \"/kv/max\")[1] == b\"9223372036854775807\")\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 38, in check\n    raise AssertionError(\"PROMISE FAILED [%s] %s\" % (name, detail))\nAssertionError: PROMISE FAILED [incr overflow 409 unchanged] \n"
+    },
+    {
+      "id": "largest-value-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1458,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok   put 204\nok   get value\nok   get missing 404\nok   delete 204\nok   deleted -> 404\nok   utf8 key\nok   plus key literal\nok   plus != space\nok   keys byte order\nok   keys prefix\nok   keys prefix plus literal\nok   keys prefix raw plus\nok   keys prefix encoded\nok   key 512 ok\nok   key 513 400\nok   empty key 400\nok   multibyte key counts bytes\nok   bad utf8 key 400\nok   empty value\nTraceback (most recent call last):\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 190, in <module>\n    main()\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 74, in main\n    check(\"8MiB ok\", req(port, \"PUT\", \"/kv/big\", big)[0] == 204 and req(port, \"GET\", \"/kv/big\")[1] == big)\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 38, in check\n    raise AssertionError(\"PROMISE FAILED [%s] %s\" % (name, detail))\nAssertionError: PROMISE FAILED [8MiB ok] \n"
+    },
+    {
+      "id": "compaction-drops-empty-values",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass*"
+      ],
+      "code": 0,
+      "ms": 20452,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ed out; finished in 0.02s\n\nok   put 204\nok   get value\nok   get missing 404\nok   delete 204\nok   deleted -> 404\nok   utf8 key\nok   plus key literal\nok   plus != space\nok   keys byte order\nok   keys prefix\nok   keys prefix plus literal\nok   keys prefix raw plus\nok   keys prefix encoded\nok   key 512 ok\nok   key 513 400\nok   empty key 400\nok   multibyte key counts bytes\nok   bad utf8 key 400\nok   empty value\nok   8MiB ok\nok   8MiB+1 413\nok   non-utf8 value 400\nok   chunked 411\nok   chunked stores nothing\nok   export ends with newline\nok   export nasty roundtrip\nok   export shows keys as given\nok   incr default 1\nok   incr add\nok   incr negative\nok   incr non-number 409 unchanged\nok   incr overflow 409 unchanged\nok   incr underflow 409\nok   incr to exact max\nok   concurrent incr no lost update\nok   stalled clients don't block\nok   stalled put stores nothing\nok   second server exit 3\nok   first carries on\nok   port taken exit 1\nok   bad args exit 2\nok   no subcommand exit 2\nok   kill -9 loses nothing, restart same state\nok   deleted stays deleted\nok   last value wins\nok   stats stale counted\nok   compact shrinks log\nok   compact keeps values\nok   writes after compact survive restart\nok   auto-compacts hot key\nok   auto-compacted log restarts\nok   torn tail: data before kept\nok   torn tail: writable\nok   torn tail reported on stderr\nok   after torn tail restart ok\nok   zero tail tolerated\nok   mid-log damage refuses, exit 1\nok   mid-log damage changes nothing\nALL E2E PROMISES HELD\n"
+    },
+    {
+      "id": "key-length-one-byte",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1878,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " finished in 0.01s\n\nok   put 204\nok   get value\nok   get missing 404\nok   delete 204\nok   deleted -> 404\nok   utf8 key\nok   plus key literal\nok   plus != space\nok   keys byte order\nok   keys prefix\nok   keys prefix plus literal\nok   keys prefix raw plus\nok   keys prefix encoded\nok   key 512 ok\nok   key 513 400\nok   empty key 400\nok   multibyte key counts bytes\nok   bad utf8 key 400\nok   empty value\nok   8MiB ok\nok   8MiB+1 413\nok   non-utf8 value 400\nok   chunked 411\nok   chunked stores nothing\nok   export ends with newline\nok   export nasty roundtrip\nok   export shows keys as given\nok   incr default 1\nok   incr add\nok   incr negative\nok   incr non-number 409 unchanged\nok   incr overflow 409 unchanged\nok   incr underflow 409\nok   incr to exact max\nok   concurrent incr no lost update\nok   stalled clients don't block\nok   stalled put stores nothing\nok   second server exit 3\nok   first carries on\nok   port taken exit 1\nok   bad args exit 2\nok   no subcommand exit 2\nTraceback (most recent call last):\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 190, in <module>\n    main()\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 141, in main\n    p = start(data, port)\n        ^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 20, in start\n    raise AssertionError(\"kvlog exited at start: %r\" % p.stderr.read())\nAssertionError: kvlog exited at start: b'kvlog: cannot open /tmp/kvlog-e2e-m82nxar2/d: the log is damaged at byte 157, before its last record; nothing was changed\\n'\n"
+    },
+    {
+      "id": "incr-negative-refused",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1392,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s\n\nok   put 204\nok   get value\nok   get missing 404\nok   delete 204\nok   deleted -> 404\nok   utf8 key\nok   plus key literal\nok   plus != space\nok   keys byte order\nok   keys prefix\nok   keys prefix plus literal\nok   keys prefix raw plus\nok   keys prefix encoded\nok   key 512 ok\nok   key 513 400\nok   empty key 400\nok   multibyte key counts bytes\nok   bad utf8 key 400\nok   empty value\nok   8MiB ok\nok   8MiB+1 413\nok   non-utf8 value 400\nok   chunked 411\nok   chunked stores nothing\nok   export ends with newline\nok   export nasty roundtrip\nok   export shows keys as given\nok   incr default 1\nok   incr add\nTraceback (most recent call last):\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 190, in <module>\n    main()\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 102, in main\n    check(\"incr negative\", req(port, \"POST\", \"/incr/c1\", b\"-50\") == (200, b\"-8\\n\"))\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 38, in check\n    raise AssertionError(\"PROMISE FAILED [%s] %s\" % (name, detail))\nAssertionError: PROMISE FAILED [incr negative] \n"
+    },
+    {
+      "id": "plus-in-key-is-space",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1381,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   put 204\nok   get value\nok   get missing 404\nok   delete 204\nok   deleted -> 404\nok   utf8 key\nok   plus key literal\nTraceback (most recent call last):\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 190, in <module>\n    main()\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 55, in main\n    check(\"plus != space\", req(port, \"GET\", \"/kv/a%20b\")[0] == 404)\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 38, in check\n    raise AssertionError(\"PROMISE FAILED [%s] %s\" % (name, detail))\nAssertionError: PROMISE FAILED [plus != space] \n"
+    },
+    {
+      "id": "auto-compaction-drops-last-write",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 8402,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ed out; finished in 0.04s\n\nok   put 204\nok   get value\nok   get missing 404\nok   delete 204\nok   deleted -> 404\nok   utf8 key\nok   plus key literal\nok   plus != space\nok   keys byte order\nok   keys prefix\nok   keys prefix plus literal\nok   keys prefix raw plus\nok   keys prefix encoded\nok   key 512 ok\nok   key 513 400\nok   empty key 400\nok   multibyte key counts bytes\nok   bad utf8 key 400\nok   empty value\nok   8MiB ok\nok   8MiB+1 413\nok   non-utf8 value 400\nok   chunked 411\nok   chunked stores nothing\nok   export ends with newline\nok   export nasty roundtrip\nok   export shows keys as given\nok   incr default 1\nok   incr add\nok   incr negative\nok   incr non-number 409 unchanged\nok   incr overflow 409 unchanged\nok   incr underflow 409\nok   incr to exact max\nok   concurrent incr no lost update\nok   stalled clients don't block\nok   stalled put stores nothing\nok   second server exit 3\nok   first carries on\nok   port taken exit 1\nok   bad args exit 2\nok   no subcommand exit 2\nok   kill -9 loses nothing, restart same state\nok   deleted stays deleted\nok   last value wins\nok   stats stale counted\nok   compact shrinks log\nok   compact keeps values\nok   writes after compact survive restart\nok   auto-compacts hot key\nok   auto-compacted log restarts\nok   torn tail: data before kept\nok   torn tail: writable\nok   torn tail reported on stderr\nok   after torn tail restart ok\nok   zero tail tolerated\nok   mid-log damage refuses, exit 1\nok   mid-log damage changes nothing\nALL E2E PROMISES HELD\n"
+    },
+    {
+      "id": "replay-keeps-first-value",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2072,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "est result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   put 204\nok   get value\nok   get missing 404\nok   delete 204\nok   deleted -> 404\nok   utf8 key\nok   plus key literal\nok   plus != space\nok   keys byte order\nok   keys prefix\nok   keys prefix plus literal\nok   keys prefix raw plus\nok   keys prefix encoded\nok   key 512 ok\nok   key 513 400\nok   empty key 400\nok   multibyte key counts bytes\nok   bad utf8 key 400\nok   empty value\nok   8MiB ok\nok   8MiB+1 413\nok   non-utf8 value 400\nok   chunked 411\nok   chunked stores nothing\nok   export ends with newline\nok   export nasty roundtrip\nok   export shows keys as given\nok   incr default 1\nok   incr add\nok   incr negative\nok   incr non-number 409 unchanged\nok   incr overflow 409 unchanged\nok   incr underflow 409\nok   incr to exact max\nok   concurrent incr no lost update\nok   stalled clients don't block\nok   stalled put stores nothing\nok   second server exit 3\nok   first carries on\nok   port taken exit 1\nok   bad args exit 2\nok   no subcommand exit 2\nTraceback (most recent call last):\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 190, in <module>\n    main()\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 143, in main\n    check(\"kill -9 loses nothing, restart same state\", before == after)\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 38, in check\n    raise AssertionError(\"PROMISE FAILED [%s] %s\" % (name, detail))\nAssertionError: PROMISE FAILED [kill -9 loses nothing, restart same state] \n"
+    },
+    {
+      "id": "compaction-keeps-old-file",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 2107,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " byte order\nok   keys prefix\nok   keys prefix plus literal\nok   keys prefix raw plus\nok   keys prefix encoded\nok   key 512 ok\nok   key 513 400\nok   empty key 400\nok   multibyte key counts bytes\nok   bad utf8 key 400\nok   empty value\nok   8MiB ok\nok   8MiB+1 413\nok   non-utf8 value 400\nok   chunked 411\nok   chunked stores nothing\nok   export ends with newline\nok   export nasty roundtrip\nok   export shows keys as given\nok   incr default 1\nok   incr add\nok   incr negative\nok   incr non-number 409 unchanged\nok   incr overflow 409 unchanged\nok   incr underflow 409\nok   incr to exact max\nok   concurrent incr no lost update\nok   stalled clients don't block\nok   stalled put stores nothing\nok   second server exit 3\nok   first carries on\nok   port taken exit 1\nok   bad args exit 2\nok   no subcommand exit 2\nok   kill -9 loses nothing, restart same state\nok   deleted stays deleted\nok   last value wins\nok   stats stale counted\nok   compact shrinks log\nok   compact keeps values\nTraceback (most recent call last):\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 190, in <module>\n    main()\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 156, in main\n    check(\"writes after compact survive restart\", req(port, \"GET\", \"/kv/after-compact\")[1] == b\"post\" and req(port, \"GET\", \"/kv/churn\")[1] == b\"29\")\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 38, in check\n    raise AssertionError(\"PROMISE FAILED [%s] %s\" % (name, detail))\nAssertionError: PROMISE FAILED [writes after compact survive restart] \n"
+    },
+    {
+      "id": "torn-tail-refuses-start",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 8309,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "literal\nok   keys prefix raw plus\nok   keys prefix encoded\nok   key 512 ok\nok   key 513 400\nok   empty key 400\nok   multibyte key counts bytes\nok   bad utf8 key 400\nok   empty value\nok   8MiB ok\nok   8MiB+1 413\nok   non-utf8 value 400\nok   chunked 411\nok   chunked stores nothing\nok   export ends with newline\nok   export nasty roundtrip\nok   export shows keys as given\nok   incr default 1\nok   incr add\nok   incr negative\nok   incr non-number 409 unchanged\nok   incr overflow 409 unchanged\nok   incr underflow 409\nok   incr to exact max\nok   concurrent incr no lost update\nok   stalled clients don't block\nok   stalled put stores nothing\nok   second server exit 3\nok   first carries on\nok   port taken exit 1\nok   bad args exit 2\nok   no subcommand exit 2\nok   kill -9 loses nothing, restart same state\nok   deleted stays deleted\nok   last value wins\nok   stats stale counted\nok   compact shrinks log\nok   compact keeps values\nok   writes after compact survive restart\nok   auto-compacts hot key\nok   auto-compacted log restarts\nTraceback (most recent call last):\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 190, in <module>\n    main()\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 173, in main\n    p = start(d2, port)\n        ^^^^^^^^^^^^^^^\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 20, in start\n    raise AssertionError(\"kvlog exited at start: %r\" % p.stderr.read())\nAssertionError: kvlog exited at start: b'kvlog: cannot open /tmp/kvlog-e2e-lbrkmamn/crash: damaged log at byte 30\\n'\n"
+    },
+    {
+      "id": "export-raw-control-chars",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1431,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s\n\nok   put 204\nok   get value\nok   get missing 404\nok   delete 204\nok   deleted -> 404\nok   utf8 key\nok   plus key literal\nok   plus != space\nok   keys byte order\nok   keys prefix\nok   keys prefix plus literal\nok   keys prefix raw plus\nok   keys prefix encoded\nok   key 512 ok\nok   key 513 400\nok   empty key 400\nok   multibyte key counts bytes\nok   bad utf8 key 400\nok   empty value\nok   8MiB ok\nok   8MiB+1 413\nok   non-utf8 value 400\nok   chunked 411\nok   chunked stores nothing\nok   export ends with newline\nTraceback (most recent call last):\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 190, in <module>\n    main()\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 96, in main\n    o = json.loads(ln); got[o[\"key\"]] = o[\"value\"]\n        ^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/__init__.py\", line 346, in loads\n    return _default_decoder.decode(s)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 337, in decode\n    obj, end = self.raw_decode(s, idx=_w(s, 0).end())\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/json/decoder.py\", line 353, in raw_decode\n    obj, end = self.scan_once(s, idx)\n               ^^^^^^^^^^^^^^^^^^^^^^\njson.decoder.JSONDecodeError: Invalid control character at: line 1 column 12 (char 11)\n"
+    },
+    {
+      "id": "keys-decoded-as-latin1",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1053,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "\nrunning 4 tests\n....\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s\n\nok   put 204\nok   get value\nok   get missing 404\nok   delete 204\nok   deleted -> 404\nok   utf8 key\nok   plus key literal\nok   plus != space\nTraceback (most recent call last):\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 190, in <module>\n    main()\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 60, in main\n    check(\"keys byte order\", keys == sorted(keys, key=lambda k: k.encode()) and \"café\" in keys and \"a+b\" in keys, keys)\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 38, in check\n    raise AssertionError(\"PROMISE FAILED [%s] %s\" % (name, detail))\nAssertionError: PROMISE FAILED [keys byte order] ['B', 'a', 'a+b', 'ab', 'b', 'cafÃ©', 'pre fix', 'pre/x']\n"
+    },
+    {
+      "id": "no-auto-compaction-on-put",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 7885,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "us literal\nok   keys prefix raw plus\nok   keys prefix encoded\nok   key 512 ok\nok   key 513 400\nok   empty key 400\nok   multibyte key counts bytes\nok   bad utf8 key 400\nok   empty value\nok   8MiB ok\nok   8MiB+1 413\nok   non-utf8 value 400\nok   chunked 411\nok   chunked stores nothing\nok   export ends with newline\nok   export nasty roundtrip\nok   export shows keys as given\nok   incr default 1\nok   incr add\nok   incr negative\nok   incr non-number 409 unchanged\nok   incr overflow 409 unchanged\nok   incr underflow 409\nok   incr to exact max\nok   concurrent incr no lost update\nok   stalled clients don't block\nok   stalled put stores nothing\nok   second server exit 3\nok   first carries on\nok   port taken exit 1\nok   bad args exit 2\nok   no subcommand exit 2\nok   kill -9 loses nothing, restart same state\nok   deleted stays deleted\nok   last value wins\nok   stats stale counted\nok   compact shrinks log\nok   compact keeps values\nok   writes after compact survive restart\nTraceback (most recent call last):\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 190, in <module>\n    main()\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 160, in main\n    check(\"auto-compacts hot key\", s3[\"stale_records\"] < 1000 and req(port, \"GET\", \"/kv/hot\")[1] == b\"2500\", s3)\n  File \"/tmp/w-bGerK4/kvlog/e2e/drive.py\", line 38, in check\n    raise AssertionError(\"PROMISE FAILED [%s] %s\" % (name, detail))\nAssertionError: PROMISE FAILED [auto-compacts hot key] {'keys': 24, 'log_bytes': 8438511, 'stale_records': 2499}\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 11546,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 11,
+    "caughtByFail": 11,
+    "caughtByTimeout": 0,
+    "rawCaught": 11,
+    "caughtIds": [
+      "counter-wraps",
+      "largest-value-refused",
+      "key-length-one-byte",
+      "incr-negative-refused",
+      "plus-in-key-is-space",
+      "replay-keeps-first-value",
+      "compaction-keeps-old-file",
+      "torn-tail-refuses-start",
+      "export-raw-control-chars",
+      "keys-decoded-as-latin1",
+      "no-auto-compaction-on-put"
+    ]
+  }
+}

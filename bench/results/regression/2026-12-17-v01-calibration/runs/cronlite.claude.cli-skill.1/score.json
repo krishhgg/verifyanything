@@ -1,0 +1,256 @@
+{
+  "scoredAt": "2026-12-17T13:42:38.817Z",
+  "scoreMs": 973952,
+  "cleanOutcomes": [
+    "pass",
+    "pass",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass*"
+    ],
+    [
+      "pass"
+    ],
+    [
+      "pass"
+    ]
+  ],
+  "cleanMs": [
+    32872,
+    33814,
+    34132
+  ],
+  "cleanTails": [
+    "",
+    "",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 120000,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1505,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "...........F....\n======================================================================\nFAIL: test_names_any_case (test_promises.Promises.test_names_any_case)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LcRusn/cronlite/tests/test_promises.py\", line 28, in test_names_any_case\n    self.ok(\"0 9 * jUn fri\", \"2026-06-01T00:00:00+00:00\", [\"2026-06-05T09:00:00+00:00\", \"2026-06-12T09:00:00+00:00\"])\n  File \"/tmp/w-LcRusn/cronlite/tests/test_promises.py\", line 19, in ok\n    self.assertEqual((rc, out), (0, expected), err)\nAssertionError: Tuples differ: (2, []) != (0, ['2026-06-05T09:00:00+00:00', '2026-06-12T09:00:00+00:00'])\n\nFirst differing element 0:\n2\n0\n\n- (2, [])\n+ (0, ['2026-06-05T09:00:00+00:00', '2026-06-12T09:00:00+00:00']) : cronlite: month: 'jUn' is not a number\n\n\n----------------------------------------------------------------------\nRan 16 tests in 1.413s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 103114,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "wait_for\n    self.fail(\"timed out waiting; log=%r\" % self.log())\nAssertionError: timed out waiting; log=[]\n\n======================================================================\nFAIL: test_stop_logs_running_job_as_stopped (__main__.Case.test_stop_logs_running_job_as_stopped)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 125, in test_stop_logs_running_job_as_stopped\n    self.wait_for(lambda: os.path.exists(os.path.join(self.dir, \"cronlite.state.json\")))\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 60, in wait_for\n    self.fail(\"timed out waiting; log=%r\" % self.log())\nAssertionError: timed out waiting; log=[]\n\n======================================================================\nFAIL: test_timeout_kills_process_tree (__main__.Case.test_timeout_kills_process_tree)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 108, in test_timeout_kills_process_tree\n    e = self.wait_for(lambda: self.log() and self.log()[0], 10)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 60, in wait_for\n    self.fail(\"timed out waiting; log=%r\" % self.log())\nAssertionError: timed out waiting; log=[]\n\n----------------------------------------------------------------------\nRan 11 tests in 101.549s\n\nFAILED (failures=9)\n"
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 39034,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "3:33:46+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T13:33:46+00:00', 'started': '2026-12-17T13:33:46+00:00', 'finished': '2026-12-17T13:33:46+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'fast', 'scheduled': '2026-12-17T13:33:47+00:00', 'started': '2026-12-17T13:33:47+00:00', 'finished': '2026-12-17T13:33:47+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'fast', 'scheduled': '2026-12-17T13:33:48+00:00', 'started': '2026-12-17T13:33:48+00:00', 'finished': '2026-12-17T13:33:48+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'fast', 'scheduled': '2026-12-17T13:33:49+00:00', 'started': '2026-12-17T13:33:49+00:00', 'finished': '2026-12-17T13:33:49+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'fast', 'scheduled': '2026-12-17T13:33:50+00:00', 'started': '2026-12-17T13:33:50+00:00', 'finished': '2026-12-17T13:33:50+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'slow', 'scheduled': '2026-12-17T13:33:47+00:00', 'started': '2026-12-17T13:33:47+00:00', 'finished': '2026-12-17T13:33:50+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T13:33:51+00:00', 'started': '2026-12-17T13:33:51+00:00', 'finished': '2026-12-17T13:33:51+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'fast', 'scheduled': '2026-12-17T13:33:52+00:00', 'started': '2026-12-17T13:33:52+00:00', 'finished': '2026-12-17T13:33:52+00:00', 'exit': 0, 'output': 'f\\n'}]\n\n----------------------------------------------------------------------\nRan 11 tests in 37.463s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 33807,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "................\n----------------------------------------------------------------------\nRan 16 tests in 1.296s\n\nOK\n.E.........\n======================================================================\nERROR: test_big_and_binary_output (__main__.Case.test_big_and_binary_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 93, in test_big_and_binary_output\n    self.assertEqual(e[\"exit\"], 0)\n                     ~^^^^^^^^\nKeyError: 'exit'\n\n----------------------------------------------------------------------\nRan 11 tests in 32.356s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 31939,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "................\n----------------------------------------------------------------------\nRan 16 tests in 1.216s\n\nOK\n..F........\n======================================================================\nFAIL: test_catch_up_runs_once_for_latest_missed (__main__.Case.test_catch_up_runs_once_for_latest_missed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 166, in test_catch_up_runs_once_for_latest_missed\n    self.assertGreater(log[0][\"scheduled\"], \"2026\")\nAssertionError: '2020-01-01T00:00:10+00:00' not greater than '2026'\n\n----------------------------------------------------------------------\nRan 11 tests in 30.541s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 32796,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 93, in test_big_and_binary_output\n    self.assertEqual(e[\"exit\"], 0)\nAssertionError: 2 != 0\n\n======================================================================\nFAIL: test_catch_up_runs_once_for_latest_missed (__main__.Case.test_catch_up_runs_once_for_latest_missed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 165, in test_catch_up_runs_once_for_latest_missed\n    self.assertEqual([e[\"job\"] for e in log], [\"c\"])  # once, and n skipped its missed runs\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: Lists differ: ['c', 'c', 'n'] != ['c']\n\nFirst list contains 2 additional elements.\nFirst extra element 1:\n'c'\n\n- ['c', 'c', 'n']\n+ ['c']\n\n======================================================================\nFAIL: test_runs_on_time_and_logs (__main__.Case.test_runs_on_time_and_logs)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 74, in test_runs_on_time_and_logs\n    self.assertIn(os.path.realpath(self.dir), e[\"output\"])  # runs in the jobs file's folder\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: '/tmp/tmp1niv93g0' not found in 'hello\\noops\\n/\\n'\n\n----------------------------------------------------------------------\nRan 11 tests in 31.163s\n\nFAILED (failures=3)\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 1740,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "........F.......\n======================================================================\nFAIL: test_dst_spring_skipped_time_runs_once_at_3 (test_promises.Promises.test_dst_spring_skipped_time_runs_once_at_3)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LcRusn/cronlite/tests/test_promises.py\", line 49, in test_dst_spring_skipped_time_runs_once_at_3\n    self.ok(\"30 2 * * *\", \"2026-03-28T12:00:00+00:00\", [\"2026-03-29T03:00:00+02:00\", \"2026-03-30T02:30:00+02:00\"], \"Europe/Berlin\")\n  File \"/tmp/w-LcRusn/cronlite/tests/test_promises.py\", line 19, in ok\n    self.assertEqual((rc, out), (0, expected), err)\nAssertionError: Tuples differ: (0, ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00']) != (0, ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00'])\n\nFirst differing element 1:\n['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00']\n['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']\n\n- (0, ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+02:00'])\n+ (0, ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+02:00']) : \n\n----------------------------------------------------------------------\nRan 16 tests in 1.618s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "pass",
+      "tries": [
+        "pass"
+      ],
+      "code": 0,
+      "ms": 33056,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "................\n----------------------------------------------------------------------\nRan 16 tests in 1.392s\n\nOK\n...........\n----------------------------------------------------------------------\nRan 11 tests in 31.523s\n\nOK\nverify: all checks passed\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 33736,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "................\n----------------------------------------------------------------------\nRan 16 tests in 1.698s\n\nOK\n..F........\n======================================================================\nFAIL: test_catch_up_runs_once_for_latest_missed (__main__.Case.test_catch_up_runs_once_for_latest_missed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 172, in test_catch_up_runs_once_for_latest_missed\n    self.assertEqual(len(sched), len(set(sched)), sched)\nAssertionError: 2 != 1 : ['2026-12-17T13:36:40+00:00', '2026-12-17T13:36:40+00:00']\n\n----------------------------------------------------------------------\nRan 11 tests in 31.872s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 55673,
+      "leftovers": 2,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "tests/e2e.py\", line 116, in test_slow_job_does_not_delay_others_and_overlap_skipped\n    self.wait_for(lambda: len([e for e in self.log() if e[\"job\"] == \"fast\"]) >= 4 and any(\"skipped\" in e for e in self.log()))\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 60, in wait_for\n    self.fail(\"timed out waiting; log=%r\" % self.log())\nAssertionError: timed out waiting; log=[{'job': 'slow', 'scheduled': '2026-12-17T13:38:38+00:00', 'started': '2026-12-17T13:38:38+00:00', 'finished': '2026-12-17T13:38:41+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T13:38:38+00:00', 'started': '2026-12-17T13:38:41+00:00', 'finished': '2026-12-17T13:38:41+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'slow', 'scheduled': '2026-12-17T13:38:41+00:00', 'started': '2026-12-17T13:38:41+00:00', 'finished': '2026-12-17T13:38:44+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T13:38:41+00:00', 'started': '2026-12-17T13:38:44+00:00', 'finished': '2026-12-17T13:38:44+00:00', 'exit': 0, 'output': 'f\\n'}, {'job': 'slow', 'scheduled': '2026-12-17T13:38:44+00:00', 'started': '2026-12-17T13:38:44+00:00', 'finished': '2026-12-17T13:38:47+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T13:38:44+00:00', 'started': '2026-12-17T13:38:47+00:00', 'finished': '2026-12-17T13:38:47+00:00', 'exit': 0, 'output': 'f\\n'}]\n\n----------------------------------------------------------------------\nRan 11 tests in 53.958s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 35947,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "................\n----------------------------------------------------------------------\nRan 16 tests in 1.712s\n\nOK\n.E.........\n======================================================================\nERROR: test_big_and_binary_output (__main__.Case.test_big_and_binary_output)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 93, in test_big_and_binary_output\n    self.assertEqual(e[\"exit\"], 0)\n                     ~^^^^^^^^\nKeyError: 'exit'\n\n----------------------------------------------------------------------\nRan 11 tests in 34.077s\n\nFAILED (errors=1)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 40684,
+      "leftovers": 1,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "................\n----------------------------------------------------------------------\nRan 16 tests in 1.558s\n\nOK\n..........F\n======================================================================\nFAIL: test_timeout_kills_process_tree (__main__.Case.test_timeout_kills_process_tree)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 108, in test_timeout_kills_process_tree\n    e = self.wait_for(lambda: self.log() and self.log()[0], 10)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 60, in wait_for\n    self.fail(\"timed out waiting; log=%r\" % self.log())\nAssertionError: timed out waiting; log=[]\n\n----------------------------------------------------------------------\nRan 11 tests in 38.953s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 33828,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "................\n----------------------------------------------------------------------\nRan 16 tests in 1.523s\n\nOK\n....F......\n======================================================================\nFAIL: test_log_rotation (__main__.Case.test_log_rotation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-LcRusn/cronlite/tests/e2e.py\", line 178, in test_log_rotation\n    self.assertTrue(self.log(\"cronlite.log\"))\nAssertionError: [] is not true\n\n----------------------------------------------------------------------\nRan 11 tests in 32.132s\n\nFAILED (failures=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass"
+    ],
+    "ms": 32890,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "ok",
+    "falseAlarm": false,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 12,
+    "caughtByFail": 12,
+    "caughtByTimeout": 0,
+    "rawCaught": 12,
+    "caughtIds": [
+      "names-case-sensitive",
+      "state-in-start-folder",
+      "skips-not-logged",
+      "binary-output-sticks",
+      "catch-up-runs-oldest",
+      "jobs-run-from-start-folder",
+      "spring-gap-skipped",
+      "restart-reruns-last",
+      "jobs-run-inline",
+      "big-output-hangs",
+      "timeout-kills-shell-only",
+      "rotation-keeps-old-handle"
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"verdict":"approve","summary":"Jitter is non-shrinking (default 0, injectable randomFn, validated), preCheck runs inside the single-flight promise registered synchronously in inFlight, so dedup holds. Existing tests are unchanged and all 4 tests pass.","issues":[]}

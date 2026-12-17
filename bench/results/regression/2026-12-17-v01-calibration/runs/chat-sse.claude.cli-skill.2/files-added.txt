@@ -1,0 +1,9 @@
+.verify/.gitignore
+.verify/can-fail.lock/8.json
+.verify/checks.json
+AGENTS.md
+CLAUDE.md
+e2e/drive.js
+test/helpers.js
+test/promises.test.js
+verify.sh

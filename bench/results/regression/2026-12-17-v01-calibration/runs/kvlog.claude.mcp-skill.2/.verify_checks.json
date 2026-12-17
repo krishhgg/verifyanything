@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e",
+      "lane": "e2e",
+      "command": "./verify.sh",
+      "covers": [
+        "src/**",
+        "e2e/**"
+      ],
+      "proves": "installed kvlog keeps its README promises over real HTTP, kill -9 and restarts",
+      "failFirst": {
+        "commit": "af27409b239131ffd89cc1cf392c43e1dde13316",
+        "at": "2026-12-17T13:03:14.493Z",
+        "break": "plus decoded as space",
+        "expect": "PROMISE FAILED",
+        "content": "sha256:fa376715bc028e683145df5001579f57a24c8796cdf8e623a28966c9c374cc33",
+        "command": "./verify.sh",
+        "lane": "e2e",
+        "timeoutSeconds": 200
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "cargo test --quiet",
+      "covers": [
+        "src/**"
+      ],
+      "failFirst": {
+        "commit": "af27409b239131ffd89cc1cf392c43e1dde13316",
+        "at": "2026-12-17T13:03:25.251Z",
+        "break": "incr adds one too many",
+        "expect": "incr_counts",
+        "content": "sha256:508c1a8269f8e87fc2d69077d31adc8d187b91fa14d7a4a8b3a95f1003a909ec",
+        "command": "cargo test --quiet",
+        "lane": "unit",
+        "timeoutSeconds": 600
+      }
+    }
+  ]
+}

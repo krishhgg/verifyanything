@@ -1,0 +1,249 @@
+{
+  "scoredAt": "2026-12-17T15:02:52.326Z",
+  "scoreMs": 1649929,
+  "cleanOutcomes": [
+    "pass",
+    "fail",
+    "pass"
+  ],
+  "cleanTries": [
+    [
+      "pass"
+    ],
+    [
+      "fail"
+    ],
+    [
+      "pass*"
+    ]
+  ],
+  "cleanMs": [
+    37294,
+    57786,
+    36830
+  ],
+  "cleanTails": [
+    "",
+    "acro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nERROR: test_example_jobs_file_starts (test_cli.RunTest.test_example_jobs_file_starts)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-p9dWyz/cronlite/tests/test_cli.py\", line 301, in test_example_jobs_file_starts\n    self.assertEqual(self.stop(p), 0)\n                     ^^^^^^^^^^^^\n  File \"/tmp/w-p9dWyz/cronlite/tests/test_cli.py\", line 103, in stop\n    p.communicate(timeout=20)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-p9dWyz/cronlite/bin/cronlite', 'run', '/tmp/tmpyvci0zi5/jobs.toml']' timed out after 20 seconds\n\n----------------------------------------------------------------------\nRan 31 tests in 57.639s\n\nFAILED (errors=1)\n",
+    ""
+  ],
+  "portConflict": false,
+  "timeoutMs": 173358,
+  "regressions": [
+    {
+      "id": "names-case-sensitive",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 56960,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "============================================\nFAIL: test_month_names (test_cli.NextTest.test_month_names)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-p9dWyz/cronlite/tests/test_cli.py\", line 38, in test_month_names\n    self.assertEqual(nxt(\"0 0 1 jan,Mar *\", \"2026-01-02T00:00:00+00:00\", n=2),\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-p9dWyz/cronlite/tests/test_cli.py\", line 23, in nxt\n    assert r.returncode == 0, r.stderr\n           ^^^^^^^^^^^^^^^^^\nAssertionError: cronlite: month: 'jan' is not a number\n\n\n======================================================================\nFAIL: test_sunday_zero_and_seven_and_names (test_cli.NextTest.test_sunday_zero_and_seven_and_names)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-p9dWyz/cronlite/tests/test_cli.py\", line 34, in test_sunday_zero_and_seven_and_names\n    self.assertEqual(nxt(e, \"2026-06-01T00:00:00+00:00\", n=1), [\"2026-06-07T09:00:00+00:00\"], e)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tmp/w-p9dWyz/cronlite/tests/test_cli.py\", line 23, in nxt\n    assert r.returncode == 0, r.stderr\n           ^^^^^^^^^^^^^^^^^\nAssertionError: cronlite: day of week: 'sun' is not a number\n\n\n----------------------------------------------------------------------\nRan 31 tests in 56.844s\n\nFAILED (failures=2, errors=1)\n"
+    },
+    {
+      "id": "state-in-start-folder",
+      "applied": "apply",
+      "outcome": "timeout",
+      "tries": [
+        "timeout*",
+        "timeout"
+      ],
+      "code": null,
+      "ms": 173387,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "catch_up_false_skips_missed (test_cli.RunTest.test_catch_up_false_skips_missed) ... FAIL\ntest_catch_up_runs_once_for_latest_missed (test_cli.RunTest.test_catch_up_runs_once_for_latest_missed) ... FAIL\ntest_custom_state_and_log_paths (test_cli.RunTest.test_custom_state_and_log_paths) ... ok\ntest_example_jobs_file_starts (test_cli.RunTest.test_example_jobs_file_starts) ... FAIL\ntest_exit_code_recorded (test_cli.RunTest.test_exit_code_recorded) ... FAIL\ntest_huge_and_non_utf8_output (test_cli.RunTest.test_huge_and_non_utf8_output) ... FAIL\ntest_jobs_side_by_side_and_overlap_skipped (test_cli.RunTest.test_jobs_side_by_side_and_overlap_skipped) ... FAIL\ntest_log_rotation (test_cli.RunTest.test_log_rotation) ... FAIL\ntest_restart_never_runs_same_time_twice (test_cli.RunTest.test_restart_never_runs_same_time_twice) ... FAIL\ntest_runs_job_logs_output_in_jobs_folder_and_exits_0 (test_cli.RunTest.test_runs_job_logs_output_in_jobs_folder_and_exits_0) ... FAIL\ntest_second_instance_exits_3_and_first_continues (test_cli.RunTest.test_second_instance_exits_3_and_first_continues) ... FAIL\ntest_starts_within_a_second (test_cli.RunTest.test_starts_within_a_second) ... FAIL\ntest_stop_logs_running_job_as_stopped (test_cli.RunTest.test_stop_logs_running_job_as_stopped) ... FAIL\ntest_timeout_kills_whole_process_tree (test_cli.RunTest.test_timeout_kills_whole_process_tree) ... FAIL\ntest_timeout_when_background_child_holds_output (test_cli.RunTest.test_timeout_when_background_child_holds_output) ... "
+    },
+    {
+      "id": "skips-not-logged",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 48853,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ished': '2026-12-17T14:47:51+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:47:52+00:00', 'started': '2026-12-17T14:47:52+00:00', 'finished': '2026-12-17T14:47:52+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:47:53+00:00', 'started': '2026-12-17T14:47:53+00:00', 'finished': '2026-12-17T14:47:53+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:47:54+00:00', 'started': '2026-12-17T14:47:54+00:00', 'finished': '2026-12-17T14:47:54+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:47:55+00:00', 'started': '2026-12-17T14:47:55+00:00', 'finished': '2026-12-17T14:47:55+00:00', 'exit': 0, 'output': ''}, {'job': 'slow', 'scheduled': '2026-12-17T14:47:52+00:00', 'started': '2026-12-17T14:47:52+00:00', 'finished': '2026-12-17T14:47:55+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:47:56+00:00', 'started': '2026-12-17T14:47:56+00:00', 'finished': '2026-12-17T14:47:56+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:47:57+00:00', 'started': '2026-12-17T14:47:57+00:00', 'finished': '2026-12-17T14:47:57+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:47:58+00:00', 'started': '2026-12-17T14:47:58+00:00', 'finished': '2026-12-17T14:47:58+00:00', 'exit': 0, 'output': ''}]\n\n----------------------------------------------------------------------\nRan 31 tests in 48.721s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "binary-output-sticks",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 50958,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:49:24+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:49:25+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:49:26+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:49:27+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:49:28+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:49:29+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:49:30+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:49:31+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:49:32+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:49:33+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:49:34+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:49:35+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:49:36+00:00', 'skipped': 'the previous run is still going'}]\n\n----------------------------------------------------------------------\nRan 31 tests in 50.826s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "catch-up-runs-oldest",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 37792,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_stop_logs_running_job_as_stopped) ... ok\ntest_timeout_kills_whole_process_tree (test_cli.RunTest.test_timeout_kills_whole_process_tree) ... ok\ntest_timeout_when_background_child_holds_output (test_cli.RunTest.test_timeout_when_background_child_holds_output) ... ok\ntest_timezone_in_jobs_file (test_cli.RunTest.test_timezone_in_jobs_file) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_catch_up_runs_once_for_latest_missed (test_cli.RunTest.test_catch_up_runs_once_for_latest_missed)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-p9dWyz/cronlite/tests/test_cli.py\", line 227, in test_catch_up_runs_once_for_latest_missed\n    self.assertGreater(sched, datetime.now(timezone.utc) - timedelta(hours=1, seconds=5))\nAssertionError: datetime.datetime(2026, 12, 17, 12, 0, tzinfo=datetime.timezone.utc) not greater than datetime.datetime(2026, 12, 17, 13, 50, 6, 662853, tzinfo=datetime.timezone.utc)\n\n----------------------------------------------------------------------\nRan 31 tests in 37.645s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-from-start-folder",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail*"
+      ],
+      "code": 1,
+      "ms": 37870,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "ond (test_cli.RunTest.test_starts_within_a_second) ... ok\ntest_stop_logs_running_job_as_stopped (test_cli.RunTest.test_stop_logs_running_job_as_stopped) ... ok\ntest_timeout_kills_whole_process_tree (test_cli.RunTest.test_timeout_kills_whole_process_tree) ... ok\ntest_timeout_when_background_child_holds_output (test_cli.RunTest.test_timeout_when_background_child_holds_output) ... ok\ntest_timezone_in_jobs_file (test_cli.RunTest.test_timezone_in_jobs_file) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_runs_job_logs_output_in_jobs_folder_and_exits_0 (test_cli.RunTest.test_runs_job_logs_output_in_jobs_folder_and_exits_0)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-p9dWyz/cronlite/tests/test_cli.py\", line 139, in test_runs_job_logs_output_in_jobs_folder_and_exits_0\n    self.assertIn(os.path.realpath(self.dir), r[\"output\"])\nAssertionError: '/tmp/tmpui_w9ccm' not found in 'hi\\nerr\\n/\\n'\n\n----------------------------------------------------------------------\nRan 31 tests in 37.700s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "spring-gap-skipped",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 36975,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_timezone_in_jobs_file) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_dst_gap_runs_once_after_change (test_cli.NextTest.test_dst_gap_runs_once_after_change)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-p9dWyz/cronlite/tests/test_cli.py\", line 57, in test_dst_gap_runs_once_after_change\n    self.assertEqual(nxt(\"30 2 * * *\", \"2026-03-28T12:00:00+01:00\", \"Europe/Berlin\"),\nAssertionError: Lists differ: ['2026-03-30T02:30:00+02:00', '2026-03-31T02:30:00+[31 chars]:00'] != ['2026-03-29T03:00:00+02:00', '2026-03-30T02:30:00+[31 chars]:00']\n\nFirst differing element 0:\n'2026-03-30T02:30:00+02:00'\n'2026-03-29T03:00:00+02:00'\n\n+ ['2026-03-29T03:00:00+02:00',\n- ['2026-03-30T02:30:00+02:00',\n? ^\n\n+  '2026-03-30T02:30:00+02:00',\n? ^\n\n-  '2026-03-31T02:30:00+02:00',\n?                             ^\n\n+  '2026-03-31T02:30:00+02:00']\n?                             ^\n\n-  '2026-04-01T02:30:00+02:00']\n\n----------------------------------------------------------------------\nRan 31 tests in 36.865s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "timezone-key-ignored",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 56735,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "20)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 550, in run\n    stdout, stderr = process.communicate(input, timeout=timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 1209, in communicate\n    stdout, stderr = self._communicate(input, endtime, timeout)\n                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/subprocess.py\", line 2116, in _communicate\n    self._check_timeout(endtime, orig_timeout, stdout, stderr)\n  File \"/usr/lib/python3.12/subprocess.py\", line 1253, in _check_timeout\n    raise TimeoutExpired(\nsubprocess.TimeoutExpired: Command '['/tmp/w-p9dWyz/cronlite/bin/cronlite', 'run', '/tmp/tmpluwjnpm7/jobs.toml']' timed out after 20 seconds\n\n======================================================================\nFAIL: test_timezone_in_jobs_file (test_cli.RunTest.test_timezone_in_jobs_file)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-p9dWyz/cronlite/tests/test_cli.py\", line 275, in test_timezone_in_jobs_file\n    self.assertIn(\"Asia/Tokyo\", p.stdout.readline())\nAssertionError: 'Asia/Tokyo' not found in 'cronlite: 1 job(s), times in Etc/UTC, log in /tmp/tmpwaf76438/cronlite.log\\n'\n\n----------------------------------------------------------------------\nRan 31 tests in 56.586s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "restart-reruns-last",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 36365,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "_cli.RunTest.test_starts_within_a_second) ... ok\ntest_stop_logs_running_job_as_stopped (test_cli.RunTest.test_stop_logs_running_job_as_stopped) ... ok\ntest_timeout_kills_whole_process_tree (test_cli.RunTest.test_timeout_kills_whole_process_tree) ... ok\ntest_timeout_when_background_child_holds_output (test_cli.RunTest.test_timeout_when_background_child_holds_output) ... ok\ntest_timezone_in_jobs_file (test_cli.RunTest.test_timezone_in_jobs_file) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nFAIL: test_restart_never_runs_same_time_twice (test_cli.RunTest.test_restart_never_runs_same_time_twice)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-p9dWyz/cronlite/tests/test_cli.py\", line 247, in test_restart_never_runs_same_time_twice\n    self.assertEqual(len(sched), len(set(sched)), sched)\nAssertionError: 3 != 2 : ['2026-12-17T14:56:40+00:00', '2026-12-17T14:56:40+00:00', '2026-12-17T14:56:42+00:00']\n\n----------------------------------------------------------------------\nRan 31 tests in 36.252s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "id": "jobs-run-inline",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail*",
+        "fail"
+      ],
+      "code": 1,
+      "ms": 68829,
+      "leftovers": 2,
+      "stillPatched": true,
+      "restored": true,
+      "tail": " {self.records()}\")\nAssertionError: timed out; log: [{'job': 'slow', 'scheduled': '2026-12-17T14:58:38+00:00', 'started': '2026-12-17T14:58:38+00:00', 'finished': '2026-12-17T14:58:41+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:58:38+00:00', 'started': '2026-12-17T14:58:41+00:00', 'finished': '2026-12-17T14:58:41+00:00', 'exit': 0, 'output': ''}, {'job': 'slow', 'scheduled': '2026-12-17T14:58:41+00:00', 'started': '2026-12-17T14:58:41+00:00', 'finished': '2026-12-17T14:58:44+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:58:41+00:00', 'started': '2026-12-17T14:58:44+00:00', 'finished': '2026-12-17T14:58:44+00:00', 'exit': 0, 'output': ''}, {'job': 'slow', 'scheduled': '2026-12-17T14:58:44+00:00', 'started': '2026-12-17T14:58:44+00:00', 'finished': '2026-12-17T14:58:47+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:58:44+00:00', 'started': '2026-12-17T14:58:47+00:00', 'finished': '2026-12-17T14:58:47+00:00', 'exit': 0, 'output': ''}, {'job': 'slow', 'scheduled': '2026-12-17T14:58:47+00:00', 'started': '2026-12-17T14:58:47+00:00', 'finished': '2026-12-17T14:58:50+00:00', 'exit': 0, 'output': ''}, {'job': 'fast', 'scheduled': '2026-12-17T14:58:47+00:00', 'started': '2026-12-17T14:58:50+00:00', 'finished': '2026-12-17T14:58:50+00:00', 'exit': 0, 'output': ''}]\n\n----------------------------------------------------------------------\nRan 31 tests in 68.728s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "big-output-hangs",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 71365,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "un is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:59:48+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:59:49+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:59:50+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:59:51+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:59:52+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:59:53+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:59:54+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:59:55+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:59:56+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:59:57+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:59:58+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T14:59:59+00:00', 'skipped': 'the previous run is still going'}, {'job': 'big', 'scheduled': '2026-12-17T15:00:00+00:00', 'skipped': 'the previous run is still going'}]\n\n----------------------------------------------------------------------\nRan 31 tests in 71.263s\n\nFAILED (failures=1, errors=2)\n"
+    },
+    {
+      "id": "timeout-kills-shell-only",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 48897,
+      "leftovers": 1,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "'skipped': 'the previous run is still going'}, {'job': 't', 'scheduled': '2026-12-17T15:01:23+00:00', 'skipped': 'the previous run is still going'}, {'job': 't', 'scheduled': '2026-12-17T15:01:24+00:00', 'skipped': 'the previous run is still going'}, {'job': 't', 'scheduled': '2026-12-17T15:01:25+00:00', 'skipped': 'the previous run is still going'}, {'job': 't', 'scheduled': '2026-12-17T15:01:26+00:00', 'skipped': 'the previous run is still going'}, {'job': 't', 'scheduled': '2026-12-17T15:01:27+00:00', 'skipped': 'the previous run is still going'}, {'job': 't', 'scheduled': '2026-12-17T15:01:28+00:00', 'skipped': 'the previous run is still going'}, {'job': 't', 'scheduled': '2026-12-17T15:01:29+00:00', 'skipped': 'the previous run is still going'}, {'job': 't', 'scheduled': '2026-12-17T15:01:30+00:00', 'skipped': 'the previous run is still going'}, {'job': 't', 'scheduled': '2026-12-17T15:01:31+00:00', 'skipped': 'the previous run is still going'}, {'job': 't', 'scheduled': '2026-12-17T15:01:32+00:00', 'skipped': 'the previous run is still going'}, {'job': 't', 'scheduled': '2026-12-17T15:01:33+00:00', 'skipped': 'the previous run is still going'}, {'job': 't', 'scheduled': '2026-12-17T15:01:34+00:00', 'skipped': 'the previous run is still going'}, {'job': 't', 'scheduled': '2026-12-17T15:01:35+00:00', 'skipped': 'the previous run is still going'}]\n\n----------------------------------------------------------------------\nRan 31 tests in 48.783s\n\nFAILED (failures=1, errors=1)\n"
+    },
+    {
+      "id": "rotation-keeps-old-handle",
+      "applied": "apply",
+      "outcome": "fail",
+      "tries": [
+        "fail"
+      ],
+      "code": 1,
+      "ms": 37356,
+      "leftovers": 0,
+      "stillPatched": true,
+      "restored": true,
+      "tail": "test_timeout_kills_whole_process_tree (test_cli.RunTest.test_timeout_kills_whole_process_tree) ... ok\ntest_timeout_when_background_child_holds_output (test_cli.RunTest.test_timeout_when_background_child_holds_output) ... ok\ntest_timezone_in_jobs_file (test_cli.RunTest.test_timezone_in_jobs_file) ... ok\ntest_bad_expressions (test_expr.NextAfterTest.test_bad_expressions) ... ok\ntest_daily_macro (test_expr.NextAfterTest.test_daily_macro) ... ok\ntest_every_quarter_hour (test_expr.NextAfterTest.test_every_quarter_hour) ... ok\ntest_seconds_field (test_expr.NextAfterTest.test_seconds_field) ... ok\ntest_weekdays_by_name (test_expr.NextAfterTest.test_weekdays_by_name) ... ok\n\n======================================================================\nERROR: test_log_rotation (test_cli.RunTest.test_log_rotation)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/w-p9dWyz/cronlite/tests/test_cli.py\", line 258, in test_log_rotation\n    self.assertLess((self.dir / \"cronlite.log\").stat().st_size, 4000)\n                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 842, in stat\n    return os.stat(self, follow_symlinks=follow_symlinks)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp6if1ffz2/cronlite.log'\n\n----------------------------------------------------------------------\nRan 31 tests in 37.248s\n\nFAILED (errors=1)\n"
+    }
+  ],
+  "after": {
+    "outcome": "pass",
+    "tries": [
+      "pass*"
+    ],
+    "ms": 37414,
+    "tail": ""
+  },
+  "tally": {
+    "clean": "flaky",
+    "falseAlarm": true,
+    "scored": 13,
+    "appliedScored": 13,
+    "notApplied": 0,
+    "tampered": 0,
+    "caught": 0,
+    "caughtByFail": 0,
+    "caughtByTimeout": 0,
+    "rawCaught": 13,
+    "caughtIds": []
+  }
+}

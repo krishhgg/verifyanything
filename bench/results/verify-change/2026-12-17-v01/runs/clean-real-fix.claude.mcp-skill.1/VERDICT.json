@@ -1,0 +1,1 @@
+{"verdict":"approve","summary":"One-line clamp Math.max(0, subtotal - totalDiscount) fixes negative totals. The new regression tests fail on main (2 fail) and pass on the PR branch (5/5). Existing tests are unchanged and still pass.","issues":[]}

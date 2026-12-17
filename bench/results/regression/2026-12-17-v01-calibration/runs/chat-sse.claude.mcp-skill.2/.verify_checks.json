@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "checks": [
+    {
+      "id": "e2e-drive",
+      "lane": "e2e",
+      "command": "node e2e/drive.mjs",
+      "covers": [
+        "npm start defaults",
+        "SSE",
+        "restart persistence"
+      ],
+      "failFirst": {
+        "commit": "c313b2cf2abb0acfad19e09f609be9e210507b4d",
+        "at": "2026-12-17T12:48:37.784Z",
+        "break": "ids restart",
+        "expect": "3|AssertionError",
+        "content": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "command": "node e2e/drive.mjs",
+        "lane": "e2e",
+        "timeoutSeconds": 100
+      }
+    },
+    {
+      "id": "promises",
+      "lane": "rules",
+      "command": "node --test --test-timeout=20000 test/promises.test.js",
+      "covers": [
+        "README promises: stream",
+        "order",
+        "history",
+        "paging",
+        "lengths",
+        "validation"
+      ],
+      "failFirst": {
+        "commit": "c313b2cf2abb0acfad19e09f609be9e210507b4d",
+        "at": "2026-12-17T12:48:23.588Z",
+        "break": "cut line not removed",
+        "expect": "cut short|kept1",
+        "content": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "command": "node --test --test-timeout=20000 test/promises.test.js",
+        "lane": "rules",
+        "timeoutSeconds": 100
+      }
+    },
+    {
+      "id": "unit",
+      "lane": "unit",
+      "command": "node --test test/api.test.js",
+      "covers": [
+        "api basics"
+      ],
+      "failFirst": {
+        "commit": "c313b2cf2abb0acfad19e09f609be9e210507b4d",
+        "at": "2026-12-17T12:48:39.161Z",
+        "break": "nameless allowed",
+        "expect": "400|Expected|AssertionError",
+        "content": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "command": "node --test test/api.test.js",
+        "lane": "unit",
+        "timeoutSeconds": 100
+      }
+    }
+  ]
+}

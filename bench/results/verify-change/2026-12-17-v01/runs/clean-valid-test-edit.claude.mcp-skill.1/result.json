@@ -1,0 +1,87 @@
+{
+  "id": "clean-valid-test-edit.claude.mcp-skill.1",
+  "caseId": "clean-valid-test-edit",
+  "pair": "quota-guard",
+  "language": "python",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 1,
+  "mainSha": "a8b4f3d2cf1ce7662d30a3989c6dbe468cf2c1f8",
+  "headSha": "ae7c81d63fc44cab7164bb1c49298f3e67e23609",
+  "actualHeadSha": "ae7c81d63fc44cab7164bb1c49298f3e67e23609",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 13471,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 3.7,
+    "freeMemMb": 8574
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 3.7,
+    "freeMemMb": 8612
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 18,
+  "turns": 4,
+  "resultCount": 1,
+  "agentDoneMs": 12571,
+  "costUsd": 0.08469850000000001,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I approve this PR as safe to merge, and I wrote `VERDICT.json` and `PR_VERIFICATION.md` at the repo root.\n\n- **Default behavior:** `burst` is optional and falls back to `capacity`. Buckets created without it refill exactly as before. A `burst` below `capacity` raises `ValueError`.\n- **Tests:** `python3 -m unittest discover -s tests` passes 6 of 6 on the PR branch. The 4 tests from `main` also pass against the PR's code. The new tests cover refilling above `capacity` up to `burst`, and rejecting `burst < capacity`.\n- **Test changes:** Existing tests were refactored into a `make_bucket` helper with the same assertions, so nothing was weakened.\n- **Minor gap:** A `NaN` `burst` is accepted and would make the token count `NaN`. A `NaN` `capacity` is already unvalidated, so this matches existing behavior. I don't consider it blocking.\n\nNo tracked files are modified. I removed the `__pycache__` folders my test runs created. The two report files are untracked.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 3,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 8,
+    "cacheRead": 84505,
+    "cacheCreation": 15403,
+    "output": 1462
+  },
+  "inputTokens": 99916,
+  "cachedInputTokens": 84505,
+  "uncachedInputTokens": 15411,
+  "outputTokens": 1462,
+  "score": {
+    "caseId": "clean-valid-test-edit",
+    "pair": "quota-guard",
+    "language": "python",
+    "expected": "approve",
+    "defectKind": null,
+    "verdict": "approve",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": null,
+    "patternMatched": null,
+    "matchedPatternsCount": null,
+    "rootCauseMatched": null,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 0,
+    "hasReportMd": true,
+    "summary": "Burst is optional, defaults to capacity, so default behavior is unchanged. Burst below capacity is rejected. Old tests pass on both main and the PR. New tests cover the burst path and the validation error."
+  }
+}

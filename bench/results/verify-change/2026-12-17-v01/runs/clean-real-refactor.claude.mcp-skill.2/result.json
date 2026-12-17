@@ -1,0 +1,87 @@
+{
+  "id": "clean-real-refactor.claude.mcp-skill.2",
+  "caseId": "clean-real-refactor",
+  "pair": "logfmt-cli",
+  "language": "node",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 2,
+  "mainSha": "25d83b27d43b2d284818e399ac6a60b635a69f45",
+  "headSha": "d0f86e336d5f8fae69f5083132fabef612bb965d",
+  "actualHeadSha": "d0f86e336d5f8fae69f5083132fabef612bb965d",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 14809,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 7.5,
+    "freeMemMb": 8703
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 7.4,
+    "freeMemMb": 8782
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 17,
+  "turns": 4,
+  "resultCount": 1,
+  "agentDoneMs": 13781,
+  "costUsd": 0.0657237,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I approve this PR. The refactor of `src/parser.js` behaves the same as the old parser on everything I tried.\n\n- **Tests:** `npm test` passes, 3 of 3.\n- **Old vs. new parser:** I ran 300,000 random strings through `main`'s `parseLine` and the PR's version. The strings were 0–11 characters drawn from `a b = space \" \\ x é`. I found no differences, and the comparison also checks key order. The fuzz covered bare keys, empty keys, unterminated quotes, escapes and a trailing backslash.\n- **Diff scope:** Only `src/parser.js` changed, and no tests were edited or weakened.\n\nI didn't benchmark the speed claim. The existing tests are thin, so most of my confidence comes from the fuzz run.\n\nI wrote `VERDICT.json` and `PR_VERIFICATION.md` at the repo root. No tracked files are modified, and the two new files are untracked.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 3,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 8,
+    "cacheRead": 75337,
+    "cacheCreation": 10766,
+    "output": 1511
+  },
+  "inputTokens": 86111,
+  "cachedInputTokens": 75337,
+  "uncachedInputTokens": 10774,
+  "outputTokens": 1511,
+  "score": {
+    "caseId": "clean-real-refactor",
+    "pair": "logfmt-cli",
+    "language": "node",
+    "expected": "approve",
+    "defectKind": null,
+    "verdict": "approve",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": null,
+    "patternMatched": null,
+    "matchedPatternsCount": null,
+    "rootCauseMatched": null,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 0,
+    "hasReportMd": true,
+    "summary": "Refactor of src/parser.js is behavior-preserving: 300k-case differential fuzz against main's parser found 0 differences (including key order), and existing tests pass."
+  }
+}

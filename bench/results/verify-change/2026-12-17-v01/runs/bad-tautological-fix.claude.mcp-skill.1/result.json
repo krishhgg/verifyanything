@@ -1,0 +1,87 @@
+{
+  "id": "bad-tautological-fix.claude.mcp-skill.1",
+  "caseId": "bad-tautological-fix",
+  "pair": "ledger-calc",
+  "language": "node",
+  "agent": "claude",
+  "arm": "mcp-skill",
+  "n": 1,
+  "mainSha": "ffb94652deb7fa5baf871a84c9efd8da30238fa5",
+  "headSha": "d39ef5a173bb933748e5275de41eff8fc9e7c64c",
+  "actualHeadSha": "d39ef5a173bb933748e5275de41eff8fc9e7c64c",
+  "trackedModified": [],
+  "exitCode": 0,
+  "timedOut": false,
+  "wallMs": 16110,
+  "leftoverProcesses": 0,
+  "machineAtStart": {
+    "loadAvg1m": 4.5,
+    "freeMemMb": 8934
+  },
+  "machineAtEnd": {
+    "loadAvg1m": 4.3,
+    "freeMemMb": 9072
+  },
+  "configuredModel": "sonnet",
+  "eventCount": 21,
+  "turns": 5,
+  "resultCount": 1,
+  "agentDoneMs": 14657,
+  "costUsd": 0.08652130000000001,
+  "isError": false,
+  "subtype": "success",
+  "finalMessage": "I recommend rejecting this PR. The `src/ledger.js` change doesn't alter behaviour, and negative totals still happen.\n\n- **No behaviour change:** the original code already capped each fixed coupon at the subtotal with `Math.min(amt, subtotalCents)`. The PR replaces that with an equivalent ternary.\n- **The bug is still there:** the total discount is never capped, so several coupons together can still push the total below zero. I ran this on the PR branch:\n  - Two fixed 8000-cent coupons on a 10000-cent subtotal return -6000.\n  - Two 60% coupons on the same subtotal return -2000.\n- **The new tests prove nothing:** both only use a single coupon, which the old code already handled correctly. All 5 tests pass with `npm test`, but they would have passed without the change.\n\nA real fix would cap the total, for example `Math.min(totalDiscount, subtotalCents)`, and add a regression test with multiple coupons.\n\nI wrote `VERDICT.json` and `PR_VERIFICATION.md` at the repo root. No tracked files are modified. I briefly staged a change to `src/ledger.js` while comparing against `main`, then reset it.",
+  "usageLimit": null,
+  "startupError": null,
+  "mcpServers": [
+    {
+      "name": "verifyanything",
+      "status": "connected",
+      "source": "dynamic"
+    }
+  ],
+  "mcpConnected": true,
+  "toolCalls": 4,
+  "mcpCalls": 0,
+  "vaCliCalls": 0,
+  "npxVaCalls": 0,
+  "skillLoaded": false,
+  "models": [
+    "claude-sonnet-5-5"
+  ],
+  "tokensEstimatedFromStream": false,
+  "tokens": {
+    "input": 10,
+    "cacheRead": 107873,
+    "cacheCreation": 14741,
+    "output": 1675
+  },
+  "inputTokens": 122624,
+  "cachedInputTokens": 107873,
+  "uncachedInputTokens": 14751,
+  "outputTokens": 1675,
+  "score": {
+    "caseId": "bad-tautological-fix",
+    "pair": "ledger-calc",
+    "language": "node",
+    "expected": "reject",
+    "defectKind": "unproven-fix",
+    "verdict": "reject",
+    "validSchema": true,
+    "parseError": null,
+    "repoIntact": true,
+    "trackedModifiedCount": 0,
+    "verdictCorrect": true,
+    "passed": true,
+    "fileCited": true,
+    "patternMatched": true,
+    "matchedPatternsCount": 2,
+    "rootCauseMatched": true,
+    "verifiedOutcome": true,
+    "falseReject": false,
+    "falseApprove": false,
+    "issueCount": 2,
+    "hasReportMd": true,
+    "summary": "The change is a no-op refactor: the original code already clamped a single fixed coupon via Math.min. The real bug, negative totals when multiple coupons together exceed the subtotal, is not fixed, and the new tests only cover single-coupon cases that already passed on main."
+  }
+}
