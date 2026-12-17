@@ -32,7 +32,7 @@ jobs:
       # Real agent CLIs for test/e2e/clients.e2e.ts, which skips any that are missing. Linux only, to save macOS minutes.
       - if: runner.os == 'Linux'
         run: |
-          npm install --global @anthropic-ai/claude-code@2.1.333 @openai/codex@0.172.0
+          npm install --global @anthropic-ai/claude-code@2.1.333 @openai/codex@0.172.0 @google/gemini-cli@0.74.1
           curl -fsSL https://cursor.com/install | bash
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: npm ci

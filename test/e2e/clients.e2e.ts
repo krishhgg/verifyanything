@@ -9,10 +9,10 @@ import { stableNodePath } from "../../src/setup/clients.js";
 
 // Each agent CLI reads the config that `va setup` wrote into a stand-in home and starts the server
 // from it. None of these commands needs a login. HOME always points at the stand-in, so nothing
-// here can read or write the real ~/.claude.json, ~/.codex, or ~/.cursor.
+// here can read or write the real ~/.claude.json, ~/.codex, ~/.cursor, or ~/.gemini.
 // A CLI that is not installed skips its test, and the skip reason names the CLI.
 
-const CLIENTS = { claude: has("claude"), codex: has("codex"), "cursor-agent": has("cursor-agent") };
+const CLIENTS = { claude: has("claude"), codex: has("codex"), "cursor-agent": has("cursor-agent"), gemini: has("gemini") };
 
 beforeAll(() => {
   const missing = Object.entries(CLIENTS).filter(([, ok]) => !ok).map(([bin]) => bin);
@@ -104,5 +104,41 @@ describe("real agent CLIs read the config setup wrote", () => {
     tearDown(home, "cursor");
     const gone = run("cursor-agent", ["mcp", "list-tools", "verifyanything"], env);
     expect(gone.code).not.toBe(0);
+  });
+
+  it.skipIf(!CLIENTS.gemini)("Gemini CLI connects to the server, loads the skill, and removes both on uninstall (needs the gemini CLI)", () => {
+    const home = standInHome({
+      ".gemini/settings.json": JSON.stringify({ mcpServers: { other: { command: "other-server", args: [] } } }, null, 2) + "\n",
+    });
+    const env = { HOME: home, GEMINI_CLI_HOME: home };
+    const cwd = tempDir("va-e2e-cwd-");
+    // Gemini CLI disables user-level MCP servers in untrusted folders; trust only this temp cwd.
+    writeFileSync(join(home, ".gemini", "trustedFolders.json"), JSON.stringify({ [cwd]: "TRUST_FOLDER" }, null, 2) + "\n");
+
+    const setup = va(["setup", "--home", home, "--client", "gemini-cli", "--mcp", "--yes"]);
+    expect(setup.code, setup.out + setup.err).toBe(0);
+
+    const list = run("gemini", ["mcp", "list"], env, cwd);
+    const listText = list.out + list.err;
+    expect(list.code, listText).toBe(0);
+    expect(listText).toMatch(/verifyanything: .*Connected/);
+    expect(listText).toContain(`${CLI} mcp`);
+    expect(listText).toContain("other:");
+
+    const skills = run("gemini", ["skills", "list"], env, cwd);
+    expect(skills.code, skills.out + skills.err).toBe(0);
+    expect(skills.out).toMatch(/verify-anything\s+\[Enabled\]/);
+    expect(skills.out).toContain(join(home, ".gemini", "skills", "verify-anything", "SKILL.md"));
+
+    tearDown(home, "gemini-cli");
+    const afterMcp = run("gemini", ["mcp", "list"], env, cwd);
+    const afterMcpText = afterMcp.out + afterMcp.err;
+    expect(afterMcp.code, afterMcpText).toBe(0);
+    expect(afterMcpText).not.toContain("verifyanything");
+    expect(afterMcpText).toContain("other:");
+
+    const afterSkills = run("gemini", ["skills", "list"], env, cwd);
+    expect(afterSkills.code, afterSkills.out + afterSkills.err).toBe(0);
+    expect(afterSkills.out).not.toContain("verify-anything");
   });
 });

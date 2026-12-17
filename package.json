@@ -5,6 +5,14 @@
   "type": "module",
   "license": "MIT",
   "author": "Krish Garg",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/krishhgg/verifyanything.git"
+  },
+  "homepage": "https://github.com/krishhgg/verifyanything#readme",
+  "bugs": {
+    "url": "https://github.com/krishhgg/verifyanything/issues"
+  },
   "bin": {
     "va": "dist/cli.js",
     "verifyanything": "dist/cli.js"
