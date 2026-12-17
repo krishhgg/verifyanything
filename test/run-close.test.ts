@@ -4,6 +4,7 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { Worker } from "node:worker_threads";
 import { checkDeterminism } from "../src/core/determinism.js";
 import { currentRun, currentRunId, loadRun, readEntries, recordArtifact, recordNote, startRun, withStateLock } from "../src/core/evidence.js";
@@ -32,7 +33,10 @@ async function recordDuringClose(repo: string, kind: "note" | "artifact"): Promi
       Atomics.store(flags, 1, 1);
       Atomics.notify(flags, 1);
     });`;
-  const worker = new Worker(code, { eval: true, workerData: { flags: flags.buffer, evidence: join(ROOT, "dist", "core", "evidence.js"), repo, kind } });
+  const worker = new Worker(code, {
+    eval: true,
+    workerData: { flags: flags.buffer, evidence: pathToFileURL(join(ROOT, "dist", "core", "evidence.js")).href, repo, kind },
+  });
   const exited = new Promise((done, fail) => {
     worker.on("error", fail);
     worker.on("exit", done);

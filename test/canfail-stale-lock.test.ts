@@ -7,7 +7,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { runAndRecord } from "../src/core/checks.js";
-import { cleanupTemp, git, makeRepo, tempDir } from "./helpers.js";
+import { cleanupTemp, expectKilled, git, makeRepo, tempDir } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -25,7 +25,7 @@ const BREAK = ["can-fail", "--edit", "a.txt", "--find", "original", "--replace",
 function killedRun(): { repo: string; gen: string; rel: string } {
   const repo = makeRepo({ "a.txt": "a original\n" });
   const killed = spawnSync(process.execPath, [CLI, ...BREAK], { cwd: repo, encoding: "utf8", env: { ...process.env, VA_FAULT: "broken-pass" } });
-  expect(killed.signal).toBe("SIGKILL");
+  expectKilled(killed);
   expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a BROKEN\n");
   const lock = join(repo, ".verify", "can-fail.lock");
   const name = readdirSync(lock).filter((f) => /^\d+\.json$/.test(f)).sort().at(-1)!;
@@ -125,7 +125,7 @@ describe("a check-run record from a process va cannot see", () => {
     const checks = join(repo, ".verify", "can-fail.lock", "checks");
     // `va same --times 1000` killed in a container: its record says to wait about a week.
     const rel = ".verify/can-fail.lock/checks/abc-123.json";
-    spawnSync("mkdir", ["-p", checks]);
+    mkdirSync(checks, { recursive: true });
     writeFileSync(
       join(repo, rel),
       JSON.stringify({ version: 1, id: "abc-123", pid: 1, host: "devbox", startedAt: new Date().toISOString(), until: new Date(Date.now() + 7 * 86400_000).toISOString(), what: "va same sleep 5" }),
@@ -290,7 +290,7 @@ describe("a repo moved after a can-fail run was killed", () => {
     writeFileSync(patch, git(repo, "diff"));
     git(repo, "checkout", "--", ".");
     const killed = spawnSync(process.execPath, [CLI, "can-fail", "--patch", patch, "--", "true"], { cwd: repo, env: { ...process.env, VA_FAULT: "broken-pass" } });
-    expect(killed.signal).toBe("SIGKILL");
+    expectKilled(killed);
     const lock = join(repo, ".verify", "can-fail.lock");
     const gen = join(lock, readdirSync(lock).filter((f) => /^\d+\.json$/.test(f)).sort().at(-1)!);
     const elsewhere = join(tempDir("va-elsewhere-"), "0.bak");

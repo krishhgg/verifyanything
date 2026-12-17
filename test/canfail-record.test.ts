@@ -72,7 +72,7 @@ describe("the fail-first record", () => {
   });
 
   // The gate, with a failure message for expect to match on the break.
-  const failing = (command: string): string => `${command} || { echo "AssertionError: a.txt holds the break" >&2; exit 1; }`;
+  const failing = (command: string): string => `${command} || node -e "console.error('AssertionError: a.txt holds the break'); process.exit(1)"`;
 
   it("is not stored on a check whose expect changed while can-fail ran", async () => {
     const { repo, dir, command } = gated();
@@ -154,8 +154,8 @@ users.push("ann"); fs.writeFileSync(${JSON.stringify(db)}, JSON.stringify(users)
   it("is not stored for a repro check that passes on the restored code because the fix's run left state behind, and the report says it passed", async () => {
     // Fails on the bug until a state file exists; the run with the fix writes that file.
     const repo = makeRepo({ "f.txt": "BUG\n" });
-    const state = join(tempDir("va-state-"), "state");
-    const command = `if [ -f ${state} ]; then exit 0; fi; if grep -q FIXED f.txt; then touch ${state}; exit 0; fi; echo "bug: f.txt says BUG" >&2; exit 1`;
+    const state = join(tempDir("va-state-"), "state").replace(/\\/g, "/");
+    const command = `node -e "const fs=require('node:fs'); if(fs.existsSync('${state}')) process.exit(0); if(fs.readFileSync('f.txt','utf8').includes('FIXED')){fs.writeFileSync('${state}',''); process.exit(0);} console.error('bug: f.txt says BUG'); process.exit(1)"`;
     upsertCheck(repo, { id: "repro", lane: "unit", command, reproduces: "f.txt says BUG" });
     const res = await checkCanFail(repo, { checkId: "repro", edits: [{ file: "f.txt", find: "BUG", replace: "FIXED" }], description: "f.txt is fixed" });
     expect(res.entry.verdict).toBe("flaky");
@@ -185,7 +185,7 @@ describe("the code a can-fail entry is filed under", () => {
   it("keeps the uncommitted changes the unbroken run started on, when they are committed while the run goes on", async () => {
     const repo = makeRepo({ "a.txt": "a ok\n", "b.txt": "b\n", ".gitignore": ".verify/\n" });
     writeFileSync(join(repo, "b.txt"), "b edited\n");
-    const command = "grep -q ok a.txt && { git -c user.name=t -c user.email=t@t commit -qam moved || true; }";
+    const command = `node -e "if(!require('node:fs').readFileSync('a.txt','utf8').includes('ok')) process.exit(1); require('node:child_process').spawnSync('git',['-c','user.name=t','-c','user.email=t@t','commit','-qam','moved'],{stdio:'ignore'})"`;
     const res = await checkCanFail(repo, { command, edits: [{ file: "a.txt", find: "ok", replace: "no" }] });
     expect(res.entry.verdict).toBe("can-fail");
     expect(git(repo, "status", "--porcelain")).toBe("");

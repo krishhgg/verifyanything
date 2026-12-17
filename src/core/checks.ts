@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
-import { existsSync, readdirSync, readlinkSync, realpathSync, statSync, type Dirent } from "node:fs";
+import { existsSync, readdirSync, readlinkSync, statSync, type Dirent } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
-import { passed, runCommand, type CommandResult } from "./exec.js";
+import { passed, realpathNative, runCommand, type CommandResult } from "./exec.js";
 import { withManagedLauncherPath } from "../setup/copy.js";
 import { loadCrash } from "./crash.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, defaultBase, dirtyFiles, GitReadError, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
@@ -278,7 +278,7 @@ function tempRoots(): string[] {
   for (const dir of [tmpdir(), "/tmp", "/var/tmp"]) {
     roots.add(dir);
     try {
-      roots.add(realpathSync(dir));
+      roots.add(realpathNative(dir));
     } catch {
       // Not on this system.
     }
@@ -292,8 +292,15 @@ function tempRoots(): string[] {
  * repo elsewhere is never read.
  */
 export function scratchCopyWarning(repoInput: string): string | undefined {
-  const repo = resolve(repoInput);
-  if (!tempRoots().some((t) => repo.startsWith(t.endsWith(sep) ? t : t + sep))) return undefined;
+  let repo = resolve(repoInput);
+  try {
+    repo = realpathNative(repo);
+  } catch {
+    // Keep resolved path when repo cannot be canonicalized.
+  }
+  const cmp = (p: string): string => (process.platform === "win32" ? p.toLowerCase() : p);
+  const cmpRepo = cmp(repo);
+  if (!tempRoots().some((t) => cmpRepo.startsWith(cmp(t.endsWith(sep) ? t : t + sep)))) return undefined;
   if (isGitRepo(repo) && hasRemote(repo)) return undefined;
   return "This repo is under the temp directory and has no git remote, so it looks like a scratch copy. A proof recorded here does not reach the real repo's .verify/checks.json. Run can-fail on the real repo: it restores every file byte for byte.";
 }
@@ -859,7 +866,7 @@ export function linkedMarkdown(readme: string): Set<string> {
 function verifySkillIssues(repo: string, checks: CheckDef[]): FeatureMapIssue[] {
   const real = (path: string): string | undefined => {
     try {
-      return realpathSync(path);
+      return realpathNative(path);
     } catch {
       return undefined;
     }
@@ -885,7 +892,7 @@ function verifySkillIssues(repo: string, checks: CheckDef[]): FeatureMapIssue[] 
       if (entry.isSymbolicLink()) {
         const target = real(skillDir);
         if (!target) {
-          issues.push({ skill: rel, issue: `links to ${readlinkSync(skillDir)}, which does not exist, so agents cannot load the skill` });
+          issues.push({ skill: rel, issue: `links to ${forwardSlashes(readlinkSync(skillDir))}, which does not exist, so agents cannot load the skill` });
           continue;
         }
         if (!statSync(target).isDirectory()) continue;

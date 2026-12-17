@@ -90,15 +90,16 @@ describe("covers that can never match a repo path", () => {
 
   it("refuses an absolute path outside the repo, even one beside it whose name starts the same", () => {
     const repo = makeRepo(files);
-    // The first folder of the repo's own path exists at the filesystem root, and not inside the repo.
-    const top = repo.split("/")[1]!;
+    // The first folder of cwd's own path exists at the filesystem root (/ on the active drive), and not inside the repo.
+    const fwd = repo.replace(/\\/g, "/");
+    const top = process.cwd().replace(/\\/g, "/").replace(/^[A-Za-z]:/, "").split("/")[1]!;
     const outside = 'is a path outside the repo, so it can never match a file in it. Covers are relative to the repo root, such as src/**.';
     expect(refusal(repo, `/${top}/elsewhere/**`)).toBe(`Cover "/${top}/elsewhere/**" ${outside}`);
-    expect(refusal(repo, `${repo}x/src/**`)).toBe(`Cover "${repo}x/src/**" ${outside}`);
+    expect(refusal(repo, `${repo}x/src/**`)).toBe(`Cover "${fwd}x/src/**" ${outside}`);
   });
 
   it("reads a leading / as the repo root when the repo has that folder", () => {
-    const top = tempDir().split("/")[1]!;
+    const top = process.cwd().replace(/\\/g, "/").replace(/^[A-Za-z]:/, "").split("/")[1]!;
     const repo = makeRepo({ ...files, [`${top}/a.txt`]: "a\n" });
     expect(refusal(repo, `/${top}/**`)).toBe(`Cover "/${top}/**" starts with /. Covers are relative to the repo root: use "${top}/**".`);
     expect(refusal(repo, "//src/**")).toBe('Cover "//src/**" starts with /. Covers are relative to the repo root: use "src/**".');
@@ -107,8 +108,9 @@ describe("covers that can never match a repo path", () => {
 
   it("names the relative glob for the repo's own absolute path", () => {
     const repo = makeRepo(files);
-    expect(refusal(repo, `${repo}///src/**`)).toBe(`Cover "${repo}///src/**" is an absolute path. Covers are relative to the repo root: use "src/**".`);
-    expect(refusal(repo, `${repo}/`)).toBe(`Cover "${repo}/" is an absolute path. Covers are relative to the repo root: use "**".`);
+    const fwd = repo.replace(/\\/g, "/");
+    expect(refusal(repo, `${repo}///src/**`)).toBe(`Cover "${fwd}///src/**" is an absolute path. Covers are relative to the repo root: use "src/**".`);
+    expect(refusal(repo, `${repo}/`)).toBe(`Cover "${fwd}/" is an absolute path. Covers are relative to the repo root: use "**".`);
   });
 
   it("refuses ./././ as the repo folder itself", () => {

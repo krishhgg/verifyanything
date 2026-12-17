@@ -20,7 +20,14 @@ const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
 function holder(lock: string, ms: number | undefined, turns?: number): ChildProcess {
   const script = `
     const fs = require("node:fs");
-    const write = (n) => { fs.writeFileSync(${JSON.stringify(lock)} + ".tmp", JSON.stringify({ pid: process.pid, host: require("node:os").hostname(), at: new Date().toISOString(), id: "turn" + n })); fs.renameSync(${JSON.stringify(lock)} + ".tmp", ${JSON.stringify(lock)}); };
+    const write = (n) => {
+      const tmp = ${JSON.stringify(lock)} + ".tmp";
+      fs.writeFileSync(tmp, JSON.stringify({ pid: process.pid, host: require("node:os").hostname(), at: new Date().toISOString(), id: "turn" + n }));
+      for (let i = 0; i < 10; i++) {
+        try { fs.renameSync(tmp, ${JSON.stringify(lock)}); return; }
+        catch (e) { if (i === 9 || (e.code !== "EPERM" && e.code !== "EBUSY")) throw e; Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5); }
+      }
+    };
     let n = 0;
     write(n);
     process.stdout.write("held\\n");

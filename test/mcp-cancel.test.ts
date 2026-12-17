@@ -138,8 +138,9 @@ describe("a cancelled publish_evidence", () => {
     const dir = tempDir("va-push-");
     // For the push itself, the fake ssh says it started and waits for a go file before it talks to the
     // remote, so the push stays in flight until the test lets it go.
+    const shDir = dir.replace(/\\/g, "/");
     const bare = fakeGitHub(repo, {
-      ssh: `for a; do last="$a"; done\ncase "$last" in git-receive-pack*) echo $$ > "${join(dir, "ssh.pid")}"; touch "${join(dir, "started")}"; n=0; while [ ! -f "${join(dir, "go")}" ] && [ $n -lt 600 ]; do sleep 0.05; n=$((n+1)); done;; esac\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed 's/^git-/git /')"\n`,
+      ssh: `for a; do last="$a"; done\ncase "$last" in git-receive-pack*) (cat /proc/$$/winpid 2>/dev/null || echo $$) > "${shDir}/ssh.pid"; touch "${shDir}/started"; n=0; while [ ! -f "${shDir}/go" ] && [ $n -lt 600 ]; do sleep 0.05; n=$((n+1)); done;; esac\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed 's/^git-/git /')"\n`,
     });
     const client = await connect(repo);
     try {

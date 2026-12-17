@@ -41,6 +41,29 @@ export function growth<T>(make: (n: number) => T, n: number, run: (input: T) => 
     large = Math.min(large, cpuMs(() => run(largeInput)));
     if (large > MAX_CPU_MS) break;
   }
+  // On Windows, process.cpuUsage() advances in ~15.6 ms system clock ticks, so a real ~5 ms small run can
+  // quantize to 0.0 ms while 16n measures ~78 ms (ratio 78/1 >= 64). When small fell below a couple of ticks
+  // and the single-call ratio would fail, batch smallInput until the batch spans >= 64 ms and keep the
+  // fastest of 3 batches so a GC spike cannot inflate small and hide quadratic growth.
+  if (small < 32 && large <= MAX_CPU_MS && large / Math.max(small, 1) >= LINEAR_GROWTH) {
+    let reps = 4;
+    let probe = 0;
+    while (reps < 256) {
+      probe = cpuMs(() => {
+        for (let j = 0; j < reps; j++) run(smallInput);
+      });
+      if (probe >= 64) break;
+      reps *= 2;
+    }
+    let bestBatch = probe >= 64 ? probe : Infinity;
+    for (let i = bestBatch === Infinity ? 0 : 1; i < 3; i++) {
+      const ms = cpuMs(() => {
+        for (let j = 0; j < reps; j++) run(smallInput);
+      });
+      bestBatch = Math.min(bestBatch, ms);
+    }
+    if (Number.isFinite(bestBatch) && bestBatch > 0) small = bestBatch / reps;
+  }
   // A run under 1 ms counts as 1 ms, so a little noise on a very short run cannot make a large ratio.
   return { small, large, ratio: large / Math.max(small, 1) };
 }

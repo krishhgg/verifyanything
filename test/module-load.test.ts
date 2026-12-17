@@ -44,7 +44,7 @@ describe("each module in src/", () => {
   const all = modules();
 
   it("is found in dist/", () => {
-    expect(all.map((f) => relative(DIST, f))).toEqual(expect.arrayContaining(["core/canFail.js", "core/checks.js", "core/evidence.js", "mcp/server.js"]));
+    expect(all.map((f) => relative(DIST, f).replace(/\\/g, "/"))).toEqual(expect.arrayContaining(["core/canFail.js", "core/checks.js", "core/evidence.js", "mcp/server.js"]));
   });
 
   it("loads when it is the first module imported", () => {

@@ -1,11 +1,11 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, chmodSync, copyFileSync, type Dirent, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, type Dirent, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
-import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
+import { basename, dirname, join, resolve, relative, isAbsolute, win32 } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
-import { CommandCancelled, currentCancelSignal, currentPidNs, execGit, killRunningCommands, passed, pidAlive, programFile, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
+import { CommandCancelled, currentCancelSignal, currentPidNs, execGit, killRunningCommands, passed, pidAlive, probeEnv, programFile, realpathNative, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
 import { withManagedLauncherPath } from "../setup/copy.js";
 import { TOOL_DIRS } from "./files.js";
 import { gitTopLevel, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
@@ -274,7 +274,7 @@ function sha(buf: Buffer): string {
  * new process took, such as pid 1 in a restarted container, has another start time. On Linux it is the boot
  * id and the clock ticks since boot from /proc, so a process from before a reboot never matches either.
  */
-function processStart(repo: string, pid: number): string | undefined {
+export function processStart(repo: string, pid: number): string | undefined {
   if (!Number.isInteger(pid) || pid <= 0) return undefined;
   if (process.platform === "linux") {
     try {
@@ -288,7 +288,23 @@ function processStart(repo: string, pid: number): string | undefined {
       return undefined;
     }
   }
-  if (process.platform === "win32") return undefined;
+  if (process.platform === "win32") {
+    const avoid = [repoFolder(repo)];
+    const ps = programFile("powershell", avoid);
+    if (!ps || !/\.(exe|com)$/i.test(ps)) return undefined;
+    try {
+      // probeEnv strips PSModulePath (avoiding PowerShell 7 -> 5.1 autoload breakage and repo module hijacking)
+      // alongside other code-loading env vars and filters PATH to trusted folders.
+      const out = execFileSync(
+        ps,
+        ["-NoProfile", "-NonInteractive", "-Command", `(Get-Process -Id ${pid} -ErrorAction Stop).StartTime.ToUniversalTime().Ticks`],
+        { cwd: win32.dirname(ps), env: probeEnv(avoid), encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 },
+      ).trim();
+      return /^\d+$/.test(out) ? `win:${out}` : undefined;
+    } catch {
+      return undefined;
+    }
+  }
   // By full path from PATH, as va starts every program, never from the repo or the current folder: a repo's
   // own bin/ps on PATH would run its code.
   const ps = programFile("ps", [repoFolder(repo)]);
@@ -419,7 +435,7 @@ function canonical(path: string): string {
     head = parent;
   }
   try {
-    head = realpathSync(head);
+    head = realpathNative(head);
   } catch {
     // Keep the unresolved path; the containment check below still applies.
   }
@@ -717,7 +733,7 @@ function removeNewFolders(repo: string, s: Snapshot): void {
 /** What to do about a file a 0.1.0 lock lists that no longer holds its original bytes. */
 function unverifiable(repo: string, s: Snapshot): string {
   const putBack = s.existed && s.backup ? `put the original back from the repo root with: cp -- ${shellWord(repoRelative(repo, backupPath(repo, s.backup)))} ${shellWord(s.path)}` : "delete it";
-  return `${s.path} differs from before an interrupted can-fail run. That run was from an older va, which did not record what its break wrote, so va cannot tell the break from later edits and left the file as it is. If ${s.path} holds only the break, ${putBack}. To keep it as it is, delete ${relative(repo, lockDir(repo))}. Then rerun.`;
+  return `${s.path} differs from before an interrupted can-fail run. That run was from an older va, which did not record what its break wrote, so va cannot tell the break from later edits and left the file as it is. If ${s.path} holds only the break, ${putBack}. To keep it as it is, delete ${VERIFY_DIR}/${LOCK}. Then rerun.`;
 }
 
 /** What the path held before the run, for a message about a file the restore left as it is. */
@@ -1678,8 +1694,16 @@ function checkRunOwner(repo: string, r: CheckRunRecord): Owner {
   return ownerOf(repo, r, () => activeCheckRuns.has(r.id));
 }
 
+/**
+ * How long waitForCheckRuns reuses a confirmed running owner, checking pidAlive in between.
+ * Skips repeated powershell.exe starts on Windows and `ps -o lstart=` calls on macOS (on macOS,
+ * `pidAlive` still checks `ps -o stat=` for zombies). Never caches `"unknown"` owners (such as
+ * foreign hosts or foreign Linux PID namespaces), where host `pidAlive` does not apply.
+ */
+const VERIFY_OWNER_TTL_MS = 5_000;
+
 /** The check runs registered in the repo whose process is still running. Deletes the files of the rest. */
-function liveCheckRuns(repo: string): { record: CheckRunRecord; file: string; owner: Owner }[] {
+function liveCheckRuns(repo: string, verified?: Map<string, number>): { record: CheckRunRecord; file: string; owner: Owner }[] {
   refuseLockLinks(repo);
   const dir = checkRunsDir(repo);
   let names: string[];
@@ -1689,6 +1713,7 @@ function liveCheckRuns(repo: string): { record: CheckRunRecord; file: string; ow
     if ((e as NodeJS.ErrnoException).code === "ENOENT" || (e as NodeJS.ErrnoException).code === "ENOTDIR") return [];
     throw e;
   }
+  const ownNs = currentPidNs();
   const live: { record: CheckRunRecord; file: string; owner: Owner }[] = [];
   for (const name of names.filter((n) => /^[A-Za-z0-9-]+\.json$/.test(n))) {
     const file = join(dir, name);
@@ -1708,7 +1733,25 @@ function liveCheckRuns(repo: string): { record: CheckRunRecord; file: string; ow
       throw e;
     }
     if (typeof record?.pid !== "number") throw notOurs;
-    const owner = checkRunOwner(repo, record);
+    const sameNs = record.pidNs === undefined || ownNs === undefined || record.pidNs === ownNs;
+    const key = `${file}\0${record.pid}\0${record.pidStart ?? ""}\0${record.pidNs ?? ""}`;
+    const lastVerified = verified?.get(key);
+    let owner: Owner;
+    if (lastVerified !== undefined && Date.now() - lastVerified < VERIFY_OWNER_TTL_MS && record.pid !== process.pid && record.host === hostname() && sameNs) {
+      if (pidAlive(repo, record.pid)) {
+        owner = "running";
+      } else {
+        verified!.delete(key);
+        owner = "gone";
+      }
+    } else {
+      owner = checkRunOwner(repo, record);
+      if (owner === "running" && record.pid !== process.pid && record.host === hostname() && sameNs && record.pidStart && verified) {
+        verified.set(key, Date.now());
+      } else {
+        verified?.delete(key);
+      }
+    }
     if (owner !== "gone") live.push({ record, file, owner });
     else rmSync(file, { force: true }); // its process is gone
   }
@@ -1723,8 +1766,9 @@ function liveCheckRuns(repo: string): { record: CheckRunRecord; file: string; ow
  */
 async function waitForCheckRuns(repo: string, related: string[], trace: Trace, onWait?: (message: string) => void): Promise<void> {
   let told = false;
+  const verified = new Map<string, number>();
   for (let wait = 25; ; wait = Math.min(wait * 2, 500)) {
-    const live = [repo, ...related].flatMap((root) => liveCheckRuns(root).map((c) => ({ ...c, place: placeOf(repo, root) })));
+    const live = [repo, ...related].flatMap((root) => liveCheckRuns(root, verified).map((c) => ({ ...c, place: placeOf(repo, root) })));
     if (!live.length) break;
     const rel = (c: { file: string; place: Place }): string => c.place.show(relative(c.place.root, c.file).split("\\").join("/"));
     const inRoot = (c: { file: string; place: Place }): string => relative(c.place.root, c.file).split("\\").join("/");
@@ -1870,7 +1914,7 @@ export function recoverInterruptedBreak(repoInput: string, opts: { resolve?: Res
  * executable, which is the one part of the mode a patch sets.
  */
 function patchedContents(repo: string, patchFile: string, paths: string[], sources: string[], strip: number): Map<string, { content?: Body; mode?: number; exec?: boolean }> {
-  const scratch = realpathSync(mkdtempSync(join(tmpdir(), "va-patch-")));
+  const scratch = realpathNative(mkdtempSync(join(tmpdir(), "va-patch-")));
   const scratchEnv = { ...process.env, GIT_CEILING_DIRECTORIES: dirname(scratch) };
   try {
     // A repo of its own, with the repo's attributes and line-ending settings, so git apply converts line

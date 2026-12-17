@@ -1,5 +1,5 @@
-import { execGit } from "./exec.js";
-import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readdirSync, readlinkSync, readSync, realpathSync, statSync, type Stats } from "node:fs";
+import { execGit, realpathNative } from "./exec.js";
+import { closeSync, constants, existsSync, fstatSync, lstatSync, openSync, readdirSync, readlinkSync, readSync, statSync, type Stats } from "node:fs";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { isGitRepo } from "./git.js";
 import { escaped } from "./text.js";
@@ -185,7 +185,7 @@ export function readFile(path: string, maxBytes: number, opts: { inside?: string
   const said = (what: string): string => (target === undefined ? what : `links to ${target}, which ${what}`);
   let real: string;
   try {
-    real = realpathSync.native(path);
+    real = realpathNative(path);
   } catch (e) {
     const code = (e as NodeJS.ErrnoException).code;
     if (code === "ENOENT" || code === "ENOTDIR") return target === undefined ? { problem: "does not exist", missing: true } : { problem: said("does not exist") };
@@ -202,7 +202,7 @@ export function readFile(path: string, maxBytes: number, opts: { inside?: string
   if (opts.inside !== undefined) {
     let folder: string;
     try {
-      folder = realpathSync.native(opts.inside);
+      folder = realpathNative(opts.inside);
     } catch {
       folder = opts.inside;
     }

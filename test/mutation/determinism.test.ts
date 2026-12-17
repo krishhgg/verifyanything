@@ -72,13 +72,24 @@ describe("comparing files the command writes", () => {
 
   it("shows a file one run did not write as missing in that run's line", async () => {
     const repo = makeRepo({ "a.txt": "a\n" });
-    const e = await checkDeterminism(repo, { commands: ["test -f made && echo ok > made2; touch made; echo x"], times: 2, files: ["made2"] });
+    const cmd = 'node -e "const fs = require(\'node:fs\'); if (fs.existsSync(\'made\')) fs.writeFileSync(\'made2\', \'ok\\n\'); fs.writeFileSync(\'made\', \'\'); console.log(\'x\');"';
+    const e = await checkDeterminism(repo, { commands: [cmd], times: 2, files: ["made2"] });
     expect(e.divergence).toMatchObject({ line: 2, aText: "file made2 missing" });
   });
 });
 
 describe("runs that did not end with an exit code", () => {
-  it("names the signal that killed the run", async () => {
+  it("names the signal that killed a run in judgeRuns", () => {
+    expect(
+      judgeRuns([
+        { label: "run 1", lines: [], exit: "was killed by SIGKILL" },
+        { label: "run 2", lines: [], exit: "was killed by SIGKILL" },
+      ]),
+    ).toMatchObject({ verdict: "inconclusive", reason: "run 1 was killed by SIGKILL before printing anything to compare." });
+  });
+
+  // Windows TerminateProcess reports signal: null rather than POSIX SIGKILL.
+  it.skipIf(process.platform === "win32")("names the signal that killed the run", async () => {
     const repo = makeRepo({ "a.txt": "a\n" });
     const e = await checkDeterminism(repo, { commands: ["kill -9 $$"], times: 2 });
     expect(e).toMatchObject({ verdict: "inconclusive", reason: "run 1 was killed by SIGKILL before printing anything to compare." });

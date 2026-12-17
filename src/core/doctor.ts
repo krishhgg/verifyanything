@@ -1,7 +1,7 @@
-import { accessSync, constants, existsSync, lstatSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { accessSync, constants, existsSync, lstatSync, readdirSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, delimiter, dirname, isAbsolute, join, relative, resolve, sep, win32 } from "node:path";
-import { probe, probeProgram, programFile } from "./exec.js";
+import { probe, probeProgram, programFile, realpathNative } from "./exec.js";
 import { readFileText } from "./files.js";
 import { findTlaJar, inspectTlaJar, probeDocker, probeJava, TLC_JAR_VERSION } from "./formal.js";
 import { KANI_INSTALL, ownFolderInstall, pipInstall, QUINT_INSTALL } from "./installs.js";
@@ -57,13 +57,13 @@ function repoPlaywright(repo: string): RepoPlaywright | undefined {
       const path = [folder, "node_modules", name].filter(Boolean).join("/");
       let real: string;
       try {
-        real = realpathSync(join(repo, path));
+        real = realpathNative(join(repo, path));
       } catch {
         continue;
       }
       for (let d = real; ; d = dirname(d)) {
         const core = name === "playwright-core" && d === real ? real : basename(d) === "node_modules" ? undefined : join(d, "node_modules", "playwright-core");
-        if (core && existsSync(join(core, "browsers.json"))) return { name, path, core: realpathSync(core) };
+        if (core && existsSync(join(core, "browsers.json"))) return { name, path, core: realpathNative(core) };
         if (dirname(d) === d) break;
       }
     }
@@ -204,7 +204,7 @@ function avoidFor(repo: string | undefined): string[] {
 /** A path with links resolved, or the path itself when it cannot be resolved. */
 function realOr(path: string): string {
   try {
-    return realpathSync(path);
+    return realpathNative(path);
   } catch {
     return path;
   }
@@ -294,7 +294,7 @@ function basePython(venv: string, repo: string): string | undefined {
 /** Whether any folder on PATH inside `repo` holds an executable `va` that could shadow the real CLI. */
 function realpathOrDoctor(p: string): string {
   try {
-    return realpathSync(p);
+    return realpathNative(p);
   } catch {
     return p;
   }

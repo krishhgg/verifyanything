@@ -67,7 +67,8 @@ describe("repositories git finds the usual way", () => {
     expect(repoRoot(join(repo, "vendor", "lib"))).toBe(join(repo, "vendor", "lib"));
   });
 
-  it("keeps a folder whose name holds a newline whole", () => {
+  // NTFS forbids control characters (including newline) in file and folder names.
+  it.skipIf(process.platform === "win32")("keeps a folder whose name holds a newline whole", () => {
     const parent = tempDir();
     const repo = join(parent, "project\nname");
     mkdirSync(repo);

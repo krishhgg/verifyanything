@@ -10,6 +10,7 @@ import { existsSync, realpathSync, statSync } from "node:fs";
 import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { programFile, runCommand, runProgram } from "../src/core/exec.js";
+import { processStart } from "../src/core/canFail.js";
 import { headCommit } from "../src/core/git.js";
 
 vi.mock("node:child_process", async (importOriginal) => {
@@ -18,13 +19,20 @@ vi.mock("node:child_process", async (importOriginal) => {
 });
 vi.mock("node:fs", async (importOriginal) => {
   const real = await importOriginal<typeof import("node:fs")>();
-  return { ...real, existsSync: vi.fn(real.existsSync), statSync: vi.fn(real.statSync), realpathSync: vi.fn(real.realpathSync) };
+  return {
+    ...real,
+    existsSync: vi.fn(real.existsSync),
+    statSync: vi.fn(real.statSync),
+    realpathSync: Object.assign(vi.fn(real.realpathSync), { native: vi.fn(real.realpathSync.native) }),
+  };
 });
 const realFs = await vi.importActual<typeof import("node:fs")>("node:fs");
 
 const REPO = "C:\\Users\\Ada\\shop";
 const GIT = "C:\\Program Files\\Git\\cmd\\git.exe";
 const SYSTEM32 = "C:\\Windows\\System32";
+const PS_DIR = `${SYSTEM32}\\WindowsPowerShell\\v1.0`;
+const POWERSHELL = `${PS_DIR}\\powershell.exe`;
 /** Every place a repo can put a program in front of the real one. */
 const PATH = [`${REPO}\\node_modules\\.bin`, ".", "tools", `${REPO}\\tools`, REPO, "C:\\Program Files\\Git\\cmd", SYSTEM32].join(";");
 
@@ -33,6 +41,7 @@ const folders = new Set([`${REPO}\\.git`.toLowerCase()]);
 const windowsPath = (p: unknown): p is string => typeof p === "string" && /^[A-Za-z]:\\/.test(p);
 /** Files execFileSync was asked to start. */
 let started: string[] = [];
+let execCalls: { file: string; args: readonly string[]; opts?: Record<string, unknown> }[] = [];
 
 const platform = Object.getOwnPropertyDescriptor(process, "platform")!;
 beforeEach(() => {
@@ -48,11 +57,13 @@ beforeEach(() => {
       GIT,
       `${SYSTEM32}\\taskkill.exe`,
       `${SYSTEM32}\\cmd.exe`,
-      ...["git.exe", "taskkill.exe", "cmd.exe"].flatMap((f) => [`${REPO}\\${f}`, `${REPO}\\tools\\${f}`]),
+      POWERSHELL,
+      ...["git.exe", "taskkill.exe", "cmd.exe", "powershell.exe", "powershell.cmd"].flatMap((f) => [`${REPO}\\${f}`, `${REPO}\\tools\\${f}`]),
       `${REPO}\\node_modules\\.bin\\git.cmd`,
     ].map((f) => f.toLowerCase()),
   );
   started = [];
+  execCalls = [];
   vi.mocked(existsSync).mockImplementation((p) => (windowsPath(p) ? files.has(p.toLowerCase()) || folders.has(p.toLowerCase()) : realFs.existsSync(p)));
   vi.mocked(statSync).mockImplementation(((p: string, opts?: { throwIfNoEntry?: boolean }) => {
     if (!windowsPath(p)) return realFs.statSync(p, opts);
@@ -62,8 +73,11 @@ beforeEach(() => {
     throw Object.assign(new Error(`ENOENT: no such file or directory, '${p}'`), { code: "ENOENT" });
   }) as typeof statSync);
   vi.mocked(realpathSync).mockImplementation(((p: string) => (windowsPath(p) ? p : realFs.realpathSync(p))) as typeof realpathSync);
-  vi.mocked(execFileSync).mockImplementation(((file: string) => {
+  vi.mocked(realpathSync.native).mockImplementation(((p: string) => (windowsPath(p) ? p.replace(/^C:\\Users\\ADA~1(?=\\|$)/i, "C:\\Users\\Ada") : realFs.realpathSync.native(p))) as typeof realpathSync.native);
+  vi.mocked(execFileSync).mockImplementation(((file: string, args: readonly string[] = [], opts?: Record<string, unknown>) => {
     started.push(file);
+    execCalls.push({ file, args, opts });
+    if (/powershell\.exe$/i.test(file)) return "639016071544521234\r\n";
     return "4b825dc642cb6eb9a060e54bf8d69288fbee4904\n";
   }) as typeof execFileSync);
 });
@@ -157,5 +171,41 @@ describe("on Windows, in a repo that ships its own programs", () => {
     expect(programFile("git", [REPO])).toBeUndefined();
     expect(headCommit(REPO)).toBeUndefined();
     expect(started).toEqual([]);
+  });
+
+  it("refuses a PATH entry that names a folder inside the repo by its Windows 8.3 short name", () => {
+    const shortTools = "C:\\Users\\ADA~1\\shop\\tools";
+    files.add(`${shortTools}\\git.exe`.toLowerCase());
+    vi.stubEnv("PATH", `${shortTools};${PATH}`);
+    expect(programFile("git", [REPO])).toBe(GIT);
+  });
+
+  it("reads Windows process start times only from trusted powershell.exe with PSModulePath and repo PATH stripped", () => {
+    vi.stubEnv("PATH", `${PATH};${PS_DIR}`);
+    vi.stubEnv("PSModulePath", `${REPO}\\modules;C:\\Program Files\\PowerShell\\7\\Modules`);
+    expect(processStart(REPO, 4321)).toBe("win:639016071544521234");
+    expect(execCalls).toHaveLength(1);
+    const call = execCalls[0]!;
+    expect(call.file).toBe(POWERSHELL);
+    expect(call.args).toEqual([
+      "-NoProfile",
+      "-NonInteractive",
+      "-Command",
+      "(Get-Process -Id 4321 -ErrorAction Stop).StartTime.ToUniversalTime().Ticks",
+    ]);
+    expect(call.opts?.cwd).toBe(PS_DIR);
+    expect(call.opts?.timeout).toBe(5000);
+    const env = call.opts?.env as Record<string, string | undefined>;
+    expect(Object.keys(env).some((k) => k.toLowerCase() === "psmodulepath")).toBe(false);
+    const passedPath = Object.entries(env).find(([k]) => k.toLowerCase() === "path")?.[1] ?? "";
+    expect(passedPath).not.toContain(REPO);
+  });
+
+  it("refuses a .cmd powershell shim when no trusted powershell.exe exists", () => {
+    vi.stubEnv("PATH", `${PATH};${PS_DIR}`);
+    files.delete(POWERSHELL.toLowerCase());
+    files.add(`${PS_DIR}\\powershell.cmd`.toLowerCase());
+    expect(processStart(REPO, 4321)).toBeUndefined();
+    expect(execCalls).toEqual([]);
   });
 });

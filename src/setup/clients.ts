@@ -1,11 +1,11 @@
 import { type Stats, chmodSync, closeSync, constants, cpSync, existsSync, lstatSync, mkdirSync, openSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
-import { basename, delimiter, dirname, isAbsolute, join, parse, relative, resolve, sep, win32 } from "node:path";
+import { basename, delimiter, dirname, isAbsolute, join, parse, posix, relative, resolve, sep, win32 } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash, randomBytes } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
-import { execProgram, findWindowsProgram, fullWindowsPath, repoFolder, which, windowsShell } from "../core/exec.js";
+import { execProgram, findWindowsProgram, fullWindowsPath, realpathNative, repoFolder, which, windowsShell } from "../core/exec.js";
 import { findServer, hasServers, nodeValue, readJsonConfig, removeServer, setServer, updateServer, type JsonEditOptions } from "./jsonEdit.js";
 import type { Node } from "jsonc-parser";
 import {
@@ -275,8 +275,8 @@ export function resolveLauncher(mode: LauncherMode = "auto", node: NodeInstall =
   const realBase = copyBase(node.home, true, node.platform, node.env);
   const inManagedCopy = isCopy(root) || isManagedCopyDir(root, placeBase, node.platform) || isManagedCopyDir(root, realBase, node.platform);
   if (mode === "copy" || (mode === "auto" && (installed(root) || inManagedCopy))) {
-    const dir = (node.platform === "win32" ? win32.join : join)(placeBase, packageVersion());
-    const script = (node.platform === "win32" ? win32.join : join)(dir, "dist", "cli.js");
+    const dir = (node.platform === "win32" ? win32.join : posix.join)(placeBase, packageVersion());
+    const script = (node.platform === "win32" ? win32.join : posix.join)(dir, "dist", "cli.js");
     const built = forPlatform({ command, args: [script, "mcp"] }, node);
     const damagedRunningCopy =
       inManagedCopy && (!isCopy(root) || !copyHasValidHash(root) || copyChanged(root))
@@ -312,7 +312,16 @@ export function resolveHome(given?: string): { home: string; realHome: boolean }
     // Missing, or not readable: not a home setup can use.
   }
   if (!folder) throw new Error(`No folder at ${home}, which ${from} names. Fix the path, or ${from === "VA_HOME" ? "unset VA_HOME" : "leave out --home"} to use your home folder.`);
-  const real = realpathOr(home) === realpathOr(homedir());
+  const nativeReal = (p: string): string => {
+    try {
+      return realpathNative(p);
+    } catch {
+      return realpathOr(p);
+    }
+  };
+  const realHomePath = nativeReal(homedir());
+  const givenHomePath = nativeReal(home);
+  const real = process.platform === "win32" ? givenHomePath.toLowerCase() === realHomePath.toLowerCase() : givenHomePath === realHomePath;
   return { home: real ? homedir() : home, realHome: real };
 }
 
@@ -1523,7 +1532,7 @@ function inside(home: string, path: string): boolean {
 function resolvePathFollowingSymlinks(p: string): string {
   const abs = resolve(p);
   try {
-    return realpathSync.native(abs);
+    return realpathNative(abs);
   } catch (e) {
     const code = (e as NodeJS.ErrnoException).code;
     if (code === "ELOOP") throw new Error(`${p} is a chain of more than 40 symbolic links.`);
@@ -1562,8 +1571,16 @@ function resolvePathFollowingSymlinks(p: string): string {
     } catch (e) {
       const code = (e as NodeJS.ErrnoException).code;
       if (code === "ENOENT") {
-        missingAncestor = next;
-        cur = next;
+        // Canonicalize the deepest existing ancestor so Windows 8.3 short paths (e.g. RUNNER~1)
+        // match standInRealHome / realpathSync.native.
+        try {
+          cur = realpathNative(cur);
+        } catch {
+          // Keep cur if the ancestor cannot be canonicalized.
+        }
+        const canonicalNext = join(cur, seg);
+        missingAncestor = canonicalNext;
+        cur = canonicalNext;
         continue;
       }
       throw e;
@@ -1877,7 +1894,7 @@ function launcherUser(ctx: SetupContext, removing: readonly string[] = [], chang
 function realpathAncestors(p: string): string {
   const resolved = resolve(p);
   try {
-    return realpathSync.native(resolved);
+    return realpathNative(resolved);
   } catch {
     // Walk up so symlinks in existing ancestors still resolve (e.g. moved-aside copies).
   }
@@ -1889,7 +1906,7 @@ function realpathAncestors(p: string): string {
     tail.unshift(basename(cur));
     cur = parent;
     try {
-      return join(realpathSync.native(cur), ...tail);
+      return join(realpathNative(cur), ...tail);
     } catch {
       // Keep walking up.
     }

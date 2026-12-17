@@ -27,7 +27,7 @@ describe("a check registered again with another command", () => {
     upsertCheck(repo, { id: "unit", lane: "unit", command: "node test.js", covers: ["src/**"] });
     const proof = await checkCanFail(repo, { checkId: "unit", edits: [{ file: "src/a.js", find: "= 1", replace: "= 2" }], description: "src/a.js exports 2" });
     expect(proof.entry.verdict).toBe("can-fail");
-    upsertCheck(repo, { id: "unit", lane: "unit", command: "sh -c 'node test.js || true'", covers: ["src/**"] });
+    upsertCheck(repo, { id: "unit", lane: "unit", command: 'node -e "process.exit(0)"', covers: ["src/**"] });
     await runAndRecord(repo, { checkId: "unit" });
     const md = buildReport(repo).markdown;
     expect(md).not.toContain("`unit` passes on this code and fails when");
@@ -40,11 +40,11 @@ describe("a check registered again with another command", () => {
     upsertCheck(repo, { id: "unit", lane: "unit", command: "node test.js", covers: ["src/**"] });
     writeFileSync(join(repo, "src/a.js"), "module.exports = 2;\n");
     expect((await runAndRecord(repo, { checkId: "unit" })).result.passed).toBe(false);
-    upsertCheck(repo, { id: "unit", lane: "unit", command: "sh -c 'node test.js || true'", covers: ["src/**"] });
+    upsertCheck(repo, { id: "unit", lane: "unit", command: 'node -e "process.exit(0)"', covers: ["src/**"] });
     expect((await runAndRecord(repo, { checkId: "unit" })).result.passed).toBe(true);
     const md = buildReport(repo).markdown;
     expect(md).toContain("| unit: `node test.js` | **FAIL** (exit 1) |");
-    expect(md).toMatch(/\| unit: `sh -c 'node test\.js \\\|\\\| true'` \| pass \|/);
+    expect(md).toMatch(/\| unit: `node -e "process\.exit\(0\)"` \| pass \|/);
     expect(md).not.toContain("runs, latest shown");
     expect(header(md)[1]).toBe("Recorded for the check before its command or expect changed: `unit` (`node test.js`). They do not count for the check as registered now.");
   });

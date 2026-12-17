@@ -581,10 +581,21 @@ export function windowsShell(env: NodeJS.ProcessEnv = process.env): string {
 /** A node_modules folder on PATH. npx adds node_modules/.bin of the repo it runs in, and of each folder above it. */
 const nodeModulesFolder = (dir: string): boolean => /(^|[\\/])node_modules([\\/]|$)/i.test(dir);
 
+/** Canonicalizes `path` using OS native realpath (expanding Windows 8.3 short names), falling back to JS realpathSync if native fails (e.g. RAM disks). */
+export function realpathNative(path: string): string {
+  try {
+    return realpathSync.native(path);
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENOTDIR" || code === "ELOOP" || code === "EACCES" || code === "EPERM") throw e;
+    return realpathSync(path);
+  }
+}
+
 /** A path with links resolved, or the path itself when it cannot be resolved. */
 function real(path: string): string {
   try {
-    return realpathSync(path);
+    return realpathNative(path);
   } catch {
     return path;
   }
@@ -921,7 +932,7 @@ export function inProbeFolder<T>(fn: (dir: string) => T): T {
   }
 }
 
-const CODE_LOADING_VARS = /^(?:PYTHON\w*|JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS|CLASSPATH|LD_PRELOAD|LD_LIBRARY_PATH|LD_AUDIT|DYLD_\w+|GIT_\w+|BASH_ENV|ENV|NODE_OPTIONS|RUBYOPT|RUBYLIB|PERL5OPT|PERL5LIB|CARGO_\w+|RUSTC_WRAPPER|RUSTC_WORKSPACE_WRAPPER|RUSTFLAGS)$/i;
+const CODE_LOADING_VARS = /^(?:PYTHON\w*|JAVA_TOOL_OPTIONS|_JAVA_OPTIONS|JDK_JAVA_OPTIONS|CLASSPATH|LD_PRELOAD|LD_LIBRARY_PATH|LD_AUDIT|DYLD_\w+|GIT_\w+|BASH_ENV|ENV|NODE_OPTIONS|RUBYOPT|RUBYLIB|PERL5OPT|PERL5LIB|CARGO_\w+|RUSTC_WRAPPER|RUSTC_WORKSPACE_WRAPPER|RUSTFLAGS|PSModulePath)$/i;
 
 /**
  * The git repo the current folder is in, or none. A probe skips its folders as it skips those of the
@@ -982,4 +993,31 @@ export function probe(name: string, args: string[], opts: { timeoutMs?: number; 
     const err = e as { stdout?: string; stderr?: string; message?: string };
     return { ok: false, output: (err.stderr || err.stdout || err.message || "").toString().trim() };
   }
+}
+
+/**
+ * Joins an argv list passed after `--` into one shell command string suitable for `runCommand`.
+ * A single argument is returned as-is (the caller already passed a full shell command string);
+ * multiple arguments are quoted for `/bin/sh` on POSIX or `cmd.exe` on Windows.
+ */
+export function shellJoin(args: string[], platform: NodeJS.Platform = process.platform): string {
+  if (args.length === 1) return args[0]!;
+  if (platform === "win32") {
+    const broken = args.find((a) => /[\r\n]/.test(a));
+    if (broken !== undefined) throw new Error(`cmd.exe cannot pass on a line break in a command argument on Windows: ${JSON.stringify(broken)}`);
+    return args
+      .map((a, i) => {
+        // On cmd.exe, a leading token with `/` (e.g. `./run.sh`) is parsed as command `.` with switch `/run.sh` unless quoted.
+        const safe = i === 0 ? /^[A-Za-z0-9_.:=@+,-]+$/ : /^[A-Za-z0-9_./:=@+,-]+$/;
+        if (a !== "" && safe.test(a)) return a;
+        return cmdArgument(a);
+      })
+      .join(" ");
+  }
+  return args.map((a) => (/^[A-Za-z0-9_./:=@%+,-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`)).join(" ");
+}
+
+/** Whether `shellJoin(args, "win32")` produced quoting that behaves differently under POSIX `sh` (embedded quotes, `%`, `$`, or backticks). */
+export function hasWindowsOnlyQuoting(args: string[], joined: string): boolean {
+  return args.length > 1 && (joined.includes("%%cd:~,%") || args.some((a) => /["%$`]/.test(a)));
 }

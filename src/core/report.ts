@@ -1,8 +1,8 @@
-import { realpathSync } from "node:fs";
 import { basename, posix, resolve } from "node:path";
 import { assertNoBreakOnDisk } from "./canFail.js";
 import { loadRegistry } from "./checks.js";
 import { CHECKS_REGISTRY, collectDiffChecks, isTestOrCheckFile } from "./diffChecks.js";
+import { realpathNative } from "./exec.js";
 import { TOOL_DIRS } from "./files.js";
 import { bracesClosed, matchesAny, matchesGlob } from "./glob.js";
 import { maskSecrets } from "./secrets.js";
@@ -1394,7 +1394,7 @@ function repoRootsPosix(repo: string): string[] {
   };
   add(repo);
   try {
-    add(realpathSync(repo));
+    add(realpathNative(repo));
   } catch {
     // Non-existent synthetic repo path (e.g. unit test fixture): keep the literal path.
   }

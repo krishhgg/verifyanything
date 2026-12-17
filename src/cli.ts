@@ -11,6 +11,7 @@ import { currentRunId, gatePassed, recordArtifact, recordNote, startRun, type Ch
 import { buildReport, closeLine } from "./core/report.js";
 import { planPublish, publishEvidence } from "./core/publish.js";
 import { runDoctor } from "./core/doctor.js";
+import { hasWindowsOnlyQuoting, shellJoin } from "./core/exec.js";
 import { runFormal } from "./core/formal.js";
 import { GitReadError, repoRoot } from "./core/git.js";
 import { splitGlobList } from "./core/glob.js";
@@ -199,11 +200,6 @@ function out(value: unknown, asJson: boolean, human: () => string): void {
  */
 function failsGate(e: CheckEntry): boolean {
   return !gatePassed(e);
-}
-
-function shellJoin(args: string[]): string {
-  if (args.length === 1) return args[0]!;
-  return args.map((a) => (/^[A-Za-z0-9_./:=@%+,-]+$/.test(a) ? a : `'${a.replace(/'/g, `'\\''`)}'`)).join(" ");
 }
 
 function repoFrom(values: { repo?: string }, positional?: string): string {
@@ -667,6 +663,9 @@ async function main(argv: string[]): Promise<void> {
         const command = shellJoin(after);
         if (!values.json && /^\s*(?:va|npx\s+(?:-y\s+)?verifyanything)\b/.test(command)) {
           process.stderr.write(`Warning: check "${id}" invokes va (${command}). Registered checks and ./verify.sh should call repo-owned commands so CI and fresh clones without va do not fail.\n`);
+        }
+        if (!values.json && process.platform === "win32" && hasWindowsOnlyQuoting(after, command)) {
+          process.stderr.write(`Warning: check "${id}" was saved with Windows cmd.exe quoting (${command}), which may not run identically under POSIX sh. For cross-platform checks, pass one portable command string or call a script file.\n`);
         }
         const res = upsertCheck(repoFrom(values), {
           id,

@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { runAndRecord } from "../src/core/checks.js";
-import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "./helpers.js";
+import { cleanupTemp, expectKilled, git, makeRepo, tempDir, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -21,7 +21,7 @@ const CHECK = `node -e "process.exit(require('fs').readFileSync('lib/mul.mjs', '
 function superproject(): { app: string; lib: string } {
   const lib = makeRepo({ "mul.mjs": MUL });
   const app = makeRepo({ "app.mjs": "export {};\n" });
-  git(app, "-c", "protocol.file.allow=always", "submodule", "add", "-q", lib, "lib");
+  git(app, "-c", "core.autocrlf=false", "-c", "protocol.file.allow=always", "submodule", "add", "-q", lib, "lib");
   git(app, "commit", "-q", "-m", "add lib");
   return { app, lib };
 }
@@ -137,11 +137,12 @@ function gates(): { dir: string; command: (tag: string, file: string) => string;
 function nested(): { app: string; lib: string } {
   const source = makeRepo({ "a.txt": "a original\n" });
   const app = makeRepo({ "app.txt": "app original\n" });
-  git(app, "-c", "protocol.file.allow=always", "submodule", "add", "-q", source, "lib");
+  git(app, "-c", "core.autocrlf=false", "-c", "protocol.file.allow=always", "submodule", "add", "-q", source, "lib");
   git(app, "commit", "-q", "-m", "add lib");
   const lib = join(app, "lib");
   git(lib, "config", "user.name", "Test");
   git(lib, "config", "user.email", "test@example.com");
+  git(lib, "config", "core.autocrlf", "false");
   return { app, lib };
 }
 
@@ -176,7 +177,7 @@ describe("check runs and can-fail runs in a repository inside another", () => {
   it("after a can-fail run in the submodule is killed, a check in the superproject refuses until va restore in the submodule", () => {
     const { app, lib } = nested();
     const killed = spawnSync(process.execPath, [CLI, "can-fail", "--edit", "a.txt", "--find", "original", "--replace", "BROKEN", "--", "grep -q original a.txt"], { cwd: lib, env: { ...process.env, VA_FAULT: "broken-pass" } });
-    expect(killed.signal).toBe("SIGKILL");
+    expectKilled(killed);
     const refused = va(app, ["run", "--", "cat lib/a.txt"]);
     expect(refused.code).toBe(1);
     expect(refused.err).toContain("was interrupted and left its break in lib/a.txt. Run va restore --repo lib, then rerun.");
@@ -195,7 +196,7 @@ describe("check runs and can-fail runs in a repository inside another", () => {
     const run = checkCanFail(lib, { command: "grep -q original a.txt", edits: BREAK }, { onWait: (m) => waits.push(m) });
     const until = Date.now() + 10_000;
     while (!waits.length && Date.now() < until) await new Promise((r) => setTimeout(r, 20));
-    expect(waits.join(" ")).toMatch(new RegExp(`Waiting for a check run to finish before the break: pid \\d+, node .*\\(${app}/\\.verify/can-fail\\.lock/checks/`));
+    expect(waits.join(" ")).toMatch(new RegExp(`Waiting for a check run to finish before the break: pid \\d+, node .*\\(${app.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}/\\.verify/can-fail\\.lock/checks/`));
     expect(readFileSync(join(lib, "a.txt"), "utf8")).toBe("a original\n");
     g.release("check-clean");
     expect((await check).result.exitCode).toBe(0);
@@ -282,7 +283,7 @@ describe("check runs and can-fail runs in a repository inside another", () => {
   it("a check that read no pointers while another run walked still sees the submodule's leftover break", async () => {
     const { app, lib } = nested();
     const killed = spawnSync(process.execPath, [CLI, "can-fail", "--edit", "a.txt", "--find", "original", "--replace", "BROKEN", "--", "grep -q original a.txt"], { cwd: lib, env: { ...process.env, VA_FAULT: "broken-pass" } });
-    expect(killed.signal).toBe("SIGKILL");
+    expectKilled(killed);
     expect(existsSync(join(app, ".verify", "can-fail.lock"))).toBe(false);
     const go = join(tempDir("va-go-"), "go");
     const first = spawn(process.execPath, [CLI, "run", "--", "cat lib/a.txt"], { cwd: app, env: { ...process.env, NO_COLOR: "1", VA_PAUSE: `nested-pointers@${go}` }, stdio: ["ignore", "pipe", "pipe"] });

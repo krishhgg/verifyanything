@@ -180,8 +180,9 @@ describe("a cancelled publish", () => {
     const dir = tempDir("va-push-");
     // The fake ssh says it started and gives its pid, then waits for a go file before it talks to the
     // remote. So the test acts on events, not on timing: the push is in flight until the test says go.
+    const shDir = dir.replace(/\\/g, "/");
     const bare = fakeGitHub(repo, {
-      ssh: `echo $$ > "${join(dir, "ssh.pid")}"\ntouch "${join(dir, "started")}"\nn=0; while [ ! -f "${join(dir, "go")}" ] && [ $n -lt 600 ]; do sleep 0.05; n=$((n+1)); done\nfor a; do last="$a"; done\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed 's/^git-/git /')"\n`,
+      ssh: `(cat /proc/$$/winpid 2>/dev/null || echo $$) > "${shDir}/ssh.pid"\ntouch "${shDir}/started"\nn=0; while [ ! -f "${shDir}/go" ] && [ $n -lt 600 ]; do sleep 0.05; n=$((n+1)); done\nfor a; do last="$a"; done\ncd "$(dirname "$0")" && exec sh -c "$(printf %s "$last" | sed 's/^git-/git /')"\n`,
     });
     recordNote(repo, "note", "hello");
     const ac = new AbortController();

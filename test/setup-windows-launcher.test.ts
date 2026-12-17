@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { applyActions, clientStatus, planSetup, planUninstall, resolveLauncher, SERVER_NAME, type NodeInstall, type SetupContext } from "../src/setup/clients.js";
 import { cleanupTemp, tempDir } from "./helpers.js";
@@ -35,7 +36,9 @@ const addFiles = (...paths: string[]): void => paths.forEach((p) => files.add(p.
 let files = new Set<string>();
 /** Folder links on the pretend machine, such as the one fnm puts on PATH for each shell. */
 let links = new Map<string, string>();
-const windowsPath = (p: unknown): p is string => typeof p === "string" && /^[A-Za-z]:\\/.test(p);
+const realTempPrefixes = [...new Set([tmpdir(), real.realpathSync.native(tmpdir())].map((d) => `${d.toLowerCase().replace(/\\+$/, "")}\\`))];
+const windowsPath = (p: unknown): p is string =>
+  typeof p === "string" && /^[A-Za-z]:\\/.test(p) && !realTempPrefixes.some((prefix) => p.toLowerCase().startsWith(prefix));
 const enoent = (p: string): Error => Object.assign(new Error(`ENOENT: no such file or directory, '${p}'`), { code: "ENOENT" });
 const resolveLinks = (p: string): string => {
   for (const [link, target] of links) if (p.toLowerCase().startsWith(`${link.toLowerCase()}\\`)) return target + p.slice(link.length);

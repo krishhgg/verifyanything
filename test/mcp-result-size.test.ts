@@ -83,7 +83,7 @@ describe("tool results", () => {
     expect(plan.lanes.map((l) => l.lane)).toContain("e2e");
     expect(plan.lanes.every((l) => !("steps" in l))).toBe(true);
     expect(plan.rulesSection).toMatch(/## Verification/);
-    expect(plan.next).toMatch(/\.verify\/PLAN\.md/);
+    expect(plan.next).toMatch(/\.verify[\\/]PLAN\.md/);
     const full = await callTool("plan_verification", { repo, detail: "full" });
     const whole = JSON.parse(full.text) as { lanes: { steps: string[] }[] };
     expect(whole.lanes.some((l) => l.steps.length > 0)).toBe(true);
