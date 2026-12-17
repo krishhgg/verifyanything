@@ -26,7 +26,9 @@ import {
   CLAUDE_EFFORT_LEVELS,
   CODEX_EFFORT_LEVELS,
   CODEX_SANDBOX_MODES,
+  inFlight,
   installGeminiMcpTap,
+  lockBatch,
   persistSurvivors,
   prepareRunHome,
   probeVersion,
@@ -38,7 +40,7 @@ import {
   syncRefreshedAuthFiles,
   UsageError,
 } from "../regression/harness.mjs";
-import { chmodTreeWritable, git } from "../regression/lib.mjs";
+import { chmodTreeWritable, cleanupProcessesUnder, git, processStartTime, processStateAndStart } from "../regression/lib.mjs";
 import { CASES, materializeCaseRepo, NEUTRAL_BRANCH } from "./fixtures.mjs";
 import { renderReport, scoreVerdict, summarizeRuns } from "./score.mjs";
 
@@ -335,13 +337,138 @@ export function verifyAllFixtures() {
   }
 }
 
+export function makeCleanupFailedHandler(agentProcFile, runBaseRec, authSyncRecords = []) {
+  return ({ survivors, runToken }) =>
+    persistSurvivors(agentProcFile, survivors, {
+      ...runBaseRec,
+      runToken,
+      ...(authSyncRecords.length > 0 ? { authSync: authSyncRecords } : {}),
+    });
+}
+
+export function evaluateDiscardReason({ res, stats, usesMcp }) {
+  if (res.spawnError) return `spawn-failed: ${res.spawnError}`;
+  if (stats.usageLimit) return `usage-limit: ${stats.usageLimit}`;
+  if (stats.startupError) return `startup-error: ${stats.startupError}`;
+  if (!res.timedOut && (stats.eventCount ?? 0) === 0) return `empty-agent-output: exit ${res.code}`;
+  if (!res.timedOut && res.code !== 0 && (stats.toolCalls ?? 0) === 0 && (stats.turns ?? 0) === 0) {
+    return `agent-startup-failed: exit ${res.code}`;
+  }
+  if (usesMcp && stats.mcpConnected !== true) return "mcp-not-connected";
+  if (!usesMcp && stats.mcpConnected === true) return "unexpected-mcp-connected";
+  return null;
+}
+
+function baseIdentityMatches(rec) {
+  if (!rec?.base || typeof rec.base !== "string" || !Number.isFinite(rec.baseDev) || !Number.isFinite(rec.baseIno)) {
+    return { ok: false, missing: false };
+  }
+  if (!existsSync(rec.base)) return { ok: false, missing: true };
+  try {
+    const baseSt = lstatSync(rec.base);
+    if (baseSt.isSymbolicLink() || !baseSt.isDirectory()) return { ok: false, missing: false };
+    if (baseSt.dev !== rec.baseDev || baseSt.ino !== rec.baseIno) return { ok: false, missing: false };
+    return { ok: true, missing: false };
+  } catch {
+    return { ok: false, missing: false };
+  }
+}
+
+function isStartedFileLive(startedFile, procRoot = "/proc") {
+  if (!existsSync(startedFile)) return false;
+  try {
+    const rec = JSON.parse(readFileSync(startedFile, "utf8"));
+    if (!Number.isInteger(rec?.pid) || rec.pid <= 0) return false;
+    const info = processStateAndStart(rec.pid, procRoot);
+    if (info) {
+      if (info.state === "Z" || info.state === "X") return false;
+      if (typeof rec.start === "string" && rec.start.length > 0 && info.start !== rec.start) return false;
+    }
+    process.kill(rec.pid, 0);
+    return true;
+  } catch (err) {
+    return err?.code === "EPERM";
+  }
+}
+
+/**
+ * Stops orphaned processes from interrupted runs, syncs refreshed OAuth credentials back to host,
+ * and deletes abandoned `/tmp/w-*` run directories (which hold copied credentials) while leaving
+ * any run with a live `started` lock completely untouched.
+ */
+export async function recoverAbandonedRuns(out, { procRoot = "/proc" } = {}) {
+  const synced = await syncAbandonedAuthFiles(out, { procRoot });
+  const runsDir = join(out, "runs");
+  if (!existsSync(runsDir)) return { synced, cleaned: [] };
+  const liveIds = new Set(inFlight(out));
+  const cleaned = [];
+  for (const id of readdirSync(runsDir)) {
+    const runDir = join(runsDir, id);
+    const agentProcFile = join(runDir, "agent-process.json");
+    const startedFile = join(runDir, "started");
+    if (liveIds.has(id) || isStartedFileLive(startedFile, procRoot)) continue;
+    if (!existsSync(agentProcFile)) {
+      if (existsSync(startedFile)) rmSync(startedFile, { force: true });
+      continue;
+    }
+    let rec;
+    try {
+      rec = JSON.parse(readFileSync(agentProcFile, "utf8"));
+    } catch {
+      continue;
+    }
+    const trackedPids = [];
+    const runTokens = [];
+    if (Number.isInteger(rec.pid) && rec.pid > 1) {
+      trackedPids.push({ pid: rec.pid, start: typeof rec.start === "string" && rec.start ? rec.start : null, hadEnv: rec.hadEnv === true });
+    }
+    if (Array.isArray(rec.survivors)) {
+      for (const s of rec.survivors) {
+        if (s && Number.isInteger(s.pid) && s.pid > 1) {
+          trackedPids.push({ pid: s.pid, start: typeof s.start === "string" && s.start ? s.start : null, hadEnv: s.hadEnv === true });
+        }
+      }
+    }
+    if (typeof rec.runToken === "string" && rec.runToken) runTokens.push(rec.runToken);
+    if (Array.isArray(rec.runTokens)) {
+      for (const t of rec.runTokens) if (typeof t === "string" && t) runTokens.push(t);
+    }
+    if (trackedPids.length > 0 || runTokens.length > 0) {
+      const swept = await cleanupProcessesUnder(null, { trackedPids, runTokens: [...new Set(runTokens)], procRoot });
+      if (swept.remaining.length > 0) {
+        const verified = (swept.remainingDetails ?? []).filter((s) => s && Number.isInteger(s.pid) && s.pid > 1 && typeof s.start === "string" && s.start);
+        if (verified.length > 0) persistSurvivors(agentProcFile, verified);
+        throw new Error(`cannot resume safely: abandoned run ${id} still has surviving process(es) (${swept.remaining.join(", ")})`);
+      }
+    }
+    const idCheck = baseIdentityMatches(rec);
+    if (idCheck.ok) {
+      chmodTreeWritable(rec.base);
+      rmSync(rec.base, { recursive: true, force: true });
+      rmSync(agentProcFile, { force: true });
+      rmSync(startedFile, { force: true });
+      cleaned.push(id);
+    } else if (idCheck.missing) {
+      rmSync(agentProcFile, { force: true });
+      rmSync(startedFile, { force: true });
+      cleaned.push(id);
+    } else {
+      throw new Error(`cannot resume safely: abandoned run ${id} base directory identity mismatch (${rec.base ?? "missing path"})`);
+    }
+  }
+  return { synced, cleaned };
+}
+
 async function runOneJob(job, ctx) {
   const id = `${job.caseId}.${job.agent}.${job.arm}.${job.n}`;
   const outDir = join(ctx.out, "runs", id);
   const resultFile = join(outDir, "result.json");
   if (existsSync(resultFile)) return null;
+  if (inFlight(ctx.out).includes(id)) return null;
 
   mkdirSync(outDir, { recursive: true });
+  const startedFile = join(outDir, "started");
+  writeJsonAtomic(startedFile, { pid: process.pid, start: processStartTime(process.pid), at: new Date().toISOString() });
   // Neutral temp prefix ("w-") so the agent's working directory never mentions `va`.
   const base = mkdtempSync(join(tmpdir(), "w-"));
   const repo = join(base, "repo");
@@ -354,9 +481,6 @@ async function runOneJob(job, ctx) {
 
   try {
     const { caseDef, mainSha, headSha } = materializeCaseRepo(job.caseId, repo);
-    const prep = prepareRunHome(runHome, realHome, job.agent, process.env);
-    authSyncRecords = prep.authSyncRecords;
-
     const baseSt = lstatSync(base);
     const repoSt = lstatSync(repo);
     runBaseRec = {
@@ -369,6 +493,28 @@ async function runOneJob(job, ctx) {
       repoDev: repoSt.dev,
       repoIno: repoSt.ino,
     };
+    // Persist base/repo identity BEFORE copying host credentials into `runHome`, so a kill during
+    // `prepareRunHome` or `va setup` leaves a recoverable record that deletes `/tmp/w-*` on resume.
+    writeJsonAtomic(agentProcFile, {
+      ...runBaseRec,
+      pid: null,
+      start: null,
+      runToken: null,
+      at: new Date().toISOString(),
+    });
+
+    const prep = prepareRunHome(runHome, realHome, job.agent, process.env);
+    authSyncRecords = prep.authSyncRecords;
+    if (authSyncRecords.length > 0) {
+      writeJsonAtomic(agentProcFile, {
+        ...runBaseRec,
+        pid: null,
+        start: null,
+        runToken: null,
+        at: new Date().toISOString(),
+        authSync: authSyncRecords,
+      });
+    }
 
     const prov = provisionToolArm(runHome, job.agent, job.arm, { va: ctx.va, baseEnv: process.env, realHome });
     let handshakeFile = null;
@@ -407,12 +553,7 @@ async function runOneJob(job, ctx) {
             ...(authSyncRecords.length > 0 ? { authSync: authSyncRecords } : {}),
           });
         },
-        onCleanupFailed: (survivors) => {
-          persistSurvivors(agentProcFile, survivors, {
-            ...runBaseRec,
-            ...(authSyncRecords.length > 0 ? { authSync: authSyncRecords } : {}),
-          });
-        },
+        onCleanupFailed: makeCleanupFailedHandler(agentProcFile, runBaseRec, authSyncRecords),
       });
     } catch (err) {
       const detail = String(err?.message ?? err);
@@ -463,23 +604,7 @@ async function runOneJob(job, ctx) {
     const stats = agentStats(job.agent, res.stdout ?? "", res.stderr ?? "", { mcpHandshake });
     const spec = armSpec(job.arm);
 
-    // Discard & stop on infrastructure/quota/empty-stream/MCP-connection failures.
-    const discardReason =
-      res.spawnError
-        ? `spawn-failed: ${res.spawnError}`
-        : stats.usageLimit
-          ? `usage-limit: ${stats.usageLimit}`
-          : stats.startupError
-            ? `startup-error: ${stats.startupError}`
-            : !res.timedOut && (stats.eventCount ?? 0) === 0
-              ? `empty-agent-output: exit ${res.code}`
-              : !res.timedOut && res.code !== 0 && (stats.toolCalls ?? 0) === 0 && (stats.turns ?? 0) === 0
-                ? `agent-startup-failed: exit ${res.code}`
-                : spec.usesMcp && stats.mcpConnected !== true
-                  ? "mcp-not-connected"
-                  : !spec.usesMcp && stats.mcpConnected === true
-                    ? "unexpected-mcp-connected"
-                    : null;
+    const discardReason = evaluateDiscardReason({ res, stats, usesMcp: spec.usesMcp });
 
     if (discardReason) {
       writeJsonAtomic(join(outDir, "discarded.json"), { id, at: new Date().toISOString(), reason: discardReason, exitCode: res.code, wallMs: res.wallMs });
@@ -548,10 +673,13 @@ async function runOneJob(job, ctx) {
           console.error(`${id}: warning: could not sync refreshed auth credentials (${syncErr.message})`);
         }
       }
-      rmSync(agentProcFile, { force: true });
+      // Delete `base` BEFORE removing `agent-process.json` and `started` so a kill during
+      // final cleanup still leaves a recoverable record pointing to `/tmp/w-*` on resume.
       chmodTreeWritable(base);
       rmSync(base, { recursive: true, force: true });
+      rmSync(agentProcFile, { force: true });
     }
+    rmSync(startedFile, { force: true });
   }
 }
 
@@ -597,104 +725,113 @@ async function runCommand(values) {
     validateBatchConfig(JSON.parse(readFileSync(configPath, "utf8")), values.out, batchSettings);
   }
 
-  // Stop any surviving abandoned agent processes and sync their refreshed OAuth tokens before validating expiry.
-  await syncAbandonedAuthFiles(out);
+  mkdirSync(out, { recursive: true });
+  const releaseRunLock = lockBatch(out, "run.lock", "verify-change-run");
+  if (!releaseRunLock) {
+    throw new UsageError(`Another verify-change runner is active on ${values.out} (see run.lock). Wait for it to finish or stop it first.`);
+  }
+  try {
+    // Stop any surviving abandoned agent processes, sync refreshed OAuth tokens, and clean up abandoned `/tmp/w-*` dirs.
+    await recoverAbandonedRuns(out);
 
-  const cells = agents.flatMap((agent) => arms.map((arm) => ({ agent, arm })));
-  const jobs = [];
-  for (let n = 1; n <= runsCount; n++) {
-    for (const [i, caseId] of caseIds.entries()) {
-      for (let k = 0; k < cells.length; k++) {
-        jobs.push({ caseId, ...cells[(i + k + n) % cells.length], n });
+    const cells = agents.flatMap((agent) => arms.map((arm) => ({ agent, arm })));
+    const jobs = [];
+    for (let n = 1; n <= runsCount; n++) {
+      for (const [i, caseId] of caseIds.entries()) {
+        for (let k = 0; k < cells.length; k++) {
+          jobs.push({ caseId, ...cells[(i + k + n) % cells.length], n });
+        }
       }
     }
-  }
 
-  const pending = jobs.filter((j) => !existsSync(join(out, "runs", `${j.caseId}.${j.agent}.${j.arm}.${j.n}`, "result.json")));
-  const pendingJobsByAgent = new Map();
-  const pendingFixtures = new Set();
-  for (const j of pending) {
-    pendingJobsByAgent.set(j.agent, (pendingJobsByAgent.get(j.agent) ?? 0) + 1);
-    pendingFixtures.add(j.caseId);
-  }
-  const agentsWithPending = agents.filter((a) => (pendingJobsByAgent.get(a) ?? 0) > 0);
-  checkBatchAuthCredentials(agentsWithPending, {
-    realHome: homedir(),
-    realEnv: process.env,
-    parallel,
-    pendingJobsByAgent,
-    totalPendingJobs: pending.length,
-    pendingFixtureCount: pendingFixtures.size,
-    timeoutMs: timeoutMin * 60_000,
-  });
-
-  const logs = join(homedir(), ".cache", "verifyanything-bench", "verify-change-logs", basename(out));
-  mkdirSync(join(out, "runs"), { recursive: true });
-  mkdirSync(logs, { recursive: true });
-
-  // Probe CLI versions once inside an isolated temp dir.
-  const versions = { node: process.version };
-  const probeRoot = mkdtempSync(join(tmpdir(), "w-probe-"));
-  try {
-    for (const a of agents) {
-      const pHome = join(probeRoot, a);
-      mkdirSync(pHome, { recursive: true });
-      const pEnv = buildIsolatedEnv(process.env, pHome, { agent: a, realHome: homedir() });
-      const v = await probeVersion(a, { cwd: pHome, env: pEnv, timeoutMs: 10_000 });
-      versions[a] = typeof v === "string" && v.trim() ? v.trim() : null;
+    const pending = jobs.filter((j) => !existsSync(join(out, "runs", `${j.caseId}.${j.agent}.${j.arm}.${j.n}`, "result.json")));
+    const pendingJobsByAgent = new Map();
+    const pendingFixtures = new Set();
+    for (const j of pending) {
+      pendingJobsByAgent.set(j.agent, (pendingJobsByAgent.get(j.agent) ?? 0) + 1);
+      pendingFixtures.add(j.caseId);
     }
-  } finally {
-    chmodTreeWritable(probeRoot);
-    rmSync(probeRoot, { recursive: true, force: true });
-  }
-
-  if (!existsSync(configPath)) {
-    writeJsonAtomic(configPath, {
-      ...batchSettings,
-      version: 2,
-      versions,
-      cases: caseIds,
-      agents: agents.join(","),
-      arms: arms.join(","),
-      runs: runsCount,
+    const agentsWithPending = agents.filter((a) => (pendingJobsByAgent.get(a) ?? 0) > 0);
+    checkBatchAuthCredentials(agentsWithPending, {
+      realHome: homedir(),
+      realEnv: process.env,
       parallel,
-      logs: tildePath(logs),
-      startedAt: new Date().toISOString(),
+      pendingJobsByAgent,
+      totalPendingJobs: pending.length,
+      pendingFixtureCount: pendingFixtures.size,
+      timeoutMs: timeoutMin * 60_000,
     });
-  }
 
-  const ctx = {
-    out,
-    logs,
-    va,
-    timeoutMs: timeoutMin * 60_000,
-    maxBudget,
-    claudeModel,
-    claudeEffort,
-    codexModel,
-    codexEffort,
-    codexSandbox,
-    geminiModel,
-    answers: loadAnswers(),
-    stopped: null,
-  };
+    const logs = join(homedir(), ".cache", "verifyanything-bench", "verify-change-logs", basename(out));
+    mkdirSync(join(out, "runs"), { recursive: true });
+    mkdirSync(logs, { recursive: true });
 
-  console.log(`${pending.length} job(s) to run (at most ${parallel} at once)`);
-  let idx = 0;
-  const workers = Array.from({ length: Math.min(parallel, Math.max(1, pending.length)) }, async () => {
-    while (idx < pending.length && !ctx.stopped) {
-      const job = pending[idx++];
-      await runOneJob(job, ctx);
+    // Probe CLI versions once inside an isolated temp dir.
+    const versions = { node: process.version };
+    const probeRoot = mkdtempSync(join(tmpdir(), "w-probe-"));
+    try {
+      for (const a of agents) {
+        const pHome = join(probeRoot, a);
+        mkdirSync(pHome, { recursive: true });
+        const pEnv = buildIsolatedEnv(process.env, pHome, { agent: a, realHome: homedir() });
+        const v = await probeVersion(a, { cwd: pHome, env: pEnv, timeoutMs: 10_000 });
+        versions[a] = typeof v === "string" && v.trim() ? v.trim() : null;
+      }
+    } finally {
+      chmodTreeWritable(probeRoot);
+      rmSync(probeRoot, { recursive: true, force: true });
     }
-  });
-  await Promise.all(workers);
 
-  if (ctx.stopped) {
-    console.error(`\nStopped: ${ctx.stopped}. Resume by re-running the same command.`);
-    process.exitCode = 3;
-    return;
+    if (!existsSync(configPath)) {
+      writeJsonAtomic(configPath, {
+        ...batchSettings,
+        version: 2,
+        versions,
+        cases: caseIds,
+        agents: agents.join(","),
+        arms: arms.join(","),
+        runs: runsCount,
+        parallel,
+        logs: tildePath(logs),
+        startedAt: new Date().toISOString(),
+      });
+    }
+
+    const ctx = {
+      out,
+      logs,
+      va,
+      timeoutMs: timeoutMin * 60_000,
+      maxBudget,
+      claudeModel,
+      claudeEffort,
+      codexModel,
+      codexEffort,
+      codexSandbox,
+      geminiModel,
+      answers: loadAnswers(),
+      stopped: null,
+    };
+
+    console.log(`${pending.length} job(s) to run (at most ${parallel} at once)`);
+    let idx = 0;
+    const workers = Array.from({ length: Math.min(parallel, Math.max(1, pending.length)) }, async () => {
+      while (idx < pending.length && !ctx.stopped) {
+        const job = pending[idx++];
+        await runOneJob(job, ctx);
+      }
+    });
+    await Promise.all(workers);
+
+    if (ctx.stopped) {
+      console.error(`\nStopped: ${ctx.stopped}. Resume by re-running the same command.`);
+      process.exitCode = 3;
+      return;
+    }
+    console.log(`\nAll runs finished. Score & report with: node bench/verify-change/harness.mjs report ${values.out}`);
+  } finally {
+    releaseRunLock();
   }
-  console.log(`\nAll runs finished. Score & report with: node bench/verify-change/harness.mjs report ${values.out}`);
 }
 
 function loadAndRescoreRuns(out) {
