@@ -23,4 +23,10 @@ describe("the browser drive recipe", () => {
     expect(section).not.toMatch(/`npx [^`]*playwright/);
     expect(section).toContain("node tests/e2e/node_modules/playwright/cli.js install chromium");
   });
+
+  it("checks PLAYWRIGHT_BROWSERS_PATH and existing Chrome/Chromium before downloading a browser", () => {
+    expect(section).toContain("PLAYWRIGHT_BROWSERS_PATH");
+    expect(section).toContain('chromium.launch({ channel: "chrome" })');
+    expect(section.indexOf("PLAYWRIGHT_BROWSERS_PATH")).toBeLessThan(section.indexOf("playwright/cli.js install chromium"));
+  });
 });

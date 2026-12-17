@@ -1,6 +1,6 @@
 ---
 name: verify-anything
-description: Set up and run verification for any repository and bring back proof. Starts with one command that runs every check and a real end-to-end drive of the app's own entry point, green within minutes, then adds run-time, determinism, property, and formal checks as time allows, proves each check can fail, and writes the PR evidence with screenshots, video, and transcripts. Use when asked to verify a repo or a change, set up e2e, testing, or formal verification, prove a change works, attach proof to a PR, or check whether existing verification still matches the code.
+description: Verify a PR, branch, or repo with fail-first proof and evidence. Use when asked to review or verify changes against main, prove a bug fix fails before the fix, check a refactor preserves behavior, set up e2e/property/formal verification, build a PR evidence report, or check whether existing tests still match the code.
 ---
 
 # Verify Anything
