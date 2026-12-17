@@ -84,8 +84,9 @@ export function mdCode(s: string, opts: { table?: boolean } = {}): string {
 
 /**
  * Two differing lines as code spans that show where they differ. A line too long for one span is cut to
- * the same window in both, starting a little before the first differing character, so the two spans never
- * read the same. Also the 1-based column of that character, when a line was cut here or by the run.
+ * the same window in both, starting a little before the first differing character, so long lines that
+ * differ mid-line show the diverging region (lines differing only by leading whitespace render the same
+ * trimmed span while reporting column 1). Also returns the 1-based column when a line was cut or hidden.
  */
 function differingSpans(rawA: string, rawB: string, column: number | undefined): { a: string; b: string; column?: number } {
   // Credentials are masked in the whole lines before the window is cut: a window that starts inside one
@@ -107,8 +108,10 @@ function differingSpans(rawA: string, rawB: string, column: number | undefined):
   // At most 80 characters with the dots, so mdCode keeps the whole window.
   const cut = (c: string[]): string => {
     const head = start > 0 ? "..." : "";
-    const room = 80 - head.length - (c.length > start + 80 - head.length ? 3 : 0);
-    return `${head}${c.slice(start, start + room).join("")}${c.length > start + room ? "..." : ""}`;
+    // mdCode trims a leading space, so skip it when slicing from 0 to keep the full 77/80-char window.
+    const from = start === 0 && c[0] === " " ? 1 : start;
+    const room = 80 - head.length - (c.length > from + 80 - head.length ? 3 : 0);
+    return `${head}${c.slice(from, from + room).join("")}${c.length > from + room ? "..." : ""}`;
   };
   return { a: mdCode(cut(ca)), b: mdCode(cut(cb)), column: column ?? r + 1 };
 }

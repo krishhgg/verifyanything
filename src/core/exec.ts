@@ -6,7 +6,8 @@ import {
   type ExecFileSyncOptionsWithBufferEncoding,
   type ExecFileSyncOptionsWithStringEncoding,
 } from "node:child_process";
-import { accessSync, constants, existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync } from "node:fs";
+import { accessSync, closeSync, constants, existsSync, mkdtempSync, openSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { Socket } from "node:net";
 import { devNull, homedir, tmpdir } from "node:os";
 import { isAbsolute, join, posix, win32 } from "node:path";
 
@@ -212,6 +213,89 @@ interface Start {
   avoid?: string[];
 }
 
+let cachedPidNs: string | null | undefined;
+/**
+ * The Linux PID namespace identifier (`pid:[...]`) of this process, or undefined on other platforms or
+ * when `/proc` is unavailable. Lock files record it alongside `host` so processes in distinct PID
+ * namespaces (such as parallel Codex sandboxes on the same host) never mistake each other's PIDs for
+ * dead or local processes.
+ */
+export function currentPidNs(): string | undefined {
+  if (cachedPidNs === undefined) {
+    if (process.platform !== "linux") cachedPidNs = null;
+    else {
+      try {
+        cachedPidNs = readlinkSync("/proc/self/ns/pid");
+      } catch {
+        cachedPidNs = null;
+      }
+    }
+  }
+  return cachedPidNs ?? undefined;
+}
+
+/**
+ * Inside Linux sandboxes that disable networking via seccomp (such as Codex `workspace-write` with
+ * network off, which sets `CODEX_SANDBOX_NETWORK_DISABLED=1`), libuv's `socketpair(AF_UNIX)` stdio pipes
+ * silently drop stdout/stderr from child Node.js processes and hang `execFileSync` with `input`.
+ * Capturing child stdout/stderr through private `0600` POSIX FIFOs (real kernel pipes, not AF_UNIX
+ * socketpairs) keeps streaming `maxBuffer` caps, detached-helper truncation, and `/dev/stdout` reopen
+ * support. The FIFO paths are unlinked immediately once all four descriptors are open so even SIGKILL
+ * leaves no temp folder behind.
+ */
+function shouldUseSandboxPipeWorkaround(): boolean {
+  return process.platform === "linux" && process.env.CODEX_SANDBOX_NETWORK_DISABLED === "1";
+}
+
+interface FifoStdio {
+  outWriteFd: number;
+  errWriteFd: number;
+  outStream: Socket;
+  errStream: Socket;
+}
+
+function createFifoStdio(cwd: string): FifoStdio {
+  const dir = mkdtempSync(join(tmpdir(), "va-stdio-"));
+  const outFifo = join(dir, "stdout");
+  const errFifo = join(dir, "stderr");
+  let rOut: number | undefined;
+  let wOut: number | undefined;
+  let rErr: number | undefined;
+  let wErr: number | undefined;
+  let outStream: Socket | undefined;
+  let errStream: Socket | undefined;
+  try {
+    const mk = launch("mkfifo", ["-m", "0600", outFifo, errFifo], [repoFolder(cwd)]);
+    execFileSync(mk.file, mk.args, { stdio: ["ignore", "pipe", "pipe"] });
+    // Open reader non-blocking first so the matching O_WRONLY open returns immediately without blocking.
+    rOut = openSync(outFifo, constants.O_RDONLY | constants.O_NONBLOCK);
+    wOut = openSync(outFifo, constants.O_WRONLY);
+    rErr = openSync(errFifo, constants.O_RDONLY | constants.O_NONBLOCK);
+    wErr = openSync(errFifo, constants.O_WRONLY);
+    outStream = new Socket({ fd: rOut, readable: true, writable: false });
+    rOut = undefined; // Owned by outStream now.
+    errStream = new Socket({ fd: rErr, readable: true, writable: false });
+    rErr = undefined; // Owned by errStream now.
+    outStream.on("error", () => {});
+    errStream.on("error", () => {});
+    return { outWriteFd: wOut, errWriteFd: wErr, outStream, errStream };
+  } catch (err) {
+    outStream?.destroy();
+    errStream?.destroy();
+    for (const fd of [rOut, wOut, rErr, wErr]) {
+      if (fd !== undefined) try { closeSync(fd); } catch {}
+    }
+    throw err;
+  } finally {
+    // All four endpoints are open (or closed on error), so remove the FIFO paths immediately.
+    try {
+      rmSync(dir, { recursive: true, force: true });
+    } catch {
+      // Best-effort cleanup.
+    }
+  }
+}
+
 function start(what: Start, opts: RunOptions): Promise<CommandResult> {
   const maxBuffer = opts.maxBuffer ?? OUTPUT_LIMIT;
   const startedAt = new Date();
@@ -229,16 +313,47 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
     let cancelled = false;
     let settled = false;
 
+    const useFifoStdio = shouldUseSandboxPipeWorkaround();
+    let fifo: FifoStdio | undefined;
+    if (useFifoStdio) {
+      try {
+        fifo = createFifoStdio(opts.cwd);
+      } catch (e) {
+        reject(e);
+        return;
+      }
+    }
+
     arm();
     const env = { ...process.env, ...what.env, ...opts.env };
-    const child = spawn(what.file, what.args, {
-      cwd: opts.cwd,
-      env: what.avoid ? trustedPathEnv(env, what.avoid) : env,
-      shell: what.shell,
-      windowsVerbatimArguments: what.verbatim,
-      detached: process.platform !== "win32",
-      stdio: ["ignore", "pipe", "pipe"],
-    });
+    let child: ReturnType<typeof spawn>;
+    try {
+      child = spawn(what.file, what.args, {
+        cwd: opts.cwd,
+        env: what.avoid ? trustedPathEnv(env, what.avoid) : env,
+        shell: what.shell,
+        windowsVerbatimArguments: what.verbatim,
+        detached: process.platform !== "win32",
+        stdio: fifo ? ["ignore", fifo.outWriteFd, fifo.errWriteFd] : ["ignore", "pipe", "pipe"],
+      });
+    } catch (spawnErr) {
+      if (fifo) {
+        try { closeSync(fifo.outWriteFd); } catch {}
+        try { closeSync(fifo.errWriteFd); } catch {}
+        fifo.outStream.destroy();
+        fifo.errStream.destroy();
+      }
+      if (running.size === 0) disarm();
+      reject(spawnErr);
+      return;
+    }
+    if (fifo) {
+      try { closeSync(fifo.outWriteFd); } catch {}
+      try { closeSync(fifo.errWriteFd); } catch {}
+    }
+
+    const outStream = fifo ? fifo.outStream : child.stdout!;
+    const errStream = fifo ? fifo.errStream : child.stderr!;
 
     const finish = (exitCode: number | null, exitSignal: string | null, spawnError?: string): void => {
       if (settled) return;
@@ -248,6 +363,10 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
       // gets SIGKILL when the grace ends.
       clearTimeout(drain);
       signal?.removeEventListener("abort", onAbort);
+      if (fifo) {
+        fifo.outStream.destroy();
+        fifo.errStream.destroy();
+      }
       // Rejected only once the process group is gone, so a caller that restores files does so after it.
       if (cancelled) {
         reject(new CommandCancelled());
@@ -322,9 +441,21 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
 
     let outEnded = false;
     let errEnded = false;
-    child.stdout.on("end", () => (outEnded = true));
-    child.stderr.on("end", () => (errEnded = true));
-    child.stdout.on("data", (chunk: Buffer) => {
+    let exitResult: { code: number | null; signal: string | null } | undefined;
+    const maybeFifoClose = (): void => {
+      if (!fifo || !exitResult || stopping || !outEnded || !errEnded) return;
+      release(child.pid);
+      finish(exitResult.code, exitResult.signal);
+    };
+    outStream.on("end", () => {
+      outEnded = true;
+      maybeFifoClose();
+    });
+    errStream.on("end", () => {
+      errEnded = true;
+      maybeFifoClose();
+    });
+    outStream.on("data", (chunk: Buffer) => {
       if (outBytes + chunk.length > maxBuffer) {
         outTruncated = true;
         const room = maxBuffer - outBytes;
@@ -335,7 +466,7 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
       out.push(chunk);
       outBytes += chunk.length;
     });
-    child.stderr.on("data", (chunk: Buffer) => {
+    errStream.on("data", (chunk: Buffer) => {
       if (errBytes + chunk.length > maxBuffer) {
         errTruncated = true;
         const room = maxBuffer - errBytes;
@@ -354,16 +485,22 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
     // Kill the group as soon as the shell exits; their output so far stays readable.
     child.on("exit", (code, exitSignal) => {
       exited = true;
+      exitResult = { code, signal: exitSignal };
       // A helper started in its own session (detached: true, as test harnesses start servers) is out of
       // reach of the kill below and holds the output open for as long as it runs. Read what arrives for a
       // moment, then stop waiting for it.
       const drainThenFinish = (): void => {
+        if (fifo && outEnded && errEnded) {
+          release(child.pid);
+          finish(code, exitSignal);
+          return;
+        }
         drain = setTimeout(() => {
           // Output still open now is cut off: say so, as when it passes maxBuffer.
           if (!outEnded) outTruncated = true;
           if (!errEnded) errTruncated = true;
-          child.stdout.destroy();
-          child.stderr.destroy();
+          outStream.destroy();
+          errStream.destroy();
           release(child.pid);
           finish(code, exitSignal);
         }, DRAIN_MS);
@@ -377,6 +514,8 @@ function start(what: Start, opts: RunOptions): Promise<CommandResult> {
       drainThenFinish();
     });
     child.on("close", (code, signal) => {
+      // With FIFO stdio, child.on("close") fires right after exit before the FIFO Socket streams drain.
+      if (fifo) return;
       release(child.pid);
       finish(code, signal);
     });
@@ -721,6 +860,44 @@ export function execGit(args: string[], opts: GitOptions & Omit<ExecFileSyncOpti
     env: trustedPathEnv(opts.env ?? process.env, avoid),
     windowsVerbatimArguments: l.windowsVerbatimArguments,
   };
+  // Default stdin to "ignore" when no input or stdio was given: Node's default "pipe" opens an AF_UNIX
+  // stdin pipe that network-disabled Linux sandboxes (such as Codex workspace-write) reject with EPERM.
+  if (options.input === undefined && options.stdio === undefined) {
+    options.stdio = ["ignore", "pipe", "pipe"];
+  }
+  // Inside network-disabled Linux sandboxes (e.g. Codex workspace-write), Node's synchronous stdin pipe
+  // hangs when `input` is passed to execFileSync. Feed `input` via a private file descriptor instead.
+  if (options.input !== undefined && shouldUseSandboxPipeWorkaround()) {
+    const dir = mkdtempSync(join(tmpdir(), "va-stdin-"));
+    const inPath = join(dir, "stdin");
+    let inFd: number | undefined;
+    try {
+      const data = typeof options.input === "string"
+        ? options.input
+        : ArrayBuffer.isView(options.input)
+          ? Buffer.from(options.input.buffer, options.input.byteOffset, options.input.byteLength)
+          : Buffer.from(String(options.input));
+      writeFileSync(inPath, data, { mode: 0o600 });
+      inFd = openSync(inPath, "r");
+      // Unlink immediately once open so even SIGKILL during execFileSync leaves no temp folder behind.
+      rmSync(dir, { recursive: true, force: true });
+      const prevStdio = options.stdio;
+      const outStdio = Array.isArray(prevStdio) ? prevStdio[1] : prevStdio ?? "pipe";
+      const errStdio = Array.isArray(prevStdio) ? prevStdio[2] : prevStdio ?? "pipe";
+      const fileOpts: ExecFileSyncOptions & { windowsVerbatimArguments?: boolean } = {
+        ...options,
+        input: undefined,
+        stdio: [inFd, outStdio ?? "pipe", errStdio ?? "pipe"],
+      };
+      delete fileOpts.input;
+      return execFileSync(l.file, l.args, fileOpts);
+    } finally {
+      if (inFd !== undefined) {
+        try { closeSync(inFd); } catch {}
+      }
+      rmSync(dir, { recursive: true, force: true });
+    }
+  }
   return execFileSync(l.file, l.args, options);
 }
 

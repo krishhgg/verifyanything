@@ -5,7 +5,7 @@ import { appendFileSync, chmodSync, copyFileSync, type Dirent, existsSync, linkS
 import { hostname, tmpdir } from "node:os";
 import { basename, dirname, join, resolve, relative, isAbsolute } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
-import { CommandCancelled, currentCancelSignal, execGit, killRunningCommands, passed, pidAlive, programFile, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
+import { CommandCancelled, currentCancelSignal, currentPidNs, execGit, killRunningCommands, passed, pidAlive, programFile, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
 import { withManagedLauncherPath } from "../setup/copy.js";
 import { TOOL_DIRS } from "./files.js";
 import { gitTopLevel, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
@@ -211,6 +211,8 @@ interface LockRecord {
   snapshots?: Snapshot[];
   /** When the process started (processStart), so a new process that takes the pid does not look like the owner. */
   pidStart?: string;
+  /** Linux PID namespace (`pid:[...]`), so a process in another sandbox/container on the same host is treated as unknown. */
+  pidNs?: string;
   /** Set by va restore --force-stale once the person says the owner is gone, which va cannot see itself. */
   abandonedAt?: string;
 }
@@ -315,8 +317,10 @@ function ownStartTime(repo: string): string | undefined {
  */
 type Owner = "running" | "gone" | "unknown";
 
-function ownerOf(repo: string, r: { pid: number; host?: string; pidStart?: string }, inThisProcess: () => boolean): Owner {
+function ownerOf(repo: string, r: { pid: number; host?: string; pidStart?: string; pidNs?: string }, inThisProcess: () => boolean): Owner {
   if (r.host !== undefined && r.host !== hostname()) return "unknown";
+  const ownNs = currentPidNs();
+  if (r.pidNs !== undefined && ownNs !== undefined && r.pidNs !== ownNs) return "unknown";
   if (r.pid === process.pid && (!r.pidStart || !ownStartTime(repo) || r.pidStart === ownStartTime(repo))) return inThisProcess() ? "running" : "gone";
   if (!pidAlive(repo, r.pid)) return "gone";
   if (!r.pidStart) return "unknown";
@@ -331,12 +335,15 @@ function who(r: { pid: number; host?: string; startedAt?: string }): string {
 }
 
 /** What to do about a lock file or record held by a process that is running, or that va cannot see. */
-function holderAdvice(rel: string, r: { pid: number; host?: string }, owner: Owner, then: string, restore = "va restore"): string {
+function holderAdvice(rel: string, r: { pid: number; host?: string; pidNs?: string }, owner: Owner, then: string, restore = "va restore"): string {
   if (owner === "running") return `Wait for it to finish, then ${then}.`;
+  const ownNs = currentPidNs();
   const why =
     r.host !== undefined && r.host !== hostname()
       ? `va cannot see processes on ${r.host}, which may be another machine or a container with its own hostname`
-      : `pid ${r.pid} is alive on this machine, but va cannot tell whether it is still that run`;
+      : r.pidNs !== undefined && ownNs !== undefined && r.pidNs !== ownNs
+        ? `pid ${r.pid} ran in another PID namespace (such as a sandbox or container), so va cannot see whether it is still running`
+        : `pid ${r.pid} is alive on this machine, but va cannot tell whether it is still that run`;
   return `${why}, so va treats it as still running. If that process is gone, run ${restore} --force-stale ${shellWord(rel)}, then ${then}. Run it only once you know: it treats the run as stopped and puts its files back.`;
 }
 
@@ -1203,7 +1210,8 @@ function acquireLock(repo: string, id: string, trace: Trace, resolve?: Resolve):
   if (recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${recovery.problems.join("; ")}`);
   const dir = lockDir(repo);
   mkdirSync(dir, { recursive: true });
-  const record: LockRecord = { version: 2, id, pid: process.pid, host: hostname(), startedAt: new Date().toISOString(), state: "running", ...(ownStartTime(repo) ? { pidStart: ownStartTime(repo) } : {}) };
+  const pidNs = currentPidNs();
+  const record: LockRecord = { version: 2, id, pid: process.pid, host: hostname(), startedAt: new Date().toISOString(), state: "running", ...(ownStartTime(repo) ? { pidStart: ownStartTime(repo) } : {}), ...(pidNs ? { pidNs } : {}) };
   activeRuns.add(id);
   try {
     for (let attempt = 0; attempt < 50; attempt++) {
@@ -1355,7 +1363,7 @@ function rootClear(place: Place, purpose: "run" | "register" | "report" | "can-f
   }
   const describe = who;
   const files = (paths: string[], lock: string): string => someFiles(paths.map(place.show), `all listed in ${place.show(lock)}`);
-  const advice = (rel: string, r: { pid: number; host?: string }, owner: Owner): string => `Its lock is ${place.show(rel)}. ${holderAdvice(rel, r, owner, "rerun", place.restore)}`;
+  const advice = (rel: string, r: { pid: number; host?: string; pidNs?: string }, owner: Owner): string => `Its lock is ${place.show(rel)}. ${holderAdvice(rel, r, owner, "rerun", place.restore)}`;
   if (isFile) {
     const legacy = JSON.parse(readFileSync(dir, "utf8")) as LegacyLock;
     trustedSnapshots(repo, legacy.snapshots);
@@ -1609,6 +1617,8 @@ interface CheckRunRecord {
   what: string;
   /** When the process started (processStart). */
   pidStart?: string;
+  /** Linux PID namespace (`pid:[...]`). */
+  pidNs?: string;
 }
 
 /** Check runs in this process that are still running. Two MCP tool calls share a pid; this tells them apart. */
@@ -1645,6 +1655,7 @@ export async function guardCheckRun<T>(repoInput: string, opts: { what: string; 
     until: new Date(Date.now() + opts.budgetMs + 60_000).toISOString(),
     what: opts.what,
     ...(ownStartTime(repo) ? { pidStart: ownStartTime(repo) } : {}),
+    ...(currentPidNs() ? { pidNs: currentPidNs() } : {}),
   };
   const path = join(dir, `${id}.json`);
   const tmp = join(dir, `.${id}.tmp`);
