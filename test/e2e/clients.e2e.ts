@@ -31,7 +31,7 @@ const CLIENTS = {
 
 beforeAll(() => {
   const missing = Object.entries(CLIENTS).filter(([, ok]) => !ok).map(([bin]) => bin);
-  if (missing.length) console.warn(`Skipping real-client checks for ${missing.join(", ")}: not on PATH.`);
+  if (missing.length) console.warn(`Skipping real-client checks for ${missing.join(", ")}: not on PATH outside node_modules.`);
 });
 afterAll(cleanupTemp);
 

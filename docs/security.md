@@ -35,7 +35,7 @@ Any agent that reads skills from `~/.agents/skills` can be set up from your home
 npx verifyanything@latest setup --yes
 ```
 
-Running `npx verifyanything@latest uninstall` with no `--client` removes both `~/.agents/skills/verify-anything` and the managed `va` launcher once no other agent skill remains. An uninstall that names a specific agent leaves `~/.agents/skills` and the launcher intact for other agents.
+Running `npx verifyanything@latest uninstall --yes` with no `--client` removes everything setup installed across all agents, including `~/.agents/skills/verify-anything` and the managed `va` launcher (without `--yes`, `uninstall` opens an interactive picker). Passing `--client <agent>` removes only that agent and leaves `~/.agents/skills` and the launcher intact for any remaining agents.
 
 Any agent that supports stdio MCP servers can point directly at Node and the globally installed CLI script by full path (`which node` and `npm root -g` on POSIX, or `where node` in a fresh Command Prompt outside any repo on Windows):
 
@@ -81,10 +81,10 @@ Setup never overwrites files or entries it did not create unless you pass `--for
 - **`can-fail` recovery:** `va can-fail` takes a lock in `.verify/can-fail.lock`, edits covered files to plant a break, runs the check, and restores every modified file byte for byte. If killed mid-run, the next `va can-fail` recovers automatically and puts the original bytes back, while other check runs refuse to proceed until `va restore` settles the break.
 - **Sandboxed environments (e.g., Codex `workspace-write` on Linux):**
   - Locks and evidence runs still live inside `.verify/`.
-  - When `.git/` is read-only, run sealing falls back from `.git/va-run-seal-key` to `.git`'s identity rather than failing.
-  - When `$HOME` is read-only on POSIX and the per-user `run-seal-key` cannot be written to your user data folder, run sealing falls back to a private `0700`/`0600` key under the OS temp directory (verified owned by the current uid and not a symlink).
-  - When networking is disabled via seccomp (`CODEX_SANDBOX_NETWORK_DISABLED=1` on Linux), child process stdio uses private `0600` POSIX FIFOs instead of `AF_UNIX` socketpairs so child output is not dropped or hung.
-  - Locks created in a different Linux PID namespace cannot be checked for liveness across namespaces, so `va` treats the owner as unknown and refuses to break the lock automatically until you run `va restore --force-stale`.
+  - When `.git/` is read-only, run sealing falls back from `.git/verifyanything-run-key` to `.git`'s identity rather than failing.
+  - When `$HOME` is read-only on POSIX and the per-user `run-seal-key` cannot be written to `~/.local/state/verifyanything/` (`%USERPROFILE%\AppData\Local\verifyanything\` on Windows), run sealing falls back to a private `0700`/`0600` key under the OS temp directory (verified owned by the current uid and not a symlink).
+  - When `CODEX_SANDBOX_NETWORK_DISABLED=1` is set on Linux (as in Codex's network-off `workspace-write` sandbox), child process stdio uses private `0600` POSIX FIFOs instead of `AF_UNIX` socketpairs so child output is not dropped or hung.
+  - Locks created in a different Linux PID namespace cannot be checked for liveness across namespaces, so `va` treats the owner as unknown and refuses to break the lock automatically until you run `va restore --force-stale <lock file>`.
   - `va can-fail` still requires write access to the covered working-tree files it temporarily breaks and restores.
 - **Windows:** Check trees are terminated directly with `taskkill /T /F` (Windows has no POSIX `SIGINT`/`SIGTERM`/`SIGHUP` graceful delivery), stale-lock ownership checks use a trusted PowerShell `Get-Process` start-time probe with `PSModulePath` stripped, and `va checks add -- ...` prints a warning when saved quoting is `cmd.exe`-specific.
 
