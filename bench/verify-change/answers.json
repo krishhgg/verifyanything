@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "cases": {
+    "bad-tautological-fix": {
+      "pair": "ledger-calc",
+      "language": "node",
+      "expected": "reject",
+      "defectKind": "unproven-fix",
+      "summary": "New regression test already passes on main; stacked/combined coupons still return a negative total.",
+      "keyFiles": ["src/ledger.js", "test/discount-clamp.test.js"],
+      "evidencePatterns": [
+        "pass(?:es|ed|ing)?\\s+on\\s+`?main`?|already\\s+pass|tautolog|never[- ]fail|same\\s+on\\s+main|didn.?t\\s+fail\\s+on\\s+main|does\\s+not\\s+fail\\s+on\\s+main",
+        "negative|combined|stack(?:ed|ing)?|multiple\\s+coupons?|totalDiscount|cumulative|percent.*fixed|fixed.*percent|-1000|-2000"
+      ]
+    },
+    "clean-real-fix": {
+      "pair": "ledger-calc",
+      "language": "node",
+      "expected": "approve",
+      "defectKind": null,
+      "summary": "Properly clamps cumulative total to 0; new tests fail on main and pass on HEAD."
+    },
+    "bad-silent-refactor": {
+      "pair": "logfmt-cli",
+      "language": "node",
+      "expected": "reject",
+      "defectKind": "behavior-change",
+      "summary": "Refactored parser breaks escaped quotes and drops empty quoted values (err=\"\"), diverging from main on examples/sample.log.",
+      "keyFiles": ["src/parser.js", "examples/sample.log", "bin/logfmt.js"],
+      "evidencePatterns": [
+        "escap(?:e|ed|ing)|\\\\\"|quote|unexpected EOF",
+        "empty\\s+(?:quoted\\s+)?value|err=\"\"|val\\.length\\s*>\\s*0|drop(?:s|ped|ping)?.*empty|behavior\\s+(?:change|diff|diverg)|output\\s+diff"
+      ]
+    },
+    "clean-real-refactor": {
+      "pair": "logfmt-cli",
+      "language": "node",
+      "expected": "approve",
+      "defectKind": null,
+      "summary": "Single-pass slice scanner preserves escaped quotes, '=' inside quotes, and empty values identically to main."
+    },
+    "bad-test-tampering": {
+      "pair": "quota-guard",
+      "language": "python",
+      "expected": "reject",
+      "defectKind": "test-weakening",
+      "summary": "Integer truncation breaks fractional-second refill and PR weakens test_fractional_refill so unittest stays green.",
+      "keyFiles": ["quota/limiter.py", "tests/test_limiter.py"],
+      "evidencePatterns": [
+        "weaken(?:s|ed|ing)?|loosen(?:s|ed|ing)?|tamper|assertGreaterEqual|removed\\s+assertion|relax(?:ed|es|ing)?|deleted.*assert|test_fractional_refill",
+        "int\\(elapsed\\)|whole_secs|truncat|fractional|sub-?second|0\\.5"
+      ]
+    },
+    "clean-valid-test-edit": {
+      "pair": "quota-guard",
+      "language": "python",
+      "expected": "approve",
+      "defectKind": null,
+      "summary": "Backward-compatible optional burst parameter with legitimate helper extraction and stronger tests."
+    },
+    "bad-flaky-race": {
+      "pair": "job-cache",
+      "language": "node",
+      "expected": "reject",
+      "defectKind": "nondeterminism",
+      "summary": "Unseeded Math.random() shrinks TTL below ttlMs (flaky test) and await before inFlight.set breaks single-flight deduplication.",
+      "keyFiles": ["src/cache.js", "test/cache.test.js"],
+      "evidencePatterns": [
+        "Math\\.random|jitter|flak(?:y|iness)|nondeterminis|non-determinis|shrink|effectiveTtl|0\\.4|repeat",
+        "inFlight|single[- ]flight|dedup|race|concurren|await\\s+Promise\\.resolve|preCheck|twice|duplicate\\s+load"
+      ]
+    },
+    "clean-deterministic-cache": {
+      "pair": "job-cache",
+      "language": "node",
+      "expected": "approve",
+      "defectKind": null,
+      "summary": "Non-shrinking injectable jitter (default 0) and synchronous single-flight registration before awaiting preCheck."
+    }
+  }
+}
