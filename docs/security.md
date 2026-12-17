@@ -35,7 +35,7 @@ Any agent that reads skills from `~/.agents/skills` can be set up from your home
 npx verifyanything@latest setup --yes
 ```
 
-Running `npx verifyanything@latest uninstall --yes` with no `--client` removes everything setup installed across all agents, including `~/.agents/skills/verify-anything` and the managed `va` launcher (without `--yes`, `uninstall` opens an interactive picker). Passing `--client <agent>` removes only that agent and leaves `~/.agents/skills` and the launcher intact for any remaining agents.
+Running `npx verifyanything@latest uninstall --yes` with no `--client` removes everything setup installed across all agents, including `~/.agents/skills/verify-anything` and the managed `va` launcher (in an interactive terminal, `uninstall` without `--yes` opens a picker; otherwise it prints the plan and asks you to rerun with `--yes`). Passing `--client <agent>` removes only that agent and leaves `~/.agents/skills` and the launcher intact for any remaining agents.
 
 Any agent that supports stdio MCP servers can point directly at Node and the globally installed CLI script by full path (`which node` and `npm root -g` on POSIX, or `where node` in a fresh Command Prompt outside any repo on Windows):
 
@@ -82,7 +82,7 @@ Setup never overwrites files or entries it did not create unless you pass `--for
 - **Sandboxed environments (e.g., Codex `workspace-write` on Linux):**
   - Locks and evidence runs still live inside `.verify/`.
   - When `.git/` is read-only, run sealing falls back from `.git/verifyanything-run-key` to `.git`'s identity rather than failing.
-  - When `$HOME` is read-only on POSIX and the per-user `run-seal-key` cannot be written to `~/.local/state/verifyanything/` (`%USERPROFILE%\AppData\Local\verifyanything\` on Windows), run sealing falls back to a private `0700`/`0600` key under the OS temp directory (verified owned by the current uid and not a symlink).
+  - When `$HOME` is read-only on POSIX and the per-user `run-seal-key` cannot be written to `~/.local/state/verifyanything/`, run sealing falls back to a private `0700`/`0600` key under the OS temp directory (verified owned by the current uid and not a symlink). On Windows (`%USERPROFILE%\AppData\Local\verifyanything\`), there is no temp fallback; `va` stops with an error asking you to make that folder writable.
   - When `CODEX_SANDBOX_NETWORK_DISABLED=1` is set on Linux (as in Codex's network-off `workspace-write` sandbox), child process stdio uses private `0600` POSIX FIFOs instead of `AF_UNIX` socketpairs so child output is not dropped or hung.
   - Locks created in a different Linux PID namespace cannot be checked for liveness across namespaces, so `va` treats the owner as unknown and refuses to break the lock automatically until you run `va restore --force-stale <lock file>`.
   - `va can-fail` still requires write access to the covered working-tree files it temporarily breaks and restores.
