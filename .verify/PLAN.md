@@ -1,6 +1,6 @@
 # Verification plan for verifyanything
 
-Generated at commit `88751ce8e8ea`. This plan is a starting point from static signals; confirm each lane by reading the code it points at.
+Generated at commit `6778868bb936`. This plan is a starting point from static signals; confirm each lane by reading the code it points at.
 
 verifyanything looks like an MCP server written mostly in TypeScript. No lane needs adding.
 
