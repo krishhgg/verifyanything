@@ -10,13 +10,13 @@
         "test/proof.test.ts"
       ],
       "proves": "Backups of 0600 files stay private (0600) even under a permissive umask",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:c6d4c924faa99b2ed690d8f64ecc2dbf0d77ab8e00b9bf9d06f74683e4ad1151",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:4fa66f6e3966479046323dd440acc5a1e9751d51a1f3f91ba5c575d8530ce3c3",
       "failFirst": {
-        "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
-        "at": "2026-12-18T01:09:44.292Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:23:43.295Z",
         "break": "backup file written with 0644 instead of original private mode",
-        "content": "sha256:c6d4c924faa99b2ed690d8f64ecc2dbf0d77ab8e00b9bf9d06f74683e4ad1151",
+        "content": "sha256:4fa66f6e3966479046323dd440acc5a1e9751d51a1f3f91ba5c575d8530ce3c3",
         "command": "npx vitest run test/proof.test.ts -t 'private file'",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -35,13 +35,13 @@
         "test/canfail-check-overlap.test.ts"
       ],
       "proves": "can-fail waits for active va run/affected/same processes and blocks overlapping runs during breaks",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:6c0c7fed83f4517aedae4ae62668fbcce5b35ccda8bc9bac15c3421c5295aa54",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:ebdb5e9ba8450964cf8fa8a34e2607952f7d4f315ab9af79abcd973e3e973c5b",
       "failFirst": {
-        "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
-        "at": "2026-12-18T01:07:19.423Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:25:28.318Z",
         "break": "waitForCheckRuns returns without waiting for active checks",
-        "content": "sha256:6c0c7fed83f4517aedae4ae62668fbcce5b35ccda8bc9bac15c3421c5295aa54",
+        "content": "sha256:ebdb5e9ba8450964cf8fa8a34e2607952f7d4f315ab9af79abcd973e3e973c5b",
         "command": "npx vitest run test/canfail-check-overlap.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -56,13 +56,13 @@
         "test/canfail-concurrency.test.ts"
       ],
       "proves": "Concurrent CLI and MCP can-fail runs serialize via lock and recover killed breaks safely",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:2dee3e6b612f9ae9f27bdc4ece22ad9a31befd13aaba3d3f6072d52a38cd895d",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:a60fca9035fd1e05b52032cd072840bfa4d4a5496923484196f47ea642235077",
       "failFirst": {
-        "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
-        "at": "2026-12-18T01:05:14.341Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:25:42.168Z",
         "break": "acquireLock ignores active lock owner",
-        "content": "sha256:2dee3e6b612f9ae9f27bdc4ece22ad9a31befd13aaba3d3f6072d52a38cd895d",
+        "content": "sha256:a60fca9035fd1e05b52032cd072840bfa4d4a5496923484196f47ea642235077",
         "command": "npx vitest run test/canfail-concurrency.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -78,14 +78,14 @@
       ],
       "proves": "SIGKILL at every step of can-fail and recovery restores every file byte for byte with no stray temp files",
       "expect": "recovery restores every byte",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:e64cd40ae2cddd22099eb40cce89249b1cf71a4f032a0a16f303919926223b8d",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:51552f809e927421c1e0e369664e5a7e3afbb02289782836a507e2c62ba4bedc",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:17:31.346Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:27:16.760Z",
         "break": "writeWhole writes corrupted bytes instead of original bytes",
         "expect": "recovery restores every byte",
-        "content": "sha256:e64cd40ae2cddd22099eb40cce89249b1cf71a4f032a0a16f303919926223b8d",
+        "content": "sha256:51552f809e927421c1e0e369664e5a7e3afbb02289782836a507e2c62ba4bedc",
         "command": "npx vitest run test/canfail-crash.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -100,13 +100,13 @@
         "test/canfail-edits.test.ts"
       ],
       "proves": "User edits made during clean or broken can-fail passes survive restore without being overwritten",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:d29d327e626c845f5a1663c49b61a888811d2541d7f7610fd0ff97b03fa1dcdb",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:5251eb2676a3027a6e6a3f3b70e7edd4f931c0655ac08dfc8d740db36b2b20f3",
       "failFirst": {
-        "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
-        "at": "2026-12-18T01:04:56.474Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:27:32.741Z",
         "break": "restore overwrites user edits without hash check",
-        "content": "sha256:d29d327e626c845f5a1663c49b61a888811d2541d7f7610fd0ff97b03fa1dcdb",
+        "content": "sha256:5251eb2676a3027a6e6a3f3b70e7edd4f931c0655ac08dfc8d740db36b2b20f3",
         "command": "npx vitest run test/canfail-edits.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -121,13 +121,13 @@
         "test/canfail-nested-repos.test.ts"
       ],
       "proves": "va can-fail and check runs coordinate locks cleanly across nested superproject and submodule repos",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:562cef7ea5bbe16c4252055f95c33590f60399f81aa36377ad7d9aa6459e9bfe",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:e135500e794dfdfc9fb17a2271b07eaadb76ad88cec86c86c5fb78fcaed85cb7",
       "failFirst": {
-        "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
-        "at": "2026-12-18T01:04:44.411Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:28:59.423Z",
         "break": "relatedRoots ignores outer and inner repo locks",
-        "content": "sha256:562cef7ea5bbe16c4252055f95c33590f60399f81aa36377ad7d9aa6459e9bfe",
+        "content": "sha256:e135500e794dfdfc9fb17a2271b07eaadb76ad88cec86c86c5fb78fcaed85cb7",
         "command": "npx vitest run test/canfail-nested-repos.test.ts -t 'repository inside another'",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -142,13 +142,13 @@
         "test/canfail-nested-repos.test.ts"
       ],
       "proves": "va can-fail refuses breaks inside submodules, nested clones, .git, and subfolders with their own .verify",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:562cef7ea5bbe16c4252055f95c33590f60399f81aa36377ad7d9aa6459e9bfe",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:e135500e794dfdfc9fb17a2271b07eaadb76ad88cec86c86c5fb78fcaed85cb7",
       "failFirst": {
-        "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
-        "at": "2026-12-18T01:03:25.901Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:29:13.010Z",
         "break": "assertOwnFiles allows breaks in nested repos",
-        "content": "sha256:562cef7ea5bbe16c4252055f95c33590f60399f81aa36377ad7d9aa6459e9bfe",
+        "content": "sha256:e135500e794dfdfc9fb17a2271b07eaadb76ad88cec86c86c5fb78fcaed85cb7",
         "command": "npx vitest run test/canfail-nested-repos.test.ts -t 'files of another repository'",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -164,13 +164,13 @@
         "test/canfail-signal.test.ts"
       ],
       "proves": "SIGINT/SIGTERM/SIGHUP stops the check before restoring original bytes and settles lock before rerun",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:4b8b97b98a13bf95d7cf637ab6ec384548a62f085d3b88acc8452c045162b54d",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:a8aa94977c6d10271aa1ddaca237b9f5d5d961f6100b1c7f9e2b32a548bd611c",
       "failFirst": {
-        "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
-        "at": "2026-12-18T01:07:47.582Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:29:37.771Z",
         "break": "can-fail skips settled generation update before rerun",
-        "content": "sha256:4b8b97b98a13bf95d7cf637ab6ec384548a62f085d3b88acc8452c045162b54d",
+        "content": "sha256:a8aa94977c6d10271aa1ddaca237b9f5d5d961f6100b1c7f9e2b32a548bd611c",
         "command": "npx vitest run test/canfail-signal.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -186,13 +186,13 @@
         "test/spec-refs.test.ts"
       ],
       "proves": "CanFail.tla action names and log steps match real functions and steps in src/core/canFail.ts",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:34e4645879f0e64453cf382aeb76e5ec8c0f9cbf7e01399989c763ede42ac1b7",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:1ba6f6c78f515ef930ecdec5cac91e95f088fb3224df41d2e66dee7e14f1b380",
       "failFirst": {
-        "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
-        "at": "2026-12-18T01:03:13.250Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:29:43.132Z",
         "break": "snapshot step name drifts from CanFail.tla",
-        "content": "sha256:34e4645879f0e64453cf382aeb76e5ec8c0f9cbf7e01399989c763ede42ac1b7",
+        "content": "sha256:1ba6f6c78f515ef930ecdec5cac91e95f088fb3224df41d2e66dee7e14f1b380",
         "command": "npx vitest run test/spec-refs.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -211,13 +211,13 @@
         "test/canfail-stale-lock.test.ts"
       ],
       "proves": "Foreign-host and PID-reused locks are handled safely and --force-stale recovers moved repos",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:873c870052348520d8e6d18c8b26f2281319967b1c2f453f46e1bf512c4d1db7",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:58058b316150e14a35c9166e3454c186e5175d6e1f43774122c02356246fa24e",
       "failFirst": {
-        "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
-        "at": "2026-12-18T01:08:22.924Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:30:12.032Z",
         "break": "processStart returns undefined so PID reuse is missed",
-        "content": "sha256:873c870052348520d8e6d18c8b26f2281319967b1c2f453f46e1bf512c4d1db7",
+        "content": "sha256:58058b316150e14a35c9166e3454c186e5175d6e1f43774122c02356246fa24e",
         "command": "npx vitest run test/canfail-stale-lock.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -233,13 +233,13 @@
         "specs/can-fail/CanFailTraces*"
       ],
       "proves": "Real CLI can-fail execution traces match committed CanFailTraces.tla specs",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:6b605da6981628eed19dddf10851d7738e3aa78efc172ccd44d7af405175699b",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:349b02217ba04e458b0945398d58ab96be8e7f0ae483d0b8b3e6f084fce229e3",
       "failFirst": {
-        "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
-        "at": "2026-12-18T01:05:31.944Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:30:29.315Z",
         "break": "snapshot step name diverges from committed traces",
-        "content": "sha256:6b605da6981628eed19dddf10851d7738e3aa78efc172ccd44d7af405175699b",
+        "content": "sha256:349b02217ba04e458b0945398d58ab96be8e7f0ae483d0b8b3e6f084fce229e3",
         "command": "npx vitest run test/canfail-trace.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -254,13 +254,13 @@
         "test/canfail-edits.test.ts"
       ],
       "proves": "can-fail restores only files the break actually wrote, preserving git switch and untouched files",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:d29d327e626c845f5a1663c49b61a888811d2541d7f7610fd0ff97b03fa1dcdb",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:5251eb2676a3027a6e6a3f3b70e7edd4f931c0655ac08dfc8d740db36b2b20f3",
       "failFirst": {
-        "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
-        "at": "2026-12-18T01:05:03.206Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:30:36.793Z",
         "break": "restore rewrites snapshots the break never wrote",
-        "content": "sha256:d29d327e626c845f5a1663c49b61a888811d2541d7f7610fd0ff97b03fa1dcdb",
+        "content": "sha256:5251eb2676a3027a6e6a3f3b70e7edd4f931c0655ac08dfc8d740db36b2b20f3",
         "command": "npx vitest run test/canfail-edits.test.ts -t 'git switch left it|set to the break'",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -276,13 +276,13 @@
         "test/canfail-stale-lock.test.ts"
       ],
       "proves": "Zombie can-fail and va run processes are treated as dead for lock recovery",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:7606252e15e95b5d440810279fcf6303094db6691bb4bb4a3d395135fd76398d",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:e2a07e85ac2b61fae6dda4e9f5145e48c0e31f2ed753b7fa6413ac82618dcacd",
       "failFirst": {
-        "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
-        "at": "2026-12-18T01:09:34.978Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:31:48.143Z",
         "break": "pidAlive treats zombie processes as alive",
-        "content": "sha256:7606252e15e95b5d440810279fcf6303094db6691bb4bb4a3d395135fd76398d",
+        "content": "sha256:e2a07e85ac2b61fae6dda4e9f5145e48c0e31f2ed753b7fa6413ac82618dcacd",
         "command": "npx vitest run test/canfail-stale-lock.test.ts -t zombie",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -304,13 +304,13 @@
         "test/helpers.ts"
       ],
       "proves": "va checks add preserves existing covers when --covers is omitted and replaces them when passed",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:fc7087b5d568a73752b9b7763072ee6ff60b354324a00b4f9eb2de04200086f7",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:9afb9607036daf3e08f1a7e401e337a75d5b000733478b50ce934a01a7c8d0f5",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:24:59.379Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:31:56.379Z",
         "break": "va checks add wipes existing covers when omitted",
-        "content": "sha256:fc7087b5d568a73752b9b7763072ee6ff60b354324a00b4f9eb2de04200086f7",
+        "content": "sha256:9afb9607036daf3e08f1a7e401e337a75d5b000733478b50ce934a01a7c8d0f5",
         "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-checks-update.e2e.ts",
         "lane": "e2e",
         "timeoutSeconds": 600
@@ -332,13 +332,13 @@
         "test/helpers.ts"
       ],
       "proves": "Real Claude Code, Codex, Cursor, and Gemini CLIs connect to or parse setup configs and remove them on uninstall",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:dbfac813f039c8fc629631d36aa5fdd98c87dbae59d20e306b3336e6ab85224e",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:315228e9a4f835529293b805b61fb6faf76ebb49d903ba11b51c2e4690483e97",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:25:34.161Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:32:29.168Z",
         "break": "setup registers wrong MCP server name",
-        "content": "sha256:dbfac813f039c8fc629631d36aa5fdd98c87dbae59d20e306b3336e6ab85224e",
+        "content": "sha256:315228e9a4f835529293b805b61fb6faf76ebb49d903ba11b51c2e4690483e97",
         "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/clients.e2e.ts",
         "lane": "e2e",
         "timeoutSeconds": 600
@@ -358,7 +358,7 @@
       ],
       "proves": "Bundled skill install recipes pack, install, and catch missing files without dirtying checkouts",
       "expect": "passes on a package that holds what its command imports",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:2417d6c65b72d632e65ba7501a25398bf0f07273c8b7a4de7a7e1b6167255f49",
       "failFirst": {
         "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
@@ -385,7 +385,7 @@
         "scripts/chmod-bin.mjs"
       ],
       "proves": "Bundled onscreen.mjs helper catches clipped, covered, tiny, and off-screen controls in real Chromium",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:efaf20f826fc52422098f42a8562e619f3624de0280caca9ff939db567c215c8",
       "failFirst": {
         "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
@@ -414,13 +414,13 @@
         "test/helpers.ts"
       ],
       "proves": "output: paths printed by va run and va affected --run resolve cleanly from the repo root",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:4ed9a013e8eb44feb8d4a401e651f8db9386c85b4cb77961d52b3a69bff561e9",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:fadd5433b263c29a4e583e1df8201e3e7607b15d0960944704f12bc1ce6325c8",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:27:20.846Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:32:40.252Z",
         "break": "va run omits run id from output path",
-        "content": "sha256:4ed9a013e8eb44feb8d4a401e651f8db9386c85b4cb77961d52b3a69bff561e9",
+        "content": "sha256:fadd5433b263c29a4e583e1df8201e3e7607b15d0960944704f12bc1ce6325c8",
         "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-run-output.e2e.ts",
         "lane": "e2e",
         "timeoutSeconds": 600
@@ -442,13 +442,13 @@
         "test/helpers.ts"
       ],
       "proves": "va same handles --also before and after -- without stealing flags meant for the command",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:08c7ed96e0d7313d8db3b4ebb786608b039adf23aa7501546528de733849ab91",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:5dfdb50ea59907049d0a9aadd3820123d8a2270121af9bac79d26ad1eed43cc7",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:27:30.793Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:32:50.375Z",
         "break": "va same ignores trailing --also",
-        "content": "sha256:08c7ed96e0d7313d8db3b4ebb786608b039adf23aa7501546528de733849ab91",
+        "content": "sha256:5dfdb50ea59907049d0a9aadd3820123d8a2270121af9bac79d26ad1eed43cc7",
         "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-same-also.e2e.ts",
         "lane": "e2e",
         "timeoutSeconds": 600
@@ -470,13 +470,13 @@
         "test/helpers.ts"
       ],
       "proves": "va setup and va uninstall print accurate closing status lines across changed, unchanged, blocked, and empty plans",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:78f8a5904b73f85e42a6ad6dd4129865a42d87555df05b04cfd567a5792ed51a",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:47396a6ab3a5a6999f63d5085e6c9deabe4bbc5d0f1fa58ffe224cba18e76a08",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:27:40.152Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:32:59.258Z",
         "break": "setup prints wrong closing line",
-        "content": "sha256:78f8a5904b73f85e42a6ad6dd4129865a42d87555df05b04cfd567a5792ed51a",
+        "content": "sha256:47396a6ab3a5a6999f63d5085e6c9deabe4bbc5d0f1fa58ffe224cba18e76a08",
         "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/cli-setup-closing.e2e.ts",
         "lane": "e2e",
         "timeoutSeconds": 600
@@ -500,13 +500,13 @@
         "test/e2e/pty-driver.py"
       ],
       "proves": "Interactive va setup and va uninstall exit 1 on Ctrl-C, blocked plans, and failed writes",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:8a13f3902701841ef21da9e7d984b01ff7f4dc148ed90be0a3bde80d91674891",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:a076185d468ec42ad866fb4b16eae981d237dd61325d2b9aefbe4fdaf5d3c1fa",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:27:49.673Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:33:10.812Z",
         "break": "interactive cancel exits 0 instead of 1",
-        "content": "sha256:8a13f3902701841ef21da9e7d984b01ff7f4dc148ed90be0a3bde80d91674891",
+        "content": "sha256:a076185d468ec42ad866fb4b16eae981d237dd61325d2b9aefbe4fdaf5d3c1fa",
         "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/setup-exit.e2e.ts",
         "lane": "e2e",
         "timeoutSeconds": 600
@@ -530,13 +530,13 @@
         "test/e2e/pty-driver.py"
       ],
       "proves": "Interactive va setup and va uninstall in a real PTY handle yes/no/Ctrl-C/--dry-run/--no-skill and restore unchanged configs byte for byte",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:9550c91cb73f8a7f318203ede18bfb1a343b23c7ee496c1cdbaab963577f026b",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:d3211fc1586e3ec4a47c08420dae18e021389855f88e0f58f71cbaeab207e00a",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:28:29.253Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:33:52.062Z",
         "break": "interactive cancel prints wrong message in PTY",
-        "content": "sha256:9550c91cb73f8a7f318203ede18bfb1a343b23c7ee496c1cdbaab963577f026b",
+        "content": "sha256:d3211fc1586e3ec4a47c08420dae18e021389855f88e0f58f71cbaeab207e00a",
         "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/setup-pty.e2e.ts",
         "lane": "e2e",
         "timeoutSeconds": 600
@@ -563,14 +563,14 @@
       ],
       "proves": "Packed npm tarball installs va and verifyanything, runs survey-to-report and 18 MCP tools outside the checkout, and resists hostile repo .npmrc",
       "expect": "registers a copy it keeps, not npx",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:9f3414a3b12da56b11ae1f95a354ea20cf05203493bd3ae59ac193bc34732d7b",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:74cb1fc6a6671f44e33adeaee3d9a3051572034a939e4caecbb25f6b5f3c5559",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:24:15.819Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:34:56.356Z",
         "break": "copyBase points to wrong data directory",
         "expect": "registers a copy it keeps, not npx",
-        "content": "sha256:9f3414a3b12da56b11ae1f95a354ea20cf05203493bd3ae59ac193bc34732d7b",
+        "content": "sha256:74cb1fc6a6671f44e33adeaee3d9a3051572034a939e4caecbb25f6b5f3c5559",
         "command": "npx vitest run --config test/e2e/vitest.config.ts test/e2e/tarball.e2e.ts",
         "lane": "e2e",
         "timeoutSeconds": 600
@@ -588,14 +588,14 @@
       "proves": "CanFail, CanFailCore, CanFailRepos, and CanFailTraces TLA+ models satisfy safety invariants and catch all seeded breaks",
       "bounds": "TLC finite state spaces in specs/can-fail/*.cfg (up to 4 agents, bounded runs/locks/repos)",
       "expect": "FAIL  specs/can-fail/CanFail.cfg: expected pass, got violation",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:bac11ac4e83aaaf4a6cfe9a0d976669909839b3a59788a24a89e0bd4ecf18a37",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:1a2916beb8f1565b51c31cecfb2bd75ede1ac31aea58928ee515ee5cbe9713a6",
       "failFirst": {
-        "commit": "ff805bca60bb9f0a87f55b5c757a100a00518699",
-        "at": "2026-12-18T00:11:50.719Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:55:15.868Z",
         "break": "CanFail releases lock before restoring broken files",
         "expect": "FAIL  specs/can-fail/CanFail.cfg: expected pass, got violation",
-        "content": "sha256:bac11ac4e83aaaf4a6cfe9a0d976669909839b3a59788a24a89e0bd4ecf18a37",
+        "content": "sha256:1a2916beb8f1565b51c31cecfb2bd75ede1ac31aea58928ee515ee5cbe9713a6",
         "command": "node scripts/tlc.mjs specs/can-fail",
         "lane": "formal",
         "bounds": "TLC finite state spaces in specs/can-fail/*.cfg (up to 4 agents, bounded runs/locks/repos)",
@@ -612,7 +612,7 @@
       ],
       "proves": "TLAPS proves every obligation of the unbounded CanFailCore no-lost-content theorem",
       "bounds": "TLAPS unbounded inductive proof of CanFailCoreProof.tla (arbitrary files, runs, and versions)",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:9c926f3253495542eda9c7e63040d6f75ae036f8912c3b96a3afd1f2f87b8afe",
       "failFirst": {
         "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
@@ -638,7 +638,7 @@
       "proves": "SetupConfig and ServerCopy TLA+ models satisfy backup, ownership, launcher, and copy lifecycle invariants and catch all seeded breaks",
       "bounds": "TLC finite state spaces in specs/setup/*.cfg (bounded agents, backups, copies, launchers)",
       "expect": "FAIL  specs/setup/ServerCopy.cfg: expected pass, got violation",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:924366304e726da0645d7dc32d05c4a0fe60b9774cf8193dfb8e443c4e240a50",
       "failFirst": {
         "commit": "ff805bca60bb9f0a87f55b5c757a100a00518699",
@@ -665,7 +665,7 @@
       "proves": "RegistryWrites and RunEvidence TLA+ models satisfy concurrency and run-closing invariants and catch all seeded breaks",
       "bounds": "TLC finite state spaces in specs/state/*.cfg (bounded writers, runs, artifacts, closes)",
       "expect": "FAIL  specs/state/RegistryWrites.cfg: expected pass, got violation NoLostUpdate",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:f36628c0cb48b50eb2a5c1b605be58f6c5f24ffa9f755f3e8a33d5cabc558add",
       "failFirst": {
         "commit": "ff805bca60bb9f0a87f55b5c757a100a00518699",
@@ -688,7 +688,7 @@
         "test/mutation/checks.test.ts"
       ],
       "proves": "Mutation-killing tests for check registry and affected selection pass",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:f53306d9ae5a7b309f1b9ea2d6c1475d44047d57ccd16aa9a2f3c8be4fc268e7",
       "failFirst": {
         "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
@@ -709,7 +709,7 @@
         "test/mutation/determinism.test.ts"
       ],
       "proves": "Mutation-killing tests for va same line normalization, matching, and file hashing pass",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:b84cf4e72a6a377e51604fbe56afb1df0b531e912071762c6a903318dcc76763",
       "failFirst": {
         "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
@@ -730,7 +730,7 @@
         "test/mutation/drift.test.ts"
       ],
       "proves": "Mutation-killing tests for drift detection and feature map checks pass",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:87a7e67968fc24d57c34c568f11b92bef732365838f759b53d69ec3686f734fc",
       "failFirst": {
         "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
@@ -752,7 +752,7 @@
         "test/mutation/glob.test.ts"
       ],
       "proves": "Mutation-killing tests for glob matcher and check cover limits pass",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:a0d9904af6a3ce0b565b83ea5ef6214c8d869929ee298f6097cf62eaf5b8b78a",
       "failFirst": {
         "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
@@ -773,7 +773,7 @@
         "test/mutation/jsonEdit.test.ts"
       ],
       "proves": "Mutation-killing tests for formatting-preserving JSONC config edits pass",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:5c2d6f1732b9c7e6b06bf0a3101ee043ef64b70bd89494173aa8bb9395989e5a",
       "failFirst": {
         "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
@@ -794,7 +794,7 @@
         "test/mutation/publish.test.ts"
       ],
       "proves": "Mutation-killing tests for va publish planning, masking, and push safety pass",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:79d5328f61db6b92798f20f1180284c398fce19a71282f035418744056d34de8",
       "failFirst": {
         "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
@@ -816,7 +816,7 @@
         "test/mutation/report.test.ts"
       ],
       "proves": "Mutation-killing tests for freshness judgment and report rendering pass",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:59cce2de0ab18aef8159272fa3315ed919969e4b8c1e41e659a8861d134a3a15",
       "failFirst": {
         "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
@@ -839,7 +839,7 @@
         "scripts/e2e-node-versions.mjs"
       ],
       "proves": "va survey, va plan, and va report emit identical bytes across Node 20.12, 22, and 24",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:4ae0bff4630cd9ff5fc807bbc92ffd9af918c7f740d90249aa4d141710e9bdb5",
       "failFirst": {
         "commit": "ff805bca60bb9f0a87f55b5c757a100a00518699",
@@ -866,7 +866,7 @@
         "test/properties/**"
       ],
       "proves": "fast-check properties hold across affected checks, determinism, command execution, glob matching, publish safety, report formatting, and secret masking",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:8644df5f5221c5b446be0b605a7444344f662de6206bb6419a2c15b07b5294d3",
       "failFirst": {
         "commit": "39af3a7750ab32fb527439776b68770baa8a0224",
@@ -888,7 +888,7 @@
         "src/mcp/server.ts"
       ],
       "proves": "All relative links and anchors inside both skills resolve and the Tools table matches registered MCP tool names",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:4d05c4d250514745603e45edf2b489af71cc0c444431905b11b5ead322506a3b",
       "failFirst": {
         "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
@@ -911,16 +911,16 @@
       ],
       "proves": "Parallel MCP servers, CLI processes, and worker threads lose no check, note, or artifact, and the state lock recovers from dead holders",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:29:11.853Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:35:35.800Z",
         "break": "a state lock left by a dead process is never broken",
-        "content": "sha256:f7b16ec2c0bb254b6a5765dd6fb1ca83bca90ff205de4beb731562f56da8b5ae",
+        "content": "sha256:622392b4a0d47726a0e81ab8a356c97b052ed8eeea98c4f8832cf6b45482b5b0",
         "command": "npx vitest run test/concurrent-state.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
       },
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:f7b16ec2c0bb254b6a5765dd6fb1ca83bca90ff205de4beb731562f56da8b5ae"
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:622392b4a0d47726a0e81ab8a356c97b052ed8eeea98c4f8832cf6b45482b5b0"
     },
     {
       "id": "typecheck",
@@ -934,14 +934,14 @@
       ],
       "proves": "All TypeScript source and test files typecheck strictly with tsc --noEmit",
       "expect": "error TS2322",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:2f1f55cef4f4b45ff68e75bb83bee3c0e60422fdb039984ec1a6cc5b69d2e717",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:79d06273e65ec51c8a8bba81e545eb19eea37702c64c0bf3949e61eb337b654d",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:40:03.195Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:35:40.806Z",
         "break": "matchesGlob returns number instead of boolean",
         "expect": "error TS2322",
-        "content": "sha256:2f1f55cef4f4b45ff68e75bb83bee3c0e60422fdb039984ec1a6cc5b69d2e717",
+        "content": "sha256:79d06273e65ec51c8a8bba81e545eb19eea37702c64c0bf3949e61eb337b654d",
         "command": "npm run typecheck",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -966,7 +966,7 @@
         "bench/regression-heldout-v3/**"
       ],
       "proves": "Benchmark scoring, cache, imports, and regression fixture/heldout tests pass",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:b151953d9cb23d5868c5bf3be92a4b7558026fe343b35776702a706d9bf62f8f",
       "failFirst": {
         "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
@@ -990,7 +990,7 @@
         "bench/regression/hidden/**"
       ],
       "proves": "Regression benchmark runner, OAuth sync, and process cleanup recovery tests pass",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:cb1128aa9ffbcb1503a94b9243e1b3fc1d579acde79ac3c82639a13f6ba7994b",
       "failFirst": {
         "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
@@ -1012,7 +1012,7 @@
         "bench/regression/lib.mjs"
       ],
       "proves": "Task A PR-verification benchmark scorer classifies approve/reject verdicts, evidence, and defect categories accurately",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:6827d44002f31a589ed03b61f0818aec27bbef3b9357a666c057cc1a3582b4b5",
       "failFirst": {
         "commit": "39af3a7750ab32fb527439776b68770baa8a0224",
@@ -1042,16 +1042,16 @@
         "test/windows-compat.test.ts"
       ],
       "proves": "Core survey, plan, checks, fail-first restore, determinism --against, report PR-diff checks, formal runner, MCP server, and Windows helpers pass",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:fdfa61c7b80730bc8b3f7ceb894c679f49f204a0954ac65487b7e991091224c3",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:7e9d67784d45d55b21af3d4c0080f43d12bc1ea8568e0b6587a97d205cd0576a",
       "failFirst": {
-        "commit": "39af3a7750ab32fb527439776b68770baa8a0224",
-        "at": "2026-12-17T23:27:44.771Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:37:32.069Z",
         "break": "allCurrent ignores unproven checks",
+        "content": "sha256:7e9d67784d45d55b21af3d4c0080f43d12bc1ea8568e0b6587a97d205cd0576a",
         "command": "npx vitest run test/survey-plan.test.ts test/proof.test.ts test/mcp-cli.test.ts test/report-diff-checks.test.ts test/same-against.test.ts test/section1-hardening.test.ts test/windows-compat.test.ts",
         "lane": "unit",
-        "timeoutSeconds": 600,
-        "content": "sha256:fdfa61c7b80730bc8b3f7ceb894c679f49f204a0954ac65487b7e991091224c3"
+        "timeoutSeconds": 600
       }
     },
     {
@@ -1065,7 +1065,7 @@
       ],
       "proves": "va drift --strict survives squash merges via syncContent even when syncCommit is pruned",
       "expect": "is in sync when the covered files are as they were",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:33361d058b8730e2ed1dcc66e62953a1f4623ac8f8de38eb46961805c5b92e97",
       "failFirst": {
         "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
@@ -1092,14 +1092,14 @@
       ],
       "proves": "va drift --strict flags stale or unproven checks and section 1 hardening invariants hold",
       "expect": "keeps va drift --strict",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:38a7e094170eba660a9cf073256db7be2d8bc4756554bd51774a6651779b9032",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:e35d906d8f6a88ba8b4e18f83b968c9d6d6e2fedd4423e54ee6ab894e6a48114",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:21:42.752Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:38:16.292Z",
         "break": "allCurrent ignores unproven checks",
         "expect": "keeps va drift --strict",
-        "content": "sha256:38a7e094170eba660a9cf073256db7be2d8bc4756554bd51774a6651779b9032",
+        "content": "sha256:e35d906d8f6a88ba8b4e18f83b968c9d6d6e2fedd4423e54ee6ab894e6a48114",
         "command": "npx vitest run test/section1-hardening.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -1116,7 +1116,7 @@
       ],
       "proves": "va report --base lists changed, deleted, or replaced test/check files and checks not re-proven",
       "expect": "identifies test, gate, registry, formal",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:2e331b121393790851efbad46d59256e98833603d3fd570138e00ac5bebb2f5b",
       "failFirst": {
         "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
@@ -1139,7 +1139,7 @@
       ],
       "proves": "va same --against detects behavioral regressions between a branch and base ref",
       "expect": "reports nondeterministic when the working tree diverges",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:53eacc3a2b3c699e0db289b789c3c5752071b2b9377cfd7a0c87c3c9e090340f",
       "failFirst": {
         "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
@@ -1164,14 +1164,14 @@
       ],
       "proves": "va works inside Codex workspace-write sandboxes with read-only .git, read-only HOME, POSIX FIFO stdio, and cross-PID-namespace lock safety",
       "expect": "FIFO stdio under CODEX_SANDBOX_NETWORK_DISABLED=1|runs full va workflow",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:9bdf608170bedd0d237c0f2dfaf5afa90a6cb12be341d54540d9b6c3e23ae54e",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:060cd40a9a0412991ef6af725edd9fab221b927b4913bba7e108e7d5d368851a",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:23:00.469Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:38:50.137Z",
         "break": "FIFO stdio fallback disabled under CODEX_SANDBOX_NETWORK_DISABLED=1",
         "expect": "FIFO stdio under CODEX_SANDBOX_NETWORK_DISABLED=1|runs full va workflow",
-        "content": "sha256:9bdf608170bedd0d237c0f2dfaf5afa90a6cb12be341d54540d9b6c3e23ae54e",
+        "content": "sha256:060cd40a9a0412991ef6af725edd9fab221b927b4913bba7e108e7d5d368851a",
         "command": "npx vitest run test/codex-sandbox.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -1190,7 +1190,7 @@
       ],
       "proves": "va setup defaults to CLI + Skill for Claude Code, Codex, Cursor, and Gemini CLI, preserves backups, handles Windows 8.3 short paths, and va uninstall restores configs",
       "expect": "without modifying agent MCP configs",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:c74c11ce63b99588546af116eca7cd6a63f43e95e9c0012e0d73eea4253ca4a4",
       "failFirst": {
         "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
@@ -1217,7 +1217,7 @@
         "test/skill-browser.test.ts"
       ],
       "proves": "Bundled verify-anything skill stays under 14,500 chars, resolves all links/anchors, avoids unsafe npx and GNU timeout, and checks PLAYWRIGHT_BROWSERS_PATH",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
       "syncContent": "sha256:f2ba62cbe44cf67e69f480fdb1bfd83c34488e399d77a09b7060450321e053a4",
       "failFirst": {
         "commit": "39af3a7750ab32fb527439776b68770baa8a0224",
@@ -1245,13 +1245,13 @@
         "scripts/chmod-bin.mjs"
       ],
       "proves": "All Vitest unit, property, mutation, and integration suites pass",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:b3c86119a6b38faa1951225a13cca0d029b56b63049810e2ab050f316903c21e",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:b12b906f96936aca3a8dec33bb37b267b83191cf4147e52b235106d319d181dc",
       "failFirst": {
-        "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-        "at": "2026-12-18T02:55:12.020Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T05:03:09.494Z",
         "break": "matchesGlob inverts match result",
-        "content": "sha256:b3c86119a6b38faa1951225a13cca0d029b56b63049810e2ab050f316903c21e",
+        "content": "sha256:b12b906f96936aca3a8dec33bb37b267b83191cf4147e52b235106d319d181dc",
         "command": "npm test",
         "lane": "unit",
         "timeoutSeconds": 600
@@ -1268,13 +1268,13 @@
       ],
       "proves": "Project-local verify-verifyanything skill helpers, fixture determinism, can-fail recipe, MCP helper, feature map, and cleanup work end to end",
       "skill": ".agents/skills/verify-verifyanything",
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:e8caa8e0db85f658836af9565981c6f7506dfb389662a34987fcf1713ca21a74",
+      "syncCommit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+      "syncContent": "sha256:8e233b00e9901ce2206a3cd1d37b6a7f37b4aef3d977912ef88a6c8fe389f84b",
       "failFirst": {
-        "commit": "4bb855a91ca7d8ec519245abcfacf124331aa068",
-        "at": "2026-12-18T01:00:33.701Z",
+        "commit": "0eacc31e044401d26200caad3305b96c5dbd0907",
+        "at": "2026-12-18T04:39:01.923Z",
         "break": "verify-skill doctor reports unhealthy checkout",
-        "content": "sha256:e8caa8e0db85f658836af9565981c6f7506dfb389662a34987fcf1713ca21a74",
+        "content": "sha256:8e233b00e9901ce2206a3cd1d37b6a7f37b4aef3d977912ef88a6c8fe389f84b",
         "command": "sh -c 'npm run build && node scripts/e2e-verify-skill.mjs'",
         "lane": "e2e",
         "timeoutSeconds": 600
