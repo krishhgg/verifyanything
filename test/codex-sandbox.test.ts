@@ -237,7 +237,12 @@ describe("Codex workspace-write sandbox compatibility", () => {
       expect(reopen.stdout).toBe("one\ntwo\nthree\n");
 
       // A detached helper still holding stdout open is drained briefly and flagged as truncated.
-      const detached = await runCommand('echo early; setsid sh -c "sleep 0.05; echo LATE RESULT; sleep 5" </dev/null & sleep 0.03', { cwd: repo });
+      // Wait for the detached shell to start before the parent exits so fork latency never eats the 250ms drain window.
+      const detachedStarted = join(tmp, "detached.started");
+      const detached = await runCommand(
+        `echo early; setsid sh -c 'touch "$1"; sleep 0.02; echo LATE RESULT; sleep 5' _ ${JSON.stringify(detachedStarted)} </dev/null & i=0; while [ ! -f ${JSON.stringify(detachedStarted)} ] && [ "$i" -lt 200 ]; do sleep 0.01; i=$((i+1)); done`,
+        { cwd: repo },
+      );
       expect(detached.exitCode).toBe(0);
       expect(detached.stdout).toContain("early");
       expect(detached.stdout).toContain("LATE RESULT");
@@ -317,7 +322,7 @@ describe("Codex workspace-write sandbox compatibility", () => {
       "math.js": "export function add(a, b) { return a + b; }\n",
       "math.test.js": 'import assert from "node:assert/strict"; import { add } from "./math.js"; assert.equal(add(2, 3), 5); console.log("ok", add(2, 3));\n',
       "slow.js": "export const val = 1;\n",
-      "slow.test.js": 'import { writeFileSync } from "node:fs"; import { val } from "./slow.js"; if (val !== 1) { writeFileSync("marker.txt", "in-broken"); await new Promise(r => setTimeout(r, 900)); process.exit(1); }\n',
+      "slow.test.js": 'import { existsSync, writeFileSync } from "node:fs"; import { val } from "./slow.js"; if (val !== 1) { writeFileSync("marker.txt", "in-broken"); const end = Date.now() + 15_000; while (!existsSync("release.txt") && Date.now() < end) await new Promise(r => setTimeout(r, 25)); process.exit(1); }\n',
     });
     symlinkSync("math.js", join(repo, "math-link.js"));
     git(repo, "add", "math-link.js");
@@ -413,19 +418,25 @@ describe("Codex workspace-write sandbox compatibility", () => {
     closeSync(fdOut1);
     closeSync(fdErr1);
     const done1 = new Promise<number | null>((res) => child1.once("exit", (code) => res(code)));
-    const deadline = Date.now() + 10_000;
-    while (!existsSync(join(repo, "marker.txt")) && Date.now() < deadline) {
-      await new Promise((r) => setTimeout(r, 25));
+    const releaseFile = join(repo, "release.txt");
+    try {
+      const deadline = Date.now() + 10_000;
+      while (!existsSync(join(repo, "marker.txt")) && Date.now() < deadline) {
+        await new Promise((r) => setTimeout(r, 25));
+      }
+      expect(existsSync(join(repo, "marker.txt")), "first sandbox must reach broken pass").toBe(true);
+      const second = runSb(["can-fail", "--edit", "math.js", "--find", "a + b", "--replace", "a - b", "--", "node", "math.test.js"]);
+      expect(second.status).not.toBe(0);
+      expect(second.stderr).toMatch(/another PID namespace/);
+    } finally {
+      writeFileSync(releaseFile, "go");
     }
-    expect(existsSync(join(repo, "marker.txt")), "first sandbox must reach broken pass").toBe(true);
-    const second = runSb(["can-fail", "--edit", "math.js", "--find", "a + b", "--replace", "a - b", "--", "node", "math.test.js"]);
-    expect(second.status).not.toBe(0);
-    expect(second.stderr).toMatch(/another PID namespace/);
     const code1 = await done1;
     expect(code1, readFileSync(err1, "utf8")).toBe(0);
     expect(readFileSync(out1, "utf8")).toContain("can fail");
     expect(readFileSync(join(repo, "slow.js"), "utf8")).toBe("export const val = 1;\n");
     rmSync(join(repo, "marker.txt"), { force: true });
+    rmSync(releaseFile, { force: true });
 
     const repIn = runSb(["report"]);
     expect(repIn.status, repIn.stderr).toBe(0);
