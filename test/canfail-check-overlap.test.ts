@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
 import { runAndRecord, upsertCheck } from "../src/core/checks.js";
 import { checkDeterminism } from "../src/core/determinism.js";
+import { CommandCancelled, withCancel } from "../src/core/exec.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { cleanupTemp, expectKilled, makeRepo, tempDir } from "./helpers.js";
@@ -213,14 +214,29 @@ describe("parallel MCP tool calls in one server", () => {
     const { repo, dir, gate } = setup();
     hold(dir, "run-clean");
     const client = await connect(repo);
+    const lockFile = join(repo, ".verify", "can-fail.lock", "1.json");
+    const lockState = (): string | undefined => {
+      try {
+        return (JSON.parse(readFileSync(lockFile, "utf8")) as { state?: string }).state;
+      } catch {
+        return undefined;
+      }
+    };
     try {
       const run = client.callTool({ name: "run_check", arguments: { command: gate("run"), name: "suite" } });
       await reached(join(dir, "run-clean"));
       const ac = new AbortController();
       const proof = client.callTool({ name: "check_can_fail", arguments: { command: gate("cf"), edits: BREAK } }, undefined, { signal: ac.signal }).catch((e: Error) => e);
-      await sleep(500);
+      // Wait until check_can_fail actually holds the lock and is waiting on run_check (Windows PowerShell probes can take >500ms).
+      const tookAt = Date.now() + 15_000;
+      while (lockState() !== "running" && Date.now() < tookAt) await sleep(25);
+      expect(lockState(), "check_can_fail must take the lock before cancellation").toBe("running");
       ac.abort("cancelled by the person");
       expect(await proof).toBeInstanceOf(Error);
+      // Wait for the server to finish cancelling and release the lock while run_check is still held.
+      const freeAt = Date.now() + 15_000;
+      while (lockState() !== "done" && Date.now() < freeAt) await sleep(25);
+      expect(lockState(), "cancelled check_can_fail must release the lock even while run_check is active").toBe("done");
       release(dir, "run-clean");
       expect(JSON.parse(text(await run)).result.passed).toBe(true);
       expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a original\n");
@@ -228,8 +244,27 @@ describe("parallel MCP tool calls in one server", () => {
       // The lock is free again: a check run is not refused.
       expect(JSON.parse(text(await client.callTool({ name: "run_check", arguments: { command: "true" } }))).result.passed).toBe(true);
     } finally {
+      release(dir, "run-clean");
       await client.close();
     }
+  });
+
+  it("aborts immediately without draining, snapshotting, or running when cancelled before waitForCheckRuns finishes", async () => {
+    const { repo, dir, gate } = setup();
+    const ac = new AbortController();
+    ac.abort("already cancelled");
+    await expect(withCancel(ac.signal, () => checkCanFail(repo, { command: gate("cf"), edits: BREAK }))).rejects.toBeInstanceOf(CommandCancelled);
+    expect(existsSync(join(dir, "cf-clean"))).toBe(false);
+    expect(readFileSync(join(repo, "a.txt"), "utf8")).toBe("a original\n");
+    const lock = JSON.parse(readFileSync(join(repo, ".verify", "can-fail.lock", "1.json"), "utf8")) as { id: string; state: string };
+    expect(lock.state).toBe("done");
+    const runsRoot = join(repo, ".verify", "runs");
+    const runId = readFileSync(join(runsRoot, "CURRENT"), "utf8").trim();
+    const backupDir = join(runsRoot, runId, `can-fail-${lock.id}`);
+    expect(existsSync(join(backupDir, "0.bak"))).toBe(false);
+    const traceText = readFileSync(join(backupDir, "trace.ndjson"), "utf8");
+    expect(traceText).not.toContain('"step":"drained"');
+    expect(traceText).not.toContain('"step":"snapshot"');
   });
 });
 

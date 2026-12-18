@@ -81,7 +81,16 @@ describe("interactive setup in a real terminal", () => {
 
     // What the person saw, in order.
     const screen = r.screen;
-    const order = ["Verify Anything setup", "Claude Code (detected)", "Planned changes", "Apply these changes?", "Results", "Restart Claude Code, Codex, Cursor, open a repo, and ask:"];
+    const order = [
+      "Verify Anything setup",
+      "Claude Code (detected)",
+      "Planned changes",
+      "Apply these changes?",
+      "Results",
+      "Restart Claude Code, Codex, Cursor, open a repo, and ask:",
+      "Use the verify-anything skill to set up verification for this repo and show me the proof.",
+      "Use the verify-anything skill to verify this change against main and write the PR evidence report.",
+    ];
     let at = -1;
     for (const text of order) {
       const next = screen.indexOf(text, at + 1);

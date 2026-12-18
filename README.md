@@ -51,7 +51,7 @@ Use the verify-anything skill to check for verification drift and update stale c
 
 ### Use it from the terminal (composable CLI)
 
-Every tool the agent uses is a standalone CLI building block. Install globally to put `va` on your `PATH`, or run the launcher that `npx verifyanything setup` installed, by its full path (`~/.local/share/verifyanything/bin/va` on Linux, `~/Library/Application Support/verifyanything/bin/va` on macOS, `%LOCALAPPDATA%\verifyanything\bin\va.cmd` on Windows):
+Every tool the agent uses is a standalone CLI building block. Install globally to put `va` on your `PATH`, or run the launcher that `npx verifyanything setup` installed, by its full path (`~/.local/share/verifyanything/bin/va` on Linux — or `$XDG_DATA_HOME/verifyanything/bin/va` when `XDG_DATA_HOME` is set — `~/Library/Application Support/verifyanything/bin/va` on macOS, `%LOCALAPPDATA%\verifyanything\bin\va.cmd` on Windows):
 
 ```bash
 npm install --global verifyanything
@@ -136,9 +136,9 @@ For the full details on Node path pinning across version managers (Homebrew, fnm
 
 Verify Anything is v0.1. Here is what our benchmarks and tests actually show today:
 
-- **Bug-catch rate vs time:** On held-out apps, agents caught similar shares of bugs with and without Verify Anything (within noise on clean-passing repos), while runs took roughly 0.9× to 4.6× as long depending on the agent and repo. Our latest CLI-vs-MCP and PR-review batches ran on Claude Code only because Codex hit its usage limit and Gemini CLI was not installed on the benchmark machine. Full data and methods: [docs/benchmark.md](https://github.com/krishhgg/verifyanything/blob/main/docs/benchmark.md).
+- **Bug-catch rate vs time:** On held-out apps, agents caught similar shares of bugs with and without Verify Anything on clean-passing repos (within 2 points), while on the harder held-out set Claude caught 78% with the tool vs 86% without because two tool-arm runs produced false alarms or no gate, and runs took roughly 0.9× to 4.6× as long depending on the agent and repo. Our latest CLI-vs-MCP and PR-review batches ran on Claude Code only because Codex hit its usage limit and Gemini CLI was not installed on the benchmark machine. Full data and methods: [docs/benchmark.md](https://github.com/krishhgg/verifyanything/blob/main/docs/benchmark.md).
 - **Automatic skill loading:** On generic PR-review prompts that did not name the skill (measured before the latest `SKILL.md` description update), Claude Code loaded no skill at all (including its built-in `verify` and `code-review` skills) in any of 32 runs. Name `verify-anything` in your prompt or link it from `AGENTS.md` / `CLAUDE.md` / `GEMINI.md`.
-- **Platforms and sandboxes:** Full test suites run in CI on Linux and macOS, with real-agent checks (Claude Code, Codex, Cursor, and Gemini CLI) and TLA+ model checking on Linux CI. On Windows, the core CLI, setup, `can-fail`, reports, and drift work, while Unix-only signal and permission features are skipped or adapted (the Windows workflow runs on `main` and manual dispatch, skipping Unix-only tests). Sandboxed agent environments such as Codex's `workspace-write` are handled too, though `va can-fail` still needs write access to the project files it temporarily edits. Technical details: [docs/security.md](https://github.com/krishhgg/verifyanything/blob/main/docs/security.md).
+- **Platforms and sandboxes:** Full test suites run in CI on Linux and macOS, with real-agent checks (Claude Code, Codex, Cursor, and Gemini CLI) and TLA+ model checking on Linux CI. On Windows, the core CLI, setup, `can-fail`, reports, and drift run in Windows CI (`main` and manual dispatch), while Unix-only tests — including `can-fail` kill-recovery crash tests (`canfail-crash.test.ts`), POSIX signal/permission tests, and git hook tests — are skipped on `win32`. Sandboxed agent environments such as Codex's `workspace-write` are handled too, though `va can-fail` still needs write access to the project files it temporarily edits. Technical details: [docs/security.md](https://github.com/krishhgg/verifyanything/blob/main/docs/security.md).
 - **Publishing evidence:** `va publish` supports `github.com` repositories only. On other git hosts, attach the files from `.verify/runs/<run>/` by hand.
 
 ## FAQ
@@ -167,7 +167,7 @@ Only for the lanes you use. `va doctor` shows what each lane needs and how to in
 <details>
 <summary><strong>Does anything leave my machine? What about Node upgrades and backups?</strong></summary>
 
-Everything runs locally; `va publish` pushes only the files you review and confirm by plan fingerprint, and command logs stay local. See [docs/security.md](https://github.com/krishhgg/verifyanything/blob/main/docs/security.md) for secret masking rules, backup and uninstall behavior, and how setup handles Node version managers.
+Verify Anything sends no telemetry and runs locally, except when you run `va formal` (which downloads SHA-256-verified `tla2tools.jar` v1.7.4 and pulls Docker `eclipse-temurin:21-jre` if Java 11+ is absent, unless `--no-download` is passed) or `va publish --yes --plan <fingerprint>` (which pushes only the files you review and confirm to `github.com`). Command logs stay local. See [docs/security.md](https://github.com/krishhgg/verifyanything/blob/main/docs/security.md) for secret masking rules, backup and uninstall behavior, and how setup handles Node version managers.
 
 </details>
 

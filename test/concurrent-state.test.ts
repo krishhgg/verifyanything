@@ -67,10 +67,17 @@ describe("concurrent writes", () => {
     const barrier = new SharedArrayBuffer(4);
     const code = `
       const { workerData } = require("node:worker_threads");
-      const ready = new Int32Array(workerData.barrier);
-      Atomics.add(ready, 0, 1);
-      while (Atomics.load(ready, 0) < workerData.workers) {}
       import(workerData.evidence).then((m) => {
+        const ready = new Int32Array(workerData.barrier);
+        if (Atomics.add(ready, 0, 1) + 1 >= workerData.workers) {
+          Atomics.notify(ready, 0);
+        } else {
+          while (true) {
+            const v = Atomics.load(ready, 0);
+            if (v >= workerData.workers) break;
+            Atomics.wait(ready, 0, v);
+          }
+        }
         for (const path of workerData.files) m.recordArtifact(workerData.repo, { path, label: "screen" });
       });`;
     await Promise.all(
@@ -91,7 +98,7 @@ describe("concurrent writes", () => {
     expect(entries).toHaveLength(40);
     expect(new Set(entries.map((a) => a.path)).size).toBe(40);
     for (const a of entries) expect(readFileSync(join(run.dir, a.path), "utf8")).toBe(`bytes of ${a.source}\n`);
-  });
+  }, 120_000);
 
   it("does not record a fail-first proof on a command that changed while the check ran", () => {
     const repo = makeRepo({ "README.md": "x\n" });
