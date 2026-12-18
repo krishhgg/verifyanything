@@ -237,10 +237,11 @@ describe("Codex workspace-write sandbox compatibility", () => {
       expect(reopen.stdout).toBe("one\ntwo\nthree\n");
 
       // A detached helper still holding stdout open is drained briefly and flagged as truncated.
-      // Wait for the detached shell to start before the parent exits so fork latency never eats the 250ms drain window.
+      // Wait for the detached shell to start before the parent exits, and wait for the parent PID to exit
+      // before printing LATE RESULT so output is guaranteed to arrive during the 250ms post-exit drain window.
       const detachedStarted = join(tmp, "detached.started");
       const detached = await runCommand(
-        `echo early; setsid sh -c 'touch "$1"; sleep 0.02; echo LATE RESULT; sleep 5' _ ${JSON.stringify(detachedStarted)} </dev/null & i=0; while [ ! -f ${JSON.stringify(detachedStarted)} ] && [ "$i" -lt 200 ]; do sleep 0.01; i=$((i+1)); done`,
+        `echo early; setsid sh -c 'touch "$1"; while kill -0 "$2" 2>/dev/null; do sleep 0.01; done; sleep 0.02; echo LATE RESULT; sleep 5' _ ${JSON.stringify(detachedStarted)} "$$" </dev/null & i=0; while [ ! -f ${JSON.stringify(detachedStarted)} ] && [ "$i" -lt 200 ]; do sleep 0.01; i=$((i+1)); done`,
         { cwd: repo },
       );
       expect(detached.exitCode).toBe(0);
@@ -322,7 +323,7 @@ describe("Codex workspace-write sandbox compatibility", () => {
       "math.js": "export function add(a, b) { return a + b; }\n",
       "math.test.js": 'import assert from "node:assert/strict"; import { add } from "./math.js"; assert.equal(add(2, 3), 5); console.log("ok", add(2, 3));\n',
       "slow.js": "export const val = 1;\n",
-      "slow.test.js": 'import { existsSync, writeFileSync } from "node:fs"; import { val } from "./slow.js"; if (val !== 1) { writeFileSync("marker.txt", "in-broken"); const end = Date.now() + 15_000; while (!existsSync("release.txt") && Date.now() < end) await new Promise(r => setTimeout(r, 25)); process.exit(1); }\n',
+      "slow.test.js": 'import { existsSync, writeFileSync } from "node:fs"; import { val } from "./slow.js"; if (val !== 1) { writeFileSync("marker.txt", "in-broken"); const end = Date.now() + 30_000; while (!existsSync("release.txt") && Date.now() < end) await new Promise(r => setTimeout(r, 25)); process.exit(1); }\n',
     });
     symlinkSync("math.js", join(repo, "math-link.js"));
     git(repo, "add", "math-link.js");
