@@ -1,7 +1,7 @@
 {
   "name": "verifyanything",
   "slug": "verifyanything",
-  "head": "d1667a551e4d2df47e93629fa6396e58f2dac37f",
+  "head": "88751ce8e8ea48a564d8a3ce60694a39e4c83c10",
   "primarySurface": "mcp",
   "summary": "verifyanything looks like an MCP server written mostly in TypeScript. No lane needs adding.",
   "order": [],
