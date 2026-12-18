@@ -351,7 +351,7 @@ export async function runFormal(repoInput: string, input: FormalInput = {}): Pro
   let okCount = 0;
 
   for (const cfg of cfgs) {
-    const rel = relative(repo, cfg).split(sep).join("/");
+    const rel = relative(rootReal, realOr(cfg)).split(sep).join("/");
     const dir = dirname(cfg);
     const file = basename(cfg);
     if (!VALID_CFG.test(file)) throw new Error(`Invalid TLC config name "${rel}": file names must start with a letter, digit, or underscore.`);
@@ -359,7 +359,7 @@ export async function runFormal(repoInput: string, input: FormalInput = {}): Pro
     if (!VALID_MODULE.test(module)) throw new Error(`Invalid TLA+ module name "${module}" from "${rel}".`);
     const tlaPath = join(dir, `${module}.tla`);
     const tlaRead = readFile(tlaPath, 16 * 1024 * 1024, { inside: repo });
-    if (!("bytes" in tlaRead)) throw new Error(`Config ${rel} expects ${module}.tla in ${relative(repo, dir) || "."}, which ${tlaRead.missing ? "does not exist" : tlaRead.problem}.`);
+    if (!("bytes" in tlaRead)) throw new Error(`Config ${rel} expects ${module}.tla in ${relative(rootReal, realOr(dir)).split(sep).join("/") || "."}, which ${tlaRead.missing ? "does not exist" : tlaRead.problem}.`);
     const cfgRead = readFile(cfg, 1024 * 1024, { inside: repo });
     if (!("bytes" in cfgRead)) throw new Error(`Could not read ${rel}: ${cfgRead.problem}`);
 

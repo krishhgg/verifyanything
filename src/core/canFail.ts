@@ -1768,7 +1768,9 @@ async function waitForCheckRuns(repo: string, related: string[], trace: Trace, o
   let told = false;
   const verified = new Map<string, number>();
   for (let wait = 25; ; wait = Math.min(wait * 2, 500)) {
+    if (currentCancelSignal()?.aborted) throw new CommandCancelled();
     const live = [repo, ...related].flatMap((root) => liveCheckRuns(root, verified).map((c) => ({ ...c, place: placeOf(repo, root) })));
+    if (currentCancelSignal()?.aborted) throw new CommandCancelled();
     if (!live.length) break;
     const rel = (c: { file: string; place: Place }): string => c.place.show(relative(c.place.root, c.file).split("\\").join("/"));
     const inRoot = (c: { file: string; place: Place }): string => relative(c.place.root, c.file).split("\\").join("/");
@@ -2173,6 +2175,7 @@ export async function checkCanFail(repoInput: string, input: CanFailInput, opts:
   const lock = acquireLock(repo, id, new Trace(join(backupDir, "trace.ndjson")));
   const held: { state: "done" | "failed"; snapshots?: Snapshot[] } = { state: "done" };
   try {
+    if (currentCancelSignal()?.aborted) throw new CommandCancelled();
     if (lock.recovery.retry) throw new Error(`Files from an interrupted run could not be restored: ${lock.recovery.problems.join("; ")}`);
     if (lock.recovery.unresolved.length) {
       const { unresolved, problems } = lock.recovery;

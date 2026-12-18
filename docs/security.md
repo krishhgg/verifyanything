@@ -7,8 +7,8 @@ This document explains what `va setup` and `va uninstall` change on your machine
 By default, after you review the plan and approve:
 
 1. **The `verify-anything` skill** is copied into each selected agent's skills folder (Claude Code, Codex, Cursor, and Gemini CLI, or `~/.agents/skills` when no `--client` is selected).
-2. **A fixed `va` CLI launcher** is installed in your user data folder (`~/.local/share/verifyanything` on Linux, `~/Library/Application Support/verifyanything` on macOS, `%LOCALAPPDATA%\verifyanything` on Windows):
-   - Linux: `~/.local/share/verifyanything/bin/va`
+2. **A fixed `va` CLI launcher** is installed in your user data folder (`$XDG_DATA_HOME/verifyanything` or `~/.local/share/verifyanything` on Linux, `~/Library/Application Support/verifyanything` on macOS, `%LOCALAPPDATA%\verifyanything` on Windows):
+   - Linux: `~/.local/share/verifyanything/bin/va` (or `$XDG_DATA_HOME/verifyanything/bin/va` when `XDG_DATA_HOME` is set)
    - macOS: `~/Library/Application Support/verifyanything/bin/va`
    - Windows: `%LOCALAPPDATA%\verifyanything\bin\va.cmd`
 3. **A pinned copy of Verify Anything** is stored in a `<version>` subfolder of that user data folder (for example, `~/.local/share/verifyanything/0.1.0`) and invoked by the launcher with Node by full path.
@@ -56,7 +56,7 @@ Agents start tools and MCP servers with their working directory set to the repos
 
 Verify Anything avoids both:
 
-- The managed `va` launcher and optional MCP entry start a per-user copy with Node by full path. Nothing is downloaded when an agent runs `va`, and nothing in the open repo can redirect what runs.
+- The managed `va` launcher and optional MCP entry start a per-user copy with Node by full path. Running ordinary `va` commands downloads nothing and nothing in the open repo can redirect what runs. (The one exception is `va formal`, which downloads `tla2tools.jar` v1.7.4 from GitHub releases, verified against a pinned SHA-256 hash into `~/.cache/verifyanything/`, and runs `docker pull eclipse-temurin:21-jre` — a mutable image tag without a digest — if Java 11+ is absent. Pass `--no-download` to disable both.)
 - Setup chooses a stable full path to Node that survives upgrades where safe: Homebrew's `bin/node`, fnm's default alias, or an installer's system `PATH` link, verifying first that it starts cleanly with only system directories on `PATH` and matches the running Node version.
 - For **nvm** (no upgrade-stable path) and **Volta / asdf / mise** (whose shims select or download a Node version based on the open repository's config), setup writes the exact path of the Node version you ran setup with.
 - If you later uninstall that Node version, `va doctor` reports `registered, but <path> no longer exists`. Run `npx verifyanything@latest setup` again from your home folder to update the command while keeping your custom entry settings.
@@ -74,10 +74,11 @@ Setup never overwrites files or entries it did not create unless you pass `--for
   - If a config file is unreadable (e.g., invalid JSON/TOML), uninstall leaves it untouched, names the file and error, and exits non-zero.
   - The managed `va` launcher is removed once no setup-installed skill remains; the versioned package copy is removed once no agent config or launcher starts it (including hand-written entries).
   - Use `va uninstall --no-skill` to remove MCP entries while keeping skills and the `va` launcher, or `va uninstall --no-mcp` to remove skills (and the launcher once none remain) while keeping MCP entries.
+  - Uninstall leaves `~/.local/state/verifyanything/` (the local run-sealing key) and `~/.cache/verifyanything/` (cached tools such as `tla2tools.jar`) on disk; remove those folders manually if you want to wipe local state and caches too.
 
 ## Repo files, `can-fail` recovery, sandboxes, and Windows
 
-- **Repo state:** In a repository, Verify Anything writes only what you or your agent ask for: tracked `.verify/PLAN.md`, `.verify/PROMISES.md`, and `.verify/checks.json`, plus gitignored `.verify/runs/` for evidence and `.verify/can-fail.lock` for active `can-fail` locks. Nothing is committed or pushed automatically.
+- **Repo state:** In a repository, Verify Anything writes only what you or your agent ask for: tracked `.verify/PLAN.md`, `.verify/plan.json`, `.verify/PROMISES.md`, `.verify/checks.json`, and `.verify/.gitignore`, plus gitignored `.verify/runs/` for evidence and `.verify/can-fail.lock` for active `can-fail` locks. Nothing is committed or pushed automatically.
 - **`can-fail` recovery:** `va can-fail` takes a lock in `.verify/can-fail.lock`, edits covered files to plant a break, runs the check, and restores every modified file byte for byte. If killed mid-run, the next `va can-fail` recovers automatically and puts the original bytes back, while other check runs refuse to proceed until `va restore` settles the break.
 - **Sandboxed environments (e.g., Codex `workspace-write` on Linux):**
   - Locks and evidence runs still live inside `.verify/`.
@@ -90,7 +91,7 @@ Setup never overwrites files or entries it did not create unless you pass `--for
 
 ## Privacy, secret masking, and `va publish`
 
-Everything runs locally. Your agent's model provider sees the tool output your agent reads, under that provider's data policy.
+Verify Anything sends no telemetry and runs locally, except for two explicit network operations: `va formal` (which downloads SHA-256-verified `tla2tools.jar` v1.7.4 from GitHub releases and pulls `eclipse-temurin:21-jre` via Docker when Java 11+ is absent, unless `--no-download` is passed) and `va publish --yes --plan <fingerprint>` (which pushes approved evidence to `github.com`). Your agent's model provider sees the tool output your agent reads, under that provider's data policy.
 
 - **Command logs stay local:** Raw stdout/stderr from check runs can contain secrets, so `va attach` refuses Verify Anything's own command logs. Copy only the specific lines you want to share into a file or quote them in a note.
 - **Refused files:** `va attach` refuses credential files (such as `.env`, `.envrc`, keys, `credentials.json`, agent credential files, and `gh` `hosts.yml`) and container formats it cannot mask (such as archives including Playwright `.zip` traces, databases, and PDFs).

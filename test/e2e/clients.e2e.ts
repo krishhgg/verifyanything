@@ -104,6 +104,29 @@ describe("real agent CLIs read the config setup wrote", () => {
     expect(gone.out + gone.err).toContain("No MCP server named 'verifyanything' found.");
   });
 
+  it.skipIf(!CLIENTS.codex)("Codex discovers the verify-anything skill from default CLI+Skill setup without touching config.toml (needs the codex CLI)", () => {
+    const home = standInHome();
+    const configPath = join(home, ".codex", "config.toml");
+    const beforeConfig = readFileSync(configPath, "utf8");
+    const env = { HOME: home, CODEX_HOME: `${home}/.codex` };
+    const cwd = tempDir("va-e2e-cwd-");
+
+    const setup = va(["setup", "--home", home, "--client", "codex", "--yes"]);
+    expect(setup.code, setup.out + setup.err).toBe(0);
+    expect(readFileSync(configPath, "utf8")).toBe(beforeConfig);
+
+    const promptInput = run("codex", ["debug", "prompt-input"], env, cwd);
+    expect(promptInput.code, promptInput.out + promptInput.err).toBe(0);
+    expect(promptInput.out).toContain("verify-anything");
+    expect(promptInput.out).toContain(join(home, ".codex", "skills"));
+
+    tearDown(home, "codex");
+    expect(readFileSync(configPath, "utf8")).toBe(beforeConfig);
+    const afterUninstall = run("codex", ["debug", "prompt-input"], env, cwd);
+    expect(afterUninstall.code, afterUninstall.out + afterUninstall.err).toBe(0);
+    expect(afterUninstall.out).not.toContain("verify-anything");
+  });
+
   it.skipIf(!CLIENTS["cursor-agent"])("Cursor starts the server and lists all 18 tools, and stops listing it after uninstall (needs the cursor-agent CLI)", () => {
     const home = standInHome();
     const env = { HOME: home };

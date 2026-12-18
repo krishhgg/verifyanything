@@ -1,6 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { chmodSync, mkdirSync, readdirSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { checkCanFail } from "../src/core/canFail.js";
@@ -260,7 +259,7 @@ exit 0`,
   });
 
   it("never executes a repo-planted java binary inside a non-git project folder", async () => {
-    const nonGit = mkdtempSync(join(tmpdir(), "va-formal-nongit-"));
+    const nonGit = tempDir("va-formal-nongit-");
     const marks = tempDir("va-formal-nongit-marks-");
     mkdirSync(join(nonGit, "specs"), { recursive: true });
     mkdirSync(join(nonGit, "tools"), { recursive: true });
@@ -285,6 +284,40 @@ exit 0`,
     });
     expect(r.code, r.err).toBe(0);
     expect(readdirSync(marks)).toEqual([]);
+  });
+
+  it.skipIf(process.platform === "win32")("normalizes FormalConfigResult.config when --repo is symlinked and target is canonical", async () => {
+    const realRepo = makeRepo({
+      "specs/Good.tla": "---- MODULE Good ----\n====\n",
+      "specs/Good.cfg": "SPECIFICATION Spec\n",
+    });
+    const linkParent = tempDir("va-formal-link-");
+    const repoLink = join(linkParent, "repo-link");
+    symlinkSync(realRepo, repoLink);
+    const canonicalCfg = join(realpathSync(realRepo), "specs", "Good.cfg");
+
+    const { bin, dir } = fakeBin(
+      "java",
+      `if [ "$1" = "-version" ]; then echo 'openjdk version "21.0.2"' >&2; exit 0; fi
+echo "Model checking completed. No error has been found."
+exit 0`,
+    );
+    const jar = join(dir, "tla2tools.jar");
+    writeFileSync(jar, "fake-jar");
+
+    const prevPath = process.env.PATH;
+    const prevJar = process.env.VA_TLA2TOOLS_JAR;
+    process.env.PATH = `${bin}:${prevPath ?? ""}`;
+    process.env.VA_TLA2TOOLS_JAR = jar;
+    try {
+      const res = await runFormal(repoLink, { targets: [canonicalCfg], runner: "java", download: false });
+      expect(res.passed).toBe(true);
+      expect(res.results.map((c) => c.config)).toEqual(["specs/Good.cfg"]);
+    } finally {
+      process.env.PATH = prevPath;
+      if (prevJar === undefined) delete process.env.VA_TLA2TOOLS_JAR;
+      else process.env.VA_TLA2TOOLS_JAR = prevJar;
+    }
   });
 
   it("hardens Docker TLC (--name, --network none, :ro, --no-download) and removes container on cancel", async () => {

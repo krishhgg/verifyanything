@@ -403,13 +403,20 @@ async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
     const failed = failedLine(results);
     const changed = results.filter((r) => r.ok && !noChange(r));
     const labels = [...new Set(changed.filter((r) => CLIENT_IDS.includes(r.action.client as ClientId)).map((r) => statuses.find((s) => s.id === r.action.client)?.label))].filter(Boolean);
-    const connected = results.some((r) => r.ok && (r.action.kind === "install-skill" || r.action.kind === "register-mcp") && CLIENT_IDS.includes(r.action.client as ClientId));
+    const skillConnected = results.some((r) => r.ok && r.action.kind === "install-skill" && CLIENT_IDS.includes(r.action.client as ClientId));
+    const connected = skillConnected || results.some((r) => r.ok && r.action.kind === "register-mcp" && CLIENT_IDS.includes(r.action.client as ClientId));
     const lines = [failed];
     if (uninstall) {
       // "Done" only when nothing failed, and a restart only for an agent that changed.
       if (changed.length) lines.push(`${failed ? "" : "Done. "}Restart ${labels.join(", ") || "your agents"}.`);
+    } else if (skillConnected) {
+      lines.push(
+        `Restart ${labels.join(", ") || "your agent"}, open a repo, and ask:\n  "Use the verify-anything skill to set up verification for this repo and show me the proof."\nLater, on any change:\n  "Use the verify-anything skill to verify this change against main and write the PR evidence report."`,
+      );
     } else if (connected) {
-      lines.push(`Restart ${labels.join(", ") || "your agent"}, open a repo, and ask:\n  "Set up verification for this repo and show me the proof."\nLater, on any change:\n  "Verify this change and put the evidence in the PR."`);
+      lines.push(
+        `Restart ${labels.join(", ") || "your agent"}, open a repo, and ask:\n  "Set up verification for this repo with verifyanything and show me the proof."\nLater, on any change:\n  "Verify this change with verifyanything and put the evidence in the PR."`,
+      );
     } else if (clients.size === 0) {
       // Pressing Space helps only when no agent was selected; a selected agent that failed is named above.
       lines.push(agentsSkillLine(results), `No agent selected. To set up an agent, run ${command} again and press Space on the agent before Enter.`);
