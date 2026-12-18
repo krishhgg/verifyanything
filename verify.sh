@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 npm run typecheck
 npm run build
 npm test
-npx vitest run --config test/e2e/vitest.config.ts test/e2e/tarball.e2e.ts
+npx vitest run --config test/e2e/vitest.config.ts
 node scripts/e2e-verify-skill.mjs
 node .agents/skills/verify-verifyanything/scripts/skill-links.mjs
 node --test bench/verify-change/score.test.mjs

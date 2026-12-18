@@ -51,7 +51,7 @@ const fixtures = [1, 2].map(() => {
   return f;
 });
 const [fx, other] = fixtures;
-for (const p of [fx.repo, fx.origin, fx.home, join(fx.home, ".claude.json"), join(fx.home, ".codex", "config.toml"), join(fx.home, ".cursor", "mcp.json")]) {
+for (const p of [fx.repo, fx.origin, fx.home, join(fx.home, ".claude.json"), join(fx.home, ".codex", "config.toml"), join(fx.home, ".cursor", "mcp.json"), join(fx.home, ".gemini", "settings.json")]) {
   if (!existsSync(p)) fail("fixture", `${p} is missing`);
 }
 const head = (repo) => spawnSync("git", ["-C", repo, "rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();

@@ -23,7 +23,7 @@ The fixture root holds three things:
 
 - `<root>/repo` is a git repo on `main` with `src/calendar.js` (`isLeapYear`) and a `node --test` suite that passes. Its `origin` is `git@github.com:example/leap.git`, and `core.sshCommand` points at `<root>/ssh`, a stand-in for ssh that sends every fetch and push to `<root>/origin.git`.
 - `<root>/origin.git` is the bare repo that stands in for GitHub.
-- `<root>/home` is a stand-in home that already has configs: `.claude.json` and `.cursor/mcp.json` with a server named `other`, and `.codex/config.toml` with `model = "gpt-5"` and `[mcp_servers.other]`.
+- `<root>/home` is a stand-in home that already has configs: `.claude.json`, `.cursor/mcp.json`, and `.gemini/settings.json` with a server named `other`, and `.codex/config.toml` with `model = "gpt-5"` and `[mcp_servers.other]`.
 
 The fixture commit uses fixed dates, so `git -C <root>/repo rev-parse HEAD` prints the same hash every run.
 

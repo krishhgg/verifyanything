@@ -20,13 +20,14 @@ Verify Anything is a local CLI and MCP server (`src/`) plus a bundled agent skil
 
 ## Verification
 
-Every PR carries proof that the change works. Use the `verify-anything` skill (and `.agents/skills/verify-verifyanything/SKILL.md` for live CLI, PTY, and MCP drives against throwaway fixtures).
+Every PR carries proof that the change works (check results, fail-first proofs, live CLI/PTY/MCP transcripts for changed features, and an explicit list of what was not verified). Use the `verify-anything` skill and `.agents/skills/verify-verifyanything/SKILL.md` for live drives against throwaway fixtures.
 
-- Run the repo gate: `./verify.sh` (typecheck, build, Vitest suite, packed-tarball e2e, verify-skill drive, skill link check, benchmark scorer tests, and `npm run formal` when Java or Docker is available). It calls project commands directly and never invokes `va`.
-- Run only what a change touches: `va affected --run`.
-- Check for stale or unproven checks: `va drift --strict`.
-- Tracked verification files: `.verify/PLAN.md`, `.verify/PROMISES.md`, `.verify/checks.json`, and `.agents/skills/verify-verifyanything/`.
-- Before opening or merging a PR, prove new or changed checks fail-first (`va can-fail`) and end the PR report (`va report --base main --close`) with what was not verified.
+- Run the repo gate: `./verify.sh` (typecheck, build, full Vitest suite, `test/e2e/` suite, verify-skill drive, skill link check, benchmark scorer tests, and `npm run formal` when Java or Docker is available). It calls project commands directly and never invokes `va`. Checks left to CI or optional runs: `node-determinism` (`scripts/e2e-node-versions.mjs`, which downloads Node builds on first run) and `formal-can-fail-proof` (`node specs/can-fail/prove.mjs`, TLAPS Linux x86_64).
+- In this repo, `va` means `node dist/cli.js` after `npm run build` (not a global install); without `va`, run `./verify.sh`.
+- Run only what a change touches: `node dist/cli.js affected --run`.
+- Check for stale or unproven checks: `node dist/cli.js drift --strict`.
+- Tracked verification files: `verify.sh`, `.verify/PLAN.md`, `.verify/plan.json`, `.verify/PROMISES.md`, `.verify/checks.json`, and `.agents/skills/verify-verifyanything/`.
+- Before opening or merging a PR, prove new or changed checks fail-first (`node dist/cli.js can-fail ...`) and end the PR report (`node dist/cli.js report --base main --not-verified "<what was not verified>" --close`) with what was not verified.
 
 ## Rules
 
