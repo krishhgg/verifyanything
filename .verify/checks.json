@@ -77,6 +77,7 @@
         "test/canfail-crash.test.ts"
       ],
       "proves": "SIGKILL at every step of can-fail and recovery restores every file byte for byte with no stray temp files",
+      "expect": "recovery restores every byte",
       "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
       "syncContent": "sha256:e64cd40ae2cddd22099eb40cce89249b1cf71a4f032a0a16f303919926223b8d",
       "failFirst": {
@@ -356,6 +357,7 @@
         "scripts/chmod-bin.mjs"
       ],
       "proves": "Bundled skill install recipes pack, install, and catch missing files without dirtying checkouts",
+      "expect": "passes on a package that holds what its command imports",
       "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
       "syncContent": "sha256:2417d6c65b72d632e65ba7501a25398bf0f07273c8b7a4de7a7e1b6167255f49",
       "failFirst": {
@@ -560,6 +562,7 @@
         "test/helpers.ts"
       ],
       "proves": "Packed npm tarball installs va and verifyanything, runs survey-to-report and 18 MCP tools outside the checkout, and resists hostile repo .npmrc",
+      "expect": "registers a copy it keeps, not npx",
       "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
       "syncContent": "sha256:9f3414a3b12da56b11ae1f95a354ea20cf05203493bd3ae59ac193bc34732d7b",
       "failFirst": {
@@ -584,6 +587,7 @@
       ],
       "proves": "CanFail, CanFailCore, CanFailRepos, and CanFailTraces TLA+ models satisfy safety invariants and catch all seeded breaks",
       "bounds": "TLC finite state spaces in specs/can-fail/*.cfg (up to 4 agents, bounded runs/locks/repos)",
+      "expect": "FAIL  specs/can-fail/CanFail.cfg: expected pass, got violation",
       "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
       "syncContent": "sha256:bac11ac4e83aaaf4a6cfe9a0d976669909839b3a59788a24a89e0bd4ecf18a37",
       "failFirst": {
@@ -633,6 +637,7 @@
       ],
       "proves": "SetupConfig and ServerCopy TLA+ models satisfy backup, ownership, launcher, and copy lifecycle invariants and catch all seeded breaks",
       "bounds": "TLC finite state spaces in specs/setup/*.cfg (bounded agents, backups, copies, launchers)",
+      "expect": "FAIL  specs/setup/ServerCopy.cfg: expected pass, got violation",
       "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
       "syncContent": "sha256:924366304e726da0645d7dc32d05c4a0fe60b9774cf8193dfb8e443c4e240a50",
       "failFirst": {
@@ -659,6 +664,7 @@
       ],
       "proves": "RegistryWrites and RunEvidence TLA+ models satisfy concurrency and run-closing invariants and catch all seeded breaks",
       "bounds": "TLC finite state spaces in specs/state/*.cfg (bounded writers, runs, artifacts, closes)",
+      "expect": "FAIL  specs/state/RegistryWrites.cfg: expected pass, got violation NoLostUpdate",
       "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
       "syncContent": "sha256:f36628c0cb48b50eb2a5c1b605be58f6c5f24ffa9f755f3e8a33d5cabc558add",
       "failFirst": {
@@ -927,6 +933,7 @@
         "tsconfig.build.json"
       ],
       "proves": "All TypeScript source and test files typecheck strictly with tsc --noEmit",
+      "expect": "error TS2322",
       "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
       "syncContent": "sha256:2f1f55cef4f4b45ff68e75bb83bee3c0e60422fdb039984ec1a6cc5b69d2e717",
       "failFirst": {
@@ -947,6 +954,8 @@
       "covers": [
         "bench/*.mjs",
         "bench/*.json",
+        "bench/ab/**",
+        "bench/regression/harness.mjs",
         "bench/regression/lib.mjs",
         "bench/regression/lib.test.mjs",
         "bench/regression/heldout.test.mjs",
@@ -957,17 +966,17 @@
         "bench/regression-heldout-v3/**"
       ],
       "proves": "Benchmark scoring, cache, imports, and regression fixture/heldout tests pass",
+      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncContent": "sha256:b151953d9cb23d5868c5bf3be92a4b7558026fe343b35776702a706d9bf62f8f",
       "failFirst": {
         "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
         "at": "2026-12-18T02:39:58.102Z",
         "break": "scoreRepo ignores plan primarySurface",
-        "content": "sha256:46a705fae6e9401d75a39d99b54165ee7f3817299f8fa223f31258c87dc8802a",
         "command": "sh -c 'node --test bench/*.test.mjs bench/regression/lib.test.mjs bench/regression/heldout.test.mjs bench/regression/heldout-v3.test.mjs'",
         "lane": "unit",
-        "timeoutSeconds": 600
-      },
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:46a705fae6e9401d75a39d99b54165ee7f3817299f8fa223f31258c87dc8802a"
+        "timeoutSeconds": 600,
+        "content": "sha256:b151953d9cb23d5868c5bf3be92a4b7558026fe343b35776702a706d9bf62f8f"
+      }
     },
     {
       "id": "unit-bench-regression-run",
@@ -976,39 +985,43 @@
       "covers": [
         "bench/regression/harness.mjs",
         "bench/regression/lib.mjs",
-        "bench/regression/run.test.mjs"
+        "bench/regression/run.test.mjs",
+        "bench/regression/fixtures/**",
+        "bench/regression/hidden/**"
       ],
       "proves": "Regression benchmark runner, OAuth sync, and process cleanup recovery tests pass",
+      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncContent": "sha256:cb1128aa9ffbcb1503a94b9243e1b3fc1d579acde79ac3c82639a13f6ba7994b",
       "failFirst": {
         "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
         "at": "2026-12-18T02:47:57.201Z",
         "break": "summarize returns empty array instead of grouping regression runs",
-        "content": "sha256:149dbab5a34287cf2ee9628b05c36e95643206e8125e95795910adabb52b7113",
         "command": "node --test bench/regression/run.test.mjs",
         "lane": "unit",
-        "timeoutSeconds": 600
-      },
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:149dbab5a34287cf2ee9628b05c36e95643206e8125e95795910adabb52b7113"
+        "timeoutSeconds": 600,
+        "content": "sha256:cb1128aa9ffbcb1503a94b9243e1b3fc1d579acde79ac3c82639a13f6ba7994b"
+      }
     },
     {
       "id": "unit-bench-verify-change",
       "lane": "unit",
       "command": "node --test bench/verify-change/score.test.mjs",
       "covers": [
-        "bench/verify-change/**"
+        "bench/verify-change/**",
+        "bench/regression/harness.mjs",
+        "bench/regression/lib.mjs"
       ],
       "proves": "Task A PR-verification benchmark scorer classifies approve/reject verdicts, evidence, and defect categories accurately",
       "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:a109cdaf6828014a946943f683d2dda1bf6e6fee102b132558bbeff3f4724731",
+      "syncContent": "sha256:6827d44002f31a589ed03b61f0818aec27bbef3b9357a666c057cc1a3582b4b5",
       "failFirst": {
         "commit": "39af3a7750ab32fb527439776b68770baa8a0224",
         "at": "2026-12-17T23:33:07.512Z",
         "break": "scorer marks wrong verdicts correct",
-        "content": "sha256:a109cdaf6828014a946943f683d2dda1bf6e6fee102b132558bbeff3f4724731",
         "command": "node --test bench/verify-change/score.test.mjs",
         "lane": "unit",
-        "timeoutSeconds": 600
+        "timeoutSeconds": 600,
+        "content": "sha256:6827d44002f31a589ed03b61f0818aec27bbef3b9357a666c057cc1a3582b4b5"
       }
     },
     {
@@ -1051,6 +1064,9 @@
         "test/covers-squash.test.ts"
       ],
       "proves": "va drift --strict survives squash merges via syncContent even when syncCommit is pruned",
+      "expect": "is in sync when the covered files are as they were",
+      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+      "syncContent": "sha256:33361d058b8730e2ed1dcc66e62953a1f4623ac8f8de38eb46961805c5b92e97",
       "failFirst": {
         "commit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
         "at": "2026-12-18T02:22:10.961Z",
@@ -1060,9 +1076,7 @@
         "command": "npx vitest run test/drift-squash.test.ts test/covers-squash.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
-      },
-      "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
-      "syncContent": "sha256:33361d058b8730e2ed1dcc66e62953a1f4623ac8f8de38eb46961805c5b92e97"
+      }
     },
     {
       "id": "unit-drift-strict",
@@ -1077,6 +1091,7 @@
         "test/section1-hardening.test.ts"
       ],
       "proves": "va drift --strict flags stale or unproven checks and section 1 hardening invariants hold",
+      "expect": "keeps va drift --strict",
       "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
       "syncContent": "sha256:38a7e094170eba660a9cf073256db7be2d8bc4756554bd51774a6651779b9032",
       "failFirst": {
@@ -1100,6 +1115,7 @@
         "test/report-diff-checks.test.ts"
       ],
       "proves": "va report --base lists changed, deleted, or replaced test/check files and checks not re-proven",
+      "expect": "identifies test, gate, registry, formal",
       "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
       "syncContent": "sha256:2e331b121393790851efbad46d59256e98833603d3fd570138e00ac5bebb2f5b",
       "failFirst": {
@@ -1122,6 +1138,7 @@
         "test/same-against.test.ts"
       ],
       "proves": "va same --against detects behavioral regressions between a branch and base ref",
+      "expect": "reports nondeterministic when the working tree diverges",
       "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
       "syncContent": "sha256:53eacc3a2b3c699e0db289b789c3c5752071b2b9377cfd7a0c87c3c9e090340f",
       "failFirst": {
@@ -1146,6 +1163,7 @@
         "test/codex-sandbox.test.ts"
       ],
       "proves": "va works inside Codex workspace-write sandboxes with read-only .git, read-only HOME, POSIX FIFO stdio, and cross-PID-namespace lock safety",
+      "expect": "FIFO stdio under CODEX_SANDBOX_NETWORK_DISABLED=1|runs full va workflow",
       "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
       "syncContent": "sha256:9bdf608170bedd0d237c0f2dfaf5afa90a6cb12be341d54540d9b6c3e23ae54e",
       "failFirst": {
@@ -1171,6 +1189,7 @@
         "test/setup-short-path.test.ts"
       ],
       "proves": "va setup defaults to CLI + Skill for Claude Code, Codex, Cursor, and Gemini CLI, preserves backups, handles Windows 8.3 short paths, and va uninstall restores configs",
+      "expect": "without modifying agent MCP configs",
       "syncCommit": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
       "syncContent": "sha256:c74c11ce63b99588546af116eca7cd6a63f43e95e9c0012e0d73eea4253ca4a4",
       "failFirst": {
