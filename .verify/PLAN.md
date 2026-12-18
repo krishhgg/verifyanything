@@ -1,6 +1,6 @@
 # Verification plan for verifyanything
 
-Generated at commit `44d9ec44fdfe`. This plan is a starting point from static signals; confirm each lane by reading the code it points at.
+Generated at commit `d1667a551e4d`. This plan is a starting point from static signals; confirm each lane by reading the code it points at.
 
 verifyanything looks like an MCP server written mostly in TypeScript. No lane needs adding.
 
@@ -22,9 +22,9 @@ AGENTS.md already talks about verification. Check that it names the commands, th
 
 Evidence:
 
+- `AGENTS.md`
 - `CLAUDE.md`
 - `GEMINI.md`
-- `AGENTS.md`
 
 Tools:
 

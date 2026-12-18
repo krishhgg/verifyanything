@@ -1,7 +1,7 @@
 {
   "name": "verifyanything",
   "slug": "verifyanything",
-  "head": "44d9ec44fdfee9574d80120c6cd3c901b674afc3",
+  "head": "d1667a551e4d2df47e93629fa6396e58f2dac37f",
   "primarySurface": "mcp",
   "summary": "verifyanything looks like an MCP server written mostly in TypeScript. No lane needs adding.",
   "order": [],
@@ -13,13 +13,13 @@
       "why": "AGENTS.md already talks about verification. Check that it names the commands, the verify skill, and the evidence a PR must carry.",
       "evidence": [
         {
+          "path": "AGENTS.md"
+        },
+        {
           "path": "CLAUDE.md"
         },
         {
           "path": "GEMINI.md"
-        },
-        {
-          "path": "AGENTS.md"
         }
       ],
       "targets": [
