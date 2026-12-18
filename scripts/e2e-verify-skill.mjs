@@ -51,7 +51,7 @@ const fixtures = [1, 2].map(() => {
   return f;
 });
 const [fx, other] = fixtures;
-for (const p of [fx.repo, fx.origin, fx.home, join(fx.home, ".claude.json"), join(fx.home, ".codex", "config.toml"), join(fx.home, ".cursor", "mcp.json")]) {
+for (const p of [fx.repo, fx.origin, fx.home, join(fx.home, ".claude.json"), join(fx.home, ".codex", "config.toml"), join(fx.home, ".cursor", "mcp.json"), join(fx.home, ".gemini", "settings.json")]) {
   if (!existsSync(p)) fail("fixture", `${p} is missing`);
 }
 const head = (repo) => spawnSync("git", ["-C", repo, "rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();
@@ -63,7 +63,7 @@ r = run([CLI, "checks", "add", "unit", "--repo", fx.repo, "--lane", "unit", "--c
 if (r.code !== 0) fail("checks add", "exited non-zero", r);
 const file = join(fx.repo, "src", "calendar.js");
 const before = sha(file);
-r = run([CLI, "can-fail", "--repo", fx.repo, "--check", "unit", "--edit", "src/calendar.js", "--find", "if (year % 100 === 0) return false;", "--replace", "", "--describe", "the century rule is removed"]);
+r = run([CLI, "can-fail", "--repo", fx.repo, "--check", "unit", "--edit", file, "--find", "if (year % 100 === 0) return false;", "--replace", "", "--describe", "the century rule is removed"]);
 if (r.code !== 0 || !r.out.includes("can fail unit") || !r.out.includes("files restored: yes")) fail("can-fail", "the recipe's break was not caught", r);
 if (sha(file) !== before) fail("can-fail", "src/calendar.js was not restored byte for byte");
 ok("can-fail catches the century-rule break and restores calendar.js");

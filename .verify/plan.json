@@ -1,0 +1,471 @@
+{
+  "name": "verifyanything",
+  "slug": "verifyanything",
+  "head": "6778868bb9369be074f54c7bbebfd3cc6ce0f0a1",
+  "primarySurface": "mcp",
+  "summary": "verifyanything looks like an MCP server written mostly in TypeScript. No lane needs adding.",
+  "order": [],
+  "lanes": [
+    {
+      "lane": "rules",
+      "title": "Repo rules every agent reads first",
+      "verdict": "present",
+      "why": "AGENTS.md already talks about verification. Check that it names the commands, the verify skill, and the evidence a PR must carry.",
+      "evidence": [
+        {
+          "path": "AGENTS.md"
+        },
+        {
+          "path": "CLAUDE.md"
+        },
+        {
+          "path": "GEMINI.md"
+        }
+      ],
+      "targets": [
+        "AGENTS.md"
+      ],
+      "tools": [
+        {
+          "name": "AGENTS.md",
+          "why": "Codex, Cursor, and most agents read it first; Claude Code reads CLAUDE.md and Gemini CLI reads GEMINI.md, both of which can import it with @AGENTS.md"
+        }
+      ],
+      "steps": [
+        "Add a Verification section to AGENTS.md. Start from the draft in rulesSection and keep only commands that exist. Put ./verify.sh first once the repo has it, and keep the line that says how to install va.",
+        "Name the hard rules: every PR carries proof (screenshots, video, or transcripts), new checks must be seen failing first, and the PR body says what was not verified.",
+        "Make sure CLAUDE.md points at AGENTS.md so both agents follow the same rules.",
+        "Make sure GEMINI.md points at AGENTS.md so Gemini CLI follows the same rules."
+      ],
+      "doneWhen": [
+        "A fresh agent with no context can read AGENTS.md and know which commands prove a change and what evidence the PR needs."
+      ]
+    },
+    {
+      "lane": "e2e",
+      "title": "Drive the real app the way a user does",
+      "verdict": "present",
+      "why": ".agents/skills/verify-verifyanything already exists. Keep its feature map honest with the maintenance pass and use it to prove every UI change.",
+      "evidence": [
+        {
+          "path": ".agents/skills/verify-verifyanything/SKILL.md"
+        },
+        {
+          "path": "package.json",
+          "note": "depends on @modelcontextprotocol/sdk"
+        },
+        {
+          "path": "src/mcp/server.ts",
+          "line": 243
+        }
+      ],
+      "targets": [
+        ".agents/skills/verify-verifyanything"
+      ],
+      "tools": [
+        {
+          "name": "an MCP client over stdio",
+          "why": "start the server with its launch command, list its tools, and call each one with real arguments the way an agent would, keeping every request and response; in TypeScript the SDK's Client with StdioClientTransport, in Python the SDK's ClientSession with stdio_client",
+          "docs": "https://modelcontextprotocol.io/docs/develop/build-client"
+        },
+        {
+          "name": "MCP Inspector CLI",
+          "why": "lists and calls the server's tools from the shell with no code: tests/e2e/node_modules/.bin/mcp-inspector --cli <launch command> --method tools/list, then --method tools/call --tool-name <tool> --tool-arg key=value",
+          "setup": "T=$(mktemp -d) && npm install --prefix \"$T\" --ignore-scripts @modelcontextprotocol/inspector && mkdir -p tests && mkdir tests/e2e && cp -R \"$T\"/. tests/e2e/",
+          "docs": "https://github.com/modelcontextprotocol/inspector"
+        }
+      ],
+      "steps": [
+        "Read .agents/skills/verify-verifyanything/SKILL.md and run its Doctor step.",
+        "Run `va drift` to see whether the app changed under the feature map, then follow the maintenance reference for each stale feature.",
+        "Drive one mapped feature end to end and keep the evidence."
+      ],
+      "doneWhen": [
+        "The generated skill ran end to end once from a cold start.",
+        "One mapped feature was driven through the real user path, with screenshots, video, or a transcript saved.",
+        "The evidence still exists after Cleanup ran."
+      ]
+    },
+    {
+      "lane": "unit",
+      "title": "Tests that check examples",
+      "verdict": "present",
+      "why": "221 test files found and `npm test` runs them. Tests check the examples someone picked; they say nothing about the inputs nobody tried.",
+      "evidence": [
+        {
+          "path": "bench/agent-ab.test.mjs"
+        },
+        {
+          "path": "bench/checkout.test.mjs"
+        },
+        {
+          "path": "bench/imports.test.mjs"
+        }
+      ],
+      "targets": [
+        "bench/agent-ab.test.mjs",
+        "bench/checkout.test.mjs",
+        "bench/imports.test.mjs"
+      ],
+      "tools": [
+        {
+          "name": "fast-check (property-based)",
+          "why": "already used in this repo"
+        },
+        {
+          "name": "Playwright (playwright-core)",
+          "why": "already used in this repo"
+        },
+        {
+          "name": "Vitest",
+          "why": "already used in this repo"
+        },
+        {
+          "name": "Stryker (mutation testing)",
+          "why": "already used in this repo"
+        }
+      ],
+      "steps": [
+        "Register the suite: `va checks add unit --lane unit --covers \".agents/**,bench/**,scripts/**,skill/**,specs/**,src/**,test/**,*.json,*.mjs,*.sh,*.ts\" -- npm test`. The covers are every folder and root file except docs, images, and licenses, so `va affected --run` runs it when code, tests, or config change.",
+        "For every bug fix, write the regression test first and confirm it fails on the unfixed code (`va can-fail --against <base>`).",
+        "Optionally run Stryker on changed files to find bugs your tests miss, then turn real gaps into fail-first tests (`va can-fail`). Never gate on a mutation score.",
+        "Do not gate on coverage percentage."
+      ],
+      "doneWhen": [
+        "The suite is registered as a check and has been seen failing on a planted break."
+      ]
+    },
+    {
+      "lane": "determinism",
+      "title": "Make every run repeatable",
+      "verdict": "present",
+      "why": "The repo already has determinism or replay tests. Confirm they compare state at every step, not only the final result.",
+      "evidence": [
+        {
+          "path": "test/mutation/determinism.test.ts"
+        },
+        {
+          "path": "test/properties/exec.test.ts",
+          "line": 120
+        },
+        {
+          "path": "bench/verify-change/fixtures.mjs",
+          "line": 759,
+          "note": "wall clock, wall clock, unseeded random"
+        },
+        {
+          "path": "bench/regression-heldout-v3/hidden/oracle/cronlite/check.mjs",
+          "line": 47,
+          "note": "wall clock, wall clock"
+        },
+        {
+          "path": "bench/regression-heldout-v3/hidden/oracle/support.mjs",
+          "line": 79,
+          "note": "wall clock, wall clock"
+        },
+        {
+          "path": "bench/regression/lib.mjs",
+          "line": 768,
+          "note": "wall clock, wall clock"
+        }
+      ],
+      "targets": [
+        "bench/verify-change/fixtures.mjs",
+        "bench/regression-heldout-v3/hidden/oracle/cronlite/check.mjs",
+        "bench/regression-heldout-v3/hidden/oracle/support.mjs",
+        "bench/regression/lib.mjs",
+        "bench/speed.mjs"
+      ],
+      "tools": [
+        {
+          "name": "a seeded RNG and an injected clock",
+          "why": "replace Math.random and Date.now (or the language equivalent) in core logic so a seed and a tick count fully decide the result"
+        },
+        {
+          "name": "a state hash per step",
+          "why": "hash the full state after every frame or step and compare across runs and runtimes; the first differing step pinpoints the bug"
+        },
+        {
+          "name": "va same",
+          "why": "runs a command several times (or several commands, such as Node and a browser) and diffs the output",
+          "setup": "va same --times 3 -- <replay command>"
+        }
+      ],
+      "steps": [
+        "List every source of randomness, time, and engine-dependent math in the core (the evidence above is a start).",
+        "Route randomness through one seeded generator and time through a tick counter or injected clock. Ban the raw calls in AGENTS.md.",
+        "Keep I/O and wall-clock reads at the edges, outside the logic you replay.",
+        "Write a replay test that runs a fixed scenario with a fixed seed and prints a hash per step; prove it with `va same` and register it. For refactors, compare against the base commit with `va same --against <ref> -- <cmd>`.",
+        "Plant a Math.random (or a clock read) in the core and confirm the replay check fails (`va can-fail`)."
+      ],
+      "doneWhen": [
+        "The replay check prints identical hashes across runs and runtimes, and fails when nondeterminism is planted."
+      ]
+    },
+    {
+      "lane": "property",
+      "title": "Throw thousands of generated inputs at pure logic",
+      "verdict": "present",
+      "why": "Property-based tests already exist. Check that each one compares against an oracle the agent did not write, and that it has been seen failing.",
+      "evidence": [
+        {
+          "path": "package.json",
+          "note": "depends on fast-check"
+        },
+        {
+          "path": "test/launch-windows.test.ts",
+          "line": 11,
+          "note": "fast-check (property-based)"
+        },
+        {
+          "path": "test/masking-wrappers.test.ts",
+          "line": 8,
+          "note": "fast-check (property-based)"
+        },
+        {
+          "path": "src/format.ts",
+          "line": 31,
+          "note": "function errorLabel, function show, function showLines"
+        },
+        {
+          "path": "bench/verify-change/fixtures.mjs",
+          "line": 50,
+          "note": "function computeInvoiceTotal, function computeInvoiceTotal, function computeInvoiceTotal"
+        },
+        {
+          "path": "src/core/formal.ts",
+          "line": 71,
+          "note": "function parseExpectation, function parseOutcome, function finalStates"
+        },
+        {
+          "path": "bench/verify-change/harness.mjs",
+          "line": 50,
+          "note": "function loadAnswers, function tildePath, function validateBatchConfig"
+        },
+        {
+          "path": "src/core/signatures.ts",
+          "line": 221,
+          "note": "locks and shared state, atomics, concurrent tasks"
+        },
+        {
+          "path": "src/core/plan.ts",
+          "line": 77,
+          "note": "retries and timeouts, money, state machine"
+        },
+        {
+          "path": "src/core/registry.ts",
+          "line": 79,
+          "note": "function checkTimeoutSeconds, function coverProblem, function piecesProblem"
+        }
+      ],
+      "targets": [
+        "src/format.ts",
+        "bench/verify-change/fixtures.mjs",
+        "src/core/formal.ts",
+        "bench/verify-change/harness.mjs",
+        "src/core/git.ts"
+      ],
+      "tools": [
+        {
+          "name": "fast-check",
+          "why": "property-based testing for TypeScript and JavaScript",
+          "setup": "npm i -D fast-check",
+          "docs": "https://fast-check.dev"
+        }
+      ],
+      "steps": [
+        "Pick functions whose rule you can state in one sentence: round trips (decode(encode(x)) == x), agreement with an oracle (a standard library, a reference implementation), invariants (sorting twice equals sorting once), or bounds.",
+        "For stateful modules (src/core/signatures.ts, src/core/plan.ts, src/core/registry.ts), add stateful/model-based property tests (fast-check `fc.commands` with `modelRun` or `asyncModelRun`/`scheduledModelRun` for races) comparing operation sequences against a simple reference model.",
+        "Prefer an oracle the agent did not write. Writing the rule from the implementation proves nothing.",
+        "Write the property, run it, and keep the shrunk counterexample of any failure as a regular test.",
+        "Plant a bug in the function (an off-by-one, a missing branch) and confirm the property catches it (`va can-fail`).",
+        "The property library joins the repo's own test dependencies, so its install reads the repo's .npmrc, package files, or .cargo/config.toml, as installing the rest of them does. Install it only in a repo whose tests you would run."
+      ],
+      "doneWhen": [
+        "Each property ran thousands of cases, was seen failing on a planted bug, and is registered as a check."
+      ]
+    },
+    {
+      "lane": "reference",
+      "title": "Check against something the agent did not write",
+      "verdict": "optional",
+      "why": "Useful wherever a spec, standard, or upstream implementation defines the right answer.",
+      "evidence": [],
+      "targets": [],
+      "tools": [
+        {
+          "name": "a reference doc with source links",
+          "why": "each number or rule cites where it came from, so a reviewer can check it"
+        },
+        {
+          "name": "test vectors",
+          "why": "inputs and expected outputs taken from the spec or the reference implementation, matched by unit tests to a stated tolerance"
+        }
+      ],
+      "steps": [
+        "Write docs/reference/<area>.md listing each rule or constant with a source link.",
+        "Save test vectors from the source (spec tables, upstream test suites, recorded outputs) and have unit tests match them.",
+        "Plant a wrong constant and confirm the vectors catch it."
+      ],
+      "doneWhen": [
+        "The code's answers match vectors that came from outside the repo, and the agent cannot change the expected values without changing a cited source."
+      ]
+    },
+    {
+      "lane": "formal",
+      "title": "Check every ordering in a model",
+      "verdict": "present",
+      "why": "Formal checks already exist. Confirm each records the code it covers and a sync commit, and run `va drift` after merges.",
+      "evidence": [
+        {
+          "path": "specs/can-fail/CanFail.tla",
+          "note": "TLA+ specs (10 files)"
+        },
+        {
+          "path": "specs/can-fail/CanFailCore.tla",
+          "note": "TLA+ specs (10 files)"
+        },
+        {
+          "path": "specs/can-fail/CanFailCoreProof.tla",
+          "note": "TLA+ specs (10 files)"
+        },
+        {
+          "path": "src/core/signatures.ts",
+          "line": 221,
+          "note": "locks and shared state, atomics, concurrent tasks, channels and queues, retries and timeouts, state machine"
+        },
+        {
+          "path": "src/core/plan.ts",
+          "line": 77,
+          "note": "retries and timeouts, money, state machine"
+        },
+        {
+          "path": "src/core/canFail.ts",
+          "line": 253,
+          "note": "concurrent tasks, retries and timeouts, distributed locks"
+        },
+        {
+          "path": "bench/verify-change/harness.mjs",
+          "line": 253,
+          "note": "money, concurrent tasks"
+        }
+      ],
+      "targets": [
+        "src/core/signatures.ts",
+        "src/core/plan.ts",
+        "src/core/canFail.ts",
+        "bench/verify-change/harness.mjs",
+        "bench/verify-change/fixtures.mjs"
+      ],
+      "tools": [
+        {
+          "name": "TLA+ with the TLC model checker",
+          "why": "visits every reachable state of a small model and returns the exact sequence of steps that breaks a rule; the default for ordering, retry, and crash bugs in any language",
+          "setup": "va formal specs (downloads pinned tla2tools.jar and runs TLC with Java 11+ or Docker)",
+          "docs": "https://lamport.azurewebsites.net/tla/tla.html"
+        },
+        {
+          "name": "Quint",
+          "why": "TLA+ semantics with TypeScript-like syntax and a simulator; easier for teams new to formal methods",
+          "setup": "(cd ~ && npm i -g @informalsystems/quint)",
+          "docs": "https://quint-lang.org"
+        },
+        {
+          "name": "Lean 4",
+          "why": "a proof that holds at every size, when a bounded check is not enough; the checker decides whether each step is valid",
+          "setup": "curl https://elan.lean-lang.org/elan-init.sh -sSf | sh",
+          "docs": "https://lean-lang.org"
+        }
+      ],
+      "steps": [
+        "Choose the strongest target, not the easiest: a promise the code makes, where a break harms users and tests rarely reach the breaking case. Start from the files above.",
+        "State the property and the harm in one plain sentence each (for example: the Mac never stays awake after the session ends).",
+        "Let the question pick the tool: event orderings suit TLA+; per-input code behavior suits a code-level verifier (Kani, CBMC, CrossHair); a claim that must hold at every size needs a proof (Verus for Rust, Lean).",
+        "Keep the model true to the code: every action points at a file and function, and one atomic step in the code is one step in the model.",
+        "Show each property failing on a broken variant (remove a check, reorder two steps) before trusting a pass; run TLA+ specs with `va formal <dir>` (supports seeded-bug `\\* expect: violation <Name>` configs and Java 11+ or Docker).",
+        "Write a project-local skill that records the covered files, the bounds, the run command, and the sync commit; register the check with `va checks add --lane formal --bounds \"<bounds>\" --covers ...`."
+      ],
+      "doneWhen": [
+        "One property is checked with one command, was seen failing on a planted break, and its scope (model, bounds, assumptions) is written down.",
+        "The check records which files it covers and the commit it last matched, so `va drift` can flag it."
+      ]
+    },
+    {
+      "lane": "scenario",
+      "title": "Named scenarios captured on every run",
+      "verdict": "skip",
+      "why": "No visual surface.",
+      "evidence": [],
+      "targets": [],
+      "tools": [
+        {
+          "name": "Playwright screenshots or toHaveScreenshot",
+          "why": "deterministic captures and pixel diffs against approved baselines",
+          "docs": "https://playwright.dev/docs/test-snapshots"
+        },
+        {
+          "name": "a scheduled CI job",
+          "why": "runs the captures nightly and uploads them as artifacts"
+        },
+        {
+          "name": "model judges from two different labs",
+          "why": "optional: score captures against reference frames for things pixel diffs miss, then fix the worst gaps first"
+        }
+      ],
+      "steps": [
+        "Name the scenarios (10 to 40) that cover what users see.",
+        "Add one command that captures each scenario headless, using the determinism lane's seeds so captures are stable.",
+        "Run it in CI on a schedule and keep the captures as artifacts.",
+        "For quality bars that are not pixel-exact (\"is the CPU good?\"), write a benchmark with a pass threshold, such as level 9 beating level 3 at least 90% of the time."
+      ],
+      "doneWhen": [
+        "One command captures every named scenario, and CI runs it on a schedule."
+      ]
+    },
+    {
+      "lane": "release",
+      "title": "Release validation",
+      "verdict": "skip",
+      "why": "The repo does not appear to ship binaries.",
+      "evidence": [],
+      "targets": [
+        "docs/release-validation.md"
+      ],
+      "tools": [
+        {
+          "name": "a throwaway VM",
+          "why": "run the full suite on a clean OS image you can delete"
+        },
+        {
+          "name": "a merge gate",
+          "why": "branch protection that requires the checks on every PR into main"
+        },
+        {
+          "name": "checksums and GitHub artifact attestations",
+          "why": "users can confirm a download came from your CI",
+          "docs": "https://docs.github.com/actions/security-for-github-actions/using-artifact-attestations"
+        }
+      ],
+      "steps": [
+        "Write docs/release-validation.md: what ran, on which machines, what failed, and what was not tested.",
+        "Run the suite in a clean VM before each release.",
+        "Do the real-world checks that no harness covers (for a laptop app: close the lid, drop the Wi-Fi, force-quit) and record the results.",
+        "Publish checksums and attestations with each download."
+      ],
+      "doneWhen": [
+        "Each release has a validation record that lists failures and untested areas."
+      ]
+    }
+  ],
+  "proofBar": [
+    "A check counts only after you have seen it fail on a broken version of the code (`va can-fail`). A check that has never failed proves nothing.",
+    "Proof comes from the real user path: screenshots, video, terminal transcripts, response bodies, and the side effects a user would see (files, rows, messages). Internal setters and test-only endpoints do not count.",
+    "Check against something the agent did not write: a reference doc, test vectors, a standard library oracle, or a recorded baseline.",
+    "Say what was not verified. A pass covers the examples, bound, or model it ran, never more.",
+    "Coverage percentage is a hint, never a gate. It counts lines that ran, not behavior that something checked."
+  ],
+  "rulesSection": "## Verification\n\nEvery PR carries proof that the change works. A PR without evidence is not ready to merge.\n\n- Run everything: `./verify.sh`.\n- Run only what a change touches: `va affected --run` runs every registered check whose covered files changed. The list lives in `.verify/checks.json`. It needs `va`: install it from your home folder with `(cd ~ && npm install --global verifyanything)`. Without `va`, run `./verify.sh`.\n- Tests: `npm test`\n- Drive the app: follow `.agents/skills/verify-verifyanything/SKILL.md` and attach the tool calls and their responses to the PR.\n- A new check counts only after you have seen it fail on a broken version of the code (`va can-fail`). For a bug fix, the new test fails on the base branch.\n- End the PR body with what you did not verify.\n- Coverage percentage is a hint, never a gate.",
+  "unknowns": [
+    "The primary surface (mcp) was picked from where the evidence sits, and cli came close. Confirm it from the README."
+  ]
+}

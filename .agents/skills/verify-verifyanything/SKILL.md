@@ -23,7 +23,7 @@ The fixture root holds three things:
 
 - `<root>/repo` is a git repo on `main` with `src/calendar.js` (`isLeapYear`) and a `node --test` suite that passes. Its `origin` is `git@github.com:example/leap.git`, and `core.sshCommand` points at `<root>/ssh`, a stand-in for ssh that sends every fetch and push to `<root>/origin.git`.
 - `<root>/origin.git` is the bare repo that stands in for GitHub.
-- `<root>/home` is a stand-in home that already has configs: `.claude.json` and `.cursor/mcp.json` with a server named `other`, and `.codex/config.toml` with `model = "gpt-5"` and `[mcp_servers.other]`.
+- `<root>/home` is a stand-in home that already has configs: `.claude.json`, `.cursor/mcp.json`, and `.gemini/settings.json` with a server named `other`, and `.codex/config.toml` with `model = "gpt-5"` and `[mcp_servers.other]`.
 
 The fixture commit uses fixed dates, so `git -C <root>/repo rev-parse HEAD` prints the same hash every run.
 
@@ -31,7 +31,7 @@ Shell variables do not carry over between an agent's tool calls. Write the root 
 
 Ready when Doctor prints `healthy:`. Any number of runs can go side by side: each has its own fixture directory and its own tmux server, on the socket named after the root (`tmux -L va-verify-AbC123`).
 
-**Never run `va setup`, `va uninstall`, or `va doctor` without `--home <root>/home` or `VA_HOME=<root>/home`.** Without it they read and edit your real `~/.claude.json`, `~/.codex/config.toml`, and `~/.cursor/mcp.json`. The same goes for the client CLIs you use to read the configs back: always set `HOME=<root>/home`.
+**Never run `va setup`, `va uninstall`, or `va doctor` without `--home <root>/home` or `VA_HOME=<root>/home`.** Without it they read and edit your real `~/.claude.json`, `~/.codex/config.toml`, `~/.cursor/mcp.json`, and `~/.gemini/settings.json`. The same goes for the client CLIs you use to read the configs back: always set `HOME=<root>/home`.
 
 ## Doctor
 
