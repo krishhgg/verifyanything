@@ -18,7 +18,9 @@ type Preview = ReturnType<typeof previewInit>;
 // file, so the journal needs only its length, permissions and content hash.
 interface Stamp { bytes: number; mode: number; hash: string }
 interface RecordEdit { path: string; before?: Stamp; after: Stamp }
-interface Batch { temp: string; pending: boolean; files: RecordEdit[]; dirs: string[] }
+// Older records have only a path. Never remove a directory without its identity.
+type SavedDir = { path: string; id: string } | string;
+interface Batch { temp: string; pending: boolean; files: RecordEdit[]; dirs: SavedDir[] }
 interface Change { path: string; before?: InitImage; after?: InitImage; cleanupOnly?: boolean }
 
 function digest(text: string): string {
@@ -60,7 +62,8 @@ function history(image?: InitImage): Batch[] {
     const batches: Batch[] = JSON.parse(image.text);
     if (Array.isArray(batches) && batches.every((b) =>
       typeof b.temp === "string" && /^\.va-init-[\da-f-]{36}\.tmp$/.test(b.temp) &&
-      typeof b.pending === "boolean" && Array.isArray(b.dirs) && b.dirs.every((p) => directories.includes(p)) &&
+      typeof b.pending === "boolean" && Array.isArray(b.dirs) && b.dirs.every((d) =>
+        typeof d === "string" ? directories.includes(d) : directories.includes(d.path) && typeof d.id === "string") &&
       Array.isArray(b.files) && b.files.length > 0 && new Set(b.files.map((e) => e.path)).size === b.files.length &&
       b.files.every((e) => allowed.has(e.path) && validStamp(e.after) &&
         (e.before === undefined || (validStamp(e.before) && e.before.bytes < e.after.bytes && e.before.mode === e.after.mode))))) {
@@ -121,7 +124,9 @@ function undoPlan(repo: string, batch?: Batch): { preview: Preview; changes: Cha
     path, action: after ? "restore" : "remove", mode: after?.mode ?? before!.mode,
     diff: after ? `Restore ${path} to its contents before setup.` : `Remove ${path} created by setup.`,
   }));
-  if (!actions.length && batch && !blockers.length) notes.push("Only the local undo record remains to clear.");
+  if (batch && !blockers.length && batch.dirs.some((d) => typeof d !== "string" && directoryId(directoryPath(repo, d.path)) === d.id)) {
+    notes.push("Remove empty directories created by setup if they still match.");
+  } else if (!actions.length && batch && !blockers.length) notes.push("Only the local undo record remains to clear.");
   const fingerprint = digest(JSON.stringify({ repo, batch, actions, notes }));
   return { preview: { repo, changes: actions, notes, blockers, fingerprint, command: "", prepare: "" }, changes };
 }
@@ -204,10 +209,17 @@ function directoryPath(repo: string, path: string) {
   return join(repo, path);
 }
 
-function removeEmptyDirs(repo: string, dirs: string[]) {
-  for (const path of [...dirs].reverse()) {
-    const target = directoryPath(repo, path);
-    if (!lstatSync(target, { throwIfNoEntry: false })?.isDirectory()) continue;
+function directoryId(target: string): string | undefined {
+  const info = lstatSync(target, { bigint: true, throwIfNoEntry: false });
+  if (!info?.isDirectory() || !info.ino) return;
+  return `${info.dev}:${info.ino}:${info.birthtimeNs}`;
+}
+
+function removeEmptyDirs(repo: string, dirs: SavedDir[]) {
+  for (const d of [...dirs].reverse()) {
+    if (typeof d === "string") continue;
+    const target = directoryPath(repo, d.path);
+    if (directoryId(target) !== d.id) continue;
     try { rmdirSync(target); } catch (e) {
       if (!["ENOTEMPTY", "EEXIST", "ENOENT"].includes((e as NodeJS.ErrnoException).code ?? "")) throw e;
     }
@@ -244,13 +256,20 @@ export function applyInit(repo: string, options: Options, fingerprint?: string):
       temp: `.va-init-${randomUUID()}.tmp`,
       pending: true,
       files: changes.map((e) => ({ path: e.path, before: e.before && stamp(e.before), after: stamp(e.after!) })),
-      dirs: directories.filter((d) => changes.some((e) => e.path.startsWith(d + "/")) && !exists(repo, d)),
+      dirs: [],
     };
+    const missing = directories.filter((d) => changes.some((e) => e.path.startsWith(d + "/")) && !exists(repo, d));
     batches.push(batch);
     save();
     const done: Change[] = [];
     try {
-      for (const path of batch.dirs) mkdirSync(directoryPath(repo, path));
+      for (const path of missing) {
+        const target = directoryPath(repo, path);
+        mkdirSync(target);
+        const id = directoryId(target);
+        if (id) batch.dirs.push({ path, id });
+      }
+      if (batch.dirs.length) save();
       for (const change of changes) {
         replace(repo, change, batch.temp);
         done.push(change);

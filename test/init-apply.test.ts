@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, readFileSync, readdirSync, statSync, symlinkSync, unlinkSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, symlinkSync, unlinkSync } from "node:fs";
 import { join, relative } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "./helpers.js";
@@ -191,6 +191,32 @@ describe("applying and undoing project verification", () => {
     expect(readdirSync(join(repo, ".verify"))).toEqual(["PROMISES.md"]);
   });
 
+  it("leaves replacement workflow directories in place during undo", () => {
+    const repo = makeRepo(packageFiles);
+    apply(repo);
+    apply(repo, "--github");
+    renameSync(join(repo, ".github"), join(repo, "previous"));
+    mkdirSync(join(repo, ".github/workflows"), { recursive: true });
+    expect(apply(repo, "--undo").status).toBe("undone");
+    expect(existsSync(join(repo, ".github/workflows"))).toBe(true);
+    expect(existsSync(join(repo, "previous/workflows/verify-anything.yml"))).toBe(true);
+  });
+
+  it("keeps a workflow directory created by someone else during apply", () => {
+    const repo = makeRepo(packageFiles);
+    const r = fault(repo, `
+      const original = fs.mkdirSync;
+      fs.mkdirSync = function (p, ...rest) {
+        if (p === path.resolve(".github/workflows")) original(p);
+        return original(p, ...rest);
+      };
+    `, "--github");
+    expect(r.status).toBe(1);
+    expect(existsSync(join(repo, ".github/workflows"))).toBe(true);
+    expect(existsSync(join(repo, ".verify"))).toBe(false);
+    expect(existsSync(join(repo, journal))).toBe(false);
+  });
+
   it("recovers the last setup after its process exited between writes", () => {
     const repo = makeRepo({ ...packageFiles, "AGENTS.md": "Initial rule\n" });
     const result = interrupted(repo, "process.exit(97);");
@@ -304,9 +330,11 @@ describe("applying and undoing project verification", () => {
     if (undo) apply(repo);
     const result = fault(repo, `
       const rename = fs.renameSync;
-      let calls = 0;
       fs.renameSync = (from, to) => {
-        if (to.endsWith("verify-anything-init.json") && ++calls === ${undo ? 1 : 2}) {
+        // Intercept undo or the final commit, after the ignore rules are on disk.
+        if (to.endsWith("verify-anything-init.json") &&
+            JSON.parse(fs.readFileSync(from, "utf8")).at(-1)?.pending === ${undo}) {
+          fs.renameSync = rename;
           fs.mkdirSync(".verify/runs", { recursive: true });
           fs.writeFileSync(".verify/runs/private.txt", "local only");
           ${undo ? "" : 'throw new Error("finish failed");'}
