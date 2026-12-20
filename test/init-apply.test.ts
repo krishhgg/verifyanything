@@ -228,12 +228,13 @@ describe("applying and undoing project verification", () => {
     expect(git(repo, "status", "--porcelain")).toBe("");
   });
 
-  it("keeps the journal when unlinking the new file's temporary name fails", () => {
+  it.each([false, true])("keeps the journal when unlinking the new file's temporary name fails (evidence=%s)", (evidence) => {
     const repo = makeRepo(packageFiles);
     const result = fault(repo, `
       const unlink = fs.unlinkSync;
       fs.unlinkSync = p => {
-        if (path.dirname(p) === process.cwd() && path.basename(p).startsWith(".va-init-")) {
+        const atTarget = ${evidence ? 'path.dirname(p) === path.resolve(".verify") && fs.existsSync(".verify/.gitignore")' : "path.dirname(p) === process.cwd()"};
+        if (atTarget && path.basename(p).startsWith(".va-init-")) {
           throw Object.assign(new Error("unlink failed"), { code: "EPERM" });
         }
         unlink(p);
@@ -242,8 +243,13 @@ describe("applying and undoing project verification", () => {
     expect(result.status).toBe(1);
     expect(result.stdout).toContain("va init --undo");
     expect(existsSync(join(repo, journal))).toBe(true);
+    if (evidence) writeFiles(repo, { ".verify/runs/private.txt": "private" });
     expect(apply(repo, "--undo").status).toBe("undone");
-    expect(git(repo, "status", "--porcelain")).toBe("");
+    expect(existsSync(join(repo, journal))).toBe(false);
+    if (evidence) {
+      expect(readdirSync(join(repo, ".verify")).sort()).toEqual([".gitignore", "runs"]);
+      expect(git(repo, "status", "--porcelain", "--untracked-files=all")).toBe("?? .verify/.gitignore");
+    } else expect(git(repo, "status", "--porcelain")).toBe("");
   });
 
   it.each([false, true])("recovers a private temporary copy interrupted before rename (undo=%s)", (undo) => {

@@ -18,7 +18,7 @@ type Preview = ReturnType<typeof previewInit>;
 interface Stamp { bytes: number; mode: number; hash: string }
 interface RecordEdit { path: string; before?: Stamp; after: Stamp }
 interface Batch { temp: string; pending: boolean; files: RecordEdit[]; dirs: string[] }
-interface Change { path: string; before?: InitImage; after?: InitImage }
+interface Change { path: string; before?: InitImage; after?: InitImage; cleanupOnly?: boolean }
 
 function digest(text: string): string {
   return createHash("sha256").update(text).digest("hex");
@@ -91,6 +91,7 @@ function undoPlan(repo: string, batch?: Batch): { preview: Preview; changes: Cha
     }
     if (protectsEvidence(repo, path)) {
       notes.push("Keep .verify/.gitignore so local evidence stays private.");
+      if (before.temporary) changes.push({ path, before, cleanupOnly: true });
       continue;
     }
     const after = saved.before && { text: Buffer.from(before.text).subarray(0, saved.before.bytes).toString(), mode: saved.before.mode };
@@ -113,7 +114,9 @@ function undoPlan(repo: string, batch?: Batch): { preview: Preview; changes: Cha
     }
   }
   if (blockers.length) changes.length = 0;
-  const actions = changes.map(({ path, before, after }) => ({
+  const actions = changes.map(({ path, before, after, cleanupOnly }) => cleanupOnly ? {
+    path, action: "cleanup", mode: before!.mode, diff: `Remove only the temporary link for ${path}.`,
+  } : ({
     path, action: after ? "restore" : "remove", mode: after?.mode ?? before!.mode,
     diff: after ? `Restore ${path} to its contents before setup.` : `Remove ${path} created by setup.`,
   }));
@@ -146,7 +149,7 @@ class PendingCopy extends Error {}
 
 /** Build a complete file beside its destination. Create with no overwrite or
  * replace only after checking the exact version that was approved. */
-function replace(root: string, { path, before, after }: Change, tempName: string = `.va-init-${randomUUID()}.tmp`) {
+function replace(root: string, { path, before, after, cleanupOnly }: Change, tempName: string = `.va-init-${randomUUID()}.tmp`) {
   const target = join(root, path);
   const check = () => {
     const current = initImage(root, path, before?.temporary);
@@ -157,6 +160,7 @@ function replace(root: string, { path, before, after }: Change, tempName: string
   check();
   if (!after) {
     if (before?.temporary) unlinkSync(join(dirname(target), before.temporary));
+    if (cleanupOnly) return;
     if (protectsEvidence(root, path)) throw new Error("Evidence appeared during undo. Kept its ignore rules. Rerun va init --undo.");
     return unlinkSync(target);
   }
