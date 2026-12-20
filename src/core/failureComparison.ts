@@ -1,4 +1,4 @@
-import { loadCrash, ranNoTests } from "./crash.js";
+import { loadCrash, testCountProblem } from "./crash.js";
 import type { CommandResult } from "./exec.js";
 
 export type FailureComparison = { baseCommit: string } & (
@@ -45,12 +45,17 @@ export function compareFailure(
     if (r.timedOut) return unknown("A run timed out.");
     if (r.spawnError || r.signal || r.exitCode === null || r.exitCode >= 126) return unknown("A command could not start or stopped unexpectedly.");
     if (r.stdoutTruncated || r.stderrTruncated) return unknown("The command output was truncated.");
-    if (ranNoTests(run.output)) return unknown("A run reported no tests.");
-    if (loadCrash("", run.output)) return unknown("A run reported a load or compilation error.");
+    const problem = testCountProblem(run.output);
+    if (problem) return unknown("empty" in problem ? "A run reported no tests." : "The runner may have skipped every test. Use verbose output.");
   }
   if (!restored || restored.passed) return unknown("The failure did not repeat after the restore.");
   if (candidate.some((r) => r.passed) || base.some((r) => r.passed !== base[0]!.passed)) {
     return unknown("Repeated runs gave different results on the same files.");
+  }
+  // Parser tests can deliberately log handled exceptions even on a passing suite.
+  const reference = base[0]!.passed ? base[0]!.output : "";
+  for (const run of [...candidate, ...base, restored]) {
+    if (!run.passed && loadCrash(reference, run.output)) return unknown("A run reported a load or compilation error.");
   }
   const expected = diagnostic(candidate[0]!, patterns);
   if (!expected) return unknown("Use --expect with a specific diagnostic that appears in the failure output.");

@@ -16,6 +16,9 @@ function project(base: string, candidate = "bad", pattern: string | undefined = 
     "test/check.cjs": [
       "const fs = require('node:fs');",
       "const state = fs.readFileSync('src/state', 'utf8');",
+      "if (state === 'noisy' || state === 'noisy-bad') console.error('SyntaxError: handled in a parser test');",
+      "if (state === 'noisy') process.exit(0);",
+      "if (state === 'quiet') { console.error('Ran 1 test in 0.001s\\n\\nOK (skipped=1)'); process.exit(0); }",
       "if (fs.existsSync('.verify/runs/pass-' + state)) process.exit(0);",
       "if (state === 'good') process.exit(0);",
       "if (state === 'crash') require('./missing.cjs');",
@@ -65,6 +68,7 @@ describe("failure comparison against a base", () => {
     ["good", "flip", "restor"],
     ["crash", "bad", "load"],
     ["none", "bad", "no tests"],
+    ["quiet", "bad", "skipped"],
     ["timeout", "bad", "time"],
   ])("withholds attribution for %s on base and %s on the change", async (before, candidate, detail) => {
     const repo = project(before, candidate);
@@ -72,6 +76,13 @@ describe("failure comparison against a base", () => {
     expect(entry.comparison).toMatchObject({ status: "inconclusive", reason: expect.stringContaining(detail) });
     expect(entry.restored).toBe(true);
     expect(readFileSync(join(repo, "src/state"), "utf8")).toBe(candidate);
+  });
+
+  it("ignores a handled load warning from a passing base suite", async () => {
+    for (const candidate of ["bad", "noisy-bad"]) {
+      const result = await checkCanFail(project("noisy", candidate), input);
+      expect(result.entry.comparison?.status).toBe("candidate-only");
+    }
   });
 
   it("keeps ordinary fail-first output unless the user repeats with a diagnostic", async () => {
