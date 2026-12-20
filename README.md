@@ -255,7 +255,7 @@ To preview project setup without installing a global command, stay in this check
 node dist/cli.js init --repo /path/to/project --dry-run
 ```
 
-For other examples, replace `va` with `node dist/cli.js` and pass `--repo /path/to/project` before any `--` separator. Run `npm test` here to test Verify Anything itself. Run `node dist/cli.js setup` to connect your personal tools to this checkout.
+For commands with relative file arguments, switch to your project and run `node /path/to/verifyanything/dist/cli.js` in place of `va`. Run `npm test` in the Verify Anything checkout to test the tool itself. Run `node dist/cli.js setup` there to connect your personal tools to this checkout.
 
 ## Credits
 
