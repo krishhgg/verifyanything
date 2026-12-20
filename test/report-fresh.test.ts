@@ -21,6 +21,48 @@ const SRC = {
   "test.js": 'if (require("./src/a.js") !== 1) { console.error("bad"); process.exit(1); }\n',
 };
 
+describe("separate attempts on the same files", () => {
+  it("keeps a failing run visible after a single passing retry, including after close", async () => {
+    const repo = makeRepo({
+      "retry.cjs": "const fs = require('node:fs'); if (!fs.existsSync('.seen')) { fs.writeFileSync('.seen', '1'); process.exit(1); }\n",
+      ".gitignore": ".seen\n.verify/runs/\n",
+    });
+    const command = "node retry.cjs";
+    expect((await runAndRecord(repo, { command })).result.passed).toBe(false);
+    git(repo, "commit", "-q", "--allow-empty", "-m", "same files");
+    expect((await runAndRecord(repo, { command })).result.passed).toBe(true);
+    const closed = buildReport(repo, { close: true });
+    expect(closed.markdown).toContain("| `node retry.cjs` | **flaky** (passed 1 of 2 across 2 runs)");
+    expect(buildReport(repo, { runId: closed.run.runId }).markdown).toBe(closed.markdown);
+    await runAndRecord(repo, { command });
+    expect(buildReport(repo).markdown).toContain("| `node retry.cjs` | pass |");
+  });
+
+  it("distinguishes a reproduction from a different failure on the same code", async () => {
+    const repo = makeRepo({
+      "bug.cjs": "const fs = require('node:fs'); console.error(fs.existsSync('.seen') ? 'missing item' : 'offline'); fs.writeFileSync('.seen', '1'); process.exit(1);\n",
+      ".gitignore": ".seen\n.verify/runs/\n",
+    });
+    upsertCheck(repo, { id: "search", command: "node bug.cjs", lane: "unit", covers: ["bug.cjs"], reproduces: "search skips an item", expect: "missing item" });
+    await runAndRecord(repo, { checkId: "search" });
+    await runAndRecord(repo, { checkId: "search", name: "retry" });
+    const md = buildReport(repo).markdown;
+    expect(md).toContain("**flaky** (reproduced 1 of 2, passed 0 of 2 across 2 runs)");
+    expect(md).not.toContain("### Reproduced bugs");
+  });
+
+  it("separates attempts judged against different failure patterns", async () => {
+    const repo = makeRepo({ "bug.cjs": "console.error('missing item'); process.exit(1);\n" });
+    for (const pattern of ["offline", "missing item"]) {
+      upsertCheck(repo, { id: "search", command: "node bug.cjs", lane: "unit", covers: ["bug.cjs"], reproduces: "search skips an item", expect: pattern });
+      await runAndRecord(repo, { checkId: "search" });
+    }
+    const md = buildReport(repo).markdown;
+    expect(md).not.toContain("**flaky**");
+    expect(md).toContain("### Reproduced bugs");
+  });
+});
+
 describe("a check registered again with another command", () => {
   it("does not credit the old command's fail-first proof to the new command", async () => {
     const repo = makeRepo(SRC);

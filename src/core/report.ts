@@ -3328,7 +3328,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   const checks = entries.filter((e): e is Extract<Entry, { type: "check" }> => e.type === "check");
   const canFail = entries.filter((e): e is Extract<Entry, { type: "can-fail" }> => e.type === "can-fail");
   // One row per check, and one line per check and break: the latest recorded on this code (with matching
-  // targeted untracked outputs), or else the latest, which the header then names. Earlier attempts are superseded.
+  // targeted untracked outputs), or else the latest. Count all comparable attempts when reporting flakes.
   const repoRoots = repoRootsPosix(run.repo);
   const targetedMatchCache = new Map<CanFailEntry, boolean>();
   const targetedOutputsMatch = (p: CanFailEntry): boolean => {
@@ -3397,10 +3397,10 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
         (a) =>
           a.command === c.command &&
           (a.reproduces ?? "") === (c.reproduces ?? "") &&
+          a.expect === c.expect &&
           (a.timeoutSeconds ?? null) === (c.timeoutSeconds ?? null),
       );
       const anyFlaky = sameDef.some((a) => Boolean(a.flaky));
-      const anyRepeated = sameDef.some((a) => (a.repeat ?? 1) > 1);
       let totalAttempts = 0;
       let totalPasses = 0;
       let totalReproduced = 0;
@@ -3415,8 +3415,8 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const mixed = c.reproduces
         ? (totalReproduced > 0 && totalReproduced < totalAttempts) || (totalPasses > 0 && totalPasses < totalAttempts)
         : totalPasses > 0 && totalPasses < totalAttempts;
-      // Never let a single passing rerun hide a measured flake on the exact same unchanged files.
-      const multiFlaky = sameDef.length > 1 && (anyFlaky || (anyRepeated && mixed));
+      // Separate invocations can disagree just as attempts within one --repeat can.
+      const multiFlaky = sameDef.length > 1 && (anyFlaky || mixed);
       if (c.flaky || multiFlaky) flakyCheckKeys.add(checkKey(c));
       const status = multiFlaky
         ? c.reproduces
@@ -3784,7 +3784,7 @@ export function presentEntries(run: RunInfo, entries: Entry[]): Entry[] {
     // A file that is gone, or that a link stands in for, is left out: the report links only files va kept.
     if (e.type === "artifact" && !runFile(run, e.path)) return [];
     if (e.type === "check" && e.reproduces && e.checkId !== undefined && reproducing?.get(e.checkId) === false) {
-      const { reproduces: _r, notReproduced: _n, reproduced: _rc, flaky: _f, ...plain } = e;
+      const { reproduces: _r, expect: _e, notReproduced: _n, reproduced: _rc, flaky: _f, ...plain } = e;
       const plainFlaky = Boolean(plain.repeat && plain.repeat > 1 && (plain.passes ?? 0) > 0 && (plain.passes ?? 0) < plain.repeat);
       return [plainFlaky ? { ...plain, flaky: true } : plain];
     }

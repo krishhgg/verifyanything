@@ -138,6 +138,8 @@ export interface CheckEntry extends EntryBase {
   bounds?: string;
   /** The finding a repro check reproduces. A failure is then the bug showing, not a regression. */
   reproduces?: string;
+  /** The failure pattern used to classify a reproduction when it ran. */
+  expect?: string;
   /**
    * For a repro check that failed: why the failure is not the bug showing, such as a timeout, or output
    * that misses the check's expect. A failure without it is the bug.
