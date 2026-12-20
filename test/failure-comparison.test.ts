@@ -178,6 +178,8 @@ describe("failure comparison against a base", () => {
       expect(explicitCheckFiles(repo, command).has("src/year.js"), command).toBe(false);
     }
     expect(explicitCheckFiles(repo, "./scripts/test-year.sh --root .")).toContain("scripts/test-year.sh");
+    expect(explicitCheckFiles(repo, "vitest run scripts/calendar.js -t related")).toContain("scripts/calendar.js");
+    expect(explicitCheckFiles(repo, "vitest --root src related year.js")).not.toContain("src/year.js");
   });
 
   it("still compares changed product inputs passed to an unchanged script", async () => {

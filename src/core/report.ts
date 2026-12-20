@@ -1700,6 +1700,7 @@ function collectExplicitRunnerScope(
   initialRoot?: string,
   wrapperNarrowed = false,
   shellWinMode?: boolean,
+  purpose: "report" | "comparison" = "report",
 ): CommandScope | undefined {
   const winShell = shellWinMode ?? isWindowsRepo(roots);
   // Any unquoted expansion or POSIX brace expansion in runner arguments can split into extra flags (such as
@@ -1779,6 +1780,7 @@ function collectExplicitRunnerScope(
     }
     if (t.startsWith("-")) {
       const eq = t.indexOf("=");
+      if (purpose === "comparison" && runner === "jest" && t === "--findRelatedTests") return undefined;
       if (eq !== -1) {
         const rawFlag = t.slice(0, eq);
         const flag = runner === "node" ? normalizeNodeFlag(rawFlag) : rawFlag;
@@ -1867,10 +1869,13 @@ function collectExplicitRunnerScope(
       sawDynamicOption = true;
       continue;
     }
-    // Vitest allows options before the `run` subcommand, but only the first `run` is the subcommand (S38).
-    if (runner === "vitest" && !consumedVitestRun && rawPositionals.length === 0 && !tokExp && t === "run") {
-      consumedVitestRun = true;
-      continue;
+    // Only the first positional can be a subcommand. Related-test selectors name product inputs.
+    if (runner === "vitest" && !consumedVitestRun && rawPositionals.length === 0 && !tokExp) {
+      if (purpose === "comparison" && t === "related") return undefined;
+      if (t === "run") {
+        consumedVitestRun = true;
+        continue;
+      }
     }
     rawPositionals.push(tok);
   }
@@ -3183,10 +3188,7 @@ export function explicitCheckFiles(repo: string, command: string): ReadonlySet<s
     else if (inv.kind === "script") files.add(inv.file);
     else if (inv.kind === "uncertain" && inv.scriptFile) files.add(inv.scriptFile);
     else if (inv.kind === "runner") {
-      // Related-test selectors name product inputs, not test scripts.
-      if (inv.runner === "vitest" && inv.args.some((t) => t.text === "related")) continue;
-      if (inv.runner === "jest" && inv.args.some((t) => t.text === "--findRelatedTests")) continue;
-      const scope = collectExplicitRunnerScope(inv.runner, inv.args, roots, inv.wrapperRoot, inv.wrapperNarrowed, winMode);
+      const scope = collectExplicitRunnerScope(inv.runner, inv.args, roots, inv.wrapperRoot, inv.wrapperNarrowed, winMode, "comparison");
       for (const path of scope?.literalTargets ?? scope?.scoped ?? []) files.add(path);
     }
   }
