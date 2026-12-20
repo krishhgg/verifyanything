@@ -117,7 +117,8 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
   }
   const { segments, segmentOps } = tokenizeCommand(command);
   let review = false;
-  let onlyPlaceholders = true;
+  let lastCheck = -1;
+  let stopsOnFailure = false;
   const casePatterns: boolean[] = [];
   for (const [i, segment] of segments.entries()) {
     const args = segment.map((t) => t.text);
@@ -136,7 +137,12 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
     } else {
       empty = placeholder(args.join(" "));
     }
-    if (!empty) onlyPlaceholders = false;
+    if (!empty) {
+      lastCheck = i;
+      const exits = segmentOps[i - 1] === "||" && args[0] === "exit" &&
+        (args.length === 1 || (/^[1-9]\d*$/.test(args[1]!) && Number(args[1]) <= 255));
+      stopsOnFailure = exits || (errexit && segmentOps[i] !== "&&");
+    }
     if (args[0] === "case") casePatterns.push(true);
     else if (args[0] === "esac") casePatterns.pop();
     if (casePatterns.length) {
@@ -144,8 +150,7 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
       if (segmentOps[i] === ")") casePatterns[casePatterns.length - 1] = false;
     }
     const pipeline = segmentOps[i] === "|" && !pipefail;
-    const hidesStatus = i === segments.length - 1 && !onlyPlaceholders && !errexit && segmentOps[i - 1] !== "&&";
-    if (pipeline || (empty && (segmentOps[i - 1] === "||" || hidesStatus))) {
+    if (pipeline || (empty && segmentOps[i - 1] === "||")) {
       // Pipelines in substitutions and case arms, optional tool probes and
       // grouped failure handlers need context that a static preview lacks.
       const previous = segments[i - 1];
@@ -162,8 +167,13 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
       throw new Error("The command can hide a test failure. Run the check directly and keep its exit status.");
     }
   }
+  // A final log can replace the check's exit status. Trace the whole suffix:
+  // in "npm test; echo a && echo b" only the two logs depend on each other.
+  if (lastCheck >= 0 && !stopsOnFailure && segmentOps.slice(lastCheck, -1).some((op) => op !== "&&" && op !== "|" && op !== "||")) {
+    throw new Error("The command can hide a test failure. Stop on error or use && before logging success.");
+  }
   if (review) existingNotes?.push("Review the shell logic in verify.sh. Confirm that a broken check still exits nonzero.");
-  return onlyPlaceholders || placeholder(command);
+  return lastCheck < 0 || placeholder(command);
 }
 
 type ReadImage = (path: string) => InitImage | undefined;

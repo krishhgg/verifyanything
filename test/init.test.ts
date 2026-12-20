@@ -250,11 +250,15 @@ describe("repo initialization preview", () => {
   it.each([
     ["set -euo pipefail\nsh -c 'echo starting'", 1],
     ["npm test\nsh -c 'echo done'", 1],
+    ["npm test; sh -c 'echo done' && echo finished", 1],
+    ["npm test && echo done; sh -c 'echo finished'", 1],
     ["set +e\nnpm test\nsh -c 'echo done'", 1],
     ["sh -c 'npm test; echo done'", 1],
     ["sh -ec 'npm test; echo done'", 0],
     ["set -eu\nnpm test\nsh -c 'echo done'", 0],
     ["npm test && sh -c 'echo done'", 0],
+    ["npm test || exit 1; sh -c 'echo done'", 0],
+    ["npm test && sh -c 'echo done' && echo finished", 0],
   ] as const)("checks the exit status before accepting shell logging in %s", (body, code) => {
     const repo = makeRepo({ ...packageFiles, "verify.sh": `#!/bin/bash\n${body}\n` });
     chmodSync(join(repo, "verify.sh"), 0o755);
