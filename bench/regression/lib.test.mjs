@@ -4001,7 +4001,8 @@ time.sleep(30)
     // invoke `onCleanupFailed` with verified `{ pid, start }` survivors and preserve the original error in `cause`.
     const r6Repo = join(base, "r45-6-repo");
     mkdirSync(r6Repo, { recursive: true });
-    writeFileSync(join(r6Repo, "verify.sh"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    // Keep the leader alive until onSpawn cleanup can read its run token from /proc.
+    writeFileSync(join(r6Repo, "verify.sh"), "#!/bin/sh\nsleep 10\n", { mode: 0o755 });
     const fakeProc6 = join(base, "r45-6-proc");
     mkdirSync(join(fakeProc6, "1"), { recursive: true });
     writeFileSync(join(fakeProc6, "1", "stat"), "1 (init) S 0 1 1 0 -1 0 0 0 0 0 0 0 0 0 20 0 1 0 1 0 0\n");
@@ -4036,7 +4037,7 @@ time.sleep(30)
     let aSpawnPid = null;
     await assert.rejects(
       () =>
-        runAgent("/bin/sh", ["-c", "exit 0"], {
+        runAgent("/bin/sleep", ["10"], {
           cwd: r6Repo,
           env: process.env,
           timeoutMs: 10_000,
@@ -7223,7 +7224,8 @@ test("R58 #1, #2 & #3: null-start post-exit freshGroup verification, onCleanupFa
     // so subsequent recovery rejects a conflicting-token survivor instead of signaling it.
     const repo2 = join(base, "r58-2-repo");
     mkdirSync(repo2, { recursive: true });
-    writeFileSync(join(repo2, "verify.sh"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    // Keep the leader alive until onSpawn cleanup can read its run token from /proc.
+    writeFileSync(join(repo2, "verify.sh"), "#!/bin/sh\nsleep 10\n", { mode: 0o755 });
     const proc2 = join(base, "r58-2-proc");
     mkdirSync(join(proc2, "1"), { recursive: true });
     writeFileSync(join(proc2, "1", "stat"), "1 (init) S 0 1 1 0 -1 0 0 0 0 0 0 0 0 0 20 0 1 0 1 0 0\n");
@@ -7294,7 +7296,7 @@ test("R58 #1, #2 & #3: null-start post-exit freshGroup verification, onCleanupFa
     let a2CleanupToken = null;
     await assert.rejects(
       () =>
-        runAgent("/bin/sh", ["-c", "exit 0"], {
+        runAgent("/bin/sleep", ["10"], {
           cwd: repo2,
           env: process.env,
           timeoutMs: 10_000,
