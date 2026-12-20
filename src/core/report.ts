@@ -3067,6 +3067,7 @@ function explicitCommandScope(
     const allExcluded: ExclusionPattern[] = [];
     const literalTargets = new Set<string>();
     const literalRoots = new Set<string>();
+    const otherRoots = new Set<string>();
     for (let si = 0; si < parsed.segments.length; si++) {
       if (stateUncertain) {
         return { scoped: new Set(), excluded: [{ raw: "", regex: false }] };
@@ -3110,7 +3111,8 @@ function explicitCommandScope(
       } else if (segInv.kind === "script") {
         literalTargets.add(segInv.file);
       } else if (segInv.kind === "scoped-root") {
-        literalRoots.add(segInv.rootPrefix);
+        // A setup step in the same directory cannot expand a runner's explicit targets.
+        otherRoots.add(segInv.rootPrefix);
       } else if (segInv.kind === "none" && seg.some((tok) => RAW_EXCLUDE_OR_ROOT_FLAG.test(tok.text))) {
         return { scoped: new Set(), excluded: [{ raw: "", regex: false }] };
       }
@@ -3124,7 +3126,7 @@ function explicitCommandScope(
       }
     }
     // Compound or redirected commands whose segments cannot all be statically scoped withhold wildcard covers credit (S45, S52, S141).
-    return { scoped: new Set(), literalTargets, literalRoots, excluded: allExcluded };
+    return { scoped: new Set(), literalTargets, literalRoots: literalTargets.size || literalRoots.size ? literalRoots : otherRoots, excluded: allExcluded };
   }
   const inv = parseRunnerInvocation(parsed.tokens, roots, depth, initialRoot, inheritedEnv, winMode);
   if (inv.kind === "chdir" || inv.kind === "setenv") {

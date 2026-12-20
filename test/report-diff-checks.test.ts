@@ -725,6 +725,16 @@ describe("changed test and check files in va report", () => {
       const md = renderReport(run, [scoped], undefined, { ...run, diffChecks: { files: [{ path: "test/other.js" }] } });
       expect(md, command).toContain("`test/other.js`: **no proof directly covers this path**");
     }
+    for (const [command, target] of [
+      ["cd pkg && npm run build && node --test --test-name-pattern=alpha test/one.js", "pkg/test/one.js"],
+      ["cd pkg && echo ready && node --test test/one.js", "pkg/test/one.js"],
+      ["cd pkg && npm run build && vitest run --root other", "pkg/other/test.js"],
+    ] as const) {
+      const covers = [target, "pkg/test/other.js"];
+      const md = renderReport(run, [{ ...proof, command, covers }], undefined, { ...run, diffChecks: { files: covers.map((path) => ({ path })) } });
+      expect(md, command).toContain(`\`${target}\`: **execution unconfirmed**`);
+      expect(md, command).toContain("`pkg/test/other.js`: **no proof directly covers this path**");
+    }
   });
 
   // S22, S23, S24: untracked output blob checks apply to both file rows and registry credit, and consider all run proofs.
