@@ -885,6 +885,7 @@ export function usesNodeTestDiscovery(command: string): boolean {
     let testing = false;
     for (let i = 1; i < args.length; i++) {
       const arg = args[i]!.text;
+      if (arg === "--") return testing && i === args.length - 1;
       if (arg === "--test") testing = true;
       else if (RUNNER_VALUE_FLAGS.node.has(arg)) i++;
       else if (!arg.startsWith("-")) return false;

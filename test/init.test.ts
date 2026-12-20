@@ -187,6 +187,9 @@ describe("repo initialization preview", () => {
       expect(init(repo, "--dry-run", "--", script).code, script).toBe(1);
       expect(preview(repo, "--", script + " src/foo.spec.js").command).toBe(script + " src/foo.spec.js");
     }
+    writeFiles(repo, { "-foo.spec.js": "throw new Error('should fail')\n" });
+    const explicit = "node --test --test-reporter=spec -- -foo.spec.js";
+    expect(preview(repo, "--", explicit).command).toBe(explicit);
   });
 
   it("refuses a no-op gate with a trailing comment", () => {
