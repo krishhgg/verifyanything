@@ -192,4 +192,38 @@ describe("repo initialization preview", () => {
     symlinkSync("node-version.txt", join(repo, ".nvmrc"), "file");
     expect(preview(repo, "--prepare", "Use our dev container.").command).toBe("npm test");
   });
+
+  it("leaves client links and ignored local rules alone", () => {
+    const repo = makeRepo({ ...packageFiles, ".gitignore": "GEMINI.md\n", "AGENTS.md": "Existing notes\n" });
+    symlinkSync("AGENTS.md", join(repo, "CLAUDE.md"), "file");
+    writeFiles(repo, { "GEMINI.md": "Private text\n" });
+    const p = preview(repo);
+    expect(p.notes.join(" ")).toContain("Keep CLAUDE.md");
+    expect(p.notes.join(" ")).toContain("Keep GEMINI.md");
+    expect(p.changes.map((c) => c.path)).toEqual(["verify.sh", "AGENTS.md", ".verify/checks.json", ".verify/.gitignore"]);
+    expect(JSON.stringify(p)).not.toContain("Private text");
+  });
+
+  it("says when an existing rule would omit newly supplied preparation instructions", () => {
+    const repo = makeRepo({ ...packageFiles, "AGENTS.md": "Run ./verify.sh\n" });
+    const result = preview(repo, "--prepare", "Use our dev container.");
+    expect(result.notes.join(" ")).toMatch(/AGENTS\.md.*--prepare/);
+    expect(result.changes.map((e) => e.path)).not.toContain("AGENTS.md");
+  });
+
+  it.each(["npm test || true", "npm test | tail -3", "npm test || exit 0"])("refuses to hide failures with %s", (cmd) => {
+    const repo = makeRepo(packageFiles);
+    expect(init(repo, "--dry-run", "--", cmd).code).toBe(1);
+    writeFiles(repo, { "verify.sh": `#!/bin/sh\nset -eu\n${cmd}\n` });
+    chmodSync(join(repo, "verify.sh"), 0o755);
+    expect(init(repo, "--dry-run").code).toBe(1);
+  });
+
+  it("keeps literal pipes in test arguments and stop-on-error Bash pipelines", () => {
+    const repo = makeRepo(packageFiles);
+    expect(preview(repo, "--", "npm test -- --match='a|b'").command).toContain("a|b");
+    writeFiles(repo, { "verify.sh": "#!/bin/bash\nset -euo pipefail\nnpm test | tail -3\n" });
+    chmodSync(join(repo, "verify.sh"), 0o755);
+    expect(preview(repo).command).toBe("./verify.sh");
+  });
 });

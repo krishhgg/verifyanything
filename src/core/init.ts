@@ -5,7 +5,7 @@ import { repoFolder, shellJoin } from "./exec.js";
 import { listRepoFiles, readFile } from "./files.js";
 import { gitOrThrow, headCommit, isGitRepo } from "./git.js";
 import { coverProblem, parseRegistryBytes, REGISTRY_MAX_BYTES } from "./registry.js";
-import { usesNodeTestDiscovery } from "./report.js";
+import { tokenizeCommand, usesNodeTestDiscovery } from "./report.js";
 import { maskSecrets } from "./secrets.js";
 import { isTestFile } from "./survey.js";
 
@@ -98,6 +98,15 @@ function requireStandalone(command: string) {
     /(?:^|[\n;&|])\s*(?:(?:exec|sh|bash|npx)\s+)*(?:(?:\.\/)?verify\.sh|va|verifyanything)(?:\s|[;&|]|$)/.test(command)) {
     throw new Error("Pass a real project check after --. The standalone script must work without va and cannot call itself.");
   }
+  const { segments, segmentOps } = tokenizeCommand(command);
+  let pipefail = false;
+  for (const [i, segment] of segments.entries()) {
+    const args = segment.map((t) => t.text);
+    if (args[0] === "set" && args.includes("pipefail")) pipefail = args.some((a) => /^-[a-z]*o$/.test(a));
+    if ((segmentOps[i] === "|" && !pipefail) || (segmentOps[i - 1] === "||" && placeholder(args.join(" ")))) {
+      throw new Error("The command can hide a test failure. Run the check directly and keep its exit status.");
+    }
+  }
 }
 
 // Bare node --test does not discover *.spec.js or every file under tests/.
@@ -158,6 +167,7 @@ function nativeCommand(read: ReadImage, files: Set<string>, opts: InitOptions, e
   if (existing) {
     if (process.platform !== "win32" && !(existing.mode & 0o111)) throw new Error("verify.sh is not executable. Review it and run chmod +x verify.sh.");
     if (placeholder(existing.text)) throw new Error("Replace the placeholder in verify.sh with a working check.");
+    requireStandalone(existing.text);
     if (script && script !== existing.text) throw new Error("verify.sh already exists. Edit it directly or omit the command to keep it.");
     command ??= "./verify.sh";
   }
@@ -165,13 +175,18 @@ function nativeCommand(read: ReadImage, files: Set<string>, opts: InitOptions, e
 }
 
 /** A teammate must be able to get the proposed files by checking out the repo. */
-function checkProjectFiles(repo: string, paths: string[], additions: string[]) {
+function ignoredFiles(repo: string, paths: string[]): string[] {
   try {
-    const ignored = gitOrThrow(repo, ["check-ignore", "-z", "--stdin"], paths.join("\0") + "\0").split("\0").filter(Boolean);
-    if (ignored.length) throw new Error(`Git ignores ${ignored.join(", ")}. Include these files in the project before continuing.`);
+    return gitOrThrow(repo, ["check-ignore", "-z", "--stdin"], paths.join("\0") + "\0").split("\0").filter(Boolean);
   } catch (e) {
     if ((e as { status?: number }).status !== 1) throw e; // git returns 1 when no path is ignored.
+    return [];
   }
+}
+
+function checkProjectFiles(repo: string, paths: string[], additions: string[]) {
+  const ignored = ignoredFiles(repo, paths);
+  if (ignored.length) throw new Error(`Git ignores ${ignored.join(", ")}. Include these files in the project before continuing.`);
   if (!additions.length) return;
   const tracked = gitOrThrow(repo, ["ls-files", "-z", "--cached", "--", ...additions]);
   const head = headCommit(repo);
@@ -219,8 +234,16 @@ export function planInit(repoInput: string, opts: InitOptions = {}): InitPlan {
         "Run `./verify.sh` before handing off a change. Check the behavior the user asked for.",
         "For a bug fix, show the same check fail before the fix and pass after it. Report failures and anything you skipped.", end];
       add("AGENTS.md", append(rules, block.join("\n"), true), rules);
+    } else if (opts.prepare && !text.includes(opts.prepare)) {
+      notes.push("Keep the existing instructions in AGENTS.md. Add the updated --prepare directions there by hand.");
     }
-    for (const file of ["CLAUDE.md", "GEMINI.md"]) {
+    const clients = ["CLAUDE.md", "GEMINI.md"];
+    const local = ignoredFiles(repo, clients);
+    for (const file of clients) {
+      if (local.includes(file) || lstatSync(join(repo, file), { throwIfNoEntry: false })?.isSymbolicLink()) {
+        notes.push(`Keep ${file}. Check that this ${local.includes(file) ? "ignored file" : "link"} points readers to AGENTS.md.`);
+        continue;
+      }
       const client = read(file);
       if (client && /^\s*@(?:\.\/)?AGENTS\.md\s*$/m.test(client.text)) continue;
       if (text.includes("@" + file) || text.includes("@./" + file) || (client && /^#{1,6}\s+Verification\s*$/im.test(client.text))) {
@@ -258,7 +281,7 @@ export function planInit(repoInput: string, opts: InitOptions = {}): InitPlan {
     const ignore = read(".verify/.gitignore");
     const missing = ["runs/", "can-fail.lock"].filter((line) => !ignore?.text.split(/\r?\n/).includes(line));
     if (missing.length) add(".verify/.gitignore", append(ignore, missing.join("\n")), ignore);
-    checkProjectFiles(repo, ["verify.sh", "AGENTS.md", "CLAUDE.md", "GEMINI.md", registry, ".verify/.gitignore"],
+    checkProjectFiles(repo, ["verify.sh", "AGENTS.md", registry, ".verify/.gitignore"],
       edits.filter((e) => !e.before).map((e) => e.path));
     notes.push("Run ./verify.sh and show that it catches a real break. Keep existing CI checks.");
   } catch (error) {
