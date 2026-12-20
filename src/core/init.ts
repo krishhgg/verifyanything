@@ -115,19 +115,26 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
   if (/(?:^|[\n;&|])\s*(?:(?:exec|command|sh|bash|npx)\s+)*(?:(?:\.\/)?verify\.sh|va|verifyanything)(?:\s|[;&|]|$)/.test(command)) {
     throw new Error("The standalone script must work without va and cannot call itself.");
   }
-  const { segments, segmentOps } = tokenizeCommand(command, false, { followGroups: true });
+  const { segments, segmentOps, groups = [] } = tokenizeCommand(command, false, { followGroups: true });
   let review = false;
   let lastCheck = -1;
-  let stopsOnFailure = false;
-  let outer: { errexit: boolean; pipefail: boolean } | undefined;
+  let guardedUntil = 0;
+  const outer: { end: number; errexit: boolean; pipefail: boolean }[] = [];
+  let nextGroup = 0;
+  let lostStatus = false;
   const casePatterns: boolean[] = [];
   for (const [i, segment] of segments.entries()) {
-    const grouped = segment[0]?.grouped;
-    if (grouped) outer ??= { errexit, pipefail };
-    else if (outer) {
-      ({ errexit, pipefail } = outer);
-      outer = undefined;
+    // Adjacent subshells each inherit the parent's options, even at equal nesting depths.
+    while (outer.length && outer.at(-1)!.end <= i) ({ errexit, pipefail } = outer.pop()!);
+    while (groups[nextGroup]?.start === i) {
+      const { end } = groups[nextGroup++]!;
+      if (end <= i) continue;
+      outer.push({ end, errexit, pipefail });
+      // A shell testing the status of a group suppresses -e throughout that group.
+      const op = segmentOps[end - 1];
+      if (op === "&&" || op === "||") errexit = false;
     }
+    const grouped = segment[0]?.grouped;
     const args = segment.map((t) => t.text);
     const shell = inlineShellCommand(segment);
     let empty: boolean;
@@ -147,12 +154,22 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
     } else {
       empty = placeholder(args.join(" "));
     }
-    if (!empty) {
+    const prior = segmentOps[i - 1];
+    // A later "|| exit" cannot recover a status already replaced by a log.
+    if (empty && lastCheck >= 0 && i >= guardedUntil && prior !== "&&" && prior !== "|" && prior !== "||") {
+      lostStatus = true;
+    } else if (!empty && !(lostStatus && prior === "||" && args[0] === "exit")) {
       const status = args[1] ?? "$?";
-      const exits = lastCheck === i - 1 && segmentOps[i - 1] === "||" && args[0] === "exit" && !grouped && args.length <= 2 &&
+      const exits = lastCheck === i - 1 && prior === "||" && args[0] === "exit" && args.length <= 2 &&
         (status === "$?" || (/^[1-9]\d*$/.test(status) && Number(status) <= 255));
       lastCheck = i;
-      stopsOnFailure = exits || (errexit && segmentOps[i] !== "&&");
+      lostStatus = false;
+      // An explicit exit skips later logs in this shell only. At the closing
+      // parenthesis the caller can still overwrite the group's failure.
+      // An exit in a background job or pipeline cannot stop the calling shell.
+      const op = segmentOps[i];
+      guardedUntil = exits && op !== "&" && op !== "|" ? outer.at(-1)?.end ?? Infinity : 0;
+      if (errexit && op !== "&&" && op !== "&") guardedUntil = Infinity;
     }
     if (args[0] === "case") casePatterns.push(true);
     else if (args[0] === "esac") casePatterns.pop();
@@ -180,7 +197,7 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
   }
   // A final log can replace the check's exit status. Trace the whole suffix:
   // in "npm test; echo a && echo b" only the two logs depend on each other.
-  if (lastCheck >= 0 && !stopsOnFailure && segmentOps.slice(lastCheck, -1).some((op) => op !== "&&" && op !== "|" && op !== "||")) {
+  if (lostStatus) {
     throw new Error("The command can hide a test failure. Stop on error or use && before logging success.");
   }
   if (review) existingNotes?.push("Review the shell logic in verify.sh. Confirm that a broken check still exits nonzero.");

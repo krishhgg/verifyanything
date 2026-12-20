@@ -220,6 +220,8 @@ interface ShellToken {
 interface TokenizedCommand {
   tokens: ShellToken[];
   segments: ShellToken[][];
+  /** Subshell ranges in opening order, indexed by segment with an exclusive end. */
+  groups?: { start: number; end: number }[];
   /** Unquoted operator that terminated each segment (`&&`, `||`, `|`, `;`, `;;`, `&`, `(`, `)`, `\n`, `\r`, `#`), or undefined at EOF (S146, S150). */
   segmentOps: (string | undefined)[];
   hasOperators: boolean;
@@ -267,7 +269,8 @@ export function tokenizeCommand(command: string, winMode = false, opts: { follow
   const segments: ShellToken[][] = [];
   const segmentOps: (string | undefined)[] = [];
   let current: ShellToken[] = [];
-  let groupDepth = 0;
+  const groups: { start: number; end: number }[] = [];
+  const openGroups: number[] = [];
   let hasOperators = false;
   let hasNonLinearOp = false;
   let i = 0;
@@ -285,7 +288,7 @@ export function tokenizeCommand(command: string, winMode = false, opts: { follow
   };
   const failMalformed = (): TokenizedCommand => {
     flushSegment();
-    return { tokens: segments[0] ?? [], segments, segmentOps, hasOperators, hasNonLinearOp, malformed: true };
+    return { tokens: segments[0] ?? [], segments, segmentOps, ...(opts.followGroups && { groups }), hasOperators, hasNonLinearOp, malformed: true };
   };
   const skipWsAndContinuations = (): void => {
     while (i < command.length) {
@@ -519,8 +522,11 @@ export function tokenizeCommand(command: string, winMode = false, opts: { follow
         hasNonLinearOp = true;
       }
       flushSegment(opToken);
-      if (opToken === "(") groupDepth++;
-      if (opToken === ")" && groupDepth) groupDepth--;
+      if (opts.followGroups && opToken === "(") {
+        openGroups.push(groups.length);
+        groups.push({ start: segments.length, end: Infinity });
+      }
+      if (opToken === ")" && openGroups.length) groups[openGroups.pop()!]!.end = segments.length;
       i += isTwoChar ? 2 : 1;
       continue;
     }
@@ -533,7 +539,7 @@ export function tokenizeCommand(command: string, winMode = false, opts: { follow
       }
       current.push({
         text: word.text,
-        ...(groupDepth ? { grouped: true } : {}),
+        ...(openGroups.length ? { grouped: true } : {}),
         dynamic: word.dynamic,
         expanded: word.expanded,
         wordSplit: word.wordSplit,
@@ -543,7 +549,7 @@ export function tokenizeCommand(command: string, winMode = false, opts: { follow
     }
   }
   flushSegment();
-  return { tokens: segments[0] ?? [], segments, segmentOps, hasOperators, hasNonLinearOp, malformed: false };
+  return { tokens: segments[0] ?? [], segments, segmentOps, ...(opts.followGroups && { groups }), hasOperators, hasNonLinearOp, malformed: false };
 }
 
 /**
