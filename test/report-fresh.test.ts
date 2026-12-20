@@ -62,6 +62,23 @@ describe("separate attempts on the same files", () => {
     expect(md).toContain("### Reproduced bugs");
   });
 
+  it("keeps a missed expectation visible and reports a later reproduction with a different timeout", async () => {
+    const repo = makeRepo({ "bug.cjs": "console.error(process.env.MESSAGE); process.exit(1);\n" });
+    upsertCheck(repo, { id: "search", command: "node bug.cjs", lane: "unit", covers: ["bug.cjs"], reproduces: "search skips an item", expect: "missing item" });
+    const run = (timeoutSeconds: number, MESSAGE: string) => runAndRecord(repo, { checkId: "search", timeoutSeconds, env: { MESSAGE } });
+    await run(10, "missing item");
+    const failed = await run(10, "offline");
+    expect(failed.notReproduced).toContain("missing item");
+    const before = buildReport(repo).markdown;
+    expect.soft(before).toContain(failed.notReproduced!);
+    expect(before).not.toContain("### Reproduced bugs");
+    await run(20, "missing item");
+    const after = buildReport(repo).markdown;
+    expect(after).toContain("**flaky** (reproduced 1 of 2, passed 0 of 2 across 2 runs) (timeout: 10s)");
+    expect(after).toContain("reproduces the bug (timeout: 20s)");
+    expect(after).toContain("### Reproduced bugs");
+  });
+
   it("shows the earlier conflict even after a change of timeout or formal bounds", async () => {
     const repo = makeRepo({ "verify.cjs": "process.exit(Number(process.env.TEST_EXIT));\n" });
     const check = { id: "model", command: "node verify.cjs", lane: "formal" as const, covers: ["verify.cjs"] };

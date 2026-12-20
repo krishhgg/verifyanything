@@ -3397,7 +3397,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     return true;
   });
 
-  const flakyCheckKeys = new Set<string>();
+  const conflictingRows = new Set<CheckEntry>();
   if (rows.length) {
     out.push("| Check | Result | Time |", "| --- | --- | --- |");
     for (const { last: c, attempts, split } of rows.flatMap((row) => attemptsBySettings(row, subject))) {
@@ -3424,8 +3424,10 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const conflict = runs > 1 && (anyFlaky || mixed);
       const knownFiles = c.code !== undefined || (c.head && (!c.dirty || c.changes));
       const verdict = knownFiles || anyFlaky ? "**flaky**" : "**results differ, files unknown**";
-      const latestFailure = conflict && !c.result.passed && !showsBug(c) ? `${failed}, ` : "";
-      if (c.flaky || conflict) flakyCheckKeys.add(checkKey(c));
+      const latestFailure = conflict && !c.result.passed && !showsBug(c)
+        ? `${failed}${c.notReproduced ? `, not the bug: ${mdText(c.notReproduced)}` : ""}, `
+        : "";
+      if (conflict) conflictingRows.add(c);
       const status = conflict
         ? c.reproduces
           ? `${verdict} (reproduced ${totalReproduced} of ${totalAttempts}, passed ${totalPasses} of ${totalAttempts} across ${runs} runs)`
@@ -3463,7 +3465,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   }
   for (const { shown: c } of rows) {
     const who = c.checkId ?? c.name;
-    if (showsBug(c) && !flakyCheckKeys.has(checkKey(c)) && !reproduced.has(who)) reproduced.set(who, `${mdText(bare(c.reproduces ?? ""))}. ${onThisCode(c, subject) ? "Fails on this code" : "Failed on other code"}.`);
+    if (showsBug(c) && !conflictingRows.has(c) && !reproduced.has(who)) reproduced.set(who, `${mdText(bare(c.reproduces ?? ""))}. ${onThisCode(c, subject) ? "Fails on this code" : "Failed on other code"}.`);
   }
   if (reproduced.size) {
     out.push("### Reproduced bugs", "");
