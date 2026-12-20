@@ -72,7 +72,8 @@ describe("Council #1 hardening: flake preservation and closed-run immutability",
     expect(enoughTime.result.passed).toBe(true);
     const slowMd = buildReport(slowRepo).markdown;
     expect(slowMd).not.toContain("**flaky**");
-    expect(slowMd).toContain("pass (2 runs, latest shown)");
+    expect(slowMd).toContain("**timed out** (0 of 2 passed) (timeout: 1s)");
+    expect(slowMd).toContain("pass (timeout: 5s)");
   });
 
   it("recomputes flaky cleanly when reproduces is cleared, and keeps closed runs frozen", async () => {

@@ -9,7 +9,7 @@ import { checkCanFail } from "../src/core/canFail.js";
 import { runAndRecord, upsertCheck } from "../src/core/checks.js";
 import { currentRun } from "../src/core/evidence.js";
 import { buildReport } from "../src/core/report.js";
-import { cleanupTemp, git, makeRepo, writeFiles } from "./helpers.js";
+import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -60,6 +60,32 @@ describe("separate attempts on the same files", () => {
     const md = buildReport(repo).markdown;
     expect(md).not.toContain("**flaky**");
     expect(md).toContain("### Reproduced bugs");
+  });
+
+  it("shows the earlier conflict even after a change of timeout or formal bounds", async () => {
+    const repo = makeRepo({ "verify.cjs": "process.exit(Number(process.env.TEST_EXIT));\n" });
+    const check = { id: "model", command: "node verify.cjs", lane: "formal" as const, covers: ["verify.cjs"] };
+    upsertCheck(repo, { ...check, bounds: "two workers" });
+    for (const [timeoutSeconds, exit] of [[10, "1"], [10, "0"], [20, "0"]] as const) {
+      await runAndRecord(repo, { checkId: "model", timeoutSeconds, env: { TEST_EXIT: exit } });
+    }
+    upsertCheck(repo, { ...check, bounds: "three workers" });
+    await runAndRecord(repo, { checkId: "model", timeoutSeconds: 10, env: { TEST_EXIT: "0" } });
+    const md = buildReport(repo).markdown;
+    expect(md).toContain("**flaky** (passed 1 of 2 across 2 runs) (bounds: two workers) (timeout: 10s)");
+    expect(md).toContain("| pass (bounds: two workers) (timeout: 20s)");
+    expect(md).toContain("| pass (bounds: three workers) (timeout: 10s)");
+  });
+
+  it("reports differing outcomes without inferring a flake when there is no Git snapshot", async () => {
+    const repo = tempDir("va-retry-");
+    for (const exit of [1, 0]) {
+      writeFiles(repo, { "app.cjs": `process.exit(${exit});\n` });
+      await runAndRecord(repo, { command: "node app.cjs" });
+    }
+    const md = buildReport(repo).markdown;
+    expect(md).toContain("**results differ, files unknown** (passed 1 of 2 across 2 runs)");
+    expect(md).not.toContain("**flaky**");
   });
 });
 

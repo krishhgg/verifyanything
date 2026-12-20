@@ -7,7 +7,7 @@ import { TOOL_DIRS } from "./files.js";
 import { bracesClosed, matchesAny, matchesGlob } from "./glob.js";
 import { maskSecrets } from "./secrets.js";
 import { bare, clause, trimEndWhile } from "./text.js";
-import { addEntry, assertNoteText, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, loadRun, newEntryId, noRun, readEntries, runFile, showsBug, startRun, withStateLock, writeRunFile, type CanFailEntry, type Checkout, type Entry, type RunInfo } from "./evidence.js";
+import { addEntry, assertNoteText, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, loadRun, newEntryId, noRun, readEntries, runFile, showsBug, startRun, withStateLock, writeRunFile, type CanFailEntry, type CheckEntry, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 import { filesKey, isCurrent, standing, type Recorded, type Standing } from "./freshness.js";
 
 export { checkedOut, collectDiffChecks, isTestOrCheckFile };
@@ -3275,6 +3275,22 @@ function shownPerKey<E extends Recorded>(list: E[], keyOf: (e: E) => string, sub
   return [...groups.values()].map((all) => ({ shown: [...all].reverse().find((e) => onThisCode(e, subject)) ?? all.at(-1)!, all }));
 }
 
+/** Keep each set of settings on the selected checkout visible, even after a retry with another timeout. */
+function attemptsBySettings(row: { shown: CheckEntry; all: CheckEntry[] }, subject: ReportSubject) {
+  const { shown, all } = row;
+  const covers = shown.checkId !== undefined ? subject.checks?.[shown.checkId]?.covers : undefined;
+  const files = filesKey(shown, covers, subject.outputs);
+  const groups = new Map<string, CheckEntry[]>();
+  for (const e of all) {
+    if (filesKey(e, covers, subject.outputs) !== files) continue;
+    const key = JSON.stringify([e.timeoutSeconds, e.bounds, e.reproduces, e.expect]);
+    const group = groups.get(key);
+    if (group) group.push(e);
+    else groups.set(key, [e]);
+  }
+  return [...groups.values()].map((attempts) => ({ last: attempts.at(-1)!, attempts, split: groups.size > 1 }));
+}
+
 /**
  * The header lines that name results not recorded on the code the header names: results from another
  * commit, grouped by commit; results recorded with uncommitted changes; and results recorded before the
@@ -3327,7 +3343,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
 
   const checks = entries.filter((e): e is Extract<Entry, { type: "check" }> => e.type === "check");
   const canFail = entries.filter((e): e is Extract<Entry, { type: "can-fail" }> => e.type === "can-fail");
-  // One row per check, and one line per check and break: the latest recorded on this code (with matching
+  // One row per check and settings, and one line per check and break: the latest on this code (with matching
   // targeted untracked outputs), or else the latest. Count all comparable attempts when reporting flakes.
   const repoRoots = repoRootsPosix(run.repo);
   const targetedMatchCache = new Map<CanFailEntry, boolean>();
@@ -3384,27 +3400,16 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   const flakyCheckKeys = new Set<string>();
   if (rows.length) {
     out.push("| Check | Result | Time |", "| --- | --- | --- |");
-    for (const { shown: c, all } of rows) {
+    for (const { last: c, attempts, split } of rows.flatMap((row) => attemptsBySettings(row, subject))) {
       const command = mdCode(c.command, { table: true });
       const label = c.checkId ? `${mdText(c.checkId)}: ${command}` : c.name !== c.command ? `${mdText(c.name)}: ${command}` : command;
       const failed = c.result.timedOut ? "**timed out**" : c.result.spawnError ? "**could not start**" : `**FAIL** (exit ${c.result.exitCode ?? c.result.signal})`;
-      // Runs on the same files as the one shown; runs on other files are not attempts at this result.
-      const covers = c.checkId !== undefined ? subject.checks?.[c.checkId]?.covers : undefined;
-      const shownFiles = filesKey(c, covers, subject.outputs);
-      const sameFiles = all.filter((a) => filesKey(a, covers, subject.outputs) === shownFiles);
-      const runs = sameFiles.length;
-      const sameDef = sameFiles.filter(
-        (a) =>
-          a.command === c.command &&
-          (a.reproduces ?? "") === (c.reproduces ?? "") &&
-          a.expect === c.expect &&
-          (a.timeoutSeconds ?? null) === (c.timeoutSeconds ?? null),
-      );
-      const anyFlaky = sameDef.some((a) => Boolean(a.flaky));
+      const runs = attempts.length;
+      const anyFlaky = attempts.some((a) => Boolean(a.flaky));
       let totalAttempts = 0;
       let totalPasses = 0;
       let totalReproduced = 0;
-      for (const a of sameDef) {
+      for (const a of attempts) {
         const rep = a.repeat && a.repeat > 1 ? a.repeat : 1;
         totalAttempts += rep;
         totalPasses += a.repeat && a.repeat > 1 ? (a.passes ?? 0) : a.result.passed ? 1 : 0;
@@ -3416,12 +3421,14 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
         ? (totalReproduced > 0 && totalReproduced < totalAttempts) || (totalPasses > 0 && totalPasses < totalAttempts)
         : totalPasses > 0 && totalPasses < totalAttempts;
       // Separate invocations can disagree just as attempts within one --repeat can.
-      const multiFlaky = sameDef.length > 1 && (anyFlaky || mixed);
-      if (c.flaky || multiFlaky) flakyCheckKeys.add(checkKey(c));
-      const status = multiFlaky
+      const conflict = runs > 1 && (anyFlaky || mixed);
+      const knownFiles = c.code !== undefined || (c.head && (!c.dirty || c.changes));
+      const verdict = knownFiles || anyFlaky ? "**flaky**" : "**results differ, files unknown**";
+      if (c.flaky || conflict) flakyCheckKeys.add(checkKey(c));
+      const status = conflict
         ? c.reproduces
-          ? `**flaky** (reproduced ${totalReproduced} of ${totalAttempts}, passed ${totalPasses} of ${totalAttempts} across ${sameDef.length} runs)`
-          : `**flaky** (passed ${totalPasses} of ${totalAttempts} across ${sameDef.length} runs)`
+          ? `${verdict} (reproduced ${totalReproduced} of ${totalAttempts}, passed ${totalPasses} of ${totalAttempts} across ${runs} runs)`
+          : `${verdict} (passed ${totalPasses} of ${totalAttempts} across ${runs} runs)`
         : c.flaky
           ? c.reproduces
             ? `**flaky** (reproduced ${c.reproduced ?? 0} of ${c.repeat}, passed ${c.passes ?? 0} of ${c.repeat}${c.notReproduced ? `; not the bug: ${mdText(c.notReproduced)}` : ""})`
@@ -3435,9 +3442,12 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
                 : c.notReproduced
                   ? `${failed}${c.repeat && c.repeat > 1 ? ` (0 of ${c.repeat} reproduced)` : ""}, not the bug: ${mdText(c.notReproduced)}`
                   : `${failed}${c.repeat && c.repeat > 1 ? ` (0 of ${c.repeat} passed)` : ""}`;
-      const tries = !multiFlaky && runs > 1 ? ` (${runs} runs, latest shown)` : "";
+      const tries = !conflict && runs > 1 ? ` (${runs} runs, latest shown)` : "";
       const bounds = c.bounds ? ` (bounds: ${mdText(c.bounds)})` : "";
-      out.push(`| ${label} | ${status}${bounds}${tries} | ${seconds(c.result.durationMs)} |`);
+      const timeout = split && c.timeoutSeconds !== undefined ? ` (timeout: ${c.timeoutSeconds}s)` : "";
+      const expected = split && c.expect !== undefined ? ` (expect: ${mdCode(c.expect, { table: true })})` : "";
+      const finding = split && c.reproduces ? ` (finding: ${mdText(c.reproduces)})` : "";
+      out.push(`| ${label} | ${status}${bounds}${timeout}${expected}${finding}${tries} | ${seconds(c.result.durationMs)} |`);
     }
     out.push("");
   }

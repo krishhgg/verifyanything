@@ -262,7 +262,7 @@ function checkReport(r: RunInfo, es: Entry[], linkFor?: (p: string) => string): 
       const n = count.get(name)!;
       const passed = passes.get(name)!;
       if (passed > 0 && passed < n) {
-        expect(cells[1]).toBe(`flaky (passed ${passed} of ${n} across ${n} runs)`);
+        expect(cells[1]).toBe(`results differ, files unknown (passed ${passed} of ${n} across ${n} runs)`);
         return;
       }
       expect(cells[1]!.startsWith(c.result.passed ? "pass" : c.result.timedOut ? "timed out" : c.result.spawnError ? "could not start" : "FAIL")).toBe(true);
@@ -491,7 +491,7 @@ describe("renderReport exact output", () => {
       "| unit tests: `npx vitest cart` | pass | 999ms |",
     ]);
     // A registered check is one check whatever label a run gave it.
-    const registered = (id: string, name: string, passed: boolean): Entry => ({ id, at, type: "check", name, checkId: "unit", command: "npm test", result: s(passed) });
+    const registered = (id: string, name: string, passed: boolean): Entry => ({ id, at, type: "check", name, checkId: "unit", command: "npm test", result: s(passed), head: head.head });
     expect(renderReport(head, [registered("d", "unit", false), registered("e", "unit (retry)", true)]).split("\n").filter((l) => l.startsWith("| unit"))).toEqual([
       "| unit: `npm test` | **flaky** (passed 1 of 2 across 2 runs) | 999ms |",
     ]);

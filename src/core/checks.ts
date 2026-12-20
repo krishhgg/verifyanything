@@ -494,7 +494,7 @@ export async function runAndRecord(
         ...(bounds ? { bounds } : {}),
         timeoutSeconds: effectiveTimeout,
         ...(reproduces ? { reproduces } : {}),
-        ...(reproduces && expect ? { expect } : {}),
+        ...(reproduces && expect !== undefined ? { expect } : {}),
         ...(chosenNotRepro ? { notReproduced: chosenNotRepro } : {}),
         ...(repeat > 1 ? { repeat, passes, ...(reproduces ? { reproduced } : {}), ...(flaky ? { flaky: true } : {}) } : {}),
         ...(run.runId !== startedIn ? { startedIn } : {}),
