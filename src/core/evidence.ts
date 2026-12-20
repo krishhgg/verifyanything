@@ -170,9 +170,13 @@ export function showsBug(e: CheckEntry): boolean {
   return Boolean(e.reproduces) && !e.result.passed && !e.notReproduced && !e.flaky;
 }
 
-/** A strict refusal takes precedence over a steady pass or a confirmed reproduction. */
+/** A confirmed reproduction agrees with the check's expectation even when strict mode rejects the bug. */
+export function metExpectation(e: CheckEntry): boolean {
+  return e.reproduces ? showsBug(e) : !e.flaky && e.result.passed;
+}
+
 export function gatePassed(e: CheckEntry): boolean {
-  return !e.strictFailure && !e.flaky && (e.reproduces ? showsBug(e) : e.result.passed);
+  return !e.strictFailure && metExpectation(e);
 }
 
 /** For a repro check, the break is a candidate fix: reproduces, does-not-reproduce, and fix-fails replace can-fail, never-fails, and baseline-fails. */

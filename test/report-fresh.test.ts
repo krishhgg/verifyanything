@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { performAffected } from "../src/core/affected.js";
 import { checkCanFail } from "../src/core/canFail.js";
 import { runAndRecord, upsertCheck } from "../src/core/checks.js";
 import { currentRun } from "../src/core/evidence.js";
@@ -22,6 +23,25 @@ const SRC = {
 };
 
 describe("separate attempts on the same files", () => {
+  it("keeps a confirmed reproduction when strict verification rejects the bug", async () => {
+    const repo = makeRepo(SRC);
+    upsertCheck(repo, { id: "unit", command: "node test.js", lane: "unit", covers: ["src/**"], reproduces: "wrong value", expect: "bad" });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "register reproduction");
+    writeFiles(repo, { "src/a.js": "module.exports = 2;\n" });
+    const proof = await checkCanFail(repo, {
+      checkId: "unit", edits: [{ file: "src/a.js", find: "= 2", replace: "= 1" }], description: "the value returns to 1",
+    });
+    expect(proof.entry.verdict).toBe("reproduces");
+    const result = await performAffected(repo, { base: "HEAD", run: true, strict: true });
+    expect(result.issues).toMatchObject([{ code: "reproduction" }]);
+    const md = buildReport(repo, { close: true }).markdown;
+    expect(md).toContain("### Reproduced bugs");
+    expect(md).toContain("Fails on this code and passes when the value returns to 1");
+    expect(md).not.toContain("conflicting results on this code");
+    expect(md).toMatch(/### Not verified[\s\S]*Strict verification failed.*still reproduces a known bug/);
+  });
+
   it("keeps a failing run visible after a single passing retry, including after close", async () => {
     const repo = makeRepo({
       "retry.cjs": "const fs = require('node:fs'); if (!fs.existsSync('.seen')) { fs.writeFileSync('.seen', '1'); process.exit(1); }\n",

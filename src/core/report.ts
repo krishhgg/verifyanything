@@ -8,7 +8,7 @@ import { TOOL_DIRS } from "./files.js";
 import { bracesClosed, matchesAny, matchesGlob } from "./glob.js";
 import { maskSecrets } from "./secrets.js";
 import { bare, clause, trimEndWhile } from "./text.js";
-import { addEntry, assertNoteText, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, gatePassed, loadRun, newEntryId, noRun, readEntries, runFile, showsBug, startRun, withStateLock, writeRunFile, type CanFailEntry, type CheckEntry, type Checkout, type Entry, type RunInfo } from "./evidence.js";
+import { addEntry, assertNoteText, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, loadRun, metExpectation, newEntryId, noRun, readEntries, runFile, showsBug, startRun, withStateLock, writeRunFile, type CanFailEntry, type CheckEntry, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 import { filesKey, isCurrent, standing, type Recorded, type Standing } from "./freshness.js";
 
 export { checkedOut, collectDiffChecks, isTestOrCheckFile };
@@ -3563,7 +3563,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const unverified = attempts.some((a) => a.noTests) ? "**runner reported no tests**" :
         attempts.some((a) => a.unconfirmedTests) ? "**test execution unconfirmed**" :
         attempts.some((a) => a.incompleteOutput) ? "**output truncated**" : "";
-      if ((conflict || unverified || !gatePassed(c)) && onThisCode(c, subject)) disputed.add(attemptKey(c));
+      if ((conflict || unverified || !metExpectation(c)) && onThisCode(c, subject)) disputed.add(attemptKey(c));
       const status = conflict
         ? c.reproduces
           ? `${verdict} (reproduced ${totalReproduced} of ${totalAttempts}, passed ${totalPasses} of ${totalAttempts} across ${runs} runs)`
