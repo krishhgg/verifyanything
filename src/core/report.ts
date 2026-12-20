@@ -3280,9 +3280,12 @@ function attemptsBySettings(row: { shown: CheckEntry; all: CheckEntry[] }, subje
   const { shown, all } = row;
   const covers = shown.checkId !== undefined ? subject.checks?.[shown.checkId]?.covers : undefined;
   const files = filesKey(shown, covers, subject.outputs);
+  const current = onThisCode(shown, subject);
   const groups = new Map<string, CheckEntry[]>();
   for (const e of all) {
     if (filesKey(e, covers, subject.outputs) !== files) continue;
+    // An absent note can have the same recorded key even when only one attempt counted its later addition.
+    if (current && e !== shown && !onThisCode(e, subject)) continue;
     const key = JSON.stringify([e.timeoutSeconds, e.bounds, e.reproduces, e.expect]);
     const group = groups.get(key);
     if (group) group.push(e);

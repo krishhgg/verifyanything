@@ -62,6 +62,21 @@ describe("separate attempts on the same files", () => {
     expect(md).toContain("### Reproduced bugs");
   });
 
+  it("excludes a stale attempt when only that attempt covered a newly added note", async () => {
+    const repo = makeRepo({ "check.cjs": "process.exit(Number(process.env.TEST_EXIT));\n" });
+    const check = { id: "unit", lane: "unit" as const, command: "node check.cjs", covers: ["check.cjs"] };
+    upsertCheck(repo, check);
+    await runAndRecord(repo, { checkId: "unit", env: { TEST_EXIT: "0" } });
+    upsertCheck(repo, { ...check, covers: [...check.covers, "AGENTS.md"] });
+    await runAndRecord(repo, { checkId: "unit", env: { TEST_EXIT: "1" } });
+    writeFiles(repo, { "AGENTS.md": "Run the tests.\n" });
+    upsertCheck(repo, check);
+    const md = buildReport(repo, { close: true }).markdown;
+    expect(md).toContain("| unit: `node check.cjs` | pass |");
+    expect(md).not.toContain("**flaky**");
+    expect(md).not.toContain("**FAIL**");
+  });
+
   it("keeps a missed expectation visible and reports a later reproduction with a different timeout", async () => {
     const repo = makeRepo({ "bug.cjs": "console.error(process.env.MESSAGE); process.exit(1);\n" });
     upsertCheck(repo, { id: "search", command: "node bug.cjs", lane: "unit", covers: ["bug.cjs"], reproduces: "search skips an item", expect: "missing item" });
