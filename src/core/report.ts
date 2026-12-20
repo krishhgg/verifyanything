@@ -3068,6 +3068,7 @@ function explicitCommandScope(
     const literalTargets = new Set<string>();
     const literalRoots = new Set<string>();
     const otherRoots = new Set<string>();
+    let unrestrictedRunner = false;
     for (let si = 0; si < parsed.segments.length; si++) {
       if (stateUncertain) {
         return { scoped: new Set(), excluded: [{ raw: "", regex: false }] };
@@ -3098,6 +3099,8 @@ function explicitCommandScope(
         }
       } else if (segInv.kind === "runner") {
         const segScope = collectExplicitRunnerScope(segInv.runner, segInv.args, roots, segInv.wrapperRoot, segInv.wrapperNarrowed, winMode);
+        // A setup or cleanup script cannot narrow another runner's discovery at the repo root.
+        if (!segScope?.scoped && !segScope?.rootPrefix) unrestrictedRunner = true;
         const targets = segScope?.literalTargets ?? segScope?.scoped;
         for (const target of targets ?? []) literalTargets.add(target);
         if (!targets?.size && segScope?.rootPrefix) literalRoots.add(segScope.rootPrefix);
@@ -3126,6 +3129,7 @@ function explicitCommandScope(
       }
     }
     // Compound or redirected commands whose segments cannot all be statically scoped withhold wildcard covers credit (S45, S52, S141).
+    if (unrestrictedRunner) return { scoped: new Set(), excluded: allExcluded };
     return { scoped: new Set(), literalTargets, literalRoots: literalTargets.size || literalRoots.size ? literalRoots : otherRoots, excluded: allExcluded };
   }
   const inv = parseRunnerInvocation(parsed.tokens, roots, depth, initialRoot, inheritedEnv, winMode);
@@ -3508,6 +3512,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   const seen = proofs.filter((c) => c.verdict !== "reproduces" || (proofCurrent(c) && disputed.has(attemptKey(c))));
   if (seen.length) {
     out.push("### Seen failing first", "");
+    const retryAdvice = "Investigate the disagreement. After fixing the cause, save this run with `va report --close` and repeat the check and proof in the new run.";
     for (const c of seen) {
       const who = mdCode(c.checkId ?? c.name);
       const what = mdText(clause(c.breakDescription));
@@ -3517,11 +3522,11 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const files = c.brokenFiles.length ? ` (${c.brokenFiles.slice(0, 4).map((f) => mdCode(f)).join(", ")}${c.brokenFiles.length > 4 ? ", ..." : ""})` : "";
       switch (c.verdict) {
         case "reproduces":
-          out.push(`- ${who} has **conflicting results on this code** for ${mdText(bare(c.reproduces ?? ""))}. Resolve the failures and prove it again.`);
+          out.push(`- ${who} has **conflicting results on this code** for ${mdText(bare(c.reproduces ?? ""))}. ${retryAdvice}`);
           break;
         case "can-fail":
           if (c.crash) out.push(`- ${who} fails when ${what}${files}, **but only because the code stopped loading**: ${mdCode(c.crash)}.`);
-          else if (isCurrent(place) && disputed.has(attemptKey(c))) out.push(`- ${who} caught the break when ${what}${files}, but has **conflicting results on this code**. Resolve the failures and prove it again.`);
+          else if (isCurrent(place) && disputed.has(attemptKey(c))) out.push(`- ${who} caught the break when ${what}${files}, but has **conflicting results on this code**. ${retryAdvice}`);
           else if (isCurrent(place)) out.push(`- ${who} passes on this code and fails when ${what}${files}${c.times ? `, on all ${c.times} runs` : ""}.`);
           else if (place === "redefined") out.push(`- ${who} fails when ${what}${files}, but that proof is for another command or expect than the check has now. Prove it again.`);
           else out.push(`- ${who} fails when ${what}${files}, but that proof ran on other code. Prove it again on this code.`);

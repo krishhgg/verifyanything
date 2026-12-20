@@ -146,6 +146,7 @@ describe("changed test and check files in va report", () => {
     expect(md).toContain("**flaky**");
     expect(md).toContain("`.verify/checks.json`: **not re-proven** on this code: `answer`.");
     expect(md).toContain("conflicting results on this code");
+    expect(md).toContain("`va report --close`");
     expect(md).not.toContain("`answer` passes on this code");
   });
 
@@ -724,6 +725,11 @@ describe("changed test and check files in va report", () => {
       const scoped = { ...proof, command, covers: ["test/one.js", "test/other.js"] };
       const md = renderReport(run, [scoped], undefined, { ...run, diffChecks: { files: [{ path: "test/other.js" }] } });
       expect(md, command).toContain("`test/other.js`: **no proof directly covers this path**");
+    }
+    for (const command of ["node scripts/build.js && node --test", "node --test && node scripts/cleanup.js"]) {
+      const file = "test/other.js";
+      const md = renderReport(run, [{ ...proof, command, covers: [file] }], undefined, { ...run, diffChecks: { files: [{ path: file }] } });
+      expect(md, command).toContain("`test/other.js`: **execution unconfirmed**");
     }
     for (const [command, target] of [
       ["cd pkg && npm run build && node --test --test-name-pattern=alpha test/one.js", "pkg/test/one.js"],
