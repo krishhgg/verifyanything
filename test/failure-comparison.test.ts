@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { checkCanFail } from "../src/core/canFail.js";
 import { getCheck, upsertCheck } from "../src/core/checks.js";
-import { buildReport } from "../src/core/report.js";
+import { buildReport, explicitCheckFiles } from "../src/core/report.js";
 import { cleanupTemp, git, makeRepo, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -159,6 +159,7 @@ describe("failure comparison against a base", () => {
 
   it.each([
     ["node scripts/check-calendar.js", "scripts/check-calendar.js"],
+    ["node scripts/check-calendar.js --root .", "scripts/check-calendar.js"],
     ["cd scripts && node 'calendar rules.js'", "scripts/calendar rules.js"],
     ["node scripts/setup.js && node --test", "scripts/setup.js"],
   ])("does not blame product code when a script in %s changed", async (command, path) => {
@@ -169,6 +170,14 @@ describe("failure comparison against a base", () => {
     expect(entry.comparison).toMatchObject({ status: "inconclusive", reason: expect.stringContaining(path) });
     expect(readFileSync(join(repo, path), "utf8")).toBe(changed);
     expect(entry.restored).toBe(true);
+  });
+
+  it("does not treat related-test inputs as scripts", () => {
+    const repo = makeRepo({ "src/year.js": "" });
+    for (const command of ["vitest related src/year.js", "jest --findRelatedTests src/year.js"]) {
+      expect(explicitCheckFiles(repo, command).has("src/year.js"), command).toBe(false);
+    }
+    expect(explicitCheckFiles(repo, "./scripts/test-year.sh --root .")).toContain("scripts/test-year.sh");
   });
 
   it("still compares changed product inputs passed to an unchanged script", async () => {

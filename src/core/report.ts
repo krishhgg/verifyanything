@@ -1588,8 +1588,6 @@ interface CommandScope {
   scoped?: Set<string>;
   /** Name filters and compound commands can narrow literal covers without granting glob credit. */
   literalTargets?: Set<string>;
-  /** Explicit files alongside an unrestricted runner. These do not limit which tests might run. */
-  otherTargets?: Set<string>;
   literalRoots?: Set<string>;
   /** When set (e.g. via `--root packages/ui` or `--dir`), wildcard `covers` globs only credit files under this root. */
   rootPrefix?: string;
@@ -1938,7 +1936,7 @@ function exeName(token: string, winRepo = false): string {
 
 type ParsedRunner =
   | { kind: "none" }
-  | { kind: "uncertain"; withholdAll: boolean; skipRawFlagScan?: boolean }
+  | { kind: "uncertain"; withholdAll: boolean; skipRawFlagScan?: boolean; scriptFile?: string }
   | { kind: "chdir"; dir?: string }
   | { kind: "setenv"; envUpdates: ReadonlyMap<string, EnvVarEntry>; unsetKeys?: readonly string[] }
   | { kind: "scoped-root"; rootPrefix: string }
@@ -2273,7 +2271,8 @@ function parseScriptInterpreter(
   // so exclusion/root flags or external targets cannot hide behind script execution (S145).
   const scriptArgs = restArgs.slice(i + 1);
   if (hasForwardedExcludeOrRoot(scriptArgs, roots, wrapperRoot) || scriptArgs.some((at) => RAW_EXCLUDE_OR_ROOT_FLAG.test(at.text))) {
-    return { kind: "uncertain", withholdAll: true };
+    // Forwarded flags obscure test discovery without changing the interpreter's entry point.
+    return { kind: "uncertain", withholdAll: true, scriptFile: sawUnknownOpt ? undefined : p };
   }
   if (sawUnknownOpt || wrapperNarrowed) {
     return { kind: "uncertain", withholdAll: false };
@@ -3013,19 +3012,17 @@ function parseRunnerInvocation(
     }
   }
   const remainingArgs = tokens.slice(idx + 1);
-  if (
-    wrapperRootUncertain ||
-    hasForwardedExcludeOrRoot(remainingArgs, roots, wrapperRoot) ||
-    remainingArgs.some((at) => RAW_EXCLUDE_OR_ROOT_FLAG.test(at.text))
-  ) {
-    return { kind: "uncertain", withholdAll: true };
-  }
+  if (wrapperRootUncertain) return { kind: "uncertain", withholdAll: true };
   // Apply executable-path containment and script scoping to both direct and wrapped script paths,
   // including bare Python scripts executed directly by `uv run test_a.py` or `uv run --script ...` (S61, S80, S89).
   const execPath = inPackageWrapper ? runnerTok?.text : rawExe;
   const isDirectUvScript = exe === "uv" && inPackageWrapper && Boolean(execPath && (uvScript || /\.pyw?$/i.test(execPath)));
-  if (execPath && !execPath.startsWith("@") && (isDirectUvScript || execPath.includes("/") || execPath.includes("\\"))) {
-    const p = normalizePathInRepo(execPath, roots, wrapperRoot);
+  const direct = execPath && !execPath.startsWith("@") && (isDirectUvScript || execPath.includes("/") || execPath.includes("\\"));
+  const p = direct ? normalizePathInRepo(execPath, roots, wrapperRoot) : undefined;
+  if (hasForwardedExcludeOrRoot(remainingArgs, roots, wrapperRoot) || remainingArgs.some((at) => RAW_EXCLUDE_OR_ROOT_FLAG.test(at.text))) {
+    return { kind: "uncertain", withholdAll: true, scriptFile: p };
+  }
+  if (direct) {
     if (p === undefined) return { kind: "uncertain", withholdAll: true };
     if (wrapperNarrowed) return { kind: "uncertain", withholdAll: false };
     if (EXPLICIT_FILE_RE.test(p) && !GLOB_META.test(p)) return { kind: "script", file: p };
@@ -3148,7 +3145,7 @@ function explicitCommandScope(
       }
     }
     // Compound or redirected commands whose segments cannot all be statically scoped withhold wildcard covers credit (S45, S52, S141).
-    if (unrestrictedRunner) return { scoped: new Set(), otherTargets: literalTargets, excluded: allExcluded };
+    if (unrestrictedRunner) return { scoped: new Set(), excluded: allExcluded };
     return { scoped: new Set(), literalTargets, literalRoots: literalTargets.size || literalRoots.size ? literalRoots : otherRoots, excluded: allExcluded };
   }
   const inv = parseRunnerInvocation(parsed.tokens, roots, depth, initialRoot, inheritedEnv, winMode);
@@ -3175,8 +3172,25 @@ function explicitCommandScope(
 
 /** A change to a script or test invoked by the command can explain why it fails on just one side. */
 export function explicitCheckFiles(repo: string, command: string): ReadonlySet<string> {
-  const scope = explicitCommandScope(command, repoRootsPosix(repo));
-  return scope?.otherTargets ?? scope?.literalTargets ?? scope?.scoped ?? new Set();
+  const roots = repoRootsPosix(repo);
+  const winMode = isWindowsRepo(roots);
+  const parsed = tokenizeCommand(command, winMode);
+  const files = new Set<string>();
+  let cwd: string | undefined;
+  for (const segment of parsed.segments) {
+    const inv = parseRunnerInvocation(segment, roots, 0, cwd);
+    if (inv.kind === "chdir") cwd = inv.dir;
+    else if (inv.kind === "script") files.add(inv.file);
+    else if (inv.kind === "uncertain" && inv.scriptFile) files.add(inv.scriptFile);
+    else if (inv.kind === "runner") {
+      // Related-test selectors name product inputs, not test scripts.
+      if (inv.runner === "vitest" && inv.args.some((t) => t.text === "related")) continue;
+      if (inv.runner === "jest" && inv.args.some((t) => t.text === "--findRelatedTests")) continue;
+      const scope = collectExplicitRunnerScope(inv.runner, inv.args, roots, inv.wrapperRoot, inv.wrapperNarrowed, winMode);
+      for (const path of scope?.literalTargets ?? scope?.scoped ?? []) files.add(path);
+    }
+  }
+  return files;
 }
 
 /**
