@@ -96,19 +96,24 @@ describe("a run closed while a check runs", () => {
   });
 
   it("va run of a slow command, then va report --close: the closed run's report stays complete", async () => {
-    const repo = makeRepo({ "a.txt": "a\n" });
+    const { repo, dir } = setup();
     const cli = join(import.meta.dirname, "..", "dist", "cli.js");
     const env = { ...process.env, NO_COLOR: "1" };
     spawnSync(process.execPath, [cli, "new-run"], { cwd: repo, env });
     const first = currentRunId(repo)!;
-    const started = join(tempDir("va-started-"), "started");
-    const run = spawn(process.execPath, [cli, "run", "--", "node", "-e", `require('node:fs').writeFileSync('${started.replace(/\\/g, "/")}', ''); setTimeout(() => {}, 2000)`], { cwd: repo, env, stdio: ["ignore", "pipe", "pipe"] });
+    const hold = join(dir, "clean-hold");
+    writeFileSync(hold, "");
+    const run = spawn(process.execPath, [cli, "run", "--", "node", join(dir, "gate.cjs"), dir], { cwd: repo, env, stdio: ["ignore", "pipe", "pipe"] });
     let out = "";
     run.stdout.on("data", (d: Buffer) => (out += d.toString()));
     const exited = new Promise((r) => run.on("close", r));
-    await reached(started);
-    expect(spawnSync(process.execPath, [cli, "report", "--close"], { cwd: repo, env }).status).toBe(0);
-    await exited;
+    try {
+      await reached(join(dir, "clean"));
+      expect(spawnSync(process.execPath, [cli, "report", "--close"], { cwd: repo, env }).status).toBe(0);
+    } finally {
+      rmSync(hold, { force: true });
+      await exited;
+    }
     expect(readEntries(loadRun(repo, first)!)).toEqual([]);
     expect(readEntries(currentRun(repo)).map((e) => e.type)).toEqual(["check"]);
     expect(out).toMatch(new RegExp(`Run ${first} was closed while this ran, so this result is in run ${currentRunId(repo)}\\.`));
