@@ -7,7 +7,7 @@ import { removeCheck, runAndRecord, syncCheck, upsertCheck } from "../src/core/c
 import { currentRun, startRun, type CanFailEntry, type RunInfo } from "../src/core/evidence.js";
 import { fileShare, shareSum } from "../src/core/freshness.js";
 import { planPublish, publishEvidence } from "../src/core/publish.js";
-import { buildReport, isTestOrCheckFile, renderReport, type ReportSubject } from "../src/core/report.js";
+import { buildReport, isTestOrCheckFile, renderReport, reportSubject, type ReportSubject } from "../src/core/report.js";
 import { cleanupTemp, fakeGitHub, git, LEAP_REPO, makeRepo, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -88,7 +88,31 @@ describe("changed test and check files in va report", () => {
     expect(md).toContain("- `test/leap.test.js`: **not re-proven** on this code (earlier proof for `unit` ran before this code).");
   });
 
-  it("marks modified test files as re-proven when directly covered by a current fail-first proof", async () => {
+  it("does not credit a second test named in literal covers when only the first ran", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    const target = "test/leap.test.js";
+    const other = "test/search.test.js";
+    upsertCheck(repo, { id: "calendar", lane: "unit", command: `node --test ${target}`, covers: ["src/**", target, other] });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "record both paths");
+    git(repo, "checkout", "-q", "-b", "change-two-tests");
+    writeFiles(repo, { [target]: LEAP_REPO[target] + "\n// touched\n", [other]: "throw new Error('search ran');\n" });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-q", "-m", "edit two tests");
+
+    const proof = await checkCanFail(repo, { checkId: "calendar", edits: [{ file: "src/leap.js", find: "year % 400 === 0", replace: "false" }] });
+    expect(proof.entry.verdict).toBe("can-fail");
+    const control = spawnSync(process.execPath, ["--test", other], { cwd: repo, encoding: "utf8" });
+    expect(control.status).toBe(1);
+    expect(control.stdout + control.stderr).toContain("search ran");
+    const report = buildReport(repo, { base: "main", close: true });
+    expect(report.markdown).toContain("- `test/search.test.js`: **no proof directly covers this path**");
+    expect(report.markdown).toContain("- `test/leap.test.js`: **execution unconfirmed** (in scope for `calendar`).");
+    expect(report.markdown).not.toContain("re-proven on this code");
+    expect(buildReport(repo, { runId: report.run.runId }).markdown).toBe(report.markdown);
+  });
+
+  it("shows the scope of a current proof without claiming individual tests ran", async () => {
     const repo = makeRepo(LEAP_REPO);
     upsertCheck(repo, { id: "unit", lane: "unit", command: "node --test", covers: ["src/**", "test/**"], syncCommit: "HEAD" });
     git(repo, "add", "-A");
@@ -102,8 +126,50 @@ describe("changed test and check files in va report", () => {
     await checkCanFail(repo, { checkId: "unit", edits: [{ file: "src/leap.js", find: "year % 400 === 0", replace: "false" }] });
     // Routine failFirst metadata written to .verify/checks.json must not falsely flag checks.json.
     const md = buildReport(repo).markdown;
-    expect(md).toContain("- `test/leap.test.js`: re-proven on this code (`unit`).");
+    expect(md).toContain("- `test/leap.test.js`: **execution unconfirmed** (in scope for `unit`).");
     expect(md).not.toContain("`.verify/checks.json`");
+    expect(md).not.toContain("re-proven on this code");
+  });
+
+  it("withholds registry credit if the same check also failed on the unbroken files", async () => {
+    const repo = makeRepo({
+      "src/answer.cjs": "module.exports = 42;\n",
+      "test/answer.cjs": "if (process.env.BAD_ANSWER || require('../src/answer.cjs') !== 42) process.exit(1);\n",
+    });
+    upsertCheck(repo, { id: "answer", lane: "unit", command: "node test/answer.cjs", covers: ["src/**", "test/**"] });
+    const proof = await checkCanFail(repo, { checkId: "answer", edits: [{ file: "src/answer.cjs", find: "42", replace: "24" }] });
+    expect(proof.entry.verdict).toBe("can-fail");
+    expect(buildReport(repo).markdown).toContain("`.verify/checks.json`: re-proven on this code: `answer`.");
+    await runAndRecord(repo, { checkId: "answer", env: { BAD_ANSWER: "1" } });
+    await runAndRecord(repo, { checkId: "answer" });
+    const md = buildReport(repo).markdown;
+    expect(md).toContain("**flaky**");
+    expect(md).toContain("`.verify/checks.json`: **not re-proven** on this code: `answer`.");
+    expect(md).toContain("conflicting results on this code");
+    expect(md).not.toContain("`answer` passes on this code");
+  });
+
+  it("does not let an earlier proof hide a failed unbroken run for a different break", async () => {
+    const repo = makeRepo(LEAP_REPO);
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "node --test", covers: ["src/**", "test/**"] });
+    const { entry } = await checkCanFail(repo, { checkId: "unit", edits: [{ file: "src/leap.js", find: "year % 400 === 0", replace: "false" }] });
+    expect(entry.verdict).toBe("can-fail");
+    const run = currentRun(repo);
+    const subject = reportSubject(repo, run);
+    const unstableBreak: CanFailEntry = {
+      ...entry, id: "unstable", breakDescription: "different break", verdict: "flaky", times: 2,
+      cleanPasses: 2, brokenPasses: 1, rerun: undefined,
+    };
+    const stable = renderReport(run, [entry, unstableBreak], undefined, subject);
+    expect(stable).toContain("`unit` passes on this code");
+    expect(stable).toContain("`.verify/checks.json`: re-proven on this code: `unit`.");
+    for (const verdict of ["baseline-fails", "inverted", "flaky"] as const) {
+      const conflict: CanFailEntry = { ...entry, id: "later", breakDescription: "another break", verdict, clean: entry.broken!, rerun: undefined };
+      const md = renderReport(run, [entry, conflict], undefined, subject);
+      expect(md, verdict).toContain("conflicting results on this code");
+      expect(md, verdict).toContain("`.verify/checks.json`: **not re-proven** on this code: `unit`.");
+      expect(md, verdict).not.toContain("`unit` passes on this code");
+    }
   });
 
   it("distinguishes proofs that do not directly cover or name the modified test path", async () => {
@@ -122,7 +188,7 @@ describe("changed test and check files in va report", () => {
     expect(md).toContain("- `test/leap.test.js`: **no proof directly covers this path** (current proofs on this code: `unit` — confirm one runs this file).");
   });
 
-  it("surfaces deleted test files at the top even when other checks are re-proven", async () => {
+  it("surfaces deleted files before files in scope for a current proof", async () => {
     const repo = makeRepo({
       ...LEAP_REPO,
       "test/keep.test.js": "import { test } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { isLeapYear } from '../src/leap.js';\ntest('basic', () => assert.equal(isLeapYear(2024), true));\n",
@@ -140,7 +206,7 @@ describe("changed test and check files in va report", () => {
     await checkCanFail(repo, { checkId: "unit", edits: [{ file: "src/leap.js", find: "year % 4 === 0", replace: "false" }] });
     const md = buildReport(repo).markdown;
     const deletedIdx = md.indexOf("- `test/leap.test.js` (deleted): **removed test or check file** — confirm this was intended.");
-    const keptIdx = md.indexOf("- `test/keep.test.js`: re-proven on this code (`unit`).");
+    const keptIdx = md.indexOf("- `test/keep.test.js`: **execution unconfirmed** (in scope for `unit`).");
     expect(deletedIdx).toBeGreaterThan(-1);
     expect(keptIdx).toBeGreaterThan(deletedIdx);
   });
@@ -242,7 +308,7 @@ describe("changed test and check files in va report", () => {
     upsertCheck(repo, { id: "unit", lane: "unit", command: "npm test", covers: ["src/**", "test/**"] });
     const md = buildReport(repo).markdown;
     expect(md).toContain("- `test/leap.test.js`: **no proof directly covers this path**");
-    expect(md).not.toContain("- `test/leap.test.js`: re-proven on this code");
+    expect(md).not.toContain("- `test/leap.test.js`: **execution unconfirmed**");
     // S13: .verify/checks.json must agree and NOT mark `unit` as re-proven after its covers changed.
     expect(md).toContain("- `.verify/checks.json`: **not re-proven** on this code: `unit`.");
   });
@@ -268,7 +334,7 @@ describe("changed test and check files in va report", () => {
     await checkCanFail(repo, { checkId: "unit", edits: [{ file: "src/leap.js", find: "year % 100 === 0", replace: "false" }] });
     const md = buildReport(repo).markdown;
     expect(md).toContain("- `test/leap.test.js`: **no proof directly covers this path**");
-    expect(md).not.toContain("- `test/leap.test.js`: re-proven on this code");
+    expect(md).not.toContain("- `test/leap.test.js`: **execution unconfirmed**");
   });
 
   // S2: --exclude, comments, arbitrary `node script formal`, and non-TLC files under `va formal` never grant direct attribution.
@@ -311,13 +377,13 @@ describe("changed test and check files in va report", () => {
       const subject: ReportSubject = { ...run, diffChecks: { base: "main", files: [{ path: file }] } };
       const md = renderReport(run, [makeProof(command)], undefined, subject);
       expect(md, `${command} -> ${file}`).toContain(`- \`${file}\`: **no proof directly covers this path**`);
-      expect(md, `${command} -> ${file}`).not.toContain(`- \`${file}\`: re-proven on this code`);
+      expect(md, `${command} -> ${file}`).not.toContain(`- \`${file}\`: **execution unconfirmed**`);
     }
     // Positive checks: genuine `va formal specs` credits lowercase .cfg; explicit `./verify.sh` credits verify.sh.
     const tlcSubject: ReportSubject = { ...run, diffChecks: { base: "main", files: [{ path: "specs/Lock.cfg" }] } };
-    expect(renderReport(run, [makeProof("va formal specs")], undefined, tlcSubject)).toContain("- `specs/Lock.cfg`: re-proven on this code (`unit`).");
+    expect(renderReport(run, [makeProof("va formal specs")], undefined, tlcSubject)).toContain("- `specs/Lock.cfg`: **execution unconfirmed** (in scope for `unit`).");
     const gateSubject: ReportSubject = { ...run, diffChecks: { base: "main", files: [{ path: "verify.sh" }] } };
-    expect(renderReport(run, [makeProof("./verify.sh")], undefined, gateSubject)).toContain("- `verify.sh`: re-proven on this code (`unit`).");
+    expect(renderReport(run, [makeProof("./verify.sh")], undefined, gateSubject)).toContain("- `verify.sh`: **execution unconfirmed** (in scope for `unit`).");
   });
 
   // S3: va new-run preserves diffChecks in closed runs for both report and publish after switching branches.
@@ -578,8 +644,8 @@ describe("changed test and check files in va report", () => {
     await checkCanFail(repo, { checkId: "unit", edits: [{ file: "src/leap.js", find: "year % 100 === 0", replace: "false" }] });
 
     const md = buildReport(repo).markdown;
-    expect(md).toContain("- `test/leap.test.js`: **committed version differs from local working tree** (proven only on uncommitted local copy via `unit`");
-    expect(md).not.toContain("- `test/leap.test.js`: re-proven on this code");
+    expect(md).toContain("- `test/leap.test.js`: **committed version differs from local working tree** (only the local copy was in scope for `unit`");
+    expect(md).not.toContain("- `test/leap.test.js`: **execution unconfirmed**");
   });
 
   // S18: changing timeoutSeconds in checks.json invalidates registry proof credit until re-proven.
@@ -647,6 +713,18 @@ describe("changed test and check files in va report", () => {
     const subject: ReportSubject = { ...run, diffChecks: { base: "main", files } };
     const md = renderReport(run, [proof], undefined, subject);
     expect(md).toContain("- ...and 2 more changed test or check files (2 without direct proof).");
+    const mapped = renderReport(run, [{ ...proof, command: "npm test", covers: ["test/**"] }], undefined, subject);
+    expect(mapped).toContain("- ...and 2 more changed test or check files (2 with execution unconfirmed).");
+    expect(mapped).not.toContain("re-proven on this code");
+    for (const command of [
+      "node test/one.js", "npm run build && node --test test/one.js", "vitest run --root other",
+      "node --test --test-name-pattern=alpha test/one.js", "npm run build && vitest run --root other",
+      "npm run build && node --test --test-name-pattern alpha test/one.js",
+    ]) {
+      const scoped = { ...proof, command, covers: ["test/one.js", "test/other.js"] };
+      const md = renderReport(run, [scoped], undefined, { ...run, diffChecks: { files: [{ path: "test/other.js" }] } });
+      expect(md, command).toContain("`test/other.js`: **no proof directly covers this path**");
+    }
   });
 
   // S22, S23, S24: untracked output blob checks apply to both file rows and registry credit, and consider all run proofs.
@@ -699,7 +777,7 @@ describe("changed test and check files in va report", () => {
     // S24: when file returns to blob-v1 after a later proof ran on blob-v2, earlier proofV1 still counts for both.
     const revertedSubject: ReportSubject = { ...baseSubject, untrackedBlobs: { "test/a.test.js": "100644 blob-v1" } };
     const mdReverted = renderReport(run, [proofV1, proofV2], undefined, revertedSubject);
-    expect(mdReverted).toContain("- `test/a.test.js`: re-proven on this code (`a`).");
+    expect(mdReverted).toContain("- `test/a.test.js`: **execution unconfirmed** (in scope for `a`).");
     expect(mdReverted).toContain("- `.verify/checks.json`: re-proven on this code: `a`.");
 
     // S25: a deleted untracked output (absent from subject.untrackedBlobs) loses registry credit.
@@ -730,7 +808,7 @@ describe("changed test and check files in va report", () => {
       diffChecks: { files: [{ path: "test/b.test.js" }] },
     };
     const mdDeletedA = renderReport(run, [proofCoveringB], undefined, deletedASubject);
-    expect(mdDeletedA).not.toContain("- `test/b.test.js`: re-proven on this code");
+    expect(mdDeletedA).not.toContain("- `test/b.test.js`: **execution unconfirmed**");
     expect(mdDeletedA).toContain("- `test/b.test.js`: **not re-proven** on this code");
     expect(mdDeletedA).toContain("Uncommitted files changed after these ran: `a` fail-first. Rerun them on this code.");
     expect(mdDeletedA).toContain("that proof ran on other code. Prove it again on this code.");
@@ -750,7 +828,7 @@ describe("changed test and check files in va report", () => {
     const mdConsistent = renderReport(run, [proofV1, neverFailsV2], undefined, revertedSubject);
     expect(mdConsistent).toContain("- `a` passes on this code and fails when broke");
     expect(mdConsistent).not.toContain("did not fail");
-    expect(mdConsistent).toContain("- `test/a.test.js`: re-proven on this code (`a`).");
+    expect(mdConsistent).toContain("- `test/a.test.js`: **execution unconfirmed** (in scope for `a`).");
 
     // S29: a second proof with a one-off timeout override does not discard an earlier proof matching the registered timeout.
     const proofOverrideTimeout: CanFailEntry = { ...proofV1, id: "p5", at: "2026-01-01T00:04:00Z", timeoutSeconds: 10 };
@@ -782,12 +860,12 @@ describe("changed test and check files in va report", () => {
       },
     };
     const mdStaged = renderReport(run, [coveredProof], undefined, stagedSubject);
-    expect(mdStaged).toContain("- `test/a.test.js`: re-proven on this code (`a`).");
+    expect(mdStaged).toContain("- `test/a.test.js`: **execution unconfirmed** (in scope for `a`).");
     expect(mdStaged).toContain("- `.verify/checks.json`: re-proven on this code: `a`.");
     // Deleting the covered file changes `code` back to baseZero without the untracked blob, so standing() rejects it.
     const deletedCoveredSubject: ReportSubject = { ...stagedSubject, code: baseZero };
     const mdDeletedCovered = renderReport(run, [coveredProof], undefined, deletedCoveredSubject);
-    expect(mdDeletedCovered).not.toContain("- `test/a.test.js`: re-proven on this code");
+    expect(mdDeletedCovered).not.toContain("- `test/a.test.js`: **execution unconfirmed**");
     expect(mdDeletedCovered).toContain("- `.verify/checks.json`: **not re-proven** on this code: `a`.");
   });
 });

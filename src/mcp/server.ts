@@ -42,7 +42,7 @@ const INSTRUCTIONS = `Verify Anything sets up and runs the checks that prove a c
 
 Typical flows:
 - Set up verification: a green gate first. survey_repo, run the existing tests, write ./verify.sh that runs every check, add one real drive of the app's entry point, register_check each, and prove each with check_can_fail. Then plan_verification, write .verify/PROMISES.md starting with the top 3 to 5 user-facing promises, and deepen lane by lane as time allows.
-- Verify a change: new_evidence_run, run_affected_checks (use run_check with repeat to measure flakes), drive the changed feature with the repo's verify skill and record_artifact the proof, check_can_fail for new tests (or check_determinism with againstRef for refactors), evidence_report with base and close: true for the PR body (lists changed test and check files and whether each was re-proven), then publish_evidence only after the person approves its plan.
+- Verify a change: new_evidence_run, run_affected_checks (use run_check with repeat to measure flakes), drive the changed feature with the repo's verify skill and record_artifact the proof, check_can_fail for new tests (or check_determinism with againstRef for refactors), evidence_report with base and close: true for the PR body (lists changed files, check proofs and gaps in test execution), then publish_evidence only after the person approves its plan.
 - Maintain: verification_drift lists checks whose covered code changed since they were last confirmed.
 - Formal TLA+ specs: run \`va formal [dir-or-cfg...]\` interactively via the CLI (uses Java 11+ or Docker fallback, checks \`\\* expect: violation <Name>\` or \`violation temporal\` seeded-bug configs); call a repo-owned TLC command in verify.sh and pass \`bounds\` to \`register_check\`.
 
@@ -781,7 +781,7 @@ export function createServer(): McpServer {
               "3. Drive the changed feature through the repo's verify-<app> skill. Keep screenshots, video, or transcripts with record_artifact, naming the feature and what each shows. If the change alters what a user is told, update its row in .verify/PROMISES.md and the assertion with it, and prove the row again with its break.",
               `4. For every new or changed test, call check_can_fail. For a bug fix, use againstRef${given(baseArg) ? ` ${baseArg}` : " with the base branch"} so the test is shown failing without the fix. For a pure refactor, also compare behavior against the base commit with check_determinism using againstRef${given(baseArg) ? ` ${baseArg}` : ""}.`,
               "5. If the change touched code a formal or determinism check covers, rerun that check.",
-              `6. Call evidence_report${given(baseArg) ? ` with base ${baseArg},` : " with"} notVerified listing what you did not cover and close: true (the report lists detected test files and substantive check changes in the diff and whether each was re-proven). Put the Markdown in the PR body.`,
+              `6. Call evidence_report${given(baseArg) ? ` with base ${baseArg},` : " with"} notVerified listing what you did not cover and close: true (the report lists detected test files and substantive check changes in the diff). Check runner output for individual tests. Put the Markdown in the PR body.`,
               "7. To make images render, call publish_evidence without confirm and show me the plan: the run, the remote, the branch, and every artifact with its source. Only after I agree, call it again with confirm: true and that plan's fingerprint.",
               CLI_LINE,
             ].join("\n"),

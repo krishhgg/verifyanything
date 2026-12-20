@@ -417,7 +417,7 @@ describe("renderReport exact output", () => {
       "",
       "### Seen failing first",
       "",
-      "- `unit` passes on this code and fails when the century rule is removed (`a.js`, `b.js`, `c.js`, `d.js`, ...).",
+      "- `unit` caught the break when the century rule is removed (`a.js`, `b.js`, `c.js`, `d.js`, ...), but has **conflicting results on this code**. Resolve the failures and prove it again.",
       "- **`npm test` did not fail** when x is 2 (`x.js`). It does not detect that break.",
       "- **`e2e` fails on the unbroken code**, so the fail-first run proves nothing yet.",
       "- **`e2e` fails on this code and passes when broken.** The check or the break is backwards.",

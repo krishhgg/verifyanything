@@ -594,9 +594,9 @@ describe("Council #1 hardening: unified bounds/lane/timeout freshness, diffCheck
       ...run,
       diffChecks: { base: "main", files: [{ path: "proofs/Lease.cfg" }] },
     };
-    expect(renderReport(run, [makeProof("va formal --runner=java proofs")], undefined, subject)).toContain("re-proven on this code");
-    expect(renderReport(run, [makeProof("node /opt/va/dist/cli.js formal proofs")], undefined, subject)).toContain("re-proven on this code");
-    expect(renderReport(run, [makeProof("va.cmd formal .")], undefined, subject)).toContain("re-proven on this code");
+    expect(renderReport(run, [makeProof("va formal --runner=java proofs")], undefined, subject)).toContain("**execution unconfirmed** (in scope for");
+    expect(renderReport(run, [makeProof("node /opt/va/dist/cli.js formal proofs")], undefined, subject)).toContain("**execution unconfirmed** (in scope for");
+    expect(renderReport(run, [makeProof("va.cmd formal .")], undefined, subject)).toContain("**execution unconfirmed** (in scope for");
     expect(renderReport(run, [makeProof("va formal --help proofs")], undefined, subject)).toContain("no proof directly covers");
   });
 

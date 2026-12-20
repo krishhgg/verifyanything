@@ -7,7 +7,7 @@ import { TOOL_DIRS } from "./files.js";
 import { bracesClosed, matchesAny, matchesGlob } from "./glob.js";
 import { maskSecrets } from "./secrets.js";
 import { bare, clause, trimEndWhile } from "./text.js";
-import { addEntry, assertNoteText, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, loadRun, newEntryId, noRun, readEntries, runFile, showsBug, startRun, withStateLock, writeRunFile, type CanFailEntry, type CheckEntry, type Checkout, type Entry, type RunInfo } from "./evidence.js";
+import { addEntry, assertNoteText, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, gatePassed, loadRun, newEntryId, noRun, readEntries, runFile, showsBug, startRun, withStateLock, writeRunFile, type CanFailEntry, type CheckEntry, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 import { filesKey, isCurrent, standing, type Recorded, type Standing } from "./freshness.js";
 
 export { checkedOut, collectDiffChecks, isTestOrCheckFile };
@@ -1569,6 +1569,9 @@ function matchesFnmatch(str: string, pat: string, caseInsensitive = false): bool
 interface CommandScope {
   /** When set, wildcard `covers` globs only grant direct credit to files in this set. */
   scoped?: Set<string>;
+  /** Name filters and compound commands can narrow literal covers without granting glob credit. */
+  literalTargets?: Set<string>;
+  literalRoots?: Set<string>;
   /** When set (e.g. via `--root packages/ui` or `--dir`), wildcard `covers` globs only credit files under this root. */
   rootPrefix?: string;
   /** Additional base directories against which relative exclusions may resolve (e.g. both `--dir` and `--root`). */
@@ -1905,7 +1908,7 @@ function collectExplicitRunnerScope(
     else files.push(p);
   }
   // Ambiguous selectors or positional filters that cannot be resolved to explicit repo files withhold wildcard credit.
-  if (sawAmbiguous || sawNonFilePositional) return { scoped: new Set(), rootPrefix: effectiveRoot, excludeBases, excluded };
+  if (sawAmbiguous || sawNonFilePositional) return { scoped: new Set(), literalTargets: new Set(files), rootPrefix: effectiveRoot, excludeBases, excluded };
   if (files.length) return { scoped: new Set(files), rootPrefix: effectiveRoot, excludeBases, excluded };
   return excluded.length || effectiveRoot ? { rootPrefix: effectiveRoot, excludeBases, excluded } : undefined;
 }
@@ -3062,6 +3065,8 @@ function explicitCommandScope(
     let chainHadCondEnv = false;
     let stateUncertain = false;
     const allExcluded: ExclusionPattern[] = [];
+    const literalTargets = new Set<string>();
+    const literalRoots = new Set<string>();
     for (let si = 0; si < parsed.segments.length; si++) {
       if (stateUncertain) {
         return { scoped: new Set(), excluded: [{ raw: "", regex: false }] };
@@ -3092,6 +3097,9 @@ function explicitCommandScope(
         }
       } else if (segInv.kind === "runner") {
         const segScope = collectExplicitRunnerScope(segInv.runner, segInv.args, roots, segInv.wrapperRoot, segInv.wrapperNarrowed, winMode);
+        const targets = segScope?.literalTargets ?? segScope?.scoped;
+        for (const target of targets ?? []) literalTargets.add(target);
+        if (!targets?.size && segScope?.rootPrefix) literalRoots.add(segScope.rootPrefix);
         if (segScope?.excluded.length) {
           // Preserve each segment's root/dir resolution bases on its exclusions when aggregating (S144).
           const segBases = segScope.excludeBases?.length ? segScope.excludeBases : segScope.rootPrefix ? [segScope.rootPrefix] : undefined;
@@ -3099,6 +3107,10 @@ function explicitCommandScope(
             allExcluded.push(!ex.fromCwd && segBases && !ex.bases ? { ...ex, bases: segBases } : ex);
           }
         }
+      } else if (segInv.kind === "script") {
+        literalTargets.add(segInv.file);
+      } else if (segInv.kind === "scoped-root") {
+        literalRoots.add(segInv.rootPrefix);
       } else if (segInv.kind === "none" && seg.some((tok) => RAW_EXCLUDE_OR_ROOT_FLAG.test(tok.text))) {
         return { scoped: new Set(), excluded: [{ raw: "", regex: false }] };
       }
@@ -3112,7 +3124,7 @@ function explicitCommandScope(
       }
     }
     // Compound or redirected commands whose segments cannot all be statically scoped withhold wildcard covers credit (S45, S52, S141).
-    return { scoped: new Set(), excluded: allExcluded };
+    return { scoped: new Set(), literalTargets, literalRoots, excluded: allExcluded };
   }
   const inv = parseRunnerInvocation(parsed.tokens, roots, depth, initialRoot, inheritedEnv, winMode);
   if (inv.kind === "chdir" || inv.kind === "setenv") {
@@ -3137,12 +3149,8 @@ function explicitCommandScope(
 }
 
 /**
- * Whether a proof's check directly covered or unambiguously targeted `file` WHEN THE PROOF RAN.
- * Uses only proof-time `covers` (never post-proof edits to checks.json) and strict single-command selectors
- * (explicit-path direct script execution or `va formal <path>` matching formal.ts discovery rules). When
- * the command explicitly scopes execution to specific file(s) (e.g. `node --test test/tax.test.js`), a
- * wildcard `covers` glob like `test/**` does not grant direct credit to other files; only the targeted
- * file(s) or an exact literal cover entry match directly.
+ * A proof-time mapping or a direct script target suggests scope. Neither establishes that a test ran.
+ * A literal mapping, like a glob, cannot expand a known set of runner targets or override its root.
  */
 function proofTargetsFile(proof: CanFailEntry, file: string, repoRoots: readonly string[]): boolean {
   if (proof.covers?.length) {
@@ -3150,12 +3158,15 @@ function proofTargetsFile(proof: CanFailEntry, file: string, repoRoots: readonly
       const scope = explicitCommandScope(proof.command, repoRoots);
       if (scope && isExcludedByCommand(file, scope.excluded, repoRoots, scope.excludeBases ?? (scope.rootPrefix ? [scope.rootPrefix] : undefined))) {
         // Explicitly excluded by the command (exact path, directory, glob, regex, or uncertain root/exclusion): never credit through covers.
-      } else if (scope?.scoped) {
+      } else if (scope?.scoped?.size) {
         if (scope.scoped.has(file) && matchesAny(file, proof.covers)) return true;
-        if (proof.covers.some((g) => !GLOB_META.test(g) && normRel(g) === file)) return true;
       } else if (scope?.rootPrefix && file !== scope.rootPrefix && !file.startsWith(`${scope.rootPrefix}/`)) {
-        // Root override restricts wildcard covers to files inside the effective root; exact literal covers still apply.
-        if (proof.covers.some((g) => !GLOB_META.test(g) && normRel(g) === file)) return true;
+        // A root override restricts broad discovery to that directory.
+      } else if (scope?.scoped) {
+        const inScope = (!scope.literalTargets?.size && !scope.literalRoots?.size)
+          || scope.literalTargets?.has(file)
+          || [...(scope.literalRoots ?? [])].some((root) => file === root || file.startsWith(`${root}/`));
+        if (inScope && proof.covers.some((g) => !GLOB_META.test(g) && normRel(g) === file)) return true;
       } else if (matchesAny(file, proof.covers)) {
         return true;
       }
@@ -3275,6 +3286,11 @@ function shownPerKey<E extends Recorded>(list: E[], keyOf: (e: E) => string, sub
   return [...groups.values()].map((all) => ({ shown: [...all].reverse().find((e) => onThisCode(e, subject)) ?? all.at(-1)!, all }));
 }
 
+/** A normal proof's expect applies to the break. For a reproduction it classifies the unbroken run. */
+function attemptKey(e: CheckEntry | CanFailEntry): string {
+  return JSON.stringify([checkKey(e), e.timeoutSeconds, e.bounds, e.reproduces, e.reproduces ? e.expect : undefined]);
+}
+
 /** Keep each set of settings on the selected checkout visible, even after a retry with another timeout. */
 function attemptsBySettings(row: { shown: CheckEntry; all: CheckEntry[] }, subject: ReportSubject) {
   const { shown, all } = row;
@@ -3286,7 +3302,7 @@ function attemptsBySettings(row: { shown: CheckEntry; all: CheckEntry[] }, subje
     if (filesKey(e, covers, subject.outputs) !== files) continue;
     // An absent note can have the same recorded key even when only one attempt counted its later addition.
     if (current && e !== shown && !onThisCode(e, subject)) continue;
-    const key = JSON.stringify([e.timeoutSeconds, e.bounds, e.reproduces, e.expect]);
+    const key = attemptKey(e);
     const group = groups.get(key);
     if (group) group.push(e);
     else groups.set(key, [e]);
@@ -3400,7 +3416,16 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     return true;
   });
 
+  const disputed = new Set<string>();
   const conflictingRows = new Set<CheckEntry>();
+  for (const p of canFail) {
+    // A different break can fail for an unrelated reason. Only a conflicting result on the
+    // unbroken side counts against a previous proof for the same settings.
+    const unstableClean = p.verdict === "flaky" && (p.rerun || !p.times || p.cleanPasses !== (p.reproduces ? 0 : p.times));
+    const contradicts = unstableClean || p.verdict === "inverted" || p.verdict === "baseline-fails"
+      || p.verdict === "does-not-reproduce" || (p.reproduces && p.verdict === "wrong-reason");
+    if (contradicts && proofCurrent(p)) disputed.add(attemptKey(p));
+  }
   if (rows.length) {
     out.push("| Check | Result | Time |", "| --- | --- | --- |");
     for (const { last: c, attempts, split } of rows.flatMap((row) => attemptsBySettings(row, subject))) {
@@ -3431,6 +3456,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
         ? `${failed}${c.notReproduced ? `, not the bug: ${mdText(c.notReproduced)}` : ""}, `
         : "";
       if (conflict) conflictingRows.add(c);
+      if ((conflict || !gatePassed(c)) && onThisCode(c, subject)) disputed.add(attemptKey(c));
       const status = conflict
         ? c.reproduces
           ? `${verdict} (reproduced ${totalReproduced} of ${totalAttempts}, passed ${totalPasses} of ${totalAttempts} across ${runs} runs)`
@@ -3463,12 +3489,13 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   for (const c of proofs) {
     if (c.verdict !== "reproduces") continue;
     const place = proofStanding(c);
+    if (isCurrent(place) && disputed.has(attemptKey(c))) continue;
     const proof = isCurrent(place) ? "Fails on this code and passes when" : place === "redefined" ? "Failed for the check before it changed, and passed when" : "Failed on other code and passed when";
     reproduced.set(c.checkId ?? c.name, `${mdText(bare(c.reproduces ?? ""))}. ${proof} ${mdText(clause(c.breakDescription))}.`);
   }
   for (const { shown: c } of rows) {
     const who = c.checkId ?? c.name;
-    if (showsBug(c) && !conflictingRows.has(c) && !reproduced.has(who)) reproduced.set(who, `${mdText(bare(c.reproduces ?? ""))}. ${onThisCode(c, subject) ? "Fails on this code" : "Failed on other code"}.`);
+    if (showsBug(c) && !conflictingRows.has(c) && !disputed.has(attemptKey(c)) && !reproduced.has(who)) reproduced.set(who, `${mdText(bare(c.reproduces ?? ""))}. ${onThisCode(c, subject) ? "Fails on this code" : "Failed on other code"}.`);
   }
   if (reproduced.size) {
     out.push("### Reproduced bugs", "");
@@ -3476,7 +3503,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     out.push("");
   }
 
-  const seen = proofs.filter((c) => c.verdict !== "reproduces");
+  const seen = proofs.filter((c) => c.verdict !== "reproduces" || (proofCurrent(c) && disputed.has(attemptKey(c))));
   if (seen.length) {
     out.push("### Seen failing first", "");
     for (const c of seen) {
@@ -3487,8 +3514,12 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const here = isCurrent(place) ? "this code" : "the code it ran on";
       const files = c.brokenFiles.length ? ` (${c.brokenFiles.slice(0, 4).map((f) => mdCode(f)).join(", ")}${c.brokenFiles.length > 4 ? ", ..." : ""})` : "";
       switch (c.verdict) {
+        case "reproduces":
+          out.push(`- ${who} has **conflicting results on this code** for ${mdText(bare(c.reproduces ?? ""))}. Resolve the failures and prove it again.`);
+          break;
         case "can-fail":
           if (c.crash) out.push(`- ${who} fails when ${what}${files}, **but only because the code stopped loading**: ${mdCode(c.crash)}.`);
+          else if (isCurrent(place) && disputed.has(attemptKey(c))) out.push(`- ${who} caught the break when ${what}${files}, but has **conflicting results on this code**. Resolve the failures and prove it again.`);
           else if (isCurrent(place)) out.push(`- ${who} passes on this code and fails when ${what}${files}${c.times ? `, on all ${c.times} runs` : ""}.`);
           else if (place === "redefined") out.push(`- ${who} fails when ${what}${files}, but that proof is for another command or expect than the check has now. Prove it again.`);
           else out.push(`- ${who} fails when ${what}${files}, but that proof ran on other code. Prove it again on this code.`);
@@ -3594,13 +3625,13 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const out: CanFailEntry[] = [];
       for (const group of proofGroups.values()) {
         const latest = [...group].reverse().find((c) => isCurrent(rawStanding(c)) && matchesState(c));
-        if (latest && isPassingProof(latest)) out.push(latest);
+        if (latest && isPassingProof(latest) && !disputed.has(attemptKey(latest))) out.push(latest);
       }
       return out;
     };
     const staleProofs = proofs.filter((c) => isPassingProof(c) && !proofCurrent(c));
-    type Bucket = "critical" | "unproven" | "indirect" | "proven";
-    const priorityOf: Record<Bucket, number> = { critical: 0, unproven: 1, indirect: 2, proven: 3 };
+    type Bucket = "critical" | "unproven" | "indirect" | "mapped" | "proven";
+    const priorityOf: Record<Bucket, number> = { critical: 0, unproven: 1, indirect: 2, mapped: 3, proven: 4 };
     const items: { bucket: Bucket; path: string; line: string }[] = [];
 
     for (const f of subject.diffChecks.files) {
@@ -3705,7 +3736,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
           items.push({
             bucket: "unproven",
             path: f.path,
-            line: `- ${label}: **committed version differs from local working tree** (proven only on uncommitted local copy via ${names} — commit or revert local changes and re-prove).`,
+            line: `- ${label}: **committed version differs from local working tree** (only the local copy was in scope for ${names}). Commit or revert local changes and re-prove.`,
           });
         } else if (validForFile.length) {
           const names = listOf([...new Set(validForFile.map((p) => mdCode(p.checkId ?? p.name)))]);
@@ -3723,7 +3754,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
         }
       } else if (direct.length) {
         const names = listOf([...new Set(direct.map((p) => mdCode(p.checkId ?? p.name)))]);
-        items.push({ bucket: "proven", path: f.path, line: `- ${label}: re-proven on this code (${names}).` });
+        items.push({ bucket: "mapped", path: f.path, line: `- ${label}: **execution unconfirmed** (in scope for ${names}).` });
       } else if (validForFile.length) {
         const names = listOf([...new Set(validForFile.map((p) => mdCode(p.checkId ?? p.name)))]);
         items.push({
@@ -3749,17 +3780,21 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     const shown = items.slice(0, MAX_DIFF_CHECK_LINES);
     const hidden = items.slice(MAX_DIFF_CHECK_LINES);
     out.push("### Changed test and check files", "");
+    if (items.some((item) => item.bucket === "mapped")) {
+      out.push("A fail-first proof shows that a command caught a break. Check the runner output to see which tests ran.", "");
+    }
     if (subject.diffChecks.note) out.push(mdText(subject.diffChecks.note), "");
     if (shown.length) {
       out.push(subject.diffChecks.base ? `Changed since ${mdCode(subject.diffChecks.base)}:` : "Changed in uncommitted files:", "");
       for (const item of shown) out.push(item.line);
       if (hidden.length) {
-        const counts: Record<Bucket, number> = { critical: 0, unproven: 0, indirect: 0, proven: 0 };
+        const counts: Record<Bucket, number> = { critical: 0, unproven: 0, indirect: 0, mapped: 0, proven: 0 };
         for (const h of hidden) counts[h.bucket]++;
         const breakdown = [
           counts.critical ? `${counts.critical} deletion/removal/invalid warning${counts.critical === 1 ? "" : "s"}` : "",
           counts.unproven ? `${counts.unproven} not re-proven` : "",
           counts.indirect ? `${counts.indirect} without direct proof` : "",
+          counts.mapped ? `${counts.mapped} with execution unconfirmed` : "",
           counts.proven ? `${counts.proven} re-proven` : "",
         ].filter(Boolean);
         out.push(`- ...and ${hidden.length} more changed test or check file${hidden.length === 1 ? "" : "s"} (${breakdown.join(", ")}).`);
