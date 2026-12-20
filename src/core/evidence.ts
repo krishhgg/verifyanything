@@ -141,6 +141,8 @@ export interface CheckEntry extends EntryBase {
   unconfirmedTests?: true;
   /** The runner summary may be missing from a successful command's captured output. */
   incompleteOutput?: true;
+  /** A strict decision that must stay with the command even if the run is closed immediately. */
+  strictFailure?: string;
   /** For a formal check: the bounds it ran at, such as "2 workers, 3 retries". */
   bounds?: string;
   /** The finding a repro check reproduces. A failure is then the bug showing, not a regression. */

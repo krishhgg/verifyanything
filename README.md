@@ -141,6 +141,8 @@ For a project that has committed its checks, try `va affected --strict --base ma
 
 Strict mode needs a shared Git history and at least one selected check. It stops before running commands if an ordinary changed file has no explicit match, a base check disappeared, or its command, settings or existing paths changed. Adding paths to a check that already names paths is fine. A runner that reports zero tests or a check that still reproduces a known bug also fails strict mode. If the output is truncated, reduce logging and try again. JSON lists the reasons in `issues`.
 
+When a strict run executes commands and fails, the report records the reason under **Not verified**. For example, a command can pass while changing the list of checks. Rerun on stable files before relying on that result.
+
 Keep the full project checks in CI. File lists can miss dependencies, and unchanged commands can run edited tests. Strict selection cannot establish that an assertion ran or authorize a merge.
 
 On the first PR that adds a registry, run the project's checks directly. Strict mode needs the registry in the base branch first. It checks the staged version too, so inspect `git diff --cached .verify/checks.json` if the working copy looks right and selection still stops.
@@ -157,9 +159,9 @@ This runs the check twice here, twice with the base's tracked product files, and
 
 - `candidate-only` means the base passed. Investigate the change.
 - `also-on-base` means both versions failed with the same exit code and matching diagnostic lines. Other failures may be new.
-- `inconclusive` means the evidence was insufficient. For example, changing a test, keeping an untracked input or getting inconsistent results can make the comparison inconclusive.
+- `inconclusive` means the evidence was insufficient. For example, changing a test or the script the command runs can itself explain the failure. Untracked inputs or inconsistent results also make the comparison inconclusive.
 
-All three leave the failure open. None grants a fail-first proof. Ignored files, external services and caches can still affect the result.
+All three leave the failure open. None grants a fail-first proof. Check scripts loaded indirectly, ignored files, external services and caches can still affect the result.
 
 A run keeps results until it is closed, so starting each change with `va new-run` keeps another commit's results out of its report. To render attached images in a GitHub PR, `va publish` previews what it would push to a `verify-evidence/<run>` branch on `github.com`, and `va publish --yes --plan <fingerprint>` pushes that exact plan. Right after `va report --close`, it publishes the run you just closed.
 

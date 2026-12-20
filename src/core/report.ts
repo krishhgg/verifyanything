@@ -1703,6 +1703,7 @@ function collectExplicitRunnerScope(
   initialRoot?: string,
   wrapperNarrowed = false,
   shellWinMode?: boolean,
+  purpose: "report" | "comparison" = "report",
 ): CommandScope | undefined {
   const winShell = shellWinMode ?? isWindowsRepo(roots);
   // Any unquoted expansion or POSIX brace expansion in runner arguments can split into extra flags (such as
@@ -1782,6 +1783,7 @@ function collectExplicitRunnerScope(
     }
     if (t.startsWith("-")) {
       const eq = t.indexOf("=");
+      if (purpose === "comparison" && runner === "jest" && t === "--findRelatedTests") return undefined;
       if (eq !== -1) {
         const rawFlag = t.slice(0, eq);
         const flag = runner === "node" ? normalizeNodeFlag(rawFlag) : rawFlag;
@@ -1870,10 +1872,13 @@ function collectExplicitRunnerScope(
       sawDynamicOption = true;
       continue;
     }
-    // Vitest allows options before the `run` subcommand, but only the first `run` is the subcommand (S38).
-    if (runner === "vitest" && !consumedVitestRun && rawPositionals.length === 0 && !tokExp && t === "run") {
-      consumedVitestRun = true;
-      continue;
+    // Only the first positional can be a subcommand. Related-test selectors name product inputs.
+    if (runner === "vitest" && !consumedVitestRun && rawPositionals.length === 0 && !tokExp) {
+      if (purpose === "comparison" && t === "related") return undefined;
+      if (t === "run") {
+        consumedVitestRun = true;
+        continue;
+      }
     }
     rawPositionals.push(tok);
   }
@@ -1939,7 +1944,7 @@ function exeName(token: string, winRepo = false): string {
 
 type ParsedRunner =
   | { kind: "none" }
-  | { kind: "uncertain"; withholdAll: boolean; skipRawFlagScan?: boolean }
+  | { kind: "uncertain"; withholdAll: boolean; skipRawFlagScan?: boolean; scriptFile?: string }
   | { kind: "chdir"; dir?: string }
   | { kind: "setenv"; envUpdates: ReadonlyMap<string, EnvVarEntry>; unsetKeys?: readonly string[] }
   | { kind: "scoped-root"; rootPrefix: string }
@@ -2274,7 +2279,8 @@ function parseScriptInterpreter(
   // so exclusion/root flags or external targets cannot hide behind script execution (S145).
   const scriptArgs = restArgs.slice(i + 1);
   if (hasForwardedExcludeOrRoot(scriptArgs, roots, wrapperRoot) || scriptArgs.some((at) => RAW_EXCLUDE_OR_ROOT_FLAG.test(at.text))) {
-    return { kind: "uncertain", withholdAll: true };
+    // Forwarded flags obscure test discovery without changing the interpreter's entry point.
+    return { kind: "uncertain", withholdAll: true, scriptFile: sawUnknownOpt ? undefined : p };
   }
   if (sawUnknownOpt || wrapperNarrowed) {
     return { kind: "uncertain", withholdAll: false };
@@ -3014,19 +3020,17 @@ function parseRunnerInvocation(
     }
   }
   const remainingArgs = tokens.slice(idx + 1);
-  if (
-    wrapperRootUncertain ||
-    hasForwardedExcludeOrRoot(remainingArgs, roots, wrapperRoot) ||
-    remainingArgs.some((at) => RAW_EXCLUDE_OR_ROOT_FLAG.test(at.text))
-  ) {
-    return { kind: "uncertain", withholdAll: true };
-  }
+  if (wrapperRootUncertain) return { kind: "uncertain", withholdAll: true };
   // Apply executable-path containment and script scoping to both direct and wrapped script paths,
   // including bare Python scripts executed directly by `uv run test_a.py` or `uv run --script ...` (S61, S80, S89).
   const execPath = inPackageWrapper ? runnerTok?.text : rawExe;
   const isDirectUvScript = exe === "uv" && inPackageWrapper && Boolean(execPath && (uvScript || /\.pyw?$/i.test(execPath)));
-  if (execPath && !execPath.startsWith("@") && (isDirectUvScript || execPath.includes("/") || execPath.includes("\\"))) {
-    const p = normalizePathInRepo(execPath, roots, wrapperRoot);
+  const direct = execPath && !execPath.startsWith("@") && (isDirectUvScript || execPath.includes("/") || execPath.includes("\\"));
+  const p = direct ? normalizePathInRepo(execPath, roots, wrapperRoot) : undefined;
+  if (hasForwardedExcludeOrRoot(remainingArgs, roots, wrapperRoot) || remainingArgs.some((at) => RAW_EXCLUDE_OR_ROOT_FLAG.test(at.text))) {
+    return { kind: "uncertain", withholdAll: true, scriptFile: p };
+  }
+  if (direct) {
     if (p === undefined) return { kind: "uncertain", withholdAll: true };
     if (wrapperNarrowed) return { kind: "uncertain", withholdAll: false };
     if (EXPLICIT_FILE_RE.test(p) && !GLOB_META.test(p)) return { kind: "script", file: p };
@@ -3172,6 +3176,26 @@ function explicitCommandScope(
     return collectExplicitRunnerScope(inv.runner, inv.args, roots, inv.wrapperRoot, inv.wrapperNarrowed, winMode);
   }
   return undefined;
+}
+
+/** A change to a script or test invoked by the command can explain why it fails on just one side. */
+export function explicitCheckFiles(repo: string, command: string): ReadonlySet<string> {
+  const roots = repoRootsPosix(repo);
+  const winMode = isWindowsRepo(roots);
+  const parsed = tokenizeCommand(command, winMode);
+  const files = new Set<string>();
+  let cwd: string | undefined;
+  for (const segment of parsed.segments) {
+    const inv = parseRunnerInvocation(segment, roots, 0, cwd);
+    if (inv.kind === "chdir") cwd = inv.dir;
+    else if (inv.kind === "script") files.add(inv.file);
+    else if (inv.kind === "uncertain" && inv.scriptFile) files.add(inv.scriptFile);
+    else if (inv.kind === "runner") {
+      const scope = collectExplicitRunnerScope(inv.runner, inv.args, roots, inv.wrapperRoot, inv.wrapperNarrowed, winMode, "comparison");
+      for (const path of scope?.literalTargets ?? scope?.scoped ?? []) files.add(path);
+    }
+  }
+  return files;
 }
 
 /**
@@ -3863,8 +3887,9 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   }
 
   out.push("### Not verified", "");
-  const nv = notes.filter((n) => n.kind === "not-verified");
-  if (nv.length) for (const n of nv) out.push(`- ${mdText(n.text)}`);
+  const nv = new Set(notes.filter((n) => n.kind === "not-verified").map((n) => n.text));
+  for (const check of checks) if (typeof check.strictFailure === "string") nv.add(check.strictFailure);
+  if (nv.size) for (const text of nv) out.push(`- ${mdText(text)}`);
   else out.push("- Nothing recorded. Before merging, list what this run did not cover.");
   out.push("");
   return out.join("\n");

@@ -134,6 +134,41 @@ describe("an empty optional string means the argument was left out", () => {
     });
   });
 
+  it("keeps a strict rejection in the report even when the underlying command succeeds", async () => {
+    const repo = makeRepo({ "lib/one.js": "ok" });
+    const added = va(repo, "checks", "add", "unit", "--lane", "unit", "--covers", "lib/**", "--", "git", "rm", "--cached", ".verify/checks.json");
+    expect(added.code, added.err).toBe(0);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "stage registry removal from the check");
+    writeFiles(repo, { "lib/one.js": "change" });
+    await withServer(repo, async (call) => {
+      const result = await call("run_affected_checks", { repo, base: "HEAD", strict: true });
+      expect(result.isError).toBe(true);
+      expect(JSON.parse(result.text)).toMatchObject({ issues: [{ code: "changed-during-run" }], results: [{ passed: true }] });
+      const report = await call("evidence_report", { repo, close: true });
+      expect(report.isError).toBe(false);
+      expect(report.text).toMatch(/### Not verified[\s\S]*Strict verification failed.*changed during verification/);
+    });
+  });
+
+  it("reports affected command failures as tool errors unless they confirm a registered bug", async () => {
+    const repo = makeRepo({ "lib/check.js": "console.error('wrong year'); process.exit(1);" });
+    await withServer(repo, async (call) => {
+      for (const known of [false, true]) {
+        const flags = known ? ["--reproduces", "century", "--expect", "wrong year"] : [];
+        const added = va(repo, "checks", "add", "unit", "--lane", "unit", "--covers", "lib/**", ...flags, "--", "node", "lib/check.js");
+        expect(added.code, added.err).toBe(0);
+        git(repo, "add", "-A");
+        git(repo, "commit", "-qm", "register check");
+        writeFiles(repo, { "lib/input": known ? "known" : "new" });
+        const result = await call("run_affected_checks", { repo, base: "HEAD" });
+        expect(result.isError).toBe(!known);
+        expect(JSON.parse(result.text).results).toMatchObject([{ passed: false, gatePassed: known }]);
+        expect(va(repo, "affected", "--base", "HEAD", "--run").code).toBe(known ? 0 : 1);
+      }
+    });
+  });
+
   it("refuses an empty run with a pending break in both adapters", async () => {
     const repo = featRepo();
     git(repo, "add", "-A");

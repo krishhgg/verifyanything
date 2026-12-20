@@ -6,7 +6,10 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { performAffected } from "../src/core/affected.js";
 import { affectedChecks, syncCheck, upsertCheck } from "../src/core/checks.js";
+import { currentRun } from "../src/core/evidence.js";
+import { buildReport } from "../src/core/report.js";
 import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -174,6 +177,26 @@ describe("strict affected checks", () => {
     git(repo, "commit", "-qam", "remove the registry during the check");
     writeFiles(repo, { "src/a.ts": "ok\nok\n" });
     expect(strict(repo, "changed-during-run").results[0].result.passed).toBe(true);
+    for (const flags of [[], ["--close"]]) {
+      const report = va(repo, "report", ...flags);
+      expect(report.code, report.err).toBe(0);
+      expect(report.out).toMatch(/### Not verified[\s\S]*Strict verification failed.*changed during verification/);
+    }
+  });
+
+  it("saves the strict decision before a caller closes the report on the last result", async () => {
+    const repo = withChecks();
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "git rm --cached .verify/checks.json", covers: ["src/**"] });
+    git(repo, "commit", "-qam", "remove the registry during the check");
+    writeFiles(repo, { "src/a.ts": "changed" });
+    let saved = "";
+    const result = await performAffected(repo, {
+      run: true, strict: true, base: "HEAD",
+      onResult: () => { saved = buildReport(repo, { close: true }).markdown; },
+    });
+    expect(result.issues).toMatchObject([{ code: "changed-during-run" }]);
+    expect(saved).toMatch(/Strict verification failed.*changed during verification/);
+    expect(buildReport(repo, { runId: currentRun(repo).runId }).markdown).not.toContain("Strict verification failed");
   });
 
   it("rejects a successful Node run with only a skipped test", () => {

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { checkCanFail } from "../src/core/canFail.js";
 import { getCheck, upsertCheck } from "../src/core/checks.js";
-import { buildReport } from "../src/core/report.js";
+import { buildReport, explicitCheckFiles } from "../src/core/report.js";
 import { cleanupTemp, git, makeRepo, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
@@ -155,6 +155,42 @@ describe("failure comparison against a base", () => {
     writeFiles(repo, { "verify.mjs": "console.error('calendar failed'); process.exit(1)" });
     const { entry } = await checkCanFail(repo, { againstRef: "main", command: "node verify.mjs", times: 2, expect: "calendar failed" });
     expect(entry.comparison?.status).toBe("inconclusive");
+  });
+
+  it.each([
+    ["node scripts/check-calendar.js", "scripts/check-calendar.js"],
+    ["node scripts/check-calendar.js --root .", "scripts/check-calendar.js"],
+    ["cd scripts && node 'calendar rules.js'", "scripts/calendar rules.js"],
+    ["node scripts/setup.js && node --test", "scripts/setup.js"],
+  ])("does not blame product code when a script in %s changed", async (command, path) => {
+    const repo = makeRepo({ [path]: "process.exit(0)", "test.cjs": "require('node:test')('ok', () => {});" });
+    const changed = "console.error('calendar failed'); process.exit(1)";
+    writeFiles(repo, { [path]: changed });
+    const { entry } = await checkCanFail(repo, { againstRef: "main", command, times: 2, expect: "calendar failed" });
+    expect(entry.comparison).toMatchObject({ status: "inconclusive", reason: expect.stringContaining(path) });
+    expect(readFileSync(join(repo, path), "utf8")).toBe(changed);
+    expect(entry.restored).toBe(true);
+  });
+
+  it("does not treat related-test inputs as scripts", () => {
+    const repo = makeRepo({ "src/year.js": "" });
+    for (const command of ["vitest related src/year.js", "jest --findRelatedTests src/year.js"]) {
+      expect(explicitCheckFiles(repo, command).has("src/year.js"), command).toBe(false);
+    }
+    expect(explicitCheckFiles(repo, "./scripts/test-year.sh --root .")).toContain("scripts/test-year.sh");
+    expect(explicitCheckFiles(repo, "vitest run scripts/calendar.js -t related")).toContain("scripts/calendar.js");
+    expect(explicitCheckFiles(repo, "vitest --root src related year.js")).not.toContain("src/year.js");
+  });
+
+  it("still compares changed product inputs passed to an unchanged script", async () => {
+    const repo = makeRepo({
+      "scripts/check-calendar.js": "if (!require('../' + process.argv[2])) { console.error('calendar failed'); process.exit(1); }",
+      "src/year.js": "module.exports = true;",
+    });
+    writeFiles(repo, { "src/year.js": "module.exports = false;" });
+    const command = "node scripts/check-calendar.js src/year.js";
+    const { entry } = await checkCanFail(repo, { againstRef: "main", command, times: 2, expect: "calendar failed" });
+    expect(entry.comparison?.status).toBe("candidate-only");
   });
 
   it("keeps conflicting base observations visible even after another retry", async () => {
