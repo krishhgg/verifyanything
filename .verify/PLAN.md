@@ -1,6 +1,6 @@
 # Verification plan for verifyanything
 
-Generated at commit `6c7bf3bb4615`. This plan is a starting point from static signals; confirm each lane by reading the code it points at.
+Generated at commit `45a4e0154956`. This plan is a starting point from static signals; confirm each lane by reading the code it points at.
 
 verifyanything looks like an MCP server written mostly in TypeScript. No lane needs adding.
 
@@ -138,7 +138,7 @@ Evidence:
 - `test/masking-wrappers.test.ts:8` (fast-check (property-based))
 - `src/format.ts:31` (function errorLabel, function show, function showLines)
 - `bench/verify-change/fixtures.mjs:50` (function computeInvoiceTotal, function computeInvoiceTotal, function computeInvoiceTotal)
-- `src/core/diffChecks.ts:68` (function isTestOrCheckFile, function substantiveSignature, function parseDefinitions)
+- `src/core/diffChecks.ts:66` (function nodeDiscovers, function isTestOrCheckFile, function substantiveSignature)
 - `src/core/formal.ts:71` (function parseExpectation, function parseOutcome, function finalStates)
 - `src/core/signatures.ts:221` (locks and shared state, atomics, concurrent tasks)
 - `src/core/plan.ts:77` (retries and timeouts, money, state machine)

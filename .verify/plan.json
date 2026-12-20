@@ -1,7 +1,7 @@
 {
   "name": "verifyanything",
   "slug": "verifyanything",
-  "head": "6c7bf3bb46158a5f049600d6bd661acca9244940",
+  "head": "45a4e0154956f0a59d6bbc8d00e66cf5896ce9a3",
   "primarySurface": "mcp",
   "summary": "verifyanything looks like an MCP server written mostly in TypeScript. No lane needs adding.",
   "order": [],
@@ -234,8 +234,8 @@
         },
         {
           "path": "src/core/diffChecks.ts",
-          "line": 68,
-          "note": "function isTestOrCheckFile, function substantiveSignature, function parseDefinitions"
+          "line": 66,
+          "note": "function nodeDiscovers, function isTestOrCheckFile, function substantiveSignature"
         },
         {
           "path": "src/core/formal.ts",
