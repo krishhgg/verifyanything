@@ -203,8 +203,8 @@ const FORMAL_SKIP_DIRS = new Set([".git", ...TOOL_DIRS]);
 
 interface ShellToken {
   text: string;
-  /** An exit inside unquoted parentheses only stops the nested shell. */
-  grouped?: boolean;
+  /** The enclosing subshell, ending just before the indicated segment. Only used for exit status. */
+  group?: { end: number };
   /** True when any unquoted or double-quoted part of this token contained shell expansion or escaping (`$VAR`, `` ` ``, `\`). */
   dynamic: boolean;
   /** True when this token contains runtime shell expansion (`$VAR`, `$(...)`, `` `...` ``), quoted or unquoted. */
@@ -267,7 +267,7 @@ export function tokenizeCommand(command: string, winMode = false, opts: { follow
   const segments: ShellToken[][] = [];
   const segmentOps: (string | undefined)[] = [];
   let current: ShellToken[] = [];
-  let groupDepth = 0;
+  const groups: { end: number }[] = [];
   let hasOperators = false;
   let hasNonLinearOp = false;
   let i = 0;
@@ -276,7 +276,7 @@ export function tokenizeCommand(command: string, winMode = false, opts: { follow
       segments.push(current);
       segmentOps.push(opToken);
       current = [];
-    } else if (opts.followGroups && segments.at(-1)?.[0]?.grouped) {
+    } else if (opts.followGroups && segments.at(-1)?.[0]?.group) {
       // For exit status, a group's last command feeds the operator after
       // the closing parenthesis. File attribution keeps the original boundary.
       const last = segmentOps.length - 1;
@@ -519,8 +519,8 @@ export function tokenizeCommand(command: string, winMode = false, opts: { follow
         hasNonLinearOp = true;
       }
       flushSegment(opToken);
-      if (opToken === "(") groupDepth++;
-      if (opToken === ")" && groupDepth) groupDepth--;
+      if (opts.followGroups && opToken === "(") groups.push({ end: Infinity });
+      if (opts.followGroups && opToken === ")" && groups.length) groups.pop()!.end = segments.length;
       i += isTwoChar ? 2 : 1;
       continue;
     }
@@ -533,7 +533,7 @@ export function tokenizeCommand(command: string, winMode = false, opts: { follow
       }
       current.push({
         text: word.text,
-        ...(groupDepth ? { grouped: true } : {}),
+        ...(groups.length ? { group: groups.at(-1)! } : {}),
         dynamic: word.dynamic,
         expanded: word.expanded,
         wordSplit: word.wordSplit,

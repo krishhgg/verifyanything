@@ -119,15 +119,13 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
   let review = false;
   let lastCheck = -1;
   let stopsOnFailure = false;
-  let outer: { errexit: boolean; pipefail: boolean } | undefined;
+  const outer: { end: number; errexit: boolean; pipefail: boolean }[] = [];
   const casePatterns: boolean[] = [];
   for (const [i, segment] of segments.entries()) {
-    const grouped = segment[0]?.grouped;
-    if (grouped) outer ??= { errexit, pipefail };
-    else if (outer) {
-      ({ errexit, pipefail } = outer);
-      outer = undefined;
-    }
+    // Adjacent subshells each inherit the parent's options, even at equal nesting depths.
+    while (outer.length && outer.at(-1)!.end <= i) ({ errexit, pipefail } = outer.pop()!);
+    const group = segment[0]?.group;
+    if (group && group.end !== outer.at(-1)?.end) outer.push({ end: group.end, errexit, pipefail });
     const args = segment.map((t) => t.text);
     const shell = inlineShellCommand(segment);
     let empty: boolean;
@@ -139,7 +137,7 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
       for (const [j, flag] of args.entries()) {
         // A subshell can disable an inherited safeguard. Enabling one
         // inside the group cannot guarantee the outer script will stop.
-        if (grouped && flag.startsWith("-")) continue;
+        if (group && flag.startsWith("-")) continue;
         if (!/^[-+][a-zA-Z]+$/.test(flag)) continue;
         if (flag.includes("e") || (flag.endsWith("o") && args[j + 1] === "errexit")) errexit = flag.startsWith("-");
         if (flag.endsWith("o") && args[j + 1] === "pipefail") pipefail = flag.startsWith("-");
@@ -149,7 +147,7 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
     }
     if (!empty) {
       const status = args[1] ?? "$?";
-      const exits = lastCheck === i - 1 && segmentOps[i - 1] === "||" && args[0] === "exit" && !grouped && args.length <= 2 &&
+      const exits = lastCheck === i - 1 && segmentOps[i - 1] === "||" && args[0] === "exit" && !group && args.length <= 2 &&
         (status === "$?" || (/^[1-9]\d*$/.test(status) && Number(status) <= 255));
       lastCheck = i;
       stopsOnFailure = exits || (errexit && segmentOps[i] !== "&&");
