@@ -11,14 +11,9 @@ import { init, packageFiles } from "./init-fixture.js";
 const SKILL = join(import.meta.dirname, "..", "skill", "verify-anything");
 const read = (file: string): string => readFileSync(join(SKILL, file), "utf8").replace(/\r\n/g, "\n");
 
-/** Every fenced bash block in a Markdown file, without its fence and with list indentation removed. */
+/** Use the raw source between fences so a pasted here-document keeps its actual indentation. */
 function bashBlocks(markdown: string): string[] {
-  return [...markdown.matchAll(/^( *)```bash\n([\s\S]*?)^\1```/gm)].map(([, indent = "", body = ""]) =>
-    body
-      .split("\n")
-      .map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line))
-      .join("\n"),
-  );
+  return [...markdown.matchAll(/^( *)```bash\n([\s\S]*?)^\1```/gm)].map(([, , body = ""]) => body);
 }
 
 /** The one bash block that holds `needle`. */
@@ -39,7 +34,7 @@ describe.skipIf(process.platform === "win32")("the repro wrapper in SKILL.md", (
   const definition = (): string =>
     blockWith("SKILL.md", "repro()")
       .split("\n")
-      .filter((line) => !/^repro\s/.test(line))
+      .filter((line) => !/^\s*repro\s/.test(line))
       .join("\n");
 
   function gate(...call: string[]): { status: number | null; out: string } {

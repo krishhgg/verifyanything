@@ -94,7 +94,7 @@ Run `va plan --write`, open only the lanes you will do in `.verify/PLAN.md`, and
 4. **Property, stateful, and mutation tests:** generated inputs, stateful models, reference vectors ([references/property.md](references/property.md)), and mutation testing on changed code only ([references/mutation.md](references/mutation.md)).
 5. **Formal models:** TLA+ / TLC via `va formal` interactively (Java 11+ or Docker, seeded-bug `\* expect: violation <Name|temporal>` configs; call a repo-owned TLC command in `verify.sh` and register with `--bounds`), or Kani / Verus / loom for Rust ([references/formal.md](references/formal.md)). Start only with time left.
 
-For each check: add to `verify.sh`, register, run `./verify.sh`, and prove with `va can-fail`. Visual baselines / binary releases: [references/scenarios-and-release.md](references/scenarios-and-release.md).
+Add each check to `verify.sh` and follow the [registration strategy](references/repo-rules.md#project-setup). If you keep only `project`, use that ID for proofs. Run `./verify.sh` and prove each break with `va can-fail`. See [visual baselines and releases](references/scenarios-and-release.md).
 
 ### 5. Found defects become repro checks
 
@@ -104,29 +104,29 @@ When a check fails because the product is wrong, keep the finding and keep the g
 2. Register with `va checks add <id> --reproduces "<finding>" --expect "<plain phrase>" ...` and prove with `va can-fail` using a candidate fix (verdict: `reproduces`).
 3. Run it in `verify.sh` through this wrapper (never `va run`):
 
-   ```bash
-   # repro <id> <expect> <command...>: passes while the bug reproduces.
-   repro() (
-     id=$1 expect=$2
-     shift 2
-     if out=$("$@" 2>&1); then
-       echo "$id passes now, so the bug looks fixed. Clear reproduces, prove it again, and call its command directly." >&2
-       return 1
-     fi
-     if ! grep -Eq -- "$expect" <<VERIFY_OUTPUT
-   $out
-   VERIFY_OUTPUT
-     then
-       printf '%s\n' "$out" >&2
-       echo "$id failed, but its output does not match /$expect/, so this is not the bug." >&2
-       return 1
-     fi
-     echo "$id: the bug still reproduces"
-   )
-   repro leap-1900 '1900 is not a leap year' node --test test/repro/leap-1900.test.js
-   ```
+```bash
+# repro <id> <expect> <command...>: passes while the bug reproduces.
+repro() (
+  id=$1 expect=$2
+  shift 2
+  if out=$("$@" 2>&1); then
+    echo "$id passes now, so the bug looks fixed. Clear reproduces, prove it again, and call its command directly." >&2
+    return 1
+  fi
+  if ! grep -Eq -- "$expect" <<VERIFY_OUTPUT
+$out
+VERIFY_OUTPUT
+  then
+    printf '%s\n' "$out" >&2
+    echo "$id failed, but its output does not match /$expect/, so this is not the bug." >&2
+    return 1
+  fi
+  echo "$id: the bug still reproduces"
+)
+repro leap-1900 '1900 is not a leap year' node --test test/repro/leap-1900.test.js
+```
 
-4. Report input and actual output. Do not fix product code during setup unless asked.
+Report input and actual output. Do not fix product code during setup unless asked.
 
 ### 6. Hand off
 

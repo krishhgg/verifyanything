@@ -12,6 +12,9 @@ describe("the skill's fast path", () => {
     expect(SKILL).toContain("va init --dry-run");
     expect(fastPath).toContain("project");
     expect(fastPath).toContain("twice");
+    const deepen = SKILL.slice(SKILL.indexOf("### 4. Deepen"), SKILL.indexOf("### 5. "));
+    expect(deepen).toContain("registration strategy");
+    expect(deepen).not.toContain("add to `verify.sh`, register,");
     expect(SKILL).toContain("verify-anything:begin");
   });
   it("drives a package users install through the installed copy, and does not accept the install as not covered", () => {
