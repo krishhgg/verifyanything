@@ -7,6 +7,7 @@ interface Job {
   name?: string;
   if?: string;
   needs?: string[];
+  strategy?: { matrix: { include: { os: string; node: number }[] } };
   steps: { if?: string; run?: string; env?: Record<string, string>; uses?: string; with?: Record<string, unknown> }[];
 }
 
@@ -60,6 +61,8 @@ describe("project workflow decisions", () => {
 
   it("runs the skill and benchmark checks once in the Linux Node 24 job", () => {
     const jobs = workflow("ci").jobs;
+    const matrix = jobs.test!.strategy!.matrix.include;
+    expect(matrix.filter((row) => row.os.startsWith("ubuntu-") && row.node === 24)).toHaveLength(1);
     const script = readFileSync(new URL("../verify.sh", import.meta.url), "utf8");
     const checks = script.split(/\r?\n/).filter((line) => line.startsWith("node "));
     expect(checks.length).toBeGreaterThanOrEqual(3);
