@@ -36,6 +36,7 @@ function project(base: string, candidate = "bad", pattern: string | undefined = 
       "  if (n === 2) process.exit(0);",
       "}",
       "console.error('century mismatch for ' + (state === 'different' ? '2100' : '1900'));",
+      "if (state === 'both') console.error('leap day missing');",
       "process.exit(1);",
     ].join("\n"),
   });
@@ -173,6 +174,20 @@ describe("failure comparison against a base", () => {
     const report = buildReport(repo).markdown;
     expect(report).toContain("also failed on the base");
     expect(report).not.toContain("comparisons disagree");
+  });
+
+  it("separates additional diagnostics for the same registered check", async () => {
+    const repo = project("old", "both");
+    const first = await checkCanFail(repo, { ...input, expect: "1900" });
+    const second = await checkCanFail(repo, { ...input, expect: "leap day missing" });
+    expect(first.entry.comparison?.status).toBe("also-on-base");
+    expect(second.entry.comparison?.status).toBe("inconclusive");
+    const report = buildReport(repo).markdown;
+    expect(report).not.toContain("comparisons disagree");
+    expect(report).toContain("also failed on the base");
+    expect(report).toContain("The base reported a different failure");
+    expect(report).toContain("leap day missing");
+    expect(second.entry.comparison).toMatchObject({ patterns: ["^century mismatch", "leap day missing"] });
   });
 
   it("withdraws proof credit when the candidate fails and the base runs zero tests", async () => {
