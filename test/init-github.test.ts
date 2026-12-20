@@ -92,6 +92,34 @@ describe("GitHub project setup", () => {
     expect(read(repo, other)).toBe("name: Existing\n");
   });
 
+  it("ignores a status name in a workflow comment or step", () => {
+    const path = ".github/workflows/tool.yml";
+    const other = "# Keep Verify Anything gate advisory\njobs:\n  check:\n    steps:\n      - name: Verify Anything gate\n        run: npm test\n";
+    const repo = makeRepo({ ...packageFiles, [path]: other });
+    apply(repo, "--github");
+    expect(read(repo, path)).toBe(other);
+  });
+
+  it("does not infer an npm test when the user selects Python", () => {
+    const repo = makeRepo({ ...packageFiles, ...pyFiles });
+    const result = init(repo, "--yes", ...python);
+    expect(result.code).toBe(1);
+    expect(result.text).toContain("after --");
+    expect(existsSync(join(repo, "verify.sh"))).toBe(false);
+    apply(repo, ...python, "--", "python verify.py");
+    expect(read(repo, "verify.sh")).toContain("python verify.py");
+  });
+
+  it.each(["idna==3.10\n# optional\rcertifi>=2024", "idna==3.10\n--pre==1", "idna==3.10\n# note\u2028certifi>=2024"])(
+    "rejects a requirements entry that pip could read differently (%j)", (content) => {
+      const repo = makeRepo({ ...pyFiles, "ci/locked.txt": content });
+      const result = init(repo, "--yes", ...python, "--", "python verify.py");
+      expect(result.code).toBe(1);
+      expect(result.text).toContain("ci/locked.txt");
+      expect(existsSync(join(repo, file))).toBe(false);
+    },
+  );
+
   it("refuses a competing status, deleted workflow or ignored destination before writing", () => {
     const configs: Record<string, string>[] = [
       { ".github/workflows/old.yaml": "jobs:\n  prior:\n    name: Verify Anything gate\n" },

@@ -166,6 +166,9 @@ function jsonFile(read: ReadImage, path: string): Record<string, unknown> {
 function nativeCommand(repo: string, read: ReadImage, files: Set<string>, opts: InitOptions, notes: string[], existing?: InitImage) {
   const explicit = opts.command?.length ? plain(shellJoin(opts.command, "linux"), "the command") : undefined;
   const setup = opts.prepare !== undefined ? plain(opts.prepare, "the setup instructions") : undefined;
+  if (opts.pythonVersion !== undefined && !existing && !explicit) {
+    throw new Error("Give the Python project command after --, for example -- python -m unittest discover.");
+  }
   const npmLock = npmLocks.find((name) => files.has(name));
   const otherLock = ["yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb"].some((name) => files.has(name));
   let command = explicit;

@@ -38,8 +38,12 @@ function pythonEnvironment(opts: InitOptions, files: Set<string>, read: Read): E
   if (!path.split("/").every((s) => /^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(s))) {
     throw new Error("Use a relative --requirements path such as ci/requirements.txt.");
   }
-  const requirements = read(path)?.text.split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith("#"));
-  if (!requirements?.length || !requirements.every((s) => /^[\w.-]+==[a-zA-Z0-9][a-zA-Z0-9.+_-]*$/.test(s))) {
+  const contents = read(path)?.text ?? "";
+  // pip uses Python's splitlines(). A hidden separator inside a comment
+  // could otherwise turn part of the comment into an unchecked entry.
+  const requirements = contents.split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith("#"));
+  if (/\r(?!\n)|[\v\f\x1c-\x1e\x85\u2028\u2029]/.test(contents) || !requirements.length ||
+      !requirements.every((s) => /^[a-zA-Z0-9][\w.-]*==[a-zA-Z0-9][a-zA-Z0-9.+_-]*$/.test(s))) {
     throw new Error(`Use --requirements with a file listing every dependency as package==version. Check ${path} or keep your current CI setup.`);
   }
   return {
@@ -122,8 +126,9 @@ ${env.steps}
   if (existing && existing.text.replace(/\r\n/g, "\n") !== text) {
     throw new Error(`Keep the existing ${workflowPath}. Review it by hand or omit --github.`);
   }
+  const nameLine = new RegExp(`^ +name:[ \\t]*(['"]?)${statusName}\\1[ \\t]*(?:#.*)?$`, "m");
   for (const path of files) {
-    if (path !== workflowPath && /^\.github\/workflows\/[^/]+\.ya?ml$/.test(path) && read(path)?.text.includes(statusName)) {
+    if (path !== workflowPath && /^\.github\/workflows\/[^/]+\.ya?ml$/.test(path) && nameLine.test(read(path)?.text ?? "")) {
       throw new Error(`Check ${path} for a conflicting "${statusName}" job. Keep one unique check name.`);
     }
   }
