@@ -581,19 +581,24 @@ export function affectedChecks(repoInput: string, baseInput?: string, opts: { pi
   } catch (e) {
     if (!(e instanceof GitReadError)) throw e;
     // Running every check is the safe answer when git cannot say what changed.
-    [inGit, gitFailed] = [false, `git ${e.command} failed (${e.reason}), so every check runs`];
+    [inGit, gitFailed] = [false, `git ${e.command} failed (${e.reason})`];
   }
   const ref = inGit ? base ?? defaultBase(repo) : undefined;
   // Counting only uncommitted changes would leave out every commit on the branch, so a check those commits
   // broke would never run. With no base to compare with, nothing can be ruled out.
-  const everyCheck = (fallback: string): AffectedResult => ({
-    base: ref, changed: [], unmapped: [], fallback,
-    affected: reg.checks.map((check) => ({ check, because: [fallback] })), unaffected: [],
-  });
-  if (!inGit) return everyCheck(gitFailed ?? "not a git repo, so every check runs");
+  const everyCheck = (why: string, strictReason: string): AffectedResult => {
+    const fallback = opts.pin ? strictReason : why;
+    return {
+      base: ref, changed: [], unmapped: [], fallback,
+      affected: reg.checks.map((check) => ({ check, because: [fallback] })), unaffected: [],
+    };
+  };
+  if (!inGit) return everyCheck(`${gitFailed ?? "not a git repo"}, so every check runs`,
+    gitFailed ? `${gitFailed}. Check the repository before retrying.` : "Strict verification needs a Git checkout.");
   if (!ref) {
     return everyCheck(
       "no base branch to compare with (no origin/HEAD, origin/main, origin/master, main, or master), so every check runs. Pass a base ref to select checks by changed files. A shallow checkout needs the base fetched first, as in git fetch origin main.",
+      "No base branch to compare with. Fetch the base in a shallow checkout and pass --base <ref>.",
     );
   }
   // Compared by commit, not by name: on main with a remote the base is origin/main, and a detached HEAD has
@@ -602,22 +607,26 @@ export function affectedChecks(repoInput: string, baseInput?: string, opts: { pi
     const where = resolveRef(repo, "HEAD") === resolveRef(repo, ref) ? `at ${ref}, the base itself` : `behind ${ref}, the base`;
     return everyCheck(
       `HEAD is ${where}, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.`,
+      `HEAD is ${where}. Use --base <earlier-commit> to include committed changes, or --base HEAD for uncommitted changes only.`,
     );
   }
   const from = resolveRef(repo, ref);
   if (!from) throw new Error(`Could not resolve base "${ref}".`);
   const head = opts.pin ? resolveRef(repo, "HEAD") : undefined;
-  if (opts.pin && !head) return everyCheck("HEAD has no commit, so every check runs");
+  if (opts.pin && !head) return everyCheck("HEAD has no commit, so every check runs", "HEAD has no commit. Create a commit before comparing changes.");
   let since: string[] | undefined;
   try {
-    since = changedFilesSince(repo, from, head);
+    since = changedFilesSince(repo, from, head, { strict: opts.pin });
   } catch (e) {
-    // git could not read the uncommitted changes. Read as none, a check on a broken file would be skipped.
+    // Treating unreadable changes as an empty diff would silently skip checks.
     if (!(e instanceof GitReadError)) throw e;
-    return everyCheck(`git ${e.command} failed (${e.reason}), so no check can be ruled out and every check runs. Run git ${e.command} to see why`);
+    const failure = `git ${e.command} failed (${e.reason})`;
+    return everyCheck(`${failure}, so no check can be ruled out and every check runs. Run git ${e.command} to see why`,
+      `${failure}. Run git ${e.command} to see why.`);
   }
   // No merge base, as in a shallow clone: nothing can be ruled out.
-  if (!since) return everyCheck(`could not compare with ${ref}: no common history (in a shallow clone, fetch more history), so every check runs`);
+  if (!since) return everyCheck(`could not compare with ${ref}: no common history (in a shallow clone, fetch more history), so every check runs`,
+    `No common history with ${ref}. Fetch more history or pass --base <ref> with a shared ancestor.`);
   const changed = since.filter((f) => !f.startsWith(`${VERIFY_DIR}/runs/`));
   const unmapped = new Set(changed.filter((path) => !isVerifyState(path)));
   const affected: AffectedResult["affected"] = [];

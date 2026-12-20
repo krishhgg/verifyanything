@@ -108,6 +108,23 @@ describe("strict affected checks", () => {
     return data;
   }
 
+  it("preserves a failed committed diff when the base shares history", () => {
+    const repo = withChecks();
+    git(repo, "config", "diff.algorithm", "bogus");
+    const data = strict(repo, "base-unavailable", "HEAD^");
+    expect(data.results).toEqual([]);
+    expect(data.error).toMatch(/git diff failed .*diff\.algorithm/i);
+    expect(data.error).not.toMatch(/no common history/i);
+    expect(affectedChecks(repo, "HEAD^").affected).toHaveLength(2);
+  });
+
+  it("suggests fetching more history when the base really is unrelated", () => {
+    const repo = withChecks();
+    git(repo, "checkout", "-q", "--orphan", "unrelated");
+    git(repo, "commit", "-qm", "unrelated history");
+    expect(strict(repo, "base-unavailable", "main").error).toMatch(/no common history.*fetch/i);
+  });
+
   it("blocks partial matches and empty selections before launching any checks", () => {
     const repo = withChecks();
     expect(strict(repo, "no-selection").results).toEqual([]);
@@ -311,6 +328,10 @@ describe("va affected with no base to compare with", () => {
     const run = va(ci, "affected", "--run");
     expect(run.code).toBe(1);
     expect(run.out).toMatch(/FAIL \(exit 1\) unit/);
+    const strict = va(ci, "affected", "--strict", "--run");
+    expect(strict.code).toBe(1);
+    expect(strict.out).toMatch(/no base branch|shallow checkout/i);
+    expect(strict.out).not.toContain("every check runs");
   });
 
   it("runs every check on main in a repo with no remote, where main is both HEAD and the base", () => {
@@ -324,6 +345,10 @@ describe("va affected with no base to compare with", () => {
       "HEAD is at main, the base itself, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.",
     );
     expect(va(repo, "affected", "--run").code).toBe(1);
+    const strict = va(repo, "affected", "--strict", "--run");
+    expect(strict.code).toBe(1);
+    expect(strict.out).toMatch(/HEAD is at main.*--base HEAD/);
+    expect(strict.out).not.toContain("every check runs");
   });
 
   it("selects by uncommitted changes when HEAD is passed as the base", () => {

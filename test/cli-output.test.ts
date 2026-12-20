@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
-import { bold, errorLabel, formatDrift, onStderr, red } from "../src/format.js";
+import { bold, errorLabel, formatCheckEntry, formatDrift, onStderr, red } from "../src/format.js";
 import type { DriftItem, DriftReport } from "../src/core/checks.js";
 import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 
@@ -15,6 +15,20 @@ afterAll(cleanupTemp);
 const CLI = join(import.meta.dirname, "..", "dist", "cli.js");
 const ESC = "\u001b";
 const plain = (s: string): string => s.replace(/\u001b\[\d+m/g, "");
+
+it.each([{ noTests: "Ran 0 tests" }, { unconfirmedTests: true as const }, { incompleteOutput: true as const }])(
+  "keeps time, log paths and the moved-run note for runner warnings (%j)", (warning) => {
+    const output = plain(formatCheckEntry({
+      type: "check", id: "id", at: "now", command: "node --test", name: "unit", startedIn: "first", ...warning,
+      result: { durationMs: 123, passed: true, exitCode: 0, timedOut: false, signal: null, tail: "",
+        stdout: "output/unit.stdout.txt", stderr: "output/unit.stderr.txt" },
+    }, "next"));
+    expect(output).toContain("123ms");
+    expect(output).toContain("output: .verify/runs/next/output/unit.stdout.txt");
+    expect(output).toContain(".verify/runs/next/output/unit.stderr.txt");
+    expect(output).toContain("Run first was closed while this ran, so this result is in run next.");
+  },
+);
 
 /** Makes stdout and stderr look like terminals or not, for the color helpers, until the test ends. */
 function terminals(stdout: boolean, stderr: boolean): void {

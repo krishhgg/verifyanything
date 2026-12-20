@@ -50,7 +50,7 @@ function validateSelection(repo: string, res: AffectedResult, issues: Issue[]) {
   const head = res.commits?.head;
   const base = res.commits && mergeBase(repo, res.commits.from, res.commits.head);
   if (!head || !base) {
-    issues.push({ code: "base-unavailable", message: "Cannot establish the base policy. Fetch the base branch and pass --base <ref>." });
+    issues.push({ code: "base-unavailable", message: res.fallback ?? "Cannot establish the base policy. Fetch the base branch and pass --base <ref>." });
     return;
   }
   const before = definitions(repo, base, "the merge base", issues);

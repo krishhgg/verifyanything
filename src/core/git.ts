@@ -415,12 +415,25 @@ export function dirtyFiles(cwd: string, untracked = true): string[] {
 /**
  * Files changed on this branch since it left `from`, plus uncommitted changes. A rename counts as both paths.
  * Undefined when git cannot diff, for example when `from` and HEAD share no history. Throws a GitReadError
- * when git cannot read the uncommitted changes.
+ * when git cannot read the uncommitted changes. In strict mode, also throw on a failed committed
+ * diff unless Git confirms that the commits have no common ancestor.
  */
-export function changedFilesSince(cwd: string, from: string, to = "HEAD"): string[] | undefined {
+export function changedFilesSince(cwd: string, from: string, to = "HEAD", opts: { strict?: boolean } = {}): string[] | undefined {
   // `--` ends the revisions: without it, a file on disk named like one, such as HEAD, makes git stop with
   // "ambiguous argument".
-  const committed = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, `${from}...${to}`, "--"]);
+  let committed: string[] | undefined;
+  try {
+    committed = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, `${from}...${to}`, "--"], undefined, opts.strict);
+  } catch (error) {
+    if (!(error instanceof GitReadError)) throw error;
+    // A failed three-dot diff alone cannot tell an unrelated history from a bad diff configuration.
+    try {
+      execGit(["merge-base", from, to], { cwd, stdio: "ignore" });
+    } catch (probe) {
+      if ((probe as { status?: number }).status === 1) return undefined;
+    }
+    throw error;
+  }
   if (committed === undefined) return undefined;
   const files = new Set(committed);
   for (const f of dirtyFiles(cwd)) files.add(f);
