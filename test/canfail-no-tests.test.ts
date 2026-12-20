@@ -32,6 +32,7 @@ describe("ranNoTests", () => {
     expect(ranNoTests(`.s\n${separator}\nRan 1 test in 0.001s\n\nOK (skipped=1)`)).toBeUndefined();
     expect(ranNoTests(`.ss\n${separator}\nRan 2 tests in 0.003s\n\nOK (skipped=2)`)).toBeUndefined();
     expect(ranNoTests(`test_good (Live.test_good) ... ok\nsetUpClass (Skip) ... skipped 'disabled'\n\n${separator}\nRan 1 test in 0.001s\n\nOK (skipped=1)`)).toBeUndefined();
+    expect(ranNoTests(`test_good (Live.test_good) ... info\nok\nsetUpClass (Skip) ... skipped 'disabled'\n\n${separator}\nRan 1 test in 0.001s\n\nOK (skipped=1)`)).toBeUndefined();
     expect(ranNoTests(`${separator}\nRan 1 test in 0.001s\n\nOK (skipped=1)`)).toBeUndefined();
   });
   it.each([

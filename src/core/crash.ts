@@ -151,9 +151,13 @@ export function testCountProblem(output: string): { empty: string } | { uncertai
         // Skipped classes and subtests add to the skip count independently of testsRun.
         // A dot or a verbose success proves something ran. Quiet summaries alone cannot.
         let sawSkip = false;
+        let verboseTest = false;
         for (let j = start; j < i; j++) {
           const line = lines[j]!;
-          if (/^[.s]+$/.test(line) && line.includes(".") || / \.\.\. ok$/.test(line)) return undefined;
+          if ((/^[.s]+$/.test(line) && line.includes(".")) || / \.\.\. ok$/.test(line)) return undefined;
+          // A test writing to stderr can put its result on a new line.
+          if (line.includes(" ... ")) verboseTest = !line.includes(" ... skipped ");
+          if (verboseTest && line === "ok") return undefined;
           if (/^s+$/.test(line) || / \.\.\. skipped /.test(line)) sawSkip = true;
         }
         if (sawSkip) python ??= `${text} (all skipped)`;
