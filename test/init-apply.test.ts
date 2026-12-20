@@ -133,7 +133,10 @@ describe("applying and undoing project verification", () => {
     chmodSync(join(repo, ".verify/checks.json"), 0o664);
     chmodSync(gate, 0o664);
     expect(init(repo, "--undo", "--dry-run").text).toContain("verify.sh has changed");
-    chmodSync(gate, 0o775);
+    for (const mode of [0o775, 0o750, 0o700]) {
+      chmodSync(gate, mode);
+      expect(preview(repo, "--undo").changes.map((c) => c.path)).toContain("verify.sh");
+    }
     expect(git(repo, "status", "--porcelain")).toBe("");
     expect(apply(repo, "--undo", "--plan", preview(repo, "--undo").fingerprint).status).toBe("undone");
     expect(read(repo, "AGENTS.md")).toBe("Private notes\n");
@@ -360,6 +363,26 @@ describe("applying and undoing project verification", () => {
     expect(read(repo, "AGENTS.md")).toBe("Private original text\n");
     if (undo && process.platform !== "win32") expect(statSync(join(repo, "AGENTS.md")).mode & 0o777).toBe(0o600);
     expect(git(repo, "status", "--porcelain")).toBe("");
+  });
+
+  it("cleans a verified ignore-file restore copy even if new evidence needs the active rules", () => {
+    const repo = makeRepo({ ...packageFiles, ".verify/.gitignore": "old-notes\n" });
+    apply(repo);
+    const result = fault(repo, `
+      const rename = fs.renameSync;
+      fs.renameSync = (from, to) => {
+        if (to.endsWith(".gitignore")) process.exit(94);
+        rename(from, to);
+      };
+    `, "--undo");
+    expect(result.status).toBe(94);
+    const temp = readdirSync(join(repo, ".verify")).find((name) => name.startsWith(".va-init-"))!;
+    expect(read(repo, ".verify/" + temp)).toBe("old-notes\n");
+    writeFiles(repo, { ".verify/runs/private.txt": "local only" });
+    expect(apply(repo, "--undo").status).toBe("undone");
+    expect(existsSync(join(repo, ".verify", temp))).toBe(false);
+    expect(read(repo, ".verify/runs/private.txt")).toBe("local only");
+    expect(git(repo, "status", "--porcelain", "--untracked-files=all")).not.toContain("private.txt");
   });
 
   it.each([false, true])("protects logs created after approval during rollback or undo (undo=%s)", (undo) => {

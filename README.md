@@ -78,7 +78,7 @@ Review the files and commit them with the executable bit on `verify.sh`. On Wind
 
 To undo the last setup in this checkout, run `va init --undo --dry-run`, then `va init --undo`. A later edit to any setup file stops the whole undo before it starts. That includes a new check or proof saved in `.verify/checks.json`. If undo stops, review the diff and preserve later work. An interrupted setup can be recovered with the same commands.
 
-The checkout's Git directory holds a local undo record with paths, sizes, permissions, hashes and directory identities. It contains no file text. On macOS and Linux, undo allows Git to recreate files with different read and write permissions. It checks executable bits and keeps any tighter permissions on files it restores. If you collected evidence, the ignore rules protecting it stay in place. Undo changes working files only. It never edits Git history or the index.
+The checkout's Git directory holds a local undo record with paths, sizes, permissions, hashes and directory identities. It contains no file text. On macOS and Linux, undo checks the executable bit Git tracks and keeps any tighter permissions on files it restores. If you collected evidence, the ignore rules protecting it stay in place. Undo changes working files only. It never edits Git history or the index.
 
 ### Run the same check on GitHub
 
