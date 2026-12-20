@@ -2554,6 +2554,7 @@ async function breakAndRun(
       verdict,
       ...(comparison ? { comparison: {
         ...comparison,
+        patterns: expects,
         ...(input.keep ? { customKeep: true } : {}),
         ...(rebuilt ? { afterRestore: saveOutputs(target, rebuilt.label, rebuilt.result) } : {}),
       } } : {}),

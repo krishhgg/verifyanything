@@ -3398,7 +3398,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   for (const c of canFail) {
     // Retrying the same comparison with a different description cannot hide a disagreement.
     const key = c.comparison
-      ? JSON.stringify(["comparison", attemptKey(c), c.expect, c.comparison.baseCommit, c.comparison.customKeep,
+      ? JSON.stringify(["comparison", attemptKey(c), c.comparison.patterns ?? [c.expect], c.comparison.baseCommit, c.comparison.customKeep,
         filesKey(c, c.checkId ? subject.checks?.[c.checkId]?.covers : undefined, subject.outputs)])
       : JSON.stringify([checkKey(c), c.breakDescription, c.brokenFiles]);
     const group = proofGroups.get(key);
@@ -3544,7 +3544,9 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
           ? `The comparisons disagree on ${here}. The result against ${c.comparison.baseCommit.slice(0, 10)} is inconclusive. ${retryAdvice}`
           : mdText(comparisonText(c.comparison, here));
         const verdict = c.comparison.status === "inconclusive" ? ` ${mdCode(c.verdict)}` : "";
-        out.push(`- **${who}**${verdict} ${observation}`);
+        const additional = c.comparison.patterns?.[1];
+        const filter = typeof additional === "string" ? ` with ${mdCode("--expect " + additional)}` : "";
+        out.push(`- **${who}**${filter}${verdict} ${observation}`);
         continue;
       }
       const files = c.brokenFiles.length ? ` (${c.brokenFiles.slice(0, 4).map((f) => mdCode(f)).join(", ")}${c.brokenFiles.length > 4 ? ", ..." : ""})` : "";
