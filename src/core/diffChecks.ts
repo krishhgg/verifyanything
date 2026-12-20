@@ -103,7 +103,7 @@ export function substantiveSignature(c: CheckDef): string {
   });
 }
 
-function parseDefinitions(repo: string, bytes: Buffer): CheckDef[] | undefined {
+export function parseDefinitions(repo: string, bytes: Buffer): CheckDef[] | undefined {
   if (bytes.length > REGISTRY_MAX_BYTES) return undefined;
   try {
     return parseRegistryBytes(repo, CHECKS_REGISTRY, bytes).checks;

@@ -1,8 +1,9 @@
 import { affectedChecks, emptyRunReason, loadRegistry, runAndRecord, runChecksTogether, type AffectedResult, type CheckDef } from "./checks.js";
-import { CHECKS_REGISTRY, readCommittedRegistry, substantiveSignature } from "./diffChecks.js";
+import { CHECKS_REGISTRY, parseDefinitions, readCommittedRegistry, substantiveSignature } from "./diffChecks.js";
 import { checkedOut, gatePassed, showsBug, type CheckEntry } from "./evidence.js";
 import { isCurrent, standing } from "./freshness.js";
-import { changedFilesSince, mergeBase, treeBlobs } from "./git.js";
+import { changedFilesSince, mergeBase, readBlob, stagedFileId, treeBlobs } from "./git.js";
+import { REGISTRY_MAX_BYTES } from "./registry.js";
 import { isVerifyState } from "./verifyDir.js";
 
 interface Issue {
@@ -12,16 +13,19 @@ interface Issue {
   checkId?: string;
 }
 
-function definitions(repo: string, sha: string, where: string, issues: Issue[]): CheckDef[] | undefined {
+function definitions(repo: string, sha: string, where: string, issues: Issue[]) {
   const blobs = treeBlobs(repo, sha, { path: CHECKS_REGISTRY });
   const saved = readCommittedRegistry(repo, sha, blobs && new Map(blobs.map((b) => [b.path, b.mode])));
   if (saved.status !== "ok") {
     const missing = saved.status === "absent";
+    const next = missing && where === "the merge base"
+      ? "Run the full project checks. Merge the registry into the base branch first, then use --strict on later changes."
+      : "Restore it before using --strict.";
     issues.push({ code: missing ? "missing-registry" : "invalid-registry",
-      message: `${CHECKS_REGISTRY} ${missing ? "is missing" : "could not be read"} at ${where} (${sha}). Restore it before using --strict.` });
+      message: `${CHECKS_REGISTRY} ${missing ? "is missing" : "could not be read"} at ${where} (${sha}). ${next}` });
   } else if (!saved.checks.length) {
     issues.push({ code: "empty-registry", message: `No checks registered at ${where} (${sha}). Register a check before using --strict.` });
-  } else return saved.checks;
+  } else return { checks: saved.checks, id: blobs?.find((b) => b.path === CHECKS_REGISTRY)?.id };
 }
 
 /** Permit additional paths, but do not let a changed command or smaller set of paths replace a base check. */
@@ -50,19 +54,29 @@ function validateSelection(repo: string, res: AffectedResult, issues: Issue[]) {
     return;
   }
   const before = definitions(repo, base, "the merge base", issues);
+  const staged = stagedFileId(repo, CHECKS_REGISTRY);
   const current = [...res.affected.map((a) => a.check), ...res.unaffected];
   if (!current.length) issues.push({ code: "empty-registry", message: emptyRunReason(res)! });
   if (before && current.length) {
     // A local edit can put a check back that the proposed commit removed.
     if (head !== base && res.changed.includes(CHECKS_REGISTRY)) {
       const committed = definitions(repo, head, "HEAD", issues);
-      if (committed) compareChecks(before, committed, "HEAD", issues);
+      if (committed) compareChecks(before.checks, committed.checks, "HEAD", issues);
     }
-    compareChecks(before, current, "The working tree", issues);
+    // The index can drop a check even when the working copy puts it back.
+    if (staged === null) {
+      issues.push({ code: "missing-registry", message: `${CHECKS_REGISTRY} is missing from the index. Restore the staged file.` });
+    } else if (!staged || staged !== before.id) {
+      const bytes = staged && readBlob(repo, staged, REGISTRY_MAX_BYTES);
+      const checks = bytes && parseDefinitions(repo, bytes);
+      if (!checks) issues.push({ code: "invalid-registry", message: `Cannot read staged ${CHECKS_REGISTRY}. Resolve conflicts and stage a valid file.` });
+      else compareChecks(before.checks, checks, "The staged registry", issues);
+    }
+    compareChecks(before.checks, current, "The working tree", issues);
   }
-  if (res.unmapped.length) issues.push({ code: "unmapped", message: "No commands ran. Run the full project checks and add the missing paths to the checks that cover them." });
+  if (before && res.unmapped.length) issues.push({ code: "unmapped", message: "No commands ran. Run the full project checks and add the missing paths to the checks that cover them." });
   if (!res.affected.length && !issues.length) issues.push({ code: "no-selection", message: "No checks selected. Choose an earlier base or run the full project checks." });
-  return { head, base, current };
+  return { head, base, current, staged };
 }
 
 function registryMatches(repo: string, checks: CheckDef[]): boolean {
@@ -120,12 +134,12 @@ export async function performAffected(repo: string, opts: Request) {
         if (entry.incompleteOutput) issues.push({ code: "incomplete-output", checkId, message: `Output truncated for "${checkId}". Reduce logging and rerun so the test summary can be checked.` });
         else if (entry.noTests) issues.push({ code: "no-tests", checkId, message: `Check "${checkId}" reported no tests. Check its filters and test paths.` });
         else if (showsBug(entry)) issues.push({ code: "reproduction", checkId, message: `Check "${checkId}" still reproduces a known bug.` });
-        else if (!gatePassed(entry)) issues.push({ code: "failed", checkId, message: `Check "${checkId}" failed. Rerun it with va run --check ${checkId}.` });
+        else if (!gatePassed(entry)) issues.push({ code: "failed", checkId, message: `Check "${checkId}" failed. Rerun it on its own. If it still fails, compare the same command with the base.` });
       }
       if (policy) {
         const now = checkedOut(repo);
         if (now.head !== policy.head || !now.code || results.some((entry) => !isCurrent(standing(entry, now))) ||
-            !pathsMatch(repo, res) || !registryMatches(repo, policy.current)) {
+            !pathsMatch(repo, res) || stagedFileId(repo, CHECKS_REGISTRY) !== policy.staged || !registryMatches(repo, policy.current)) {
           issues.push({ code: "changed-during-run", message: "The checkout or check definitions changed during verification. Rerun on stable files." });
         }
       }

@@ -141,7 +141,7 @@ describe("strict affected checks", () => {
     const repo = withChecks();
     expect(va(repo, "affected", "--strict", "--run").code).toBe(1);
     strict(repo, "base-unavailable", "missing-branch");
-    strict(repo, "missing-registry", "HEAD~1");
+    expect(strict(repo, "missing-registry", "HEAD~1").error).toContain("first");
     const saved = readFileSync(join(repo, ".verify/checks.json"), "utf8");
     for (const [value, code] of [["{", "invalid-registry"], ['{"version":1,"checks":[]}', "empty-registry"]] as const) {
       writeFiles(repo, { ".verify/checks.json": value });
@@ -150,6 +150,38 @@ describe("strict affected checks", () => {
       writeFiles(repo, { ".verify/checks.json": saved });
       strict(repo, code);
     }
+  });
+
+  it("protects the staged registry even if the files on disk look intact", () => {
+    const repo = withChecks();
+    const path = ".verify/checks.json";
+    const saved = readFileSync(join(repo, path), "utf8");
+    writeFiles(repo, { "src/a.ts": "ok\nok\n" });
+    git(repo, "add", "src/a.ts");
+    git(repo, "rm", "-q", "--cached", path);
+    expect(strict(repo, "missing-registry").results).toEqual([]);
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "true", covers: ["src/**"] });
+    git(repo, "add", path);
+    writeFiles(repo, { [path]: saved });
+    expect(strict(repo, "changed-check").results).toEqual([]);
+    git(repo, "add", path);
+    expect(strict(repo).results).toHaveLength(1);
+  });
+
+  it("rechecks the staged registry after running a check", () => {
+    const repo = withChecks();
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "git rm --cached .verify/checks.json", covers: ["src/**"] });
+    git(repo, "commit", "-qam", "remove the registry during the check");
+    writeFiles(repo, { "src/a.ts": "ok\nok\n" });
+    expect(strict(repo, "changed-during-run").results[0].result.passed).toBe(true);
+  });
+
+  it("rejects a successful empty Python unittest suite", () => {
+    const repo = withChecks();
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "node -e \"console.error('Ran 0 tests in 0.000s')\"", covers: ["src/**"] });
+    git(repo, "commit", "-qam", "empty discovery");
+    writeFiles(repo, { "src/a.ts": "ok\nok\n" });
+    expect(strict(repo, "no-tests").results[0].result.passed).toBe(true);
   });
 
   it("withholds credit for a successful empty suite and a reproduced bug", () => {

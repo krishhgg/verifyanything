@@ -93,6 +93,8 @@ export function loadCrash(cleanOutput: string, brokenOutput: string): string | u
  * test skipped. Most runners then exit 0, so the run passes whatever the code does; pytest exits 5.
  */
 const RAN_NONE = [
+  // Python unittest and Django's default runner.
+  /^Ran 0 tests in [\d.]+s$/,
   // vitest, every test skipped, as with a -t filter that matches nothing.
   /^Tests\s+\d+ (?:skipped|todo)(?: \| \d+ (?:skipped|todo))*\s+\(\d+\)$/,
   // jest
@@ -114,6 +116,7 @@ const RAN_NONE = [
 
 /** Summary lines that show a runner ran at least one test, so a RAN_NONE line from another part of the command does not decide. */
 const RAN_SOME = [
+  /^Ran [1-9]\d* tests? in [\d.]+s$/,
   /^Tests:?\s+.*\b[1-9]\d* (?:passed|failed)\b/,
   /^=*\s*.*\b[1-9]\d* (?:passed|failed|errors?|xfailed|xpassed)\b.* in [\d.]+s\s*=*$/,
   /^(?:ok|FAIL)\s+\S+\s+(?:[\d.]+s|\(cached\))(?:\s+coverage: [^[]*)?$/,

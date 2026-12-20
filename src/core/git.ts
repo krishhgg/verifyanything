@@ -450,6 +450,26 @@ export function untrackedFiles(cwd: string): string[] {
   return (gitList(cwd, ["ls-files", "-z", "--others", "--exclude-standard"], undefined, true) ?? []).sort();
 }
 
+/** The staged regular file's id. Null for a missing path, undefined for a conflict, link or read error. */
+export function stagedFileId(cwd: string, path: string): string | null | undefined {
+  const entries = gitList(cwd, ["ls-files", "--stage", "-z", "--", path]);
+  if (!entries) return undefined;
+  if (!entries.length) return null;
+  if (entries.length !== 1) return undefined;
+  const match = /^100(?:644|755) ([0-9a-f]+) 0\t/.exec(entries[0]!);
+  return match && entries[0]!.slice(match[0].length) === path ? match[1] : undefined;
+}
+
+/** Read the pinned blob even if the index has changed since we inspected it. */
+export function readBlob(cwd: string, id: string, maxBuffer: number): Buffer | undefined {
+  if (!/^[0-9a-f]+$/.test(id)) return undefined;
+  try {
+    return execGit(["cat-file", "blob", id], { cwd, stdio: ["ignore", "pipe", "ignore"], maxBuffer });
+  } catch {
+    return undefined;
+  }
+}
+
 /** Content of a file at a ref, or undefined if it did not exist there. */
 export function fileAtRef(cwd: string, ref: string, path: string): Buffer | undefined {
   try {

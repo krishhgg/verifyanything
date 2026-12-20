@@ -12,6 +12,12 @@ import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 afterAll(cleanupTemp);
 
 describe("ranNoTests", () => {
+  it("recognizes Python unittest counts including a suite followed by an empty one", () => {
+    const empty = "Ran 0 tests in 0.000s";
+    expect(ranNoTests(empty)).toBe(empty);
+    expect(ranNoTests("Ran 1 test in 0.001s\n" + empty)).toBeUndefined();
+    expect(ranNoTests(empty + "\nRan 441 tests in 5.123s")).toBeUndefined();
+  });
   it.each([
     ["vitest -t", " Test Files  1 skipped (1)\n      Tests  3 skipped (3)\n   Start at  08:27:13\n", "Tests  3 skipped (3)"],
     ["vitest, colored", "      \x1b[2mTests \x1b[22m \x1b[2m2 skipped | 1 todo\x1b[22m\x1b[90m (3)\x1b[39m\n", "Tests  2 skipped | 1 todo (3)"],
