@@ -140,6 +140,16 @@ describe("applying and undoing project verification", () => {
     expect(read(repo, "AGENTS.md")).toBe("New team rule\n");
   });
 
+  it.each(["exec", "command"])("pins the npm lock for an existing gate that runs %s npm test", (wrapper) => {
+    const repo = makeRepo({ ...packageFiles, "verify.sh": `#!/bin/sh\n${wrapper} npm test\n` });
+    chmodSync(join(repo, "verify.sh"), 0o755);
+    const p = preview(repo);
+    expect(p.changes.find((e) => e.path === "AGENTS.md")?.diff).toContain("npm ci");
+    writeFiles(repo, { "package-lock.json": packageFiles["package-lock.json"] + "\n" });
+    expect(init(repo, "--yes", "--plan", p.fingerprint).code).toBe(1);
+    expect(existsSync(join(repo, "AGENTS.md"))).toBe(false);
+  });
+
   it("preserves ignore rules for local evidence created after setup", () => {
     const repo = makeRepo(packageFiles);
     apply(repo);

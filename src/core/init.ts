@@ -173,8 +173,8 @@ function nativeCommand(repo: string, read: ReadImage, files: Set<string>, opts: 
   }
   if (command) requireStandalone(command);
   let prepare = setup;
-  const callsNpm = /(?:^|[\n;&|])\s*npm\s/.test(command ?? existing?.text ?? "");
-  if ((usingNpm || (!prepare && callsNpm)) && npmLock && !otherLock && files.has("package.json")) {
+  const callsNpm = /(?:^|[\n;&|])\s*(?:(?:exec|command)\s+)*npm\s/.test(command ?? existing?.text ?? "");
+  if ((usingNpm || callsNpm) && npmLock && !otherLock && files.has("package.json")) {
     const lock = jsonFile(read, npmLock);
     if (!Number.isInteger(lock.lockfileVersion)) throw new Error(`Regenerate ${npmLock} with npm before using it to install dependencies.`);
     const version = [".nvmrc", ".node-version"].find((f) => files.has(f));
