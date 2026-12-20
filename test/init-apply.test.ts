@@ -334,7 +334,11 @@ describe("applying and undoing project verification", () => {
 
   it.each([false, true])("recovers a private temporary copy interrupted before rename (undo=%s)", (undo) => {
     const repo = makeRepo({ ...packageFiles, "AGENTS.md": "Private original text\n" });
-    if (undo) apply(repo);
+    if (undo) {
+      chmodSync(join(repo, "AGENTS.md"), 0o644);
+      apply(repo);
+      chmodSync(join(repo, "AGENTS.md"), 0o600);
+    }
     const result = fault(repo, `
       const rename = fs.renameSync;
       fs.renameSync = (from, to) => {
@@ -354,6 +358,7 @@ describe("applying and undoing project verification", () => {
     writeFiles(repo, { [leftover]: text });
     expect(apply(repo, "--undo").status).toBe("undone");
     expect(read(repo, "AGENTS.md")).toBe("Private original text\n");
+    if (undo && process.platform !== "win32") expect(statSync(join(repo, "AGENTS.md")).mode & 0o777).toBe(0o600);
     expect(git(repo, "status", "--porcelain")).toBe("");
   });
 

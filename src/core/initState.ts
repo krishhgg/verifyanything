@@ -113,7 +113,10 @@ function undoPlan(repo: string, batch?: Batch): { preview: Preview; changes: Cha
       const path = dir === "." ? batch.temp : `${dir}/${batch.temp}`;
       const before = initImage(repo, path);
       if (!before) continue;
-      if (batch.files.some((f) => dirname(f.path) === dir && (matches(before, f.before) || matches(before, f.after)))) {
+      const applying = batch.files.some((f) => dirname(f.path) === dir && matches(before, f.after));
+      // Undo can restore a stricter mode than the original journal entry.
+      const restoring = changes.some((c) => dirname(c.path) === dir && c.after && matches(before, stamp(c.after)));
+      if (applying || restoring) {
         changes.unshift({ path, before });
       } else {
         blockers.push(`Move ${path} outside the checkout before retrying undo. Its contents could not be confirmed.`);

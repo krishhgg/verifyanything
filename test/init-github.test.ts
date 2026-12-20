@@ -177,6 +177,14 @@ describe("GitHub project setup", () => {
     expect(result.text).not.toContain("3.13.15");
   });
 
+  it("asks to reconcile incompatible runtime files before suggesting a release", () => {
+    const repo = makeRepo({ ...packageFiles, ".nvmrc": "22.22.0\n", ".node-version": "24\n" });
+    const result = init(repo, "--dry-run", "--github");
+    expect(result.code).toBe(1);
+    expect(result.text).toMatch(/\.nvmrc.*\.node-version|\.node-version.*\.nvmrc/);
+    expect(result.text).not.toContain("22.22.0");
+  });
+
   it("names the default Node runtime when there is no pin or override", () => {
     const repo = makeRepo(packageFiles);
     expect(preview(repo, "--github").notes.join(" ")).toMatch(/default.*24\.19\.0.*--node-version/i);

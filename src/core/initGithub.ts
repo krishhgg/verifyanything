@@ -18,7 +18,14 @@ interface Environment {
 function runtime(name: "node" | "python", override: string | undefined, pins: string[], read: Read) {
   const notes: string[] = [];
   const versions = pins.map((p) => read(p)?.text.trim().replace(/^v/, "") ?? "");
-  const numeric = versions.filter((v) => /^\d+(?:\.\d+){0,2}$/.test(v)).sort((a, b) => b.split(".").length - a.split(".").length)[0];
+  const numericPins = versions.filter((v) => /^\d+(?:\.\d+){0,2}$/.test(v));
+  const numeric = numericPins.sort((a, b) => b.split(".").length - a.split(".").length)[0];
+  if (numeric && numericPins.some((v) => {
+    const series = v.split(".").slice(0, 2).join(".");
+    return numeric !== series && !numeric.startsWith(series + ".");
+  })) {
+    throw new Error(`The versions in ${pins.join(" and ")} conflict. Make the runtime files agree before setting up GitHub checks.`);
+  }
   const hint = numeric
     ? `Use --${name}-version with an exact version matching ${[...numeric.split("."), "x", "y"].slice(0, 3).join(".")}.`
     : `Use --${name}-version with an exact version such as ${name === "node" ? defaultNode : "3.13.15"}.`;
