@@ -176,6 +176,9 @@ describe("affected checks, examples", () => {
     expect(by.get("all")).toEqual(["covers every file"]);
     expect(by.get("src")).toEqual(res.changed.slice(0, 10));
     expect(res.unmapped).toEqual([]);
+    const registry = loadRegistry(repo);
+    saveRegistry(repo, { ...registry, checks: registry.checks.filter((c) => c.id !== "all") });
+    expect(affectedChecks(repo, "main").unmapped).toEqual([]);
   });
 
   it("runs every check when there is no base branch, since committed work cannot be told from the base", () => {

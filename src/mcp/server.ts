@@ -407,7 +407,7 @@ export function createServer(): McpServer {
     {
       title: "Run the checks a change touches",
       description:
-        "Find files changed since a base (default origin/HEAD, origin/main, main, or master) plus uncommitted changes, select registered checks whose covers match them (checks with no covers always run), and run them unless run is false. Review unmapped files separately. A run with no registered checks or no match for any changed file returns an error.",
+        "Find files changed since a base (default origin/HEAD, origin/main, origin/master, main, or master) plus uncommitted changes, select registered checks whose covers match them (checks with no covers always run), and run them unless run is false. Review unmapped files separately. A run with no registered checks or no match for any changed file returns an error.",
       inputSchema: { repo: repoArg, base: z.string().optional(), run: z.boolean().optional().describe("default true") },
     },
     async ({ repo, base, run }, extra) => {
