@@ -151,4 +151,45 @@ describe("repo initialization preview", () => {
     writeFiles(repo, { "verify.sh": "#!/bin/sh\npython -m unittest -v\n" });
     expect(preview(repo).fingerprint).not.toBe(first.fingerprint);
   });
+
+  it.each(["sh ./verify.sh", "va drift", "npx verifyanything drift"])("declines the indirect npm script %s", (test) => {
+    const repo = makeRepo({ ...packageFiles, "package.json": JSON.stringify({ scripts: { test } }) });
+    expect(init(repo, "--dry-run").text).toMatch(/Blocked: .*standalone/);
+  });
+
+  it("keeps the contents of a malformed registry out of both output formats", () => {
+    const repo = makeRepo({ ...packageFiles, ".verify/checks.json": "private-registry-data" });
+    for (const args of [[], ["--json"]]) {
+      const r = init(repo, "--dry-run", ...args);
+      expect(r.code).toBe(1);
+      expect(r.text).toContain(".verify/checks.json");
+      expect(r.text + r.err).not.toContain("private");
+    }
+  });
+
+  it("checks Node default discovery even through an npm script", () => {
+    const repo = makeRepo({ ...packageFiles, "src/year.spec.js": "throw new Error()\n" });
+    git(repo, "rm", "-q", "test/year.test.js");
+    for (const args of [[], ["--", "node", "--test"]]) {
+      expect(init(repo, "--dry-run", ...args).code).toBe(1);
+    }
+    writeFiles(repo, { "src/test-year.mjs": "import 'node:test'\n" });
+    expect(preview(repo).command).toBe("npm test");
+  });
+
+  it("refuses a no-op gate with a trailing comment", () => {
+    const repo = makeRepo({ "verify.sh": "#!/bin/sh\nexit 0 # TODO\n" });
+    chmodSync(join(repo, "verify.sh"), 0o755);
+    expect(init(repo, "--dry-run").text).toMatch(/Blocked: .*placeholder/);
+  });
+
+  it("keeps instructions with conflict markers untouched", () => {
+    const repo = makeRepo({ ...packageFiles, "AGENTS.md": "<<<<<<< HEAD\nFirst\n=======\nSecond\n>>>>>>> other\n" });
+    expect(init(repo, "--dry-run").text).toMatch(/Blocked: .*conflict.*AGENTS\.md/i);
+  });
+
+  it("checks the lock even when given setup directions", () => {
+    const repo = makeRepo({ ...packageFiles, "package-lock.json": "damaged" });
+    expect(init(repo, "--dry-run", "--prepare", "Run npm ci.").text).toMatch(/Blocked: .*package-lock\.json/);
+  });
 });

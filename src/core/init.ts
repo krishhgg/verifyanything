@@ -83,7 +83,21 @@ function plain(value: string, label: string): string {
 function placeholder(command: string): boolean {
   return /\bno test specified\b/i.test(command) ||
     command.split(/[\n;]|&&|\|\|/).every((part) =>
-      /^(?:#.*|set\s+-[a-z]+|true|:|exit\s+0|(?:echo|printf)\b.*)?$/.test(part.trim()));
+      /^(?:#.*|set\s+-[a-z]+|true|:|exit\s+0|(?:echo|printf)\b.*)?$/.test(part.trim().split(/\s+#/, 1)[0]!));
+}
+
+function requireStandalone(command: string) {
+  if (placeholder(command) ||
+    /(?:^|[\n;&|])\s*(?:(?:exec|sh|bash|npx)\s+)*(?:(?:\.\/)?verify\.sh|va|verifyanything)(?:\s|[;&|]|$)/.test(command)) {
+    throw new Error("Pass a real project check after --. The standalone script must work without va and cannot call itself.");
+  }
+}
+
+// Bare node --test does not discover *.spec.js or every file under tests/.
+// Only infer files the oldest supported runtime will discover. Newer runners can take explicit paths.
+function nodeDiscovers(path: string): boolean {
+  return /\.(?:[cm]?js)$/.test(path) && (/(?:^|\/)test\//.test(path) ||
+    /(?:^|\/)(?:test(?:-[^/]*)?|[^/]*[._-]test)\.[cm]?js$/.test(path));
 }
 
 type ReadImage = (path: string) => InitImage | undefined;
@@ -107,6 +121,7 @@ function nativeCommand(read: ReadImage, files: Set<string>, opts: InitOptions, e
   const otherLock = ["yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb"].some((name) => files.has(name));
   let command = explicit;
   const usingNpm = (!existing && !explicit) || /^npm\s+(?:run\s+)?(?:t|test)$/.test(explicit?.trim() ?? "");
+  let runner = command;
   if (usingNpm) {
     if (!files.has("package.json") || !npmLock || otherLock) {
       throw new Error("No unambiguous locked npm project here. Pass a working command after -- and describe its dependencies with --prepare.");
@@ -114,22 +129,23 @@ function nativeCommand(read: ReadImage, files: Set<string>, opts: InitOptions, e
     const pkg = jsonFile(read, "package.json");
     const script = (pkg.scripts as { test?: unknown } | undefined)?.test;
     if (typeof script !== "string" || placeholder(script)) throw new Error("Add a working test script or pass the project command after --.");
+    requireStandalone(script);
+    runner = script;
     command ??= "npm test";
   }
-  if ((usingNpm || command?.trim() === "node --test") && ![...files].some((f) => isTestFile(f) && /\.(?:[cm]?[jt]sx?)$/i.test(f))) {
+  const nodeDefault = /^node\s+--test$/.test(runner?.trim() ?? "");
+  if ((usingNpm || nodeDefault) && ![...files].some((f) =>
+    nodeDefault ? nodeDiscovers(f) : isTestFile(f) && /\.[cm]?[jt]sx?$/i.test(f))) {
     throw new Error("No test files found. Add a behavior check or give its command after --.");
   }
-  if (command && (placeholder(command) ||
-    /(?:^|[;&|])\s*(?:(?:exec|sh|bash|npx)\s+)*(?:(?:\.\/)?verify\.sh|va|verifyanything)(?:\s|[;&|]|$)/.test(command))) {
-    throw new Error("Pass a real project check after --. The standalone script must work without va and cannot call itself.");
-  }
+  if (command) requireStandalone(command);
   let prepare = setup;
-  if (!prepare && npmLock && !otherLock && files.has("package.json")) {
+  if ((usingNpm || !prepare) && npmLock && !otherLock && files.has("package.json")) {
     const lock = jsonFile(read, npmLock);
     if (!Number.isInteger(lock.lockfileVersion)) throw new Error(`Regenerate ${npmLock} with npm before using it to install dependencies.`);
     const version = [".nvmrc", ".node-version"].find((f) => files.has(f));
     const pin = version ? read(version)?.text.trim() : undefined;
-    prepare = `Use Node.js${pin && /^v?\d+(?:\.\d+){0,2}$/.test(pin) ? ` ${pin}` : ""} and run \`npm ci\` after checkout or a lockfile change.`;
+    prepare ??= `Use Node.js${pin && /^v?\d+(?:\.\d+){0,2}$/.test(pin) ? ` ${pin}` : ""} and run \`npm ci\` after checkout or a lockfile change.`;
   }
   const script = command && `#!/bin/sh\nset -eu\nCDPATH= cd "$(dirname "$0")"\n${command}\n`;
   if (existing) {
@@ -168,6 +184,7 @@ export function planInit(repoInput: string, opts: InitOptions = {}): InitPlan {
   const inputs = createHash("sha256");
   const read: ReadImage = (path) => {
     const image = initImage(repo, path);
+    if (image && /^(?:<{7}|>{7})(?: |$)/m.test(image.text)) throw new Error(`Resolve merge conflicts in ${path} first.`);
     inputs.update(JSON.stringify([path, image]));
     return image;
   };
@@ -213,7 +230,12 @@ export function planInit(repoInput: string, opts: InitOptions = {}): InitPlan {
     }
     const saved = read(registry);
     if (saved) {
-      const checks = parseRegistryBytes(repo, registry, Buffer.from(saved.text)).checks;
+      let checks;
+      try {
+        checks = parseRegistryBytes(repo, registry, Buffer.from(saved.text)).checks;
+      } catch {
+        throw new Error(`Cannot read ${registry}. Repair the existing checks before setup.`);
+      }
       if (!checks.length) throw new Error("The existing registry is empty. Register a working check with va checks add first.");
       if (covers.length && !checks.some((c) => c.command === "./verify.sh" && covers.every((p) => c.covers.includes(p)))) {
         throw new Error("Keep the existing registry. Review its paths with va checks list before adding covers.");
