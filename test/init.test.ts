@@ -192,4 +192,10 @@ describe("repo initialization preview", () => {
     const repo = makeRepo({ ...packageFiles, "package-lock.json": "damaged" });
     expect(init(repo, "--dry-run", "--prepare", "Run npm ci.").text).toMatch(/Blocked: .*package-lock\.json/);
   });
+
+  it("skips an unused version pin when given setup directions", () => {
+    const repo = makeRepo({ ...packageFiles, "node-version.txt": "24.19.0\n" });
+    symlinkSync("node-version.txt", join(repo, ".nvmrc"), "file");
+    expect(preview(repo, "--prepare", "Use our dev container.").command).toBe("npm test");
+  });
 });

@@ -144,7 +144,7 @@ function nativeCommand(read: ReadImage, files: Set<string>, opts: InitOptions, e
     const lock = jsonFile(read, npmLock);
     if (!Number.isInteger(lock.lockfileVersion)) throw new Error(`Regenerate ${npmLock} with npm before using it to install dependencies.`);
     const version = [".nvmrc", ".node-version"].find((f) => files.has(f));
-    const pin = version ? read(version)?.text.trim() : undefined;
+    const pin = !prepare && version ? read(version)?.text.trim() : undefined;
     prepare ??= `Use Node.js${pin && /^v?\d+(?:\.\d+){0,2}$/.test(pin) ? ` ${pin}` : ""} and run \`npm ci\` after checkout or a lockfile change.`;
   }
   const script = command && `#!/bin/sh\nset -eu\nCDPATH= cd "$(dirname "$0")"\n${command}\n`;
