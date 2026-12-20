@@ -1,0 +1,187 @@
+import { spawnSync } from "node:child_process";
+import { chmodSync, existsSync, readFileSync, readdirSync, statSync, symlinkSync, unlinkSync } from "node:fs";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "./helpers.js";
+import { init, packageFiles, preview } from "./init-fixture.js";
+
+afterAll(cleanupTemp);
+const read = (repo: string, file: string) => readFileSync(join(repo, file), "utf8");
+const journal = ".git/verify-anything-init.json";
+
+function apply(repo: string, ...args: string[]) {
+  const r = init(repo, "--json", "--yes", ...args);
+  expect(r.code, r.err || r.text).toBe(0);
+  return JSON.parse(r.text);
+}
+
+// Interrupt the real CLI after it changes the top-level files and before it writes
+// the registry. The injected error exists only in this child process.
+function interrupted(repo: string, action: string) {
+  const home = tempDir();
+  writeFiles(home, { "fault.cjs": `
+    const fs = require("node:fs"), path = require("node:path");
+    const original = fs.openSync;
+    fs.openSync = function (file, flags, ...rest) {
+      if (flags === "wx" && path.dirname(file) === path.resolve(".verify")) {
+        fs.openSync = original;
+        ${action}
+      }
+      return original(file, flags, ...rest);
+    };
+    require("node:module").syncBuiltinESMExports();
+  ` });
+  return spawnSync(process.execPath, ["--require", join(home, "fault.cjs"), join(import.meta.dirname, "../dist/cli.js"), "init", "--yes"], {
+    cwd: repo, encoding: "utf8", timeout: 20000, env: { ...process.env, HOME: home, VA_HOME: home, NO_COLOR: "1" },
+  });
+}
+
+describe("applying and undoing project verification", () => {
+  it("shows the pending changes without a terminal and writes nothing until approved", () => {
+    const repo = makeRepo(packageFiles);
+    const pending = init(repo, "--json");
+    expect(pending.code).toBe(1);
+    expect(JSON.parse(pending.text)).toMatchObject({ status: "needs_confirmation" });
+    expect(init(repo).text).toContain("--yes");
+    expect(existsSync(join(repo, journal))).toBe(false);
+    expect(git(repo, "status", "--porcelain")).toBe("");
+    for (const args of [["--dry-run", "--yes"], ["--undo", "--", "npm", "test"], ["--undo", "--covers", "test/**"],
+      ["--plan", "oops", "--yes"], ["--repo", repo, repo, "--yes"]]) {
+      expect(init(repo, ...args).code).toBe(2);
+    }
+    expect(git(repo, "status", "--porcelain")).toBe("");
+  });
+
+  it("adds a rule once, keeps native CI, checks the exact plan and restores original bytes and modes", () => {
+    const files = { ...packageFiles, "AGENTS.md": "Team rules 🦀\r\nPrivate text", "GEMINI.md": "Notes\n",
+      ".github/workflows/team.yml": "name: team\n" };
+    const repo = makeRepo(files);
+    chmodSync(join(repo, "AGENTS.md"), 0o600);
+    const args = ["--covers", "src/**", "--covers", "test/**"];
+    const first = preview(repo, ...args);
+    const result = apply(repo, "--plan", first.fingerprint, ...args);
+    expect(result.status).toBe("applied");
+    expect(read(repo, "AGENTS.md")).toContain(files["AGENTS.md"] + "\r\n\r\n<!-- verify-anything");
+    expect(read(repo, "CLAUDE.md")).toBe("@AGENTS.md\n");
+    expect(read(repo, "GEMINI.md")).toBe("Notes\n\n@AGENTS.md\n");
+    expect(read(repo, ".github/workflows/team.yml")).toBe(files[".github/workflows/team.yml"]);
+    expect(JSON.parse(read(repo, ".verify/checks.json")).checks[0]).toMatchObject({ command: "./verify.sh", covers: ["src/**", "test/**"] });
+    if (process.platform !== "win32") {
+      expect(statSync(join(repo, "AGENTS.md")).mode & 0o777).toBe(0o600);
+      expect(statSync(join(repo, "verify.sh")).mode & 0o111).toBe(0o111);
+      expect(statSync(join(repo, journal)).mode & 0o777).toBe(0o600);
+    }
+    expect(read(repo, journal)).not.toContain("Private text");
+    expect(apply(repo, ...args).status).toBe("up_to_date");
+    expect(preview(repo, ...args).changes).toEqual([]);
+    const undo = preview(repo, "--undo");
+    expect(undo.changes).toHaveLength(first.changes.length);
+    expect(JSON.stringify(undo)).not.toContain("Private text");
+    expect(read(repo, "AGENTS.md")).toContain("./verify.sh");
+    expect(apply(repo, "--undo", "--plan", undo.fingerprint).status).toBe("undone");
+    expect(read(repo, "AGENTS.md")).toBe(files["AGENTS.md"]);
+    expect(read(repo, "GEMINI.md")).toBe(files["GEMINI.md"]);
+    expect(existsSync(join(repo, ".verify"))).toBe(false);
+    expect(existsSync(join(repo, journal))).toBe(false);
+    expect(git(repo, "status", "--porcelain")).toBe("");
+    expect(apply(repo, "--undo").status).toBe("up_to_date");
+  });
+
+  it.skipIf(process.platform === "win32")("runs a real clean, broken and restored check without a launcher or global tools", () => {
+    const repo = makeRepo({ ...packageFiles, "smoke.cjs": "require('node:assert/strict').equal(require('./src/year.js'), 1900)\n" });
+    const home = tempDir();
+    const run = () => spawnSync(join(repo, "verify.sh"), [], { cwd: home, env: { HOME: home, PATH: "/bin:/usr/bin" }, encoding: "utf8" });
+    apply(repo, "--", process.execPath, "smoke.cjs");
+    expect(run().status).toBe(0);
+    writeFiles(repo, { "src/year.js": "module.exports = 2024;\n" });
+    expect(run().status).toBe(1);
+    expect(run().stderr).toContain("2024 !== 1900");
+    writeFiles(repo, { "src/year.js": packageFiles["src/year.js"] });
+    expect(run().status).toBe(0);
+    expect(readdirSync(home)).toEqual([]);
+  });
+
+  it("blocks stale approvals and refuses to undo over later edits", () => {
+    const repo = makeRepo(packageFiles);
+    const { fingerprint } = preview(repo);
+    writeFiles(repo, { "AGENTS.md": "New team rule\n" });
+    const stale = init(repo, "--yes", "--plan", fingerprint);
+    expect(stale.code).toBe(1);
+    expect(stale.text).toMatch(/changed.*preview/i);
+    expect(existsSync(join(repo, "verify.sh"))).toBe(false);
+    apply(repo);
+    const before = read(repo, "AGENTS.md");
+    writeFiles(repo, { "AGENTS.md": before + "Later notes\n" });
+    const rejected = init(repo, "--undo", "--yes");
+    expect(rejected.code).toBe(1);
+    expect(rejected.text).toContain("AGENTS.md");
+    expect(read(repo, "AGENTS.md")).toBe(before + "Later notes\n");
+    expect(existsSync(join(repo, "verify.sh"))).toBe(true);
+    writeFiles(repo, { "AGENTS.md": before });
+    apply(repo, "--undo");
+    expect(read(repo, "AGENTS.md")).toBe("New team rule\n");
+  });
+
+  it("preserves ignore rules for local evidence created after setup", () => {
+    const repo = makeRepo(packageFiles);
+    apply(repo);
+    writeFiles(repo, { ".verify/runs/test/log.txt": "local only\n" });
+    const undo = apply(repo, "--undo");
+    expect(undo.notes.join(" ")).toContain(".verify/.gitignore");
+    expect(read(repo, ".verify/runs/test/log.txt")).toBe("local only\n");
+    expect(git(repo, "status", "--porcelain", "--untracked-files=all")).not.toContain("log.txt");
+    expect(existsSync(join(repo, ".verify/checks.json"))).toBe(false);
+  });
+
+  it("blocks linked paths and forged undo destinations", () => {
+    const repo = makeRepo(packageFiles);
+    const other = tempDir();
+    writeFiles(other, { "private": "keep" });
+    symlinkSync(join(other, "private"), join(repo, journal), "file");
+    expect(init(repo, "--yes").code).toBe(1);
+    expect(read(other, "private")).toBe("keep");
+    unlinkSync(join(repo, journal));
+    apply(repo);
+    const original = read(repo, journal);
+    writeFiles(repo, { [journal]: original.replace("verify.sh", "src/year.js") });
+    expect(init(repo, "--yes", "--undo").code).toBe(1);
+    expect(read(repo, "src/year.js")).toBe(packageFiles["src/year.js"]);
+    writeFiles(repo, { [journal]: original });
+    unlinkSync(join(repo, "verify.sh"));
+    symlinkSync(join(other, "private"), join(repo, "verify.sh"), "file");
+    expect(init(repo, "--yes", "--undo").code).toBe(1);
+    expect(read(other, "private")).toBe("keep");
+  });
+
+  it("rolls back a failed write without deleting preexisting directories", () => {
+    const repo = makeRepo({ ...packageFiles, "AGENTS.md": "Initial rule\n", ".verify/PROMISES.md": "Keep this\n" });
+    const result = interrupted(repo, 'throw new Error("failed write");');
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain("failed write");
+    expect(git(repo, "status", "--porcelain")).toBe("");
+    expect(existsSync(join(repo, journal))).toBe(false);
+    expect(readdirSync(join(repo, ".verify"))).toEqual(["PROMISES.md"]);
+  });
+
+  it("recovers the last setup after its process exited between writes", () => {
+    const repo = makeRepo({ ...packageFiles, "AGENTS.md": "Initial rule\n" });
+    const result = interrupted(repo, "process.exit(97);");
+    expect(result.status).toBe(97);
+    expect(read(repo, "AGENTS.md")).toContain("./verify.sh");
+    expect(init(repo, "--yes").text).toContain("va init --undo");
+    expect(apply(repo, "--undo").status).toBe("undone");
+    expect(read(repo, "AGENTS.md")).toBe("Initial rule\n");
+    expect(existsSync(join(repo, ".verify"))).toBe(false);
+    expect(git(repo, "status", "--porcelain")).toBe("");
+  });
+
+  it("reports concurrent edits to an earlier file without overwriting them", () => {
+    const repo = makeRepo(packageFiles);
+    const result = interrupted(repo, 'fs.writeFileSync("AGENTS.md", "My concurrent changes");');
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain("AGENTS.md");
+    expect(read(repo, "AGENTS.md")).toBe("My concurrent changes");
+    expect(existsSync(join(repo, "verify.sh"))).toBe(false);
+    expect(existsSync(join(repo, ".verify/checks.json"))).toBe(false);
+  });
+});

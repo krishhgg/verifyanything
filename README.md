@@ -49,7 +49,7 @@ Use the verify-anything skill to verify this change against main and write the P
 Use the verify-anything skill to check for verification drift and update stale checks.
 ```
 
-### Preview verification for one project
+### Set up verification for one project
 
 `va setup` connects your personal tools. Run `va init --dry-run` in a Git project to see what a teammate would get after checkout. It shows the proposed additions without writing files, installing dependencies or running project code.
 
@@ -63,6 +63,18 @@ The preview keeps an existing executable `verify.sh`. Otherwise it looks for an 
 The proposed `./verify.sh` runs project commands without `va`. The preview also shows instructions in `AGENTS.md`, imports for `CLAUDE.md` and `GEMINI.md`, and a check in `.verify/checks.json`. Existing checks stay in place. Only name paths with `--covers` if the check exercises them. With no paths, the new check runs for every change and claims no specific files.
 
 A preview cannot tell whether the check catches a bug. Try a realistic break and confirm that the command fails for the expected reason. Keep your current CI requirements in place.
+
+Remove `--dry-run` to review the changes in a terminal. The default answer is no. For a script, repeat the same arguments with `--yes --plan <fingerprint>` using the fingerprint from `--dry-run --json`. A changed plan stops the install. `--yes` alone applies the current plan. Neither form runs your project.
+
+```sh
+va init --covers 'src/**'
+./verify.sh
+git status --short
+```
+
+Review the files and commit them with the executable bit on `verify.sh`. On Windows, use a POSIX shell and `git add --chmod=+x verify.sh`. Teammates can run the same checks without installing Verify Anything. Restart any sessions that already loaded the old instructions.
+
+To undo the last setup in this checkout, run `va init --undo --dry-run`, then `va init --undo`. It restores unchanged files and refuses to overwrite later edits. An interrupted setup can be undone the same way. A small record under the checkout's Git directory stores paths, sizes, permissions and hashes. It contains no file text and stays local. If you collected evidence, the ignore rules protecting it stay in place. Undo changes working files only. It never edits Git history or the index.
 
 ### Use it from the terminal (composable CLI)
 

@@ -1,31 +1,10 @@
-import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, readFileSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "./helpers.js";
+import { init, packageFiles, preview } from "./init-fixture.js";
 
 afterAll(cleanupTemp);
-const cli = join(import.meta.dirname, "../dist/cli.js");
-const packageFiles = {
-  "package.json": JSON.stringify({ name: "calendar", version: "1.0.0", scripts: { test: "node --test" } }),
-  "package-lock.json": JSON.stringify({ name: "calendar", lockfileVersion: 3, packages: { "": { name: "calendar", version: "1.0.0" } } }),
-  "src/year.js": "module.exports = 1900;\n",
-  "test/year.test.js": "require('node:assert/strict').equal(require('../src/year.js'), 1900);\n",
-};
-
-function init(repo: string, ...args: string[]) {
-  const home = tempDir();
-  const r = spawnSync(process.execPath, [cli, "init", "--repo", repo, ...args], {
-    cwd: home, env: { ...process.env, HOME: home, VA_HOME: home, NO_COLOR: "1" }, encoding: "utf8", timeout: 20000,
-  });
-  return { code: r.status, text: r.stdout, err: r.stderr };
-}
-
-function preview(repo: string, ...args: string[]) {
-  const r = init(repo, "--json", "--dry-run", ...args);
-  expect(r.code, r.err || r.text).toBe(0);
-  return JSON.parse(r.text) as { changes: { path: string; diff: string }[]; notes: string[]; command: string; fingerprint: string };
-}
 
 describe("repo initialization preview", () => {
   it("shows the standalone command and setup without running scripts or writing files", () => {

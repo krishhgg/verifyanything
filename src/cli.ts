@@ -5,7 +5,7 @@ import { isAbsolute, relative, resolve, sep } from "node:path";
 import { surveyRepo } from "./core/survey.js";
 import { planVerification, writePlan } from "./core/plan.js";
 import { performAffected } from "./core/affected.js";
-import { planInit, previewInit } from "./core/init.js";
+import { applyInit, reviewInit } from "./core/initState.js";
 import { allCurrent, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "./core/determinism.js";
@@ -85,8 +85,10 @@ Connect your agent
   va version               print the version (also va --version or va -v)
 
 Understand a repo
-  va init [repo] --dry-run [--prepare "instructions"] [--covers glob]... [-- command...]
-      Preview a project verification command and instructions without running checks or writing files.
+  va init [repo] [--dry-run | --yes [--plan fingerprint]] [--prepare "instructions"] [--covers glob]... [-- command...]
+      Review and install a project verification command and instructions. Runs no project code.
+  va init [repo] --undo [--dry-run | --yes [--plan fingerprint]]
+      Undo the last project setup in this checkout if its files still match.
   va survey [repo]         what a user touches, how it runs, existing tests, risky code
   va plan [repo] [--write]   verification lanes with tools and steps; --write saves .verify/PLAN.md
 
@@ -267,6 +269,56 @@ const afterDashDash = (example: string) => (): string => `Put the command after 
 function splitDashDash(args: string[]): { before: string[]; after: string[] } {
   const i = args.indexOf("--");
   return i === -1 ? { before: args, after: [] } : { before: args.slice(0, i), after: args.slice(i + 1) };
+}
+
+async function cmdInit(args: string[]): Promise<void> {
+  const { before, after } = splitDashDash(args);
+  const { values, positionals } = parse(before, {
+    "dry-run": { type: "boolean" }, yes: { type: "boolean" }, undo: { type: "boolean" }, plan: { type: "string" },
+    prepare: { type: "string" }, covers: { type: "string", multiple: true },
+  }, { positionals: 1, hint: afterDashDash("va init --dry-run -- npm test") });
+  if (before.length !== args.length && !after.length) die("Give a project command after --.");
+  if (values.repo !== undefined && positionals.length) die("Give the project path once, either by itself or with --repo.");
+  if (values["dry-run"] && values.yes) die("Choose either --dry-run or --yes.");
+  if (values.undo && (after.length || values.prepare !== undefined || values.covers)) die("Use --undo without setup instructions, covers or a command.");
+  if (values.plan !== undefined && (!values.yes || !/^[a-f0-9]{64}$/.test(values.plan))) die("Use --yes --plan with the fingerprint from --dry-run.");
+  const repo = repoFrom(values, positionals[0]);
+  const opts = { command: after, prepare: values.prepare, covers: values.covers, undo: values.undo };
+  const json = Boolean(values.json);
+  try {
+    const { preview, pending } = reviewInit(repo, opts);
+    if (values.plan && values.plan !== preview.fingerprint) throw new Error("The project changed. Preview it again with --dry-run.");
+    const interactive = !json && !values["dry-run"] && !values.yes && process.stdin.isTTY && process.stdout.isTTY && process.stderr.isTTY;
+    const status = preview.blockers.length ? "blocked" : values["dry-run"] ? "preview" : !pending ? "up_to_date" : "needs_confirmation";
+    const summary = () => showLines([
+      `Project: ${repo}`, ...preview.changes.map((c) => c.diff), ...preview.notes,
+      ...preview.blockers.map((b) => `Blocked: ${b}`),
+    ].join("\n\n"));
+    if (status !== "needs_confirmation" || (!interactive && !values.yes)) {
+      out({ status, ...preview }, json, () => [
+        summary(), status === "up_to_date" ? "Already up to date." : "No files changed.",
+        ...(status === "needs_confirmation" ? ["Review these changes and rerun with --yes to apply."] : []),
+      ].join("\n\n"));
+      if (status === "blocked" || status === "needs_confirmation") process.exitCode = 1;
+      return;
+    }
+    if (interactive) {
+      const p = await import("@clack/prompts");
+      write(summary() + "\n\n");
+      const ok = await p.confirm({ message: values.undo ? "Undo these project changes?" : "Apply these project changes?", initialValue: false });
+      if (p.isCancel(ok) || !ok) return cancelled(p.cancel);
+    }
+    const result = applyInit(repo, opts, preview.fingerprint);
+    out({ status: values.undo ? "undone" : "applied", ...result }, json, () => showLines([
+      values.undo ? "Undid the last project setup." : "Set up verification in this project.",
+      ...result.changes.map((c) => `  ${c.action} ${c.path}`), ...result.notes,
+      ...(values.undo ? [] : ["Review and commit the project files so teammates get the same checks."]),
+    ].join("\n")));
+  } catch (error) {
+    const message = (error as Error).message;
+    out({ status: "blocked", blockers: [message], changes: [] }, json, () => showLines(`Blocked: ${message}`));
+    process.exitCode = 1;
+  }
 }
 
 async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
@@ -588,25 +640,8 @@ async function main(argv: string[]): Promise<void> {
     }
     case "setup":
       return cmdSetup(rest, false);
-    case "init": {
-      const { before, after } = splitDashDash(rest);
-      const { values, positionals } = parse(before, {
-        "dry-run": { type: "boolean" }, prepare: { type: "string" }, covers: { type: "string", multiple: true },
-      }, { positionals: 1, hint: afterDashDash("va init --dry-run -- npm test") });
-      if (before.length !== rest.length && !after.length) die("Give a project command after --.");
-      const plan = previewInit(planInit(repoFrom(values, positionals[0]), {
-        command: after, prepare: values.prepare, covers: values.covers,
-      }));
-      out({ status: plan.blockers.length ? "blocked" : "preview", ...plan }, Boolean(values.json), () => showLines([
-        `Project: ${plan.repo}`,
-        ...plan.changes.map((c) => c.diff),
-        ...plan.notes,
-        ...plan.blockers.map((b) => `Blocked: ${b}`),
-        "No files changed.",
-      ].join("\n\n")));
-      if (plan.blockers.length) process.exitCode = 1;
-      return;
-    }
+    case "init":
+      return cmdInit(rest);
     case "uninstall":
       return cmdSetup(rest, true);
     case "doctor": {
