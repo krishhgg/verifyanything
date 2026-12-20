@@ -421,6 +421,7 @@ export function createServer(): McpServer {
           changedFiles: res.changed.length,
           selected: res.selected,
           mergeBase: res.mergeBase,
+          commits: res.commits,
           fallback: res.fallback,
           unmapped: res.unmapped.slice(0, 10),
           unmappedCount: res.unmapped.length,

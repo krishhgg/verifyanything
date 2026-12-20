@@ -3488,8 +3488,8 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const timeout = split && c.timeoutSeconds !== undefined ? ` (timeout: ${c.timeoutSeconds}s)` : "";
       const expected = split && c.expect !== undefined ? ` (expect: ${mdCode(c.expect, { table: true })})` : "";
       const finding = split && c.reproduces ? ` (finding: ${mdText(c.reproduces)})` : "";
-      const warning = noTests ? "**runner reported no tests**, " : "";
-      out.push(`| ${label} | ${warning}${latestFailure}${status}${bounds}${timeout}${expected}${finding}${tries} | ${seconds(c.result.durationMs)} |`);
+      const summary = noTests ? `**runner reported no tests**${conflict || !c.result.passed ? `, ${latestFailure}${status}` : ""}` : latestFailure + status;
+      out.push(`| ${label} | ${summary}${bounds}${timeout}${expected}${finding}${tries} | ${seconds(c.result.durationMs)} |`);
     }
     out.push("");
   }

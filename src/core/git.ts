@@ -417,10 +417,10 @@ export function dirtyFiles(cwd: string, untracked = true): string[] {
  * Undefined when git cannot diff, for example when `from` and HEAD share no history. Throws a GitReadError
  * when git cannot read the uncommitted changes.
  */
-export function changedFilesSince(cwd: string, from: string): string[] | undefined {
+export function changedFilesSince(cwd: string, from: string, to = "HEAD"): string[] | undefined {
   // `--` ends the revisions: without it, a file on disk named like one, such as HEAD, makes git stop with
   // "ambiguous argument".
-  const committed = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, `${from}...HEAD`, "--"]);
+  const committed = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, `${from}...${to}`, "--"]);
   if (committed === undefined) return undefined;
   const files = new Set(committed);
   for (const f of dirtyFiles(cwd)) files.add(f);

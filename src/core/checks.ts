@@ -518,6 +518,8 @@ export function runChecksTogether<T>(repoInput: string, checks: CheckDef[], fn: 
 
 export interface AffectedResult {
   base?: string;
+  /** Exact commits used for a strict comparison, even if a branch moves later. */
+  commits?: { from: string; head: string };
   changed: string[];
   /** Changed paths outside explicit covers, excluding va's own state. */
   unmapped: string[];
@@ -548,7 +550,7 @@ function isAncestorOrUnknown(repo: string, ancestor: string, descendant: string)
   }
 }
 
-export function affectedChecks(repoInput: string, baseInput?: string): AffectedResult {
+export function affectedChecks(repoInput: string, baseInput?: string, opts: { pin?: boolean } = {}): AffectedResult {
   const repo = resolve(repoInput);
   const base = given(baseInput);
   const reg = loadRegistry(repo);
@@ -582,10 +584,13 @@ export function affectedChecks(repoInput: string, baseInput?: string): AffectedR
       `HEAD is ${where}, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.`,
     );
   }
-  if (!resolveRef(repo, ref)) throw new Error(`Could not resolve base "${ref}".`);
+  const from = resolveRef(repo, ref);
+  if (!from) throw new Error(`Could not resolve base "${ref}".`);
+  const head = opts.pin ? resolveRef(repo, "HEAD") : undefined;
+  if (opts.pin && !head) return everyCheck("HEAD has no commit, so every check runs");
   let since: string[] | undefined;
   try {
-    since = changedFilesSince(repo, ref);
+    since = changedFilesSince(repo, from, head);
   } catch (e) {
     // git could not read the uncommitted changes. Read as none, a check on a broken file would be skipped.
     if (!(e instanceof GitReadError)) throw e;
@@ -608,7 +613,7 @@ export function affectedChecks(repoInput: string, baseInput?: string): AffectedR
     if (hits.length) affected.push({ check, because: hits.slice(0, 10) });
     else unaffected.push(check);
   }
-  return { base: ref, changed, unmapped: [...unmapped], affected, unaffected };
+  return { base: ref, ...(head ? { commits: { from, head } } : {}), changed, unmapped: [...unmapped], affected, unaffected };
 }
 
 export interface DriftItem {

@@ -2,7 +2,7 @@ import { affectedChecks, emptyRunReason, loadRegistry, runAndRecord, runChecksTo
 import { CHECKS_REGISTRY, readCommittedRegistry, substantiveSignature } from "./diffChecks.js";
 import { checkedOut, gatePassed, showsBug, type CheckEntry } from "./evidence.js";
 import { isCurrent, standing } from "./freshness.js";
-import { mergeBase, resolveRef, treeBlobs } from "./git.js";
+import { mergeBase, treeBlobs } from "./git.js";
 
 interface Issue {
   code: "base-unavailable" | "missing-registry" | "invalid-registry" | "empty-registry" | "removed-check" | "changed-check"
@@ -42,9 +42,9 @@ function compareChecks(base: CheckDef[], current: CheckDef[], where: string, iss
 }
 
 function validateSelection(repo: string, res: AffectedResult, issues: Issue[]) {
-  const head = resolveRef(repo, "HEAD");
-  const base = head && res.base && !res.fallback && mergeBase(repo, res.base, head);
-  if (!base) {
+  const head = res.commits?.head;
+  const base = res.commits && mergeBase(repo, res.commits.from, res.commits.head);
+  if (!head || !base) {
     issues.push({ code: "base-unavailable", message: "Cannot establish the base policy. Fetch the base branch and pass --base <ref>." });
     return;
   }
@@ -64,6 +64,16 @@ function validateSelection(repo: string, res: AffectedResult, issues: Issue[]) {
   return { head, base, current };
 }
 
+function registryMatches(repo: string, checks: CheckDef[]): boolean {
+  const original = new Map(checks.map((c) => [c.id, substantiveSignature(c)]));
+  try {
+    const registry = loadRegistry(repo);
+    return registry.checks.length === original.size && registry.checks.every((c) => original.get(c.id) === substantiveSignature(c));
+  } catch {
+    return false;
+  }
+}
+
 interface Request {
   base?: string;
   strict?: boolean;
@@ -78,17 +88,17 @@ export async function performAffected(repo: string, opts: Request) {
   const issues: Issue[] = [];
   let res: AffectedResult;
   try {
-    res = affectedChecks(repo, opts.base);
+    res = affectedChecks(repo, opts.base, { pin: opts.strict });
   } catch (error) {
     if (!opts.strict) throw error;
     const message = (error as Error).message;
     issues.push({ code: message.startsWith("Could not resolve base") ? "base-unavailable" : "invalid-registry", message });
     res = { base: opts.base, changed: [], unmapped: [], affected: [], unaffected: [] };
   }
+  if (!issues.length) opts.onSelection?.(res);
   const policy = opts.strict && !issues.length ? validateSelection(repo, res, issues) : undefined;
   const results: CheckEntry[] = [];
   const empty = opts.run && !opts.strict ? emptyRunReason(res) : undefined;
-  opts.onSelection?.(res);
   if (opts.run && !empty && !issues.length) {
     await runChecksTogether(repo, res.affected.map((a) => a.check), async () => {
       for (const { check } of res.affected) {
@@ -104,10 +114,7 @@ export async function performAffected(repo: string, opts: Request) {
       }
       if (policy) {
         const now = checkedOut(repo);
-        const original = new Map(policy.current.map((c) => [c.id, substantiveSignature(c)]));
-        const registry = loadRegistry(repo);
-        if (now.head !== policy.head || !now.code || results.some((entry) => !isCurrent(standing(entry, now))) ||
-            registry.checks.length !== original.size || registry.checks.some((c) => original.get(c.id) !== substantiveSignature(c))) {
+        if (now.head !== policy.head || !now.code || results.some((entry) => !isCurrent(standing(entry, now))) || !registryMatches(repo, policy.current)) {
           issues.push({ code: "changed-during-run", message: "The checkout or check definitions changed during verification. Rerun on stable files." });
         }
       }
