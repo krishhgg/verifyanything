@@ -156,9 +156,18 @@ export function formatChecks(reg: Registry, drift?: DriftReport): string {
 
 /** `runId` names the evidence run the output was saved in, so the printed path opens from the repo root. */
 export function formatCheckEntry(e: CheckEntry, runId?: string): string {
-  if (e.incompleteOutput) return `${yellow("output truncated")} ${bold(show(e.name))}`;
-  if (e.noTests) return `${yellow("no tests")} ${bold(show(e.name))} (${show(e.noTests)})`;
-  if (e.unconfirmedTests) return `${yellow("test execution unconfirmed")} ${bold(show(e.name))}`;
+  const warning = e.incompleteOutput ? "output truncated" : e.noTests ? "no tests" : e.unconfirmedTests ? "test execution unconfirmed" : undefined;
+  if (warning) {
+    const dir = `.verify/runs/${runId ?? "..."}`;
+    const detail = e.noTests && !e.incompleteOutput ? ` (${show(e.noTests)})` : "";
+    const out = [
+      `${yellow(warning)} ${bold(show(e.name))}${detail} ${dim(ms(e.result.durationMs))}`,
+      dim(`  output: ${dir}/${e.result.stdout}`),
+      dim(`  stderr: ${dir}/${e.result.stderr}`),
+    ];
+    if (e.startedIn && runId) out.push(`  Run ${e.startedIn} was closed while this ran, so this result is in run ${runId}.`);
+    return out.join("\n");
+  }
   if (e.flaky) {
     const rate = e.reproduces
       ? `reproduced ${e.reproduced ?? 0} of ${e.repeat}${e.passes ? `, passed ${e.passes} of ${e.repeat}` : ""}`

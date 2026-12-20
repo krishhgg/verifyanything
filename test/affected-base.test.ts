@@ -311,6 +311,10 @@ describe("va affected with no base to compare with", () => {
     const run = va(ci, "affected", "--run");
     expect(run.code).toBe(1);
     expect(run.out).toMatch(/FAIL \(exit 1\) unit/);
+    const strict = va(ci, "affected", "--strict", "--run");
+    expect(strict.code).toBe(1);
+    expect(strict.out).toMatch(/no base branch|shallow checkout/i);
+    expect(strict.out).not.toContain("every check runs");
   });
 
   it("runs every check on main in a repo with no remote, where main is both HEAD and the base", () => {
@@ -324,6 +328,10 @@ describe("va affected with no base to compare with", () => {
       "HEAD is at main, the base itself, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.",
     );
     expect(va(repo, "affected", "--run").code).toBe(1);
+    const strict = va(repo, "affected", "--strict", "--run");
+    expect(strict.code).toBe(1);
+    expect(strict.out).toMatch(/HEAD is at main.*--base HEAD/);
+    expect(strict.out).not.toContain("every check runs");
   });
 
   it("selects by uncommitted changes when HEAD is passed as the base", () => {
