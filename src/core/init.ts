@@ -119,8 +119,15 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
   let review = false;
   let lastCheck = -1;
   let stopsOnFailure = false;
+  let outer: { errexit: boolean; pipefail: boolean } | undefined;
   const casePatterns: boolean[] = [];
   for (const [i, segment] of segments.entries()) {
+    const grouped = segment[0]?.grouped;
+    if (grouped) outer ??= { errexit, pipefail };
+    else if (outer) {
+      ({ errexit, pipefail } = outer);
+      outer = undefined;
+    }
     const args = segment.map((t) => t.text);
     const shell = inlineShellCommand(segment);
     let empty: boolean;
@@ -130,7 +137,9 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
     } else if (args[0] === "set") {
       empty = true;
       for (const [j, flag] of args.entries()) {
-        if (segment[0]?.grouped) break;
+        // A subshell can disable an inherited safeguard. Enabling one
+        // inside the group cannot guarantee the outer script will stop.
+        if (grouped && flag.startsWith("-")) continue;
         if (!/^[-+][a-zA-Z]+$/.test(flag)) continue;
         if (flag.includes("e") || (flag.endsWith("o") && args[j + 1] === "errexit")) errexit = flag.startsWith("-");
         if (flag.endsWith("o") && args[j + 1] === "pipefail") pipefail = flag.startsWith("-");
@@ -141,7 +150,7 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
     if (!empty) {
       lastCheck = i;
       const status = args[1] ?? "$?";
-      const exits = segmentOps[i - 1] === "||" && args[0] === "exit" && !segment[0]?.grouped && args.length <= 2 &&
+      const exits = segmentOps[i - 1] === "||" && args[0] === "exit" && !grouped && args.length <= 2 &&
         (status === "$?" || (/^[1-9]\d*$/.test(status) && Number(status) <= 255));
       stopsOnFailure = exits || (errexit && segmentOps[i] !== "&&");
     }

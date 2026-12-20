@@ -263,6 +263,9 @@ describe("repo initialization preview", () => {
     ["(npm test || exit \"$?\"); sh -c 'echo done'", 1],
     ["(\nnpm test || exit 1\n)\necho finished", 1],
     ["(set -e; npm test || exit 1); echo finished", 1],
+    ["set -e\n(set +e; npm test; echo hi); echo finished", 1],
+    ["set -e\n(set +e; echo starting); npm test; echo finished", 0],
+    ["set -eo pipefail\n(set +o pipefail; npm test | cat); echo finished", 1],
     ["set -eu\n(npm test || exit \"$?\"); echo finished", 0],
     ["npm test && sh -c 'echo done' && echo finished", 0],
   ] as const)("checks the exit status before accepting shell logging in %s", (body, code) => {
