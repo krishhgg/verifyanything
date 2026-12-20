@@ -3514,7 +3514,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   const seen = proofs.filter((c) => c.verdict !== "reproduces" || (proofCurrent(c) && disputed.has(attemptKey(c))));
   if (seen.length) {
     out.push("### Seen failing first", "");
-    const retryAdvice = "Investigate the disagreement. After fixing the cause, save this run with `va report --close` and repeat the check and proof in the new run.";
+    const retryAdvice = "Save the conflicting results with `va report --close`. Fix the cause, then repeat the check and proof in the new run.";
     for (const c of seen) {
       const who = mdCode(c.checkId ?? c.name);
       const what = mdText(clause(c.breakDescription));
