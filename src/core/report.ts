@@ -3430,7 +3430,9 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     const unstableClean = p.verdict === "flaky" && (p.rerun || !p.times || p.cleanPasses !== (p.reproduces ? 0 : p.times));
     const contradicts = unstableClean || p.verdict === "inverted" || p.verdict === "baseline-fails"
       || p.verdict === "does-not-reproduce" || (p.reproduces && p.verdict === "wrong-reason");
-    if (contradicts && proofCurrent(p)) disputed.add(attemptKey(p));
+    if (!contradicts) continue;
+    const key = attemptKey(p);
+    if (!disputed.has(key) && proofCurrent(p)) disputed.add(key);
   }
   if (rows.length) {
     out.push("| Check | Result | Time |", "| --- | --- | --- |");
