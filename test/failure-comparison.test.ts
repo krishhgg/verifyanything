@@ -16,6 +16,7 @@ function project(base: string, candidate = "bad", pattern: string | undefined = 
     "test/check.cjs": [
       "const fs = require('node:fs');",
       "const state = fs.readFileSync('src/state', 'utf8');",
+      "if (fs.existsSync('.verify/runs/pass-' + state)) process.exit(0);",
       "if (state === 'good') process.exit(0);",
       "if (state === 'crash') require('./missing.cjs');",
       "if (state === 'none') { console.log('# tests 0'); process.exit(0); }",
@@ -73,13 +74,32 @@ describe("failure comparison against a base", () => {
     expect(readFileSync(join(repo, "src/state"), "utf8")).toBe(candidate);
   });
 
-  it("requires repetition and a specific failure pattern", async () => {
+  it("keeps ordinary fail-first output unless the user repeats with a diagnostic", async () => {
     const repo = project("old", "bad", "");
-    for (const override of [{ times: 1, expect: "century" }, {}, { expect: ".*" }, { expect: "wrong reason" }]) {
+    for (const override of [{ times: 1, expect: "century" }, {}]) {
+      const { entry, explanation } = await checkCanFail(repo, { ...input, ...override });
+      expect(entry.comparison).toBeUndefined();
+      expect(explanation).not.toContain("inconclusive");
+    }
+    for (const override of [{ expect: ".*" }, { expect: "wrong reason" }]) {
       const { entry } = await checkCanFail(repo, { ...input, ...override });
       expect(entry.comparison?.status).toBe("inconclusive");
     }
     expect((await checkCanFail(repo, { ...input, expect: "century mismatch" })).entry.comparison?.status).toBe("also-on-base");
+  });
+
+  it("ignores unrelated notes but names a changed input and custom keep rules separately", async () => {
+    const repo = project("old");
+    writeFiles(repo, { "AGENTS.md": "notes", ".verify/PROMISES.md": "notes" });
+    git(repo, "add", "AGENTS.md");
+    expect((await checkCanFail(repo, input)).entry.comparison?.status).toBe("also-on-base");
+    const custom = await checkCanFail(repo, { ...input, keep: ["test/**"] });
+    expect(custom.entry.comparison).toMatchObject({ status: "inconclusive", reason: expect.stringContaining("--keep") });
+    writeFiles(repo, { "test/other.test.js": "changed" });
+    git(repo, "add", "test/other.test.js");
+    const result = await checkCanFail(repo, input);
+    expect(result.entry.comparison).toMatchObject({ status: "inconclusive", reason: expect.stringContaining("test/other.test.js") });
+    expect(result.explanation).toContain("unchanged");
   });
 
   it("withholds attribution if a test, manifest or untracked input stays in the base run", async () => {
@@ -101,5 +121,39 @@ describe("failure comparison against a base", () => {
     git(repo, "switch", "-q", "candidate");
     const { entry } = await checkCanFail(repo, input);
     expect(entry.comparison).toMatchObject({ status: "inconclusive", reason: expect.stringContaining("ancestor") });
+  });
+
+  it("withholds attribution when the command swaps the gate script itself", async () => {
+    const repo = makeRepo({ "verify.mjs": "process.exit(0)" });
+    writeFiles(repo, { "verify.mjs": "console.error('calendar failed'); process.exit(1)" });
+    const { entry } = await checkCanFail(repo, { againstRef: "main", command: "node verify.mjs", times: 2, expect: "calendar failed" });
+    expect(entry.comparison?.status).toBe("inconclusive");
+  });
+
+  it("keeps conflicting base observations visible even after another retry", async () => {
+    const repo = project("old");
+    expect((await checkCanFail(repo, input)).entry.comparison?.status).toBe("also-on-base");
+    writeFiles(repo, { ".verify/runs/pass-old": "" });
+    for (const opts of [input, { ...input, description: "another try" }]) {
+      expect((await checkCanFail(repo, opts)).entry.comparison?.status).toBe("candidate-only");
+    }
+    const report = buildReport(repo).markdown;
+    expect(report).toContain("comparisons disagree");
+    expect(report).not.toContain("Investigate this change");
+  });
+
+  it("withdraws proof credit when the candidate fails and the base runs zero tests", async () => {
+    const repo = project("none");
+    writeFiles(repo, { ".verify/runs/pass-bad": "" });
+    const proof = await checkCanFail(repo, { checkId: "calendar", edits: [{ file: "src/state", find: "bad", replace: "different" }] });
+    expect(proof.entry.verdict).toBe("can-fail");
+    rmSync(join(repo, ".verify/runs/pass-bad"));
+    const { entry } = await checkCanFail(repo, input);
+    expect(entry.verdict).toBe("no-tests");
+    const report = buildReport(repo).markdown;
+    expect(report).toContain("conflicting results");
+    expect(report).toContain("inconclusive");
+    expect(report).toContain("no tests");
+    expect(report).not.toContain("passes on this code");
   });
 });

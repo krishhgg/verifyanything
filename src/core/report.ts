@@ -3396,10 +3396,23 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   const rows = shownPerKey(checks, checkKey, subject);
   const proofGroups = new Map<string, CanFailEntry[]>();
   for (const c of canFail) {
-    const key = JSON.stringify([checkKey(c), c.breakDescription, c.brokenFiles]);
-    proofGroups.set(key, [...(proofGroups.get(key) ?? []), c]);
+    // Retrying the same comparison with a different description cannot hide a disagreement.
+    const key = c.comparison
+      ? JSON.stringify(["comparison", attemptKey(c), c.expect, c.comparison.baseCommit,
+        filesKey(c, c.checkId ? subject.checks?.[c.checkId]?.covers : undefined, subject.outputs)])
+      : JSON.stringify([checkKey(c), c.breakDescription, c.brokenFiles]);
+    const group = proofGroups.get(key);
+    if (group) group.push(c);
+    else proofGroups.set(key, [c]);
   }
-  const proofs = [...proofGroups.values()].map((all) => [...all].reverse().find(proofCurrent) ?? all.at(-1)!);
+  const conflictingComparisons = new Set<CanFailEntry>();
+  const proofs = [...proofGroups.values()].map((all) => {
+    const shown = [...all].reverse().find(proofCurrent) ?? all.at(-1)!;
+    if (shown.comparison && all.some((p) => p.comparison?.status !== shown.comparison?.status && proofCurrent(p) === proofCurrent(shown))) {
+      conflictingComparisons.add(shown);
+    }
+    return shown;
+  });
   const det = entries.filter((e): e is Extract<Entry, { type: "determinism" }> => e.type === "determinism");
   const artifacts = entries.filter((e): e is Extract<Entry, { type: "artifact" }> => e.type === "artifact");
   out.push(
@@ -3429,7 +3442,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     // A different break can fail for an unrelated reason. Only a conflicting result on the
     // unbroken side counts against a previous proof for the same settings.
     const unstableClean = p.verdict === "flaky" && (p.rerun || !p.times || p.cleanPasses !== (p.reproduces ? 0 : p.times));
-    const contradicts = unstableClean || p.verdict === "inverted" || p.verdict === "baseline-fails"
+    const contradicts = p.comparison || unstableClean || p.verdict === "inverted" || p.verdict === "baseline-fails"
       || p.verdict === "does-not-reproduce" || (p.reproduces && p.verdict === "wrong-reason");
     if (!contradicts) continue;
     const key = attemptKey(p);
@@ -3526,8 +3539,12 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       // The code the proof's unbroken side ran on: this code, or another commit or other uncommitted changes.
       const place = proofStanding(c);
       const here = isCurrent(place) ? "this code" : "the code it ran on";
-      if (c.comparison && (c.verdict === "baseline-fails" || c.verdict === "inverted")) {
-        out.push(`- **${who} failed.** ${mdText(comparisonText(c.comparison, here))}`);
+      if (c.comparison) {
+        const observation = conflictingComparisons.has(c)
+          ? `The comparisons disagree on ${here}. The result against ${c.comparison.baseCommit.slice(0, 10)} is inconclusive. ${retryAdvice}`
+          : mdText(comparisonText(c.comparison, here));
+        const verdict = c.comparison.status === "inconclusive" ? ` ${mdCode(c.verdict)}` : "";
+        out.push(`- **${who}**${verdict} ${observation}`);
         continue;
       }
       const files = c.brokenFiles.length ? ` (${c.brokenFiles.slice(0, 4).map((f) => mdCode(f)).join(", ")}${c.brokenFiles.length > 4 ? ", ..." : ""})` : "";

@@ -5,7 +5,7 @@ import { appendFileSync, chmodSync, copyFileSync, type Dirent, existsSync, linkS
 import { hostname, tmpdir } from "node:os";
 import { isDeepStrictEqual } from "node:util";
 import { basename, dirname, join, resolve, relative, isAbsolute, win32 } from "node:path";
-import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
+import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, isAgentNote, movedNote, newEntryId, saveOutputs, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
 import { CommandCancelled, currentCancelSignal, currentPidNs, execGit, killRunningCommands, passed, pidAlive, probeEnv, programFile, realpathNative, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
 import { withManagedLauncherPath } from "../setup/copy.js";
 import { TOOL_DIRS } from "./files.js";
@@ -16,6 +16,7 @@ import { loadCrash, ranNoTests } from "./crash.js";
 import { bare, clause } from "./text.js";
 import { isVerifyState, VERIFY_DIR } from "./verifyDir.js";
 import { compareFailure, comparisonText } from "./failureComparison.js";
+import { isTestOrCheckFile } from "./diffChecks.js";
 
 export { loadCrash };
 
@@ -2297,9 +2298,15 @@ async function breakAndRun(
     if (!input.keep) keptSettings = differing.filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && matchesAny(f, SETTINGS_KEEP));
     const extra = untrackedFiles(repo);
     untracked = extra.filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && !matchesAny(f, keep));
-    if (extra.some((f) => !isVerifyState(f))) obstacle = "Untracked files stayed in the base run.";
-    else if (input.keep || differing.some((f) => !isVerifyState(f) && matchesAny(f, DEFAULT_KEEP))) {
-      obstacle = "The base run kept changed inputs or used custom keep rules.";
+    if ((input.times ?? 1) > 1 && (input.expect || narrower) && !input.reproduces) {
+      const counts = (f: string) => !isVerifyState(f) && (!isAgentNote(f) || matchesAny(f, check.covers ?? []));
+      const unknown = extra.filter(counts);
+      const changedChecks = changed.filter(isTestOrCheckFile);
+      const kept = differing.filter((f) => counts(f) && matchesAny(f, keep));
+      if (input.keep) obstacle = "Repeat without custom --keep rules to compare the default inputs.";
+      else if (unknown.length) obstacle = `Untracked inputs stayed in the base run (${someFiles(unknown)}). Use a clean checkout.`;
+      else if (changedChecks.length) obstacle = `The check itself changed (${someFiles(changedChecks)}). Compare with an unchanged check.`;
+      else if (kept.length) obstacle = `The base run kept changed inputs (${someFiles(kept)}). Compare with unchanged tests and dependencies.`;
     }
     const base = treeEntries(repo, pinned, changed);
     // A submodule is a folder with its own checkout. Moving it is not a file write, so it stays as it is.
@@ -2515,11 +2522,11 @@ async function breakAndRun(
   const [cleanRun, brokenRun] = repro ? [judged.broken, judged.clean] : [judged.clean, judged.broken];
   const [cleanPasses, brokenPasses] = repro ? [judged.brokenPasses, judged.cleanPasses] : [judged.cleanPasses, judged.brokenPasses];
   let comparison: ReturnType<typeof compareFailure> | undefined;
-  if (baseCommit && !repro && cleanPasses < times) {
+  if (baseCommit && !repro && cleanPasses < times && times > 1 && expects.length) {
     if (!restored) obstacle = "The original files were not restored.";
     else if (submodules.length) obstacle = "The base run kept a changed submodule.";
     else if (changedInClean.length) obstacle = "Covered files changed during the current runs.";
-    else if (!obstacle && times > 1 && expects.length) {
+    else if (!obstacle) {
       try {
         if (!commit || !isAncestor(repo, baseCommit, commit)) obstacle = "The base is not an ancestor of the current commit.";
         else if (!isDeepStrictEqual(code, entryCode(checkedOut(repo)))) obstacle = "The checkout changed during the comparison.";
@@ -2660,7 +2667,7 @@ async function breakAndRun(
   let explanation = explanations[verdict];
   if (comparison) {
     const observation = comparisonText(comparison);
-    explanation = verdict === "inverted" || verdict === "baseline-fails" ? observation : `${explanation} ${observation}`;
+    explanation = comparison.status === "inconclusive" ? `${explanation} ${observation}` : observation;
   }
   const moved = movedNote(entry.startedIn, wrote.runId);
   if (moved) explanation += ` ${moved}`;

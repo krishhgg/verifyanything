@@ -212,7 +212,7 @@ export function formatAffected(res: AffectedResult, strict = false): string {
 
 export function formatCanFail(r: CanFailResult): string {
   const e = r.entry;
-  const head = e.comparison ? red("comparison: " + e.comparison.status) : e.verdict === "can-fail" ? green("can fail") : e.verdict === "reproduces" ? green("reproduces") : red(e.verdict);
+  const head = e.comparison && e.comparison.status !== "inconclusive" ? red("comparison: " + e.comparison.status) : e.verdict === "can-fail" ? green("can fail") : e.verdict === "reproduces" ? green("reproduces") : red(e.verdict);
   const out = [`${head} ${bold(show(e.name))}`, `  ${show(r.explanation)}`];
   const side = (s: OutputSummary | undefined, passes: number | undefined): string =>
     !s ? "did not run" : e.times ? `passed ${passes} of ${e.times}${s.passed ? "" : `, last ${failEnd(s)}`}` : s.passed ? "pass" : failEnd(s);
