@@ -8,7 +8,7 @@ import { TOOL_DIRS } from "./files.js";
 import { bracesClosed, matchesAny, matchesGlob } from "./glob.js";
 import { maskSecrets } from "./secrets.js";
 import { bare, clause, trimEndWhile } from "./text.js";
-import { addEntry, assertNoteText, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, gatePassed, loadRun, newEntryId, noRun, readEntries, runFile, showsBug, startRun, withStateLock, writeRunFile, type CanFailEntry, type CheckEntry, type Checkout, type Entry, type RunInfo } from "./evidence.js";
+import { addEntry, assertNoteText, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, loadRun, metExpectation, newEntryId, noRun, readEntries, runFile, showsBug, startRun, withStateLock, writeRunFile, type CanFailEntry, type CheckEntry, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 import { filesKey, isCurrent, standing, type Recorded, type Standing } from "./freshness.js";
 
 export { checkedOut, collectDiffChecks, isTestOrCheckFile };
@@ -203,6 +203,8 @@ const FORMAL_SKIP_DIRS = new Set([".git", ...TOOL_DIRS]);
 
 interface ShellToken {
   text: string;
+  /** An exit inside unquoted parentheses only stops the nested shell. */
+  grouped?: boolean;
   /** True when any unquoted or double-quoted part of this token contained shell expansion or escaping (`$VAR`, `` ` ``, `\`). */
   dynamic: boolean;
   /** True when this token contains runtime shell expansion (`$VAR`, `$(...)`, `` `...` ``), quoted or unquoted. */
@@ -261,10 +263,11 @@ function hasDynamicFlagName(flagName: string, winMode: boolean): boolean {
  * unquoted word-splitting expansions (`$FILTER`), splitting compound commands into per-segment argv lists on
  * unquoted shell operators (S52), and flagging unclosed quotes.
  */
-export function tokenizeCommand(command: string, winMode = false): TokenizedCommand {
+export function tokenizeCommand(command: string, winMode = false, opts: { followGroups?: boolean } = {}): TokenizedCommand {
   const segments: ShellToken[][] = [];
   const segmentOps: (string | undefined)[] = [];
   let current: ShellToken[] = [];
+  let groupDepth = 0;
   let hasOperators = false;
   let hasNonLinearOp = false;
   let i = 0;
@@ -273,6 +276,11 @@ export function tokenizeCommand(command: string, winMode = false): TokenizedComm
       segments.push(current);
       segmentOps.push(opToken);
       current = [];
+    } else if (opts.followGroups && segments.at(-1)?.[0]?.grouped) {
+      // For exit status, a group's last command feeds the operator after
+      // the closing parenthesis. File attribution keeps the original boundary.
+      const last = segmentOps.length - 1;
+      if (opToken === ")" || segmentOps[last] === ")") segmentOps[last] = opToken;
     }
   };
   const failMalformed = (): TokenizedCommand => {
@@ -511,6 +519,8 @@ export function tokenizeCommand(command: string, winMode = false): TokenizedComm
         hasNonLinearOp = true;
       }
       flushSegment(opToken);
+      if (opToken === "(") groupDepth++;
+      if (opToken === ")" && groupDepth) groupDepth--;
       i += isTwoChar ? 2 : 1;
       continue;
     }
@@ -523,6 +533,7 @@ export function tokenizeCommand(command: string, winMode = false): TokenizedComm
       }
       current.push({
         text: word.text,
+        ...(groupDepth ? { grouped: true } : {}),
         dynamic: word.dynamic,
         expanded: word.expanded,
         wordSplit: word.wordSplit,
@@ -3560,7 +3571,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const unverified = attempts.some((a) => a.noTests) ? "**runner reported no tests**" :
         attempts.some((a) => a.unconfirmedTests) ? "**test execution unconfirmed**" :
         attempts.some((a) => a.incompleteOutput) ? "**output truncated**" : "";
-      if ((conflict || unverified || !gatePassed(c)) && onThisCode(c, subject)) disputed.add(attemptKey(c));
+      if ((conflict || unverified || !metExpectation(c)) && onThisCode(c, subject)) disputed.add(attemptKey(c));
       const status = conflict
         ? c.reproduces
           ? `${verdict} (reproduced ${totalReproduced} of ${totalAttempts}, passed ${totalPasses} of ${totalAttempts} across ${runs} runs)`
