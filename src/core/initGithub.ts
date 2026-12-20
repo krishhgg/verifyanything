@@ -1,3 +1,4 @@
+import { createRequire } from "node:module";
 import type { InitImage, InitOptions } from "./init.js";
 
 export const workflowPath = ".github/workflows/verify-anything.yml";
@@ -41,8 +42,10 @@ function pythonEnvironment(opts: InitOptions, files: Set<string>, read: Read): E
   const contents = read(path)?.text ?? "";
   // pip uses Python's splitlines(). A hidden separator inside a comment
   // could otherwise turn part of the comment into an unchecked entry.
-  const requirements = contents.split(/\r?\n/).map((s) => s.trim()).filter((s) => s && !s.startsWith("#"));
-  if (/\r(?!\n)|[\v\f\x1c-\x1e\x85\u2028\u2029]/.test(contents) || !requirements.length ||
+  const lines = contents.split(/\r?\n/);
+  const declaresEncoding = lines.slice(0, 2).some((s) => /^\s*#.*coding[:=]/i.test(s));
+  const requirements = lines.map((s) => s.trim()).filter((s) => s && !s.startsWith("#"));
+  if (declaresEncoding || /\r(?!\n)|[\v\f\x1c-\x1e\x85\u2028\u2029]/.test(contents) || !requirements.length ||
       !requirements.every((s) => /^[a-zA-Z0-9][\w.-]*==[a-zA-Z0-9][a-zA-Z0-9.+_-]*$/.test(s))) {
     throw new Error(`Use --requirements with a file listing every dependency as package==version. Check ${path} or keep your current CI setup.`);
   }
@@ -77,6 +80,23 @@ function nodeEnvironment(opts: InitOptions, files: Set<string>, read: Read, lock
           package-manager-cache: false
       - run: npm ci --no-audit --no-fund`,
   };
+}
+
+// Load the parser only for GitHub setup. Read job names, never step names or
+// workflow comments, and keep parser diagnostics out of public previews.
+function competingStatus(path: string, text: string): boolean {
+  const { parse } = createRequire(import.meta.url)("yaml") as typeof import("yaml");
+  try {
+    const doc: unknown = parse(text, { mapAsMap: true, logLevel: "silent", maxAliasCount: 100 });
+    const jobs = doc instanceof Map ? doc.get("jobs") : undefined;
+    if (!(jobs instanceof Map)) return false;
+    for (const job of jobs.values()) {
+      if (job instanceof Map && job.get("name") === statusName) return true;
+    }
+    return false;
+  } catch {
+    throw new Error(`Cannot check job names in ${path}. Review its YAML before using --github.`);
+  }
 }
 
 /** Install only the repository's dependencies. The final job never checks out
@@ -126,9 +146,8 @@ ${env.steps}
   if (existing && existing.text.replace(/\r\n/g, "\n") !== text) {
     throw new Error(`Keep the existing ${workflowPath}. Review it by hand or omit --github.`);
   }
-  const nameLine = new RegExp(`^ +name:[ \\t]*(['"]?)${statusName}\\1[ \\t]*(?:#.*)?$`, "m");
   for (const path of files) {
-    if (path !== workflowPath && /^\.github\/workflows\/[^/]+\.ya?ml$/.test(path) && nameLine.test(read(path)?.text ?? "")) {
+    if (path !== workflowPath && /^\.github\/workflows\/[^/]+\.ya?ml$/.test(path) && competingStatus(path, read(path)?.text ?? "")) {
       throw new Error(`Check ${path} for a conflicting "${statusName}" job. Keep one unique check name.`);
     }
   }

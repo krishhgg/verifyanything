@@ -94,7 +94,7 @@ describe("GitHub project setup", () => {
 
   it("ignores a status name in a workflow comment or step", () => {
     const path = ".github/workflows/tool.yml";
-    const other = "# Keep Verify Anything gate advisory\njobs:\n  check:\n    steps:\n      - name: Verify Anything gate\n        run: npm test\n";
+    const other = "# Keep Verify Anything gate advisory\njobs:\n  check:\n    steps:\n      - name: Verify Anything gate\n        run: npm test\n      - run: npm test\n        name: Verify Anything gate\n";
     const repo = makeRepo({ ...packageFiles, [path]: other });
     apply(repo, "--github");
     expect(read(repo, path)).toBe(other);
@@ -110,7 +110,9 @@ describe("GitHub project setup", () => {
     expect(read(repo, "verify.sh")).toContain("python verify.py");
   });
 
-  it.each(["idna==3.10\n# optional\rcertifi>=2024", "idna==3.10\n--pre==1", "idna==3.10\n# note\u2028certifi>=2024"])(
+  it.each(["idna==3.10\n# optional\rcertifi>=2024", "idna==3.10\n--pre==1", "idna==3.10\n# note\u2028certifi>=2024",
+    "# coding: unicode_escape\nidna==3.10\n# extra\\ncertifi>=2024",
+    "# pins\n# -*- coding=unicode_escape -*-\nidna==3.10\n# extra\\ncertifi>=2024"])(
     "rejects a requirements entry that pip could read differently (%j)", (content) => {
       const repo = makeRepo({ ...pyFiles, "ci/locked.txt": content });
       const result = init(repo, "--yes", ...python, "--", "python verify.py");
@@ -131,6 +133,14 @@ describe("GitHub project setup", () => {
       expect(init(repo, "--github", "--yes").code).toBe(1);
       expect(existsSync(join(repo, "verify.sh"))).toBe(false);
     }
+  });
+
+  it.each(['"name": Verify Anything gate', "name: 'Verify Anything gate'"])("finds a competing job with a quoted key or value (%s)", (entry) => {
+    const repo = makeRepo({ ...packageFiles, ".github/workflows/other.yml": `jobs:\n  test: { ${entry}, runs-on: ubuntu-latest }\n` });
+    const r = init(repo, "--github", "--yes");
+    expect(r.code).toBe(1);
+    expect(r.text).toContain("conflicting");
+    expect(existsSync(join(repo, "verify.sh"))).toBe(false);
   });
 
   it("won't follow linked workflow directories", () => {
