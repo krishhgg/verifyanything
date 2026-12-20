@@ -139,8 +139,9 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
     }
     if (!empty) {
       lastCheck = i;
-      const exits = segmentOps[i - 1] === "||" && args[0] === "exit" &&
-        (args.length === 1 || (/^[1-9]\d*$/.test(args[1]!) && Number(args[1]) <= 255));
+      const status = args[1] ?? "$?";
+      const exits = segmentOps[i - 1] === "||" && args[0] === "exit" && args.length <= 2 &&
+        (status === "$?" || (/^[1-9]\d*$/.test(status) && Number(status) <= 255));
       stopsOnFailure = exits || (errexit && segmentOps[i] !== "&&");
     }
     if (args[0] === "case") casePatterns.push(true);
