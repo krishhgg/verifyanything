@@ -146,7 +146,14 @@ describe("changed test and check files in va report", () => {
     expect(md).toContain("**flaky**");
     expect(md).toContain("`.verify/checks.json`: **not re-proven** on this code: `answer`.");
     expect(md).toContain("conflicting results on this code");
-    expect(md).toContain("`va report --close`");
+    const disputed = currentRun(repo).runId;
+    expect(md).toContain(`\`va report --run ${disputed} --close\``);
+    buildReport(repo, { close: true });
+    await runAndRecord(repo, { checkId: "answer" });
+    const newer = currentRun(repo).runId;
+    const archived = buildReport(repo, { runId: disputed, close: true });
+    expect(archived.markdown).toContain(`\`va report --run ${disputed} --close\``);
+    expect(currentRun(repo).runId).toBe(newer);
     expect(md).not.toContain("`answer` passes on this code");
   });
 
