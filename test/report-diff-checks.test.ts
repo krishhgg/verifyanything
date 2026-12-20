@@ -728,6 +728,7 @@ describe("changed test and check files in va report", () => {
       "node test/one.js", "npm run build && node --test test/one.js", "vitest run --root other",
       "node --test --test-name-pattern=alpha test/one.js", "npm run build && vitest run --root other",
       "npm run build && node --test --test-name-pattern alpha test/one.js",
+      "node scripts/setup.js && node --test --test-name-pattern=alpha --trace-warnings test/one.js",
     ]) {
       const scoped = { ...proof, command, covers: ["test/one.js", "test/other.js"] };
       const md = renderReport(run, [scoped], undefined, { ...run, diffChecks: { files: [{ path: "test/other.js" }] } });
@@ -745,6 +746,7 @@ describe("changed test and check files in va report", () => {
     }
     for (const [command, target] of [
       ["node scripts/setup.js && node --test --test-name-pattern=alpha test/one.js", "test/one.js"],
+      ["node scripts/setup.js && node --test --test-name-pattern=alpha --trace-warnings test/one.js", "test/one.js"],
       ["cd pkg && npm run build && node --test --test-name-pattern=alpha test/one.js", "pkg/test/one.js"],
       ["cd pkg && echo ready && node --test test/one.js", "pkg/test/one.js"],
       ["cd pkg && npm run build && vitest run --root other", "pkg/other/test.js"],
