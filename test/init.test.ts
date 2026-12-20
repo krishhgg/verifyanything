@@ -247,6 +247,20 @@ describe("repo initialization preview", () => {
     expect(init(repo, "--dry-run").code).toBe(1);
   });
 
+  it.each([
+    ["set -euo pipefail\nsh -c 'echo starting'", 1],
+    ["npm test\nsh -c 'echo done'", 1],
+    ["set +e\nnpm test\nsh -c 'echo done'", 1],
+    ["sh -c 'npm test; echo done'", 1],
+    ["sh -ec 'npm test; echo done'", 0],
+    ["set -eu\nnpm test\nsh -c 'echo done'", 0],
+    ["npm test && sh -c 'echo done'", 0],
+  ] as const)("checks the exit status before accepting shell logging in %s", (body, code) => {
+    const repo = makeRepo({ ...packageFiles, "verify.sh": `#!/bin/bash\n${body}\n` });
+    chmodSync(join(repo, "verify.sh"), 0o755);
+    expect(init(repo, "--dry-run").code).toBe(code);
+  });
+
   it("keeps literal pipes in test arguments and stop-on-error Bash pipelines", () => {
     const repo = makeRepo(packageFiles);
     expect(preview(repo, "--", "npm test -- --match='a|b'").command).toContain("a|b");

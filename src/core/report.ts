@@ -884,6 +884,7 @@ export function inlineShellCommand(segment: readonly ShellToken[]) {
   if (!rest[0] || !/^(?:ba|da|z|k|a)?sh$/.test(exeName(rest[0].text))) return;
   let dashC = false;
   let pipefail = false;
+  let errexit = false;
   let i = 1;
   for (; i < rest.length; i++) {
     const opt = rest[i]!.text;
@@ -894,16 +895,18 @@ export function inlineShellCommand(segment: readonly ShellToken[]) {
     if (opt === "--rcfile" || opt === "--init-file") i++;
     else if (/^[-+][a-zA-Z]+$/.test(opt)) {
       if (opt.startsWith("-") && opt.includes("c")) dashC = true;
+      if (opt.includes("e")) errexit = opt.startsWith("-");
       // Bash consumes an option name after both -o/+o and -O/+O (shopt).
       if (/[oO]/.test(opt)) {
         const name = rest[++i]?.text;
         if (opt.includes("o") && name === "pipefail") pipefail = opt.startsWith("-");
+        if (opt.includes("o") && name === "errexit") errexit = opt.startsWith("-");
       }
     } else if (!opt.startsWith("--")) break;
   }
   if (!dashC) return;
   const body = rest[i];
-  return { command: body?.expanded || body?.globbed ? undefined : body?.text, pipefail };
+  return { command: body?.expanded || body?.globbed ? undefined : body?.text, pipefail, errexit };
 }
 
 /** Reporting and setup must agree that an option value is not a file selected for testing. */
