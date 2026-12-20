@@ -2,6 +2,8 @@
 
 Point your coding agent at any repo. It sets up the checks that prove a change works, runs them, and brings back proof for the PR.
 
+To try project setup before release, [run the local build](#development). The following command connects your personal tools to the published version.
+
 ```bash
 npx verifyanything setup
 ```
@@ -239,14 +241,21 @@ Verify Anything sends no telemetry and runs locally, except when you run `va for
 
 ## Development
 
+From a trusted checkout of this branch, install the versions in the lockfile and build once.
+
 ```bash
-npm install
+npm ci
 npm run build
-npm test
 node dist/cli.js --help
 ```
 
-To try a local build in your agents: `node dist/cli.js setup` registers this checkout directly.
+To preview project setup without installing a global command, stay in this checkout and point the CLI at your project.
+
+```sh
+node dist/cli.js init --repo /path/to/project --dry-run
+```
+
+For other examples, replace `va` with `node dist/cli.js` and pass `--repo /path/to/project` before any `--` separator. Run `npm test` here to test Verify Anything itself. Run `node dist/cli.js setup` to connect your personal tools to this checkout.
 
 ## Credits
 
