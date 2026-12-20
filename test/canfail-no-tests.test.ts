@@ -13,6 +13,20 @@ import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 afterAll(cleanupTemp);
 
 describe("ranNoTests", () => {
+  it.each(["#", "ℹ"])("uses Node outcomes instead of the %s tests discovery count", (prefix) => {
+    const summary = (pass: number, fail: number, skipped: number, todo: number) =>
+      ["tests " + (pass + fail + skipped + todo), "suites 0", "pass " + pass, "fail " + fail, "cancelled 0", "skipped " + skipped, "todo " + todo]
+        .map((line) => prefix + " " + line).join("\n");
+    const skipped = summary(0, 0, 1, 0);
+    expect(ranNoTests(skipped)).toContain("skipped 1");
+    expect(ranNoTests(summary(0, 0, 0, 1))).toContain("todo 1");
+    expect(ranNoTests(summary(0, 0, 1, 2))).toBeDefined();
+    expect(ranNoTests(summary(1, 0, 1, 0))).toBeUndefined();
+    expect(ranNoTests(summary(0, 1, 1, 0))).toBeUndefined();
+    expect(ranNoTests(skipped + "\n" + summary(1, 0, 0, 0))).toBeUndefined();
+    expect(ranNoTests("# tests 0\n" + skipped)).toBeDefined();
+  });
+
   it("finds the summary after long log separators without backtracking over the whole line", () => {
     // Bound the old implementation in a child so a regression cannot hang the test worker.
     const code = [
@@ -84,6 +98,25 @@ describe("ranNoTests", () => {
 
 describe("can-fail on a check that runs no tests", () => {
   const ROOT = join(import.meta.dirname, "..");
+
+  it("does not record a proof if all Node tests skip after restoration", async () => {
+    const repo = makeRepo({
+      "src/year": "1900",
+      "test.cjs": [
+        "const fs = require('node:fs');",
+        "const marker = '.verify/runs/changed';",
+        "const skip = fs.existsSync(marker);",
+        "require('node:test')('century', { skip }, () => {",
+        "  if (fs.readFileSync('src/year', 'utf8') !== '1900') { fs.writeFileSync(marker, '1'); throw new Error('wrong year'); }",
+        "});",
+      ].join("\n"),
+    });
+    upsertCheck(repo, { id: "year", command: "node --test test.cjs", lane: "unit", covers: ["src/year"] });
+    const proof = await checkCanFail(repo, { checkId: "year", edits: [{ file: "src/year", find: "1900", replace: "1901" }] });
+    expect(proof.entry.verdict).toBe("no-tests");
+    expect(proof.explanation).toContain("after the restore");
+    expect(loadRegistry(repo).checks[0]!.failFirst).toBeUndefined();
+  });
 
   it("says no-tests for a vitest -t filter that matches nothing, where it said never-fails", async () => {
     const repo = makeRepo({

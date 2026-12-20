@@ -29,6 +29,7 @@ function project(base: string, candidate = "bad", pattern: string | undefined = 
       "if (state === 'good') process.exit(0);",
       "if (state === 'crash') require('./missing.cjs');",
       "if (state === 'none') { console.log('# tests 0'); process.exit(0); }",
+      "if (state === 'skipped') { require('node:test').skip('century', () => {}); return; }",
       "if (state === 'timeout') { setTimeout(() => {}, 10000); return; }",
       "if (state === 'flip') {",
       "  const n = fs.existsSync('.verify/runs/count') ? Number(fs.readFileSync('.verify/runs/count')) : 0;",
@@ -75,6 +76,7 @@ describe("failure comparison against a base", () => {
     ["good", "flip", "restor"],
     ["crash", "bad", "load"],
     ["none", "bad", "no tests"],
+    ["skipped", "bad", "no tests"],
     ["quiet", "bad", "skipped"],
     ["timeout", "bad", "time"],
   ])("withholds attribution for %s on base and %s on the change", async (before, candidate, detail) => {
@@ -188,6 +190,20 @@ describe("failure comparison against a base", () => {
     expect(report).toContain("The base reported a different failure");
     expect(report).toContain("leap day missing");
     expect(second.entry.comparison).toMatchObject({ patterns: ["^century mismatch", "leap day missing"] });
+  });
+
+  it.each([1, 2])("disputes earlier credit when the unbroken check fails and the break runs no tests (%i attempts)", async (times) => {
+    const repo = project("good");
+    writeFiles(repo, { ".verify/runs/pass-bad": "" });
+    const attempt = (replace: string) => checkCanFail(repo, { checkId: "calendar", times, description: `state becomes ${replace}`, edits: [{ file: "src/state", find: "bad", replace }] });
+    expect((await attempt("different")).entry.verdict).toBe("can-fail");
+    expect((await attempt("none")).entry.verdict).toBe("no-tests");
+    expect(buildReport(repo).markdown).toContain("passes on this code");
+    rmSync(join(repo, ".verify/runs/pass-bad"));
+    expect((await attempt("skipped")).entry.verdict).toBe("no-tests");
+    const report = buildReport(repo).markdown;
+    expect(report).toContain("conflicting results");
+    expect(report).not.toContain("passes on this code");
   });
 
   it("withdraws proof credit when the candidate fails and the base runs zero tests", async () => {

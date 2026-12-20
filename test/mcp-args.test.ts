@@ -120,6 +120,20 @@ describe("an empty optional string means the argument was left out", () => {
     });
   });
 
+  it("rejects a Node test suite with no executed tests in strict mode", async () => {
+    const repo = makeRepo({ "lib/one.js": "ok", "skip.cjs": "require('node:test').skip('deferred', () => {});" });
+    const added = va(repo, "checks", "add", "unit", "--lane", "unit", "--covers", "lib/**", "--", "node", "--test", "skip.cjs");
+    expect(added.code, added.err).toBe(0);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "register skipped test");
+    writeFiles(repo, { "lib/one.js": "change" });
+    await withServer(repo, async (call) => {
+      const result = await call("run_affected_checks", { repo, base: "HEAD", strict: true });
+      expect(result.isError).toBe(true);
+      expect(JSON.parse(result.text)).toMatchObject({ issues: [{ code: "no-tests" }] });
+    });
+  });
+
   it("refuses an empty run with a pending break in both adapters", async () => {
     const repo = featRepo();
     git(repo, "add", "-A");

@@ -176,6 +176,19 @@ describe("strict affected checks", () => {
     expect(strict(repo, "changed-during-run").results[0].result.passed).toBe(true);
   });
 
+  it("rejects a successful Node run with only a skipped test", () => {
+    const repo = withChecks();
+    writeFiles(repo, { "example.cjs": "require('node:test').skip('calendar', () => {});\n" });
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "node --test example.cjs", covers: ["src/**"] });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "all skipped");
+    writeFiles(repo, { "src/a.ts": "ok\nok\n" });
+    const entry = strict(repo, "no-tests").results[0];
+    expect(entry.result.passed).toBe(true);
+    expect(entry.noTests).toContain("skipped 1");
+    expect(va(repo, "report").out).toContain("runner reported no tests");
+  });
+
   it("rejects a successful empty Python unittest suite", () => {
     const repo = withChecks();
     upsertCheck(repo, { id: "unit", lane: "unit", command: "node -e \"console.error('Ran 0 tests in 0.000s')\"", covers: ["src/**"] });
