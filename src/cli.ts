@@ -739,7 +739,7 @@ async function main(argv: string[]): Promise<void> {
       const repo = repoFrom(values);
       const res = await performAffected(repo, {
         base: values.base, run: Boolean(values.run), strict: values.strict,
-        onSelection: (selection) => { if (!values.json) write(formatAffected(selection) + "\n"); },
+        onSelection: (selection) => { if (!values.json) write(formatAffected(selection, values.strict) + "\n"); },
         onResult: (entry) => { if (!values.json) write(formatCheckEntry(entry, currentRunId(repo)) + "\n"); },
       });
       if (values.json) out(res, true, () => "");

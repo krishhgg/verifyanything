@@ -60,7 +60,7 @@ function validateSelection(repo: string, res: AffectedResult, issues: Issue[]) {
     }
     compareChecks(before, current, "The working tree", issues);
   }
-  if (res.unmapped.length) issues.push({ code: "unmapped", message: "Run the full project checks and add the missing paths to the checks that cover them." });
+  if (res.unmapped.length) issues.push({ code: "unmapped", message: "No commands ran. Run the full project checks and add the missing paths to the checks that cover them." });
   if (!res.affected.length && !issues.length) issues.push({ code: "no-selection", message: "No checks selected. Choose an earlier base or run the full project checks." });
   return { head, base, current };
 }

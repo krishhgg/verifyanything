@@ -193,15 +193,16 @@ export function formatCheckEntry(e: CheckEntry, runId?: string): string {
   return out.join("\n");
 }
 
-export function formatAffected(res: AffectedResult): string {
+export function formatAffected(res: AffectedResult, strict = false): string {
   const out = [`Base: ${show(res.base ?? "(none found)")}. ${res.fallback ? "Changed files unknown." : `${res.changed.length} changed files.`}`];
+  if (strict && res.fallback) return out[0]!;
   const reason = emptyRunReason(res);
-  if (reason) out.push(yellow(reason));
-  else if (!res.affected.length) out.push(res.changed.length ? "No checks selected for these changes." : "No files changed. No checks selected.");
+  if (!strict && reason) out.push(yellow(reason));
+  else if (!strict && !res.affected.length) out.push(res.changed.length ? "No checks selected for these changes." : "No files changed. No checks selected.");
   if (res.unmapped.length) {
     const paths = res.unmapped.slice(0, 10).map((path) => show(path)).join(", ");
     out.push(yellow(`No check explicitly covers ${paths}${res.unmapped.length > 10 ? ` and ${res.unmapped.length - 10} more (see --json)` : ""}.`));
-    if (!reason) out.push("Run the full project checks or update the registered paths.");
+    if (!reason && !strict) out.push("Run the full project checks or update the registered paths.");
   }
   for (const a of res.affected) out.push(`  ${bold(show(a.check.id))} ${dim(`because ${show(a.because.slice(0, 3).join(", "))}${a.because.length > 3 ? ", ..." : ""}`)}`);
   if (res.unaffected.length) out.push(dim(`Not affected: ${show(res.unaffected.map((c) => c.id).join(", "))}`));
