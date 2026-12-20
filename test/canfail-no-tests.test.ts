@@ -112,9 +112,11 @@ describe("can-fail on a check that runs no tests", () => {
       ].join("\n"),
     });
     upsertCheck(repo, { id: "year", command: "node check.cjs", lane: "unit", covers: ["state"], reproduces: "century", expect: "wrong year" });
-    const attempt = (replace: string) => checkCanFail(repo, { checkId: "year", description: replace, edits: [{ file: "state", find: "bug", replace }] });
+    const attempt = (replace: string, expect?: string) => checkCanFail(repo, { checkId: "year", description: replace, expect, edits: [{ file: "state", find: "bug", replace }] });
     expect((await attempt("fixed")).entry.verdict).toBe("reproduces");
     expect((await attempt("skipped")).entry.verdict).toBe("no-tests");
+    expect(buildReport(repo).markdown).toContain("### Reproduced bugs");
+    expect((await attempt("skipped", "extra diagnostic")).entry.verdict).toBe("no-tests");
     expect(buildReport(repo).markdown).toContain("### Reproduced bugs");
     writeFileSync(join(repo, ".verify/runs/offline"), "1");
     expect((await attempt("skipped")).entry.verdict).toBe("no-tests");
