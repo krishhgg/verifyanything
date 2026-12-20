@@ -49,6 +49,21 @@ Use the verify-anything skill to verify this change against main and write the P
 Use the verify-anything skill to check for verification drift and update stale checks.
 ```
 
+### Preview verification for one project
+
+`va setup` connects your personal tools. Run `va init --dry-run` in a Git project to see what a teammate would get after checkout. It shows the proposed additions without writing files, installing dependencies or running project code.
+
+```sh
+va init --dry-run --covers 'src/**'
+va init --dry-run --prepare "Use Python 3.13 and install requirements-dev.txt." -- python -m unittest discover
+```
+
+The preview keeps an existing executable `verify.sh`. Otherwise it looks for an npm lockfile, a test script and test files. For other projects, pass the command after `--` and describe setup with `--prepare`. Review the script and its dependencies before running it. Never include credentials.
+
+The proposed `./verify.sh` runs project commands without `va`. The preview also shows instructions in `AGENTS.md`, imports for `CLAUDE.md` and `GEMINI.md`, and a check in `.verify/checks.json`. Existing checks stay in place. Only name paths with `--covers` if the check exercises them. With no paths, the new check runs for every change and claims no specific files.
+
+A preview cannot tell whether the check catches a bug. Try a realistic break and confirm that the command fails for the expected reason. Keep your current CI requirements in place.
+
 ### Use it from the terminal (composable CLI)
 
 Every tool the agent uses is a standalone CLI building block. Install globally to put `va` on your `PATH`, or run the launcher that `npx verifyanything setup` installed, by its full path (`~/.local/share/verifyanything/bin/va` on Linux — or `$XDG_DATA_HOME/verifyanything/bin/va` when `XDG_DATA_HOME` is set — `~/Library/Application Support/verifyanything/bin/va` on macOS, `%LOCALAPPDATA%\verifyanything\bin\va.cmd` on Windows):

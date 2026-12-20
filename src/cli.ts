@@ -5,6 +5,7 @@ import { isAbsolute, relative, resolve, sep } from "node:path";
 import { surveyRepo } from "./core/survey.js";
 import { planVerification, writePlan } from "./core/plan.js";
 import { performAffected } from "./core/affected.js";
+import { planInit, previewInit } from "./core/init.js";
 import { allCurrent, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "./core/determinism.js";
@@ -84,6 +85,8 @@ Connect your agent
   va version               print the version (also va --version or va -v)
 
 Understand a repo
+  va init [repo] --dry-run [--prepare "instructions"] [--covers glob]... [-- command...]
+      Preview a project verification command and instructions without running checks or writing files.
   va survey [repo]         what a user touches, how it runs, existing tests, risky code
   va plan [repo] [--write]   verification lanes with tools and steps; --write saves .verify/PLAN.md
 
@@ -585,6 +588,25 @@ async function main(argv: string[]): Promise<void> {
     }
     case "setup":
       return cmdSetup(rest, false);
+    case "init": {
+      const { before, after } = splitDashDash(rest);
+      const { values, positionals } = parse(before, {
+        "dry-run": { type: "boolean" }, prepare: { type: "string" }, covers: { type: "string", multiple: true },
+      }, { positionals: 1, hint: afterDashDash("va init --dry-run -- npm test") });
+      if (before.length !== rest.length && !after.length) die("Give a project command after --.");
+      const plan = previewInit(planInit(repoFrom(values, positionals[0]), {
+        command: after, prepare: values.prepare, covers: values.covers,
+      }));
+      out({ status: plan.blockers.length ? "blocked" : "preview", ...plan }, Boolean(values.json), () => showLines([
+        `Project: ${plan.repo}`,
+        ...plan.changes.map((c) => c.diff),
+        ...plan.notes,
+        ...plan.blockers.map((b) => `Blocked: ${b}`),
+        "No files changed.",
+      ].join("\n\n")));
+      if (plan.blockers.length) process.exitCode = 1;
+      return;
+    }
     case "uninstall":
       return cmdSetup(rest, true);
     case "doctor": {

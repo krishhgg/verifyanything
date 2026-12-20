@@ -1,0 +1,154 @@
+import { spawnSync } from "node:child_process";
+import { chmodSync, existsSync, readFileSync, symlinkSync } from "node:fs";
+import { join } from "node:path";
+import { afterAll, describe, expect, it } from "vitest";
+import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "./helpers.js";
+
+afterAll(cleanupTemp);
+const cli = join(import.meta.dirname, "../dist/cli.js");
+const packageFiles = {
+  "package.json": JSON.stringify({ name: "calendar", version: "1.0.0", scripts: { test: "node --test" } }),
+  "package-lock.json": JSON.stringify({ name: "calendar", lockfileVersion: 3, packages: { "": { name: "calendar", version: "1.0.0" } } }),
+  "src/year.js": "module.exports = 1900;\n",
+  "test/year.test.js": "require('node:assert/strict').equal(require('../src/year.js'), 1900);\n",
+};
+
+function init(repo: string, ...args: string[]) {
+  const home = tempDir();
+  const r = spawnSync(process.execPath, [cli, "init", "--repo", repo, ...args], {
+    cwd: home, env: { ...process.env, HOME: home, VA_HOME: home, NO_COLOR: "1" }, encoding: "utf8", timeout: 20000,
+  });
+  return { code: r.status, text: r.stdout, err: r.stderr };
+}
+
+function preview(repo: string, ...args: string[]) {
+  const r = init(repo, "--json", "--dry-run", ...args);
+  expect(r.code, r.err || r.text).toBe(0);
+  return JSON.parse(r.text) as { changes: { path: string; diff: string }[]; notes: string[]; command: string; fingerprint: string };
+}
+
+describe("repo initialization preview", () => {
+  it("shows the standalone command and setup without running scripts or writing files", () => {
+    const repo = makeRepo({ ...packageFiles, "AGENTS.md": "Existing text stays private.\r\n", ".nvmrc": "24.19.0\n" });
+    const first = preview(repo, "--covers", "src/**");
+    expect(first).toEqual(preview(repo, "--covers", "src/**"));
+    expect(first.changes.map((c) => c.path).sort()).toEqual([".verify/.gitignore", ".verify/checks.json", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "verify.sh"]);
+    const diff = (name: string) => first.changes.find((c) => c.path === name)!.diff;
+    expect(first.command).toBe("npm test");
+    expect(diff("verify.sh")).toContain("npm test");
+    expect(diff("AGENTS.md")).toContain("./verify.sh");
+    expect(diff("AGENTS.md")).toContain("npm ci");
+    expect(diff("AGENTS.md")).toContain("24.19.0");
+    expect(diff("CLAUDE.md")).toContain("@AGENTS.md");
+    expect(diff(".verify/checks.json")).toContain("src/**");
+    expect(JSON.stringify(first)).not.toContain("Existing text stays private");
+    expect(git(repo, "status", "--porcelain")).toBe("");
+    expect(existsSync(join(repo, ".verify"))).toBe(false);
+    const text = init(repo, "--dry-run").text;
+    expect(text).toContain("+++ b/verify.sh");
+    expect(text).toContain("No files changed");
+  });
+
+  it("keeps a native gate, client imports, CI and the existing registry", () => {
+    const repo = makeRepo({
+      "verify.sh": "#!/bin/sh\npython -m unittest\n",
+      "CLAUDE.md": "My notes\n@AGENTS.md\n",
+      "AGENTS.md": "Run ./verify.sh for each change.\n",
+      "lib/AGENTS.md": "Keep this rule.\n",
+      ".github/workflows/custom.yml": "name: existing\n",
+      ".verify/checks.json": JSON.stringify({ version: 1, checks: [{ id: "other", lane: "unit", command: "python -m unittest", covers: [] }] }),
+    });
+    chmodSync(join(repo, "verify.sh"), 0o755);
+    const p = preview(repo);
+    expect(p.command).toBe("./verify.sh");
+    for (const path of ["AGENTS.md", "verify.sh", "CLAUDE.md", ".verify/checks.json", ".github/workflows/custom.yml"]) {
+      expect(p.changes.map((c) => c.path)).not.toContain(path);
+    }
+    expect(p.notes.join(" ")).toContain("lib/AGENTS.md");
+  });
+
+  it("accepts a native command and preparation instructions without executing them", () => {
+    const repo = makeRepo({ "run.py": "raise SystemExit(1)\n" });
+    const p = preview(repo, "--prepare", "Use the local Python 3.13 environment.", "--", "python", "run.py", "name with spaces");
+    expect(p.command).toBe("python run.py 'name with spaces'");
+    expect(p.changes.find((c) => c.path === "AGENTS.md")?.diff).toContain("Python 3.13");
+    expect(git(repo, "status", "--porcelain")).toBe("");
+  });
+
+  it.each(["no test", "placeholder", "mixed locks", "unlocked", "empty suite", "custom rules", "invalid registry"])("blocks %s without inventing a check", (kind) => {
+    const files: Record<string, string> = { ...packageFiles };
+    if (kind === "no test") files["package.json"] = "{}";
+    if (kind === "placeholder") files["package.json"] = JSON.stringify({ scripts: { test: "echo \"Error: no test specified\" && exit 1" } });
+    if (kind === "mixed locks") files["pnpm-lock.yaml"] = "lockfileVersion: 9";
+    if (kind === "unlocked") delete files["package-lock.json"];
+    if (kind === "empty suite") delete files["test/year.test.js"];
+    if (kind === "custom rules") files["AGENTS.md"] = "## Verification\nRun a private command.\n";
+    if (kind === "invalid registry") files[".verify/checks.json"] = "{";
+    const repo = makeRepo(files);
+    const r = init(repo, "--dry-run", "--json");
+    expect(r.code, r.text || r.err).toBe(1);
+    expect(JSON.parse(r.text).blockers.length).toBeGreaterThan(0);
+    expect(git(repo, "status", "--porcelain")).toBe("");
+  });
+
+  it("refuses a linked target or ancestor and never includes the target's text", () => {
+    const outside = tempDir();
+    writeFiles(outside, { "original": "private outsider text" });
+    for (const path of ["AGENTS.md", ".verify"]) {
+      const repo = makeRepo(packageFiles);
+      symlinkSync(path === ".verify" ? outside : join(outside, "original"), join(repo, path), path === ".verify" ? "junction" : "file");
+      const r = init(repo, "--dry-run", "--json");
+      expect(r.code, r.text || r.err).toBe(1);
+      expect(r.text).toContain(path);
+      expect(r.text).not.toContain("private outsider text");
+      expect(readFileSync(join(outside, "original"), "utf8")).toBe("private outsider text");
+    }
+  });
+
+  it.each([
+    ["a no-op check", "echo done && exit 0"],
+    ["a recursive check", "sh ./verify.sh"],
+    ["a check that needs the launcher", "npm test && va drift"],
+    ["empty npm discovery", "npm test"],
+    ["empty Node discovery", "node --test"],
+  ])("refuses %s even when supplied explicitly", (_name, command) => {
+    const repo = makeRepo({ "package.json": packageFiles["package.json"], "package-lock.json": packageFiles["package-lock.json"] });
+    const r = init(repo, "--dry-run", "--json", "--", command);
+    expect(r.code).toBe(1);
+    expect(JSON.parse(r.text).changes).toEqual([]);
+  });
+
+  it("refuses a placeholder gate and an existing empty registry without replacing either", () => {
+    const repo = makeRepo({ ...packageFiles, "verify.sh": "#!/bin/sh\nset -eu\ntrue\n" });
+    chmodSync(join(repo, "verify.sh"), 0o755);
+    expect(init(repo, "--dry-run").text).toMatch(/Blocked: .*placeholder/);
+    writeFiles(repo, { "verify.sh": "#!/bin/sh\nnpm test\n", ".verify/checks.json": '{"version":1,"checks":[]}' });
+    const r = init(repo, "--dry-run");
+    expect(r.code).toBe(1);
+    expect(r.text).toMatch(/Blocked: .*empty.*va checks add/i);
+    expect(readFileSync(join(repo, ".verify/checks.json"), "utf8")).toBe('{"version":1,"checks":[]}');
+  });
+
+  it("names ignored project files that would disappear on a fresh checkout", () => {
+    const repo = makeRepo({ ...packageFiles, ".gitignore": ".verify/\nverify.sh\n" });
+    const r = init(repo, "--dry-run", "--json");
+    expect(r.code).toBe(1);
+    expect(JSON.parse(r.text).blockers[0]).toMatch(/ignore.*verify\.sh.*\.verify\/checks\.json/i);
+  });
+
+  it("rejects a deleted tracked gate instead of quietly recreating it", () => {
+    const repo = makeRepo({ ...packageFiles, "verify.sh": "#!/bin/sh\nnpm run custom\n" });
+    git(repo, "rm", "-q", "verify.sh");
+    const r = init(repo, "--dry-run", "--json");
+    expect(r.code).toBe(1);
+    expect(JSON.parse(r.text).blockers[0]).toMatch(/verify\.sh.*(delet|missing)/i);
+  });
+
+  it("binds the preview to the gate it will recommend, including existing gates", () => {
+    const repo = makeRepo({ "verify.sh": "#!/bin/sh\npython -m unittest\n" });
+    chmodSync(join(repo, "verify.sh"), 0o755);
+    const first = preview(repo);
+    writeFiles(repo, { "verify.sh": "#!/bin/sh\npython -m unittest -v\n" });
+    expect(preview(repo).fingerprint).not.toBe(first.fingerprint);
+  });
+});
