@@ -18,6 +18,14 @@ describe("ranNoTests", () => {
     expect(ranNoTests("Ran 1 test in 0.001s\n" + empty)).toBeUndefined();
     expect(ranNoTests(empty + "\nRan 441 tests in 5.123s")).toBeUndefined();
   });
+
+  it("does not let skipped Python tests conceal an empty suite", () => {
+    const empty = "Ran 0 tests in 0.000s\n\nOK";
+    const skipped = "Ran 1 test in 0.001s\n\nOK (skipped=1)";
+    expect(ranNoTests(skipped)).toBeDefined();
+    expect(ranNoTests(empty + "\n" + skipped)).toBeDefined();
+    expect(ranNoTests("Ran 2 tests in 0.001s\n\nOK (skipped=1)\n" + empty)).toBeUndefined();
+  });
   it.each([
     ["vitest -t", " Test Files  1 skipped (1)\n      Tests  3 skipped (3)\n   Start at  08:27:13\n", "Tests  3 skipped (3)"],
     ["vitest, colored", "      \x1b[2mTests \x1b[22m \x1b[2m2 skipped | 1 todo\x1b[22m\x1b[90m (3)\x1b[39m\n", "Tests  2 skipped | 1 todo (3)"],

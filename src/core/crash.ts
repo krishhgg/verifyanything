@@ -93,8 +93,6 @@ export function loadCrash(cleanOutput: string, brokenOutput: string): string | u
  * test skipped. Most runners then exit 0, so the run passes whatever the code does; pytest exits 5.
  */
 const RAN_NONE = [
-  // Python unittest and Django's default runner.
-  /^Ran 0 tests in [\d.]+s$/,
   // vitest, every test skipped, as with a -t filter that matches nothing.
   /^Tests\s+\d+ (?:skipped|todo)(?: \| \d+ (?:skipped|todo))*\s+\(\d+\)$/,
   // jest
@@ -116,7 +114,6 @@ const RAN_NONE = [
 
 /** Summary lines that show a runner ran at least one test, so a RAN_NONE line from another part of the command does not decide. */
 const RAN_SOME = [
-  /^Ran [1-9]\d* tests? in [\d.]+s$/,
   /^Tests:?\s+.*\b[1-9]\d* (?:passed|failed)\b/,
   /^=*\s*.*\b[1-9]\d* (?:passed|failed|errors?|xfailed|xpassed)\b.* in [\d.]+s\s*=*$/,
   /^(?:ok|FAIL)\s+\S+\s+(?:[\d.]+s|\(cached\))(?:\s+coverage: [^[]*)?$/,
@@ -135,6 +132,20 @@ const COLOR = /\x1b\[[0-9;]*m/g;
 export function ranNoTests(output: string): string | undefined {
   const lines = output.replace(COLOR, "").split("\n").map((l) => l.trim());
   if (lines.some((l) => RAN_SOME.some((re) => re.test(l)))) return undefined;
-  const line = lines.find((l) => RAN_NONE.some((re) => re.test(l)));
+  // Python unittest and Django include skipped tests in the count. The next nonempty
+  // line carries the skip count. Only a suite that ran something overrides an empty one.
+  let python: string | undefined;
+  if (output.includes("Ran ")) {
+    for (const [i, text] of lines.entries()) {
+      const summary = /^Ran (\d+) tests? in [\d.]+s$/.exec(text);
+      if (!summary) continue;
+      let next = i + 1;
+      while (lines[next] === "") next++;
+      const skipped = /^OK \(skipped=(\d+)\b/.exec(lines[next] ?? "");
+      if (Number(summary[1]) > Number(skipped?.[1] ?? 0)) return undefined;
+      python ??= skipped ? `${text} (all skipped)` : text;
+    }
+  }
+  const line = python ?? lines.find((l) => RAN_NONE.some((re) => re.test(l)));
   return line === undefined ? undefined : line.length > 200 ? line.slice(0, 197) + "..." : line;
 }
