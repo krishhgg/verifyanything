@@ -99,6 +99,30 @@ describe("ranNoTests", () => {
 describe("can-fail on a check that runs no tests", () => {
   const ROOT = join(import.meta.dirname, "..");
 
+  it("checks the original bug diagnostic even when the candidate fix runs no tests", async () => {
+    const repo = makeRepo({
+      "state": "bug",
+      "check.cjs": [
+        "const fs = require('node:fs');",
+        "const state = fs.readFileSync('state', 'utf8');",
+        "if (state === 'fixed') process.exit(0);",
+        "if (state === 'skipped') { require('node:test').skip('year', () => {}); return; }",
+        "console.error(fs.existsSync('.verify/runs/offline') ? 'missing dependency' : 'wrong year');",
+        "process.exit(1);",
+      ].join("\n"),
+    });
+    upsertCheck(repo, { id: "year", command: "node check.cjs", lane: "unit", covers: ["state"], reproduces: "century", expect: "wrong year" });
+    const attempt = (replace: string) => checkCanFail(repo, { checkId: "year", description: replace, edits: [{ file: "state", find: "bug", replace }] });
+    expect((await attempt("fixed")).entry.verdict).toBe("reproduces");
+    expect((await attempt("skipped")).entry.verdict).toBe("no-tests");
+    expect(buildReport(repo).markdown).toContain("### Reproduced bugs");
+    writeFileSync(join(repo, ".verify/runs/offline"), "1");
+    expect((await attempt("skipped")).entry.verdict).toBe("no-tests");
+    const report = buildReport(repo).markdown;
+    expect(report).not.toContain("### Reproduced bugs");
+    expect(report).toContain("conflicting results");
+  });
+
   it("does not record a proof if all Node tests skip after restoration", async () => {
     const repo = makeRepo({
       "src/year": "1900",

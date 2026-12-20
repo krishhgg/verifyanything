@@ -3459,7 +3459,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     // unbroken side counts against a previous proof for the same settings.
     const unstableClean = p.verdict === "flaky" && (p.rerun || !p.times || p.cleanPasses !== (p.reproduces ? 0 : p.times));
     // No-tests can take precedence over a failing unbroken run. Check that side separately.
-    const emptyConflict = p.verdict === "no-tests" && (p.noTestsOn === "current" || p.noTestsOn === "restored"
+    const emptyConflict = p.verdict === "no-tests" && (p.unconfirmedRepro || p.noTestsOn === "current" || p.noTestsOn === "restored"
       || (p.cleanPasses ?? Number(p.clean.passed)) !== (p.reproduces ? 0 : p.times ?? 1));
     const contradicts = p.comparison || unstableClean || emptyConflict || p.verdict === "inverted" || p.verdict === "baseline-fails"
       || p.verdict === "does-not-reproduce" || (p.reproduces && p.verdict === "wrong-reason");

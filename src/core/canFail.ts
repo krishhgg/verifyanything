@@ -2522,6 +2522,12 @@ async function breakAndRun(
   if (emptyRestore) verdict = "no-tests";
   const noTestsOn = verdict !== "no-tests" ? undefined
     : emptyRestore ? "restored" : judged.noTestsClean === Boolean(repro) ? "broken" : "current";
+  // For a reproduction we judge the fix first. An empty fix must not hide a
+  // different diagnostic, timeout or load failure on the original code.
+  const unconfirmedRepro = repro && noTestsOn === "broken" && (
+    missedExpect(cleanRuns, expects) ||
+    cleanRuns.some((r) => r.result.timedOut || (!expects.length && loadCrash("", r.output)))
+  );
   const crash = emptyRestore ?? judged.crash;
   const [cleanRun, brokenRun] = repro ? [judged.broken, judged.clean] : [judged.clean, judged.broken];
   const [cleanPasses, brokenPasses] = repro ? [judged.brokenPasses, judged.cleanPasses] : [judged.cleanPasses, judged.brokenPasses];
@@ -2557,6 +2563,7 @@ async function breakAndRun(
       timeoutSeconds: timeoutSeconds ?? 600,
       verdict,
       ...(noTestsOn ? { noTestsOn } : {}),
+      ...(unconfirmedRepro ? { unconfirmedRepro: true } : {}),
       ...(comparison ? { comparison: {
         ...comparison,
         patterns: expects,
