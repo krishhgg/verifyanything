@@ -282,6 +282,7 @@ export function planInit(repoInput: string, opts: InitOptions = {}): InitPlan {
       }
       const block = [start, "## Verification", "", ...(prepare ? [prepare] : []),
         "Run `./verify.sh` before handing off a change. Check the behavior the user asked for.",
+        "When you add a check, make sure `./verify.sh` runs it.",
         "For a bug fix, show the same check fail before the fix and pass after it. Report failures and anything you skipped.", end];
       add("AGENTS.md", append(rules, block.join("\n"), true), rules);
     } else if (opts.prepare && !text.includes(opts.prepare)) {

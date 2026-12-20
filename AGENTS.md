@@ -6,6 +6,7 @@ Verify Anything is a local CLI and MCP server (`src/`) plus a bundled agent skil
 
 - `src/core/survey.ts`: static repo survey. Every claim carries the file that backs it; guesses are marked `inferred`.
 - `src/core/plan.ts`: survey to lanes. Lane verdicts must cite evidence from the survey.
+- `src/core/init.ts`, `initState.ts` and `initGithub.ts` handle project setup and undo. Preview every edit, preserve existing files, keep the undo record inside the Git directory and never run project code during setup.
 - `src/core/checks.ts`: `.verify/checks.json`, affected checks, drift.
 - `src/core/canFail.ts`: fail-first runs. Any change here must keep the byte-for-byte restore, the lock file, and recovery after a killed run.
 - `src/core/evidence.ts`, `src/core/report.ts`, `src/core/publish.ts`: evidence runs, the PR report, and pushing evidence without touching the working tree.

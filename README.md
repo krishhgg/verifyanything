@@ -74,7 +74,9 @@ git status --short
 
 Review the files and commit them with the executable bit on `verify.sh`. On Windows, use a POSIX shell and `git add --chmod=+x verify.sh`. Teammates can run the same checks without installing Verify Anything. Restart any sessions that already loaded the old instructions.
 
-To undo the last setup in this checkout, run `va init --undo --dry-run`, then `va init --undo`. It restores unchanged files and refuses to overwrite later edits. An interrupted setup can be undone the same way. A small record under the checkout's Git directory stores paths, sizes, permissions and hashes. It contains no file text and stays local. If you collected evidence, the ignore rules protecting it stay in place. Undo changes working files only. It never edits Git history or the index.
+To undo the last setup in this checkout, run `va init --undo --dry-run`, then `va init --undo`. A later edit to any setup file stops the whole undo before it starts. That includes a new check or proof saved in `.verify/checks.json`. If undo stops, review the diff and preserve later work. An interrupted setup can be recovered with the same commands.
+
+The checkout's Git directory holds a local undo record with paths, sizes, permissions, hashes and directory identities. It contains no file text. If you collected evidence, the ignore rules protecting it stay in place. Undo changes working files only. It never edits Git history or the index.
 
 ### Run the same check on GitHub
 

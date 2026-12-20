@@ -21,6 +21,7 @@ describe("repo initialization preview", () => {
     expect(diff("CLAUDE.md")).toContain("@AGENTS.md");
     expect(diff(".verify/checks.json")).toContain("src/**");
     expect(JSON.stringify(first)).not.toContain("Existing text stays private");
+    expect(diff("AGENTS.md")).toContain("When you add a check");
     expect(git(repo, "status", "--porcelain")).toBe("");
     expect(existsSync(join(repo, ".verify"))).toBe(false);
     const text = init(repo, "--dry-run").text;

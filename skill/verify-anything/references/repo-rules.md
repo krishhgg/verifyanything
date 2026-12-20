@@ -1,12 +1,23 @@
 # Repo rules
 
-A long-running agent thread gets messy, and a fresh agent starts with nothing. Put the source of truth in the repo: the rules file every agent reads first, the verify skill, and the check registry. Then any new thread on any problem follows the same verification format.
+## Project setup
+
+Use `va init --dry-run` to preview project files. `va setup` connects personal tools. Keep an existing project script, CI and team rules. Only apply the reviewed plan when authorized. For unattended setup, repeat the same options with `--yes --plan <fingerprint>` from the JSON preview. A project using another stack can pass a command after `--` and describe dependencies with `--prepare`.
+
+If `va checks list` shows `project` runs `./verify.sh`, prove that check first. It already runs the commands inside the script. When adding focused checks, choose one approach.
+
+- Keep `project` as the only registration if one whole-project check is enough.
+- If you just created `project` and need separate proofs, register all the underlying commands with their own paths, compare the results to `./verify.sh`, then remove the redundant entry with `va checks rm project`. Keep the script. For an existing registry, review changes with the maintainer first. Strict selection flags removals.
+
+The installed script uses `/bin/sh`. Keep additions portable. If a project needs Bash, declare it in the script, enable `pipefail` for pipelines, and document the dependency. Use the existing CI job when it already sets up this app. An optional `--github` workflow leaves branch rules unchanged.
+
+`va init --undo --dry-run` checks the latest batch. Undo stops if any setup file has later edits, including proof records in `.verify/checks.json`. Review the diff and preserve later work.
 
 ## AGENTS.md
 
 Codex, Cursor, and most agents read `AGENTS.md`. Claude Code reads `CLAUDE.md` and Gemini CLI reads `GEMINI.md`; a `CLAUDE.md` (or `GEMINI.md`) containing the single line `@AGENTS.md` makes them read the same file.
 
-`va plan --write` (or `plan_verification`) writes a draft Verification section (`rulesSection`) built from the repo's real commands. Start from it, keep only what exists, and add the hard rules this project needs. A finished section looks like this:
+`va plan --write` drafts a Verification section from project commands. Update the existing section if there is one. Keep imports and team instructions intact. For example, a game might use the following rules.
 
 ```markdown
 ## Verification
