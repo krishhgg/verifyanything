@@ -118,7 +118,7 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
   const { segments, segmentOps, groups = [] } = tokenizeCommand(command, false, { followGroups: true });
   let review = false;
   let lastCheck = -1;
-  let stopsOnFailure = false;
+  let guardedUntil = 0;
   const outer: { end: number; errexit: boolean; pipefail: boolean }[] = [];
   let nextGroup = 0;
   let lostStatus = false;
@@ -156,15 +156,18 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
     }
     const prior = segmentOps[i - 1];
     // A later "|| exit" cannot recover a status already replaced by a log.
-    if (empty && lastCheck >= 0 && !stopsOnFailure && prior !== "&&" && prior !== "|" && prior !== "||") {
+    if (empty && lastCheck >= 0 && i >= guardedUntil && prior !== "&&" && prior !== "|" && prior !== "||") {
       lostStatus = true;
     } else if (!empty && !(lostStatus && prior === "||" && args[0] === "exit")) {
       const status = args[1] ?? "$?";
-      const exits = lastCheck === i - 1 && prior === "||" && args[0] === "exit" && !grouped && args.length <= 2 &&
+      const exits = lastCheck === i - 1 && prior === "||" && args[0] === "exit" && args.length <= 2 &&
         (status === "$?" || (/^[1-9]\d*$/.test(status) && Number(status) <= 255));
       lastCheck = i;
       lostStatus = false;
-      stopsOnFailure = exits || (errexit && segmentOps[i] !== "&&");
+      // An explicit exit skips later logs in this shell only. At the closing
+      // parenthesis the caller can still overwrite the group's failure.
+      guardedUntil = exits ? outer.at(-1)?.end ?? Infinity : 0;
+      if (errexit && segmentOps[i] !== "&&") guardedUntil = Infinity;
     }
     if (args[0] === "case") casePatterns.push(true);
     else if (args[0] === "esac") casePatterns.pop();
