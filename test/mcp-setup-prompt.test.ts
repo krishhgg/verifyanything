@@ -74,7 +74,9 @@ describe("set_up_verification prompt, the gate without va", () => {
     const path = /repro wrapper in (\S+SKILL\.md)/.exec(text)?.[1];
     expect(path, "the prompt names no SKILL.md for the repro wrapper").toBeDefined();
     expect(isAbsolute(path!), path).toBe(true);
-    expect(readFileSync(path!, "utf8")).toContain("repro() {");
+    const step = readFileSync(path!, "utf8").split("### 5. ")[1]?.split("### 6. ")[0];
+    expect(step).toMatch(/^repro\(\) \($/m);
+    expect(step).toContain("repro leap-1900");
   });
 });
 
