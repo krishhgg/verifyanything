@@ -142,6 +142,15 @@ describe("failure comparison against a base", () => {
     expect(report).not.toContain("Investigate this change");
   });
 
+  it("separates a custom keep comparison from a retry using default inputs", async () => {
+    const repo = project("old");
+    await checkCanFail(repo, { ...input, keep: ["test/**"] });
+    await checkCanFail(repo, input);
+    const report = buildReport(repo).markdown;
+    expect(report).toContain("also failed on the base");
+    expect(report).not.toContain("comparisons disagree");
+  });
+
   it("withdraws proof credit when the candidate fails and the base runs zero tests", async () => {
     const repo = project("none");
     writeFiles(repo, { ".verify/runs/pass-bad": "" });

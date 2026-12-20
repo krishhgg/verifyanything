@@ -3398,7 +3398,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   for (const c of canFail) {
     // Retrying the same comparison with a different description cannot hide a disagreement.
     const key = c.comparison
-      ? JSON.stringify(["comparison", attemptKey(c), c.expect, c.comparison.baseCommit,
+      ? JSON.stringify(["comparison", attemptKey(c), c.expect, c.comparison.baseCommit, c.comparison.customKeep,
         filesKey(c, c.checkId ? subject.checks?.[c.checkId]?.covers : undefined, subject.outputs)])
       : JSON.stringify([checkKey(c), c.breakDescription, c.brokenFiles]);
     const group = proofGroups.get(key);

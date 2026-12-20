@@ -183,7 +183,7 @@ export interface CanFailEntry extends EntryBase {
   command: string;
   verdict: CanFailVerdict;
   /** Advisory only, when an ordinary check failed here and ran against an earlier revision. */
-  comparison?: FailureComparison & { afterRestore?: OutputSummary };
+  comparison?: FailureComparison & { customKeep?: true; afterRestore?: OutputSummary };
   breakDescription: string;
   brokenFiles: string[];
   /** The first unbroken run that failed, or the first one. */

@@ -102,7 +102,7 @@ Strict mode needs a shared Git history and at least one selected check. It stops
 Keep the full project checks in CI. File lists can miss dependencies, and unchanged commands can run edited tests. Strict selection cannot establish that an assertion ran or authorize a merge.
 
 On the first PR that adds a registry, run the project's checks directly. Strict mode needs the registry in the base branch first. It checks the staged version too, so inspect `git diff --cached .verify/checks.json` if the working copy looks right and selection still stops.
- 
+
 ### Did this change cause the failure?
 
 If a check fails, repeat it against the commit the branch started from. Pick a message specific to the failing assertion.

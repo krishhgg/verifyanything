@@ -2552,7 +2552,11 @@ async function breakAndRun(
       ...(check.bounds ? { bounds: check.bounds } : {}),
       timeoutSeconds: timeoutSeconds ?? 600,
       verdict,
-      ...(comparison ? { comparison: { ...comparison, ...(rebuilt ? { afterRestore: saveOutputs(target, rebuilt.label, rebuilt.result) } : {}) } } : {}),
+      ...(comparison ? { comparison: {
+        ...comparison,
+        ...(input.keep ? { customKeep: true } : {}),
+        ...(rebuilt ? { afterRestore: saveOutputs(target, rebuilt.label, rebuilt.result) } : {}),
+      } } : {}),
       breakDescription: description ?? "unspecified break",
       brokenFiles: writes.map((w) => w.path),
       ...(untracked.length ? { untracked: untracked.slice(0, 50) } : {}),
