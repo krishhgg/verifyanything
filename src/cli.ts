@@ -104,7 +104,7 @@ Checks (.verify/checks.json)
       [--repeat n]         run n times to measure pass rate and flag flakiness (default 1; fails if runs fail or disagree, or if a repro check fails to reproduce every time)
       [--timeout seconds]  default 600
   va affected [--base main] [--run]          checks whose covered files changed
-      --run exits 1 if no checks are registered or changed files select none. Check unmapped paths separately.
+      --run exits 1 if no checks are registered or a check fails. Check unmapped paths separately.
   va drift [--strict]                        checks whose code changed since they were confirmed
       --strict exits 1 unless at least one check is registered and every check is in sync and was seen failing on the code it covers now.
 
@@ -735,7 +735,8 @@ async function main(argv: string[]): Promise<void> {
     case "affected": {
       const { values } = parse(rest, { base: { type: "string" }, run: { type: "boolean" } });
       const repo = repoFrom(values);
-      const res = affectedChecks(repo, values.base);
+      const selection = affectedChecks(repo, values.base);
+      const res = { ...selection, selected: selection.affected.length };
       if (!values.run || !res.affected.length) {
         const error = values.run ? emptyRunReason(res) : undefined;
         out(values.run ? { ...res, results: [], error } : res, Boolean(values.json), () => formatAffected(res));

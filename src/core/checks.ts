@@ -515,7 +515,7 @@ export function runChecksTogether<T>(repoInput: string, checks: CheckDef[], fn: 
 export interface AffectedResult {
   base?: string;
   changed: string[];
-  /** Changed paths that matched no check, even if another path selected a passing check. */
+  /** Changed paths outside explicit covers. The registry is configuration, compared separately. */
   unmapped: string[];
   /** A comparison was unavailable. An empty changed list here does not mean nothing changed. */
   fallback?: string;
@@ -523,11 +523,10 @@ export interface AffectedResult {
   unaffected: CheckDef[];
 }
 
-/** A diagnostic list can be empty. Distinguish a clean comparison from a run that missed work. */
+/** An ordinary selection may be empty. Running with no registered checks is a configuration error. */
 export function emptyRunReason(res: AffectedResult): string | undefined {
   if (res.affected.length) return;
   if (!res.unaffected.length) return "No checks registered. Restore .verify/checks.json or add a check with va checks add.";
-  if (res.changed.length) return "No registered check covers the changed files. Run the full project checks or update the registered paths.";
 }
 
 /** An empty or blank ref means it was left out: some MCP clients send "" for an argument the model omitted. */
@@ -592,12 +591,12 @@ export function affectedChecks(repoInput: string, baseInput?: string): AffectedR
   if (!since) return everyCheck(`could not compare with ${ref}: no common history (in a shallow clone, fetch more history), so every check runs`);
   const changed = since.filter((f) => !f.startsWith(`${VERIFY_DIR}/runs/`));
   const unmapped = new Set(changed);
+  unmapped.delete(`${VERIFY_DIR}/${REGISTRY}`);
   const affected: AffectedResult["affected"] = [];
   const unaffected: CheckDef[] = [];
   for (const check of reg.checks) {
     if (check.covers.length === 0) {
-      unmapped.clear();
-      affected.push({ check, because: ["covers every file"] });
+      affected.push({ check, because: ["always runs (no paths specified)"] });
       continue;
     }
     const hits = changed.filter((f) => matchesAny(f, check.covers));

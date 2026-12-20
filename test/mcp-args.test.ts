@@ -89,7 +89,7 @@ describe("an empty optional string means the argument was left out", () => {
     expect(report.out).not.toContain("(empty)");
   });
 
-  it("reports uncovered paths and refuses an empty run over a changed file", async () => {
+  it("reports uncovered paths even when a change selects no checks", async () => {
     const repo = featRepo();
     git(repo, "add", "-A");
     git(repo, "commit", "-qm", "register checks");
@@ -101,8 +101,8 @@ describe("an empty optional string means the argument was left out", () => {
       expect(mixed.isError).toBe(false);
       expect(JSON.parse(mixed.text)).toMatchObject({ unmapped: ["shared/century.js"], skipped: ["docs"] });
       const empty = await call("run_affected_checks", { repo, base: "HEAD" });
-      expect(empty.isError).toBe(true);
-      expect(JSON.parse(empty.text)).toMatchObject({ unmapped: ["shared/century.js"], results: [], error: expect.stringContaining("No registered check") });
+      expect(empty.isError).toBe(false);
+      expect(JSON.parse(empty.text)).toMatchObject({ unmapped: ["shared/century.js"], results: [], selected: 0 });
     });
   });
 

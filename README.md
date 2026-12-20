@@ -93,7 +93,7 @@ va report --base main --not-verified "Safari was not tested" --close
 va drift --strict
 ```
 
-`va affected --run` lists changed files that no check covers under `Not checked`. If some checks ran, their results apply only to the work they checked. Run the full project checks for any remaining paths. If a change selects no checks, the command exits 1. A clean comparison can still select nothing. An empty registry fails both `va affected --run` and `va drift --strict`.
+`va affected --run` lists changed files outside the paths your checks name. A check with no paths always runs and leaves those gaps visible. If nothing matches, the command says so and exits successfully. Run the full project checks for any remaining paths. An empty registry fails both `va affected --run` and `va drift --strict`.
 
 A run keeps results until it is closed, so starting each change with `va new-run` keeps another commit's results out of its report. To render attached images in a GitHub PR, `va publish` previews what it would push to a `verify-evidence/<run>` branch on `github.com`, and `va publish --yes --plan <fingerprint>` pushes that exact plan. Right after `va report --close`, it publishes the run you just closed.
 

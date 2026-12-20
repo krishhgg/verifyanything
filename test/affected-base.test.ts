@@ -35,19 +35,38 @@ describe("changes without a registered check", () => {
     const run = va(repo, "affected", "--base", "HEAD", "--run");
     expect(run.code, run.err).toBe(0);
     expect(run.out).toContain("shared/century.js");
-    expect(run.out).toContain("Not checked");
+    expect(run.out).toContain("No check explicitly covers");
     expect(run.out).toMatch(/pass\s+docs/);
     const data = JSON.parse(va(repo, "affected", "--base", "HEAD", "--json").out);
     expect(data.unmapped).toEqual(["shared/century.js"]);
   });
 
-  it("does not report a successful run when a changed helper selects no checks", () => {
+  it("reports an empty selection as a gap without making diagnostic runs strict", () => {
     const repo = withChecks();
     writeFiles(repo, { "shared/century.js": "module.exports = false;\n" });
     const run = va(repo, "affected", "--base", "HEAD", "--run", "--json");
-    expect(run.code, run.err).toBe(1);
-    expect(JSON.parse(run.out)).toMatchObject({ unmapped: ["shared/century.js"], results: [], error: expect.stringContaining("No registered check") });
+    expect(run.code, run.err).toBe(0);
+    expect(JSON.parse(run.out)).toMatchObject({ unmapped: ["shared/century.js"], results: [], selected: 0 });
+    const text = va(repo, "affected", "--base", "HEAD", "--run").out;
+    expect(text).toContain("No checks selected");
+    expect(text).toContain("shared/century.js");
+    expect(text).not.toContain("No files changed");
     expect(va(repo, "affected", "--base", "HEAD").code).toBe(0);
+  });
+
+  it("treats the registry as configuration without hiding source gaps", () => {
+    const repo = withChecks();
+    upsertCheck(repo, { id: "lib", lane: "unit", command: "true", covers: ["lib/**"] });
+    const registry = va(repo, "affected", "--base", "HEAD", "--run");
+    expect(registry.code, registry.err).toBe(0);
+    expect(registry.out).toContain("No checks selected");
+    expect(registry.out).not.toContain("No files changed");
+    expect(affectedChecks(repo, "HEAD")).toMatchObject({ changed: [".verify/checks.json"], unmapped: [] });
+    upsertCheck(repo, { id: "always", lane: "unit", command: "true" });
+    writeFiles(repo, { "shared/century.js": "module.exports = false;\n" });
+    expect(affectedChecks(repo, "HEAD")).toMatchObject({ unmapped: ["shared/century.js"], affected: [{ check: { id: "always" } }] });
+    upsertCheck(repo, { id: "full", lane: "unit", command: "true", covers: ["**"] });
+    expect(affectedChecks(repo, "HEAD").unmapped).toEqual([]);
   });
 
   it.each(["removed", "empty"])("rejects an %s registry in affected runs and strict drift", (state) => {
