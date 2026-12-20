@@ -115,7 +115,7 @@ const RAN_NONE = [
 /** Summary lines that show a runner ran at least one test, so a RAN_NONE line from another part of the command does not decide. */
 const RAN_SOME = [
   /^Tests:?\s+.*\b[1-9]\d* (?:passed|failed)\b/,
-  /^=*\s*.*\b[1-9]\d* (?:passed|failed|errors?|xfailed|xpassed)\b.* in [\d.]+s\s*=*$/,
+  /^=*[^\n=]*\b[1-9]\d* (?:passed|failed|errors?|xfailed|xpassed)\b.* in [\d.]+s\s*=*$/,
   /^(?:ok|FAIL)\s+\S+\s+(?:[\d.]+s|\(cached\))(?:\s+coverage: [^[]*)?$/,
   /^--- (?:PASS|FAIL)\b/,
   /^running [1-9]\d* tests?$/,
@@ -130,7 +130,17 @@ const COLOR = /\x1b\[[0-9;]*m/g;
  * Such a run passes or fails whatever the code does, so it shows nothing about a break.
  */
 export function testCountProblem(output: string): { empty: string } | { uncertain: true } | undefined {
-  const lines = output.replace(COLOR, "").split("\n").map((l) => l.trim());
+  const lines = output.replace(COLOR, "").split("\n").map((l) => {
+    const text = l.trim();
+    if (text.length <= 1024) return text;
+    // A pytest summary can sit between very wide separators. Trim those in linear
+    // time and never feed a whole log or binary dump to the summary expressions.
+    let start = 0;
+    let end = text.length;
+    while (text[start] === "=") start++;
+    while (end > start && text[end - 1] === "=") end--;
+    return end - start > 1024 ? "" : text.slice(start, end).trim();
+  });
   if (lines.some((l) => RAN_SOME.some((re) => re.test(l)))) return undefined;
   // Python unittest and Django include skipped tests in the count. The next nonempty
   // line carries the skip count. Only a suite that ran something overrides an empty one.

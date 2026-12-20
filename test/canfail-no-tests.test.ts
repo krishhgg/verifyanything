@@ -1,6 +1,7 @@
 // A check whose test runner ran no tests, such as a vitest -t filter that matches nothing, passes or fails
 // whatever the code does. can-fail must say so instead of calling it never-fails or a proof.
 import { afterAll, describe, expect, it } from "vitest";
+import { spawnSync } from "node:child_process";
 import { symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { checkCanFail } from "../src/core/canFail.js";
@@ -12,6 +13,18 @@ import { cleanupTemp, makeRepo, tempDir } from "./helpers.js";
 afterAll(cleanupTemp);
 
 describe("ranNoTests", () => {
+  it("finds the summary after long log separators without backtracking over the whole line", () => {
+    // Bound the old implementation in a child so a regression cannot hang the test worker.
+    const code = [
+      "import { ranNoTests } from './dist/core/crash.js';",
+      "const noise = '='.repeat(100000) + '\\n' + '1 passed '.repeat(20000);",
+      "console.log(ranNoTests(noise + '\\n# tests 0'));",
+    ].join("\n");
+    const result = spawnSync(process.execPath, ["--input-type=module", "-e", code], { encoding: "utf8", timeout: 4000 });
+    expect(result.status, result.error?.message ?? result.stderr).toBe(0);
+    expect(result.stdout.trim()).toBe("# tests 0");
+  });
+
   it("recognizes Python unittest counts including a suite followed by an empty one", () => {
     const empty = "Ran 0 tests in 0.000s";
     expect(ranNoTests(empty)).toBe(empty);
