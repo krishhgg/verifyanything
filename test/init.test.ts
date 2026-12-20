@@ -260,6 +260,10 @@ describe("repo initialization preview", () => {
     ["npm test || exit 1; sh -c 'echo done'", 0],
     ["npm test || exit \"$?\"; sh -c 'echo done'", 0],
     ["npm test || exit $?; sh -c 'echo done'", 0],
+    ["(npm test || exit \"$?\"); sh -c 'echo done'", 1],
+    ["(\nnpm test || exit 1\n)\necho finished", 1],
+    ["(set -e; npm test || exit 1); echo finished", 1],
+    ["set -eu\n(npm test || exit \"$?\"); echo finished", 0],
     ["npm test && sh -c 'echo done' && echo finished", 0],
   ] as const)("checks the exit status before accepting shell logging in %s", (body, code) => {
     const repo = makeRepo({ ...packageFiles, "verify.sh": `#!/bin/bash\n${body}\n` });

@@ -203,6 +203,8 @@ const FORMAL_SKIP_DIRS = new Set([".git", ...TOOL_DIRS]);
 
 interface ShellToken {
   text: string;
+  /** An exit inside unquoted parentheses only stops the nested shell. */
+  grouped?: boolean;
   /** True when any unquoted or double-quoted part of this token contained shell expansion or escaping (`$VAR`, `` ` ``, `\`). */
   dynamic: boolean;
   /** True when this token contains runtime shell expansion (`$VAR`, `$(...)`, `` `...` ``), quoted or unquoted. */
@@ -265,6 +267,7 @@ export function tokenizeCommand(command: string, winMode = false): TokenizedComm
   const segments: ShellToken[][] = [];
   const segmentOps: (string | undefined)[] = [];
   let current: ShellToken[] = [];
+  let groupDepth = 0;
   let hasOperators = false;
   let hasNonLinearOp = false;
   let i = 0;
@@ -511,6 +514,8 @@ export function tokenizeCommand(command: string, winMode = false): TokenizedComm
         hasNonLinearOp = true;
       }
       flushSegment(opToken);
+      if (opToken === "(") groupDepth++;
+      if (opToken === ")" && groupDepth) groupDepth--;
       i += isTwoChar ? 2 : 1;
       continue;
     }
@@ -523,6 +528,7 @@ export function tokenizeCommand(command: string, winMode = false): TokenizedComm
       }
       current.push({
         text: word.text,
+        ...(groupDepth ? { grouped: true } : {}),
         dynamic: word.dynamic,
         expanded: word.expanded,
         wordSplit: word.wordSplit,

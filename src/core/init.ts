@@ -130,6 +130,7 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
     } else if (args[0] === "set") {
       empty = true;
       for (const [j, flag] of args.entries()) {
+        if (segment[0]?.grouped) break;
         if (!/^[-+][a-zA-Z]+$/.test(flag)) continue;
         if (flag.includes("e") || (flag.endsWith("o") && args[j + 1] === "errexit")) errexit = flag.startsWith("-");
         if (flag.endsWith("o") && args[j + 1] === "pipefail") pipefail = flag.startsWith("-");
@@ -140,7 +141,7 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
     if (!empty) {
       lastCheck = i;
       const status = args[1] ?? "$?";
-      const exits = segmentOps[i - 1] === "||" && args[0] === "exit" && args.length <= 2 &&
+      const exits = segmentOps[i - 1] === "||" && args[0] === "exit" && !segment[0]?.grouped && args.length <= 2 &&
         (status === "$?" || (/^[1-9]\d*$/.test(status) && Number(status) <= 255));
       stopsOnFailure = exits || (errexit && segmentOps[i] !== "&&");
     }
