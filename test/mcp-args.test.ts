@@ -130,7 +130,9 @@ describe("an empty optional string means the argument was left out", () => {
     await withServer(repo, async (call) => {
       const result = await call("run_affected_checks", { repo, base: "HEAD", strict: true });
       expect(result.isError).toBe(true);
-      expect(JSON.parse(result.text)).toMatchObject({ issues: [{ code: "no-tests" }] });
+      expect(JSON.parse(result.text)).toMatchObject({ issues: [{ code: "no-tests" }], results: [{ passed: true, gatePassed: false }] });
+      const regular = await call("run_affected_checks", { repo, base: "HEAD" });
+      expect(JSON.parse(regular.text).results).toMatchObject([{ passed: true, gatePassed: true }]);
     });
   });
 
@@ -144,7 +146,7 @@ describe("an empty optional string means the argument was left out", () => {
     await withServer(repo, async (call) => {
       const result = await call("run_affected_checks", { repo, base: "HEAD", strict: true });
       expect(result.isError).toBe(true);
-      expect(JSON.parse(result.text)).toMatchObject({ issues: [{ code: "changed-during-run" }], results: [{ passed: true }] });
+      expect(JSON.parse(result.text)).toMatchObject({ issues: [{ code: "changed-during-run" }], results: [{ passed: true, gatePassed: false }] });
       const report = await call("evidence_report", { repo, close: true });
       expect(report.isError).toBe(false);
       expect(report.text).toMatch(/### Not verified[\s\S]*Strict verification failed.*changed during verification/);
@@ -165,6 +167,11 @@ describe("an empty optional string means the argument was left out", () => {
         expect(result.isError).toBe(!known);
         expect(JSON.parse(result.text).results).toMatchObject([{ passed: false, gatePassed: known }]);
         expect(va(repo, "affected", "--base", "HEAD", "--run").code).toBe(known ? 0 : 1);
+        if (known) {
+          const strict = await call("run_affected_checks", { repo, base: "HEAD", strict: true });
+          expect(strict.isError).toBe(true);
+          expect(JSON.parse(strict.text)).toMatchObject({ issues: [{ code: "reproduction" }], results: [{ passed: false, gatePassed: false }] });
+        }
       }
     });
   });

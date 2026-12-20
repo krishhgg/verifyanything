@@ -88,6 +88,8 @@ describe("repo initialization preview", () => {
   it.each([
     ["a no-op check", "echo done && exit 0"],
     ["a recursive check", "sh ./verify.sh"],
+    ["a recursive check in a shell", "sh -c './verify.sh'"],
+    ["a shell with no visible command", 'sh -c "$CHECK"'],
     ["a check that needs the launcher", "npm test && va drift"],
     ["empty npm discovery", "npm test"],
     ["empty Node discovery", "node --test"],
@@ -215,12 +217,25 @@ describe("repo initialization preview", () => {
 
   it.each(["npm test || true", "npm test | tail -3", "npm test || exit 0",
     "(npm test || true)", "command npm test || true", "npm test || exit 0; exit 1",
+    "sh -c 'npm test || true'", "env CI=1 /bin/bash -ec 'npm test | tail -3'",
+    "bash -c -e \"sh -c 'npm test || true'\"",
     'case "$1" in a|b|c) npm test | tail -3 ;; esac'])("refuses to hide failures with %s", (cmd) => {
     const repo = makeRepo(packageFiles);
     expect(init(repo, "--dry-run", "--", cmd).code).toBe(1);
     writeFiles(repo, { "verify.sh": `#!/bin/sh\nset -eu\n${cmd}\n` });
     chmodSync(join(repo, "verify.sh"), 0o755);
     expect(init(repo, "--dry-run").code).toBe(1);
+  });
+
+  it("checks a shell command supplied as separate arguments before writing any files", () => {
+    const repo = makeRepo(packageFiles);
+    const blocked = init(repo, "--yes", "--", "sh", "-c", "npm test || true");
+    expect(blocked.code).toBe(1);
+    expect(blocked.text).toContain("hide a test failure");
+    expect(git(repo, "status", "--porcelain")).toBe("");
+    expect(preview(repo, "--", "sh", "-c", "npm test").command).toContain("npm test");
+    expect(preview(repo, "--", "bash", "-o", "pipefail", "-c", "npm test | tee output").command).toContain("pipefail");
+    expect(preview(repo, "--", "sh", "verify-tests.sh", "-c", "true").command).toContain("verify-tests.sh");
   });
 
   it("still refuses a hidden failure when another line uses shell control flow", () => {

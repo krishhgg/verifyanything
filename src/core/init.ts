@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
 import { lstatSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { nodeDiscovers } from "./diffChecks.js";
 import { repoFolder, shellJoin } from "./exec.js";
 import { listRepoFiles, readFile } from "./files.js";
 import { gitOrThrow, headCommit, isGitRepo } from "./git.js";
 import { planGithub, workflowPath } from "./initGithub.js";
 import { coverProblem, parseRegistryBytes, REGISTRY_MAX_BYTES } from "./registry.js";
-import { tokenizeCommand, usesNodeTestDiscovery } from "./report.js";
+import { inlineShellCommand, tokenizeCommand, usesNodeTestDiscovery } from "./report.js";
 import { maskSecrets } from "./secrets.js";
 import { isTestFile } from "./survey.js";
 
@@ -103,16 +104,20 @@ function placeholder(command: string): boolean {
       /^(?:#.*|set\s+-[a-z]+|true|:|exit\s+0|(?:echo|printf)\b.*)?$/.test(part.trim().split(/\s#/, 1)[0]!.trimEnd()));
 }
 
-function requireStandalone(command: string, existingNotes?: string[]) {
+function requireStandalone(command: string, existingNotes?: string[], depth = 0, pipefail = false) {
   if (placeholder(command) ||
     /(?:^|[\n;&|])\s*(?:(?:exec|command|sh|bash|npx)\s+)*(?:(?:\.\/)?verify\.sh|va|verifyanything)(?:\s|[;&|]|$)/.test(command)) {
     throw new Error("Pass a real project check after --. The standalone script must work without va and cannot call itself.");
   }
   const { segments, segmentOps } = tokenizeCommand(command);
-  let pipefail = false;
   let review = false;
   const casePatterns: boolean[] = [];
   for (const [i, segment] of segments.entries()) {
+    const shell = inlineShellCommand(segment);
+    if (shell) {
+      if (!shell.command || depth >= 6) throw new Error("Cannot inspect the nested shell command. Pass the project check directly after --.");
+      requireStandalone(shell.command, existingNotes, depth + 1, shell.pipefail);
+    }
     const args = segment.map((t) => t.text);
     if (args[0] === "case") casePatterns.push(true);
     else if (args[0] === "esac") casePatterns.pop();
@@ -140,13 +145,6 @@ function requireStandalone(command: string, existingNotes?: string[]) {
     }
   }
   if (review) existingNotes?.push("Review the shell logic in verify.sh. Confirm that a broken check still exits nonzero.");
-}
-
-// Bare node --test does not discover *.spec.js or every file under tests/.
-// Only infer files the oldest supported runtime will discover. Newer runners can take explicit paths.
-function nodeDiscovers(path: string): boolean {
-  return /\.(?:[cm]?js)$/.test(path) && (/(?:^|\/)test\//.test(path) ||
-    /(?:^|\/)(?:test(?:-[^/]*)?|[^/]*[._-]test)\.[cm]?js$/.test(path));
 }
 
 type ReadImage = (path: string) => InitImage | undefined;
