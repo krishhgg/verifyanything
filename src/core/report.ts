@@ -263,7 +263,7 @@ function hasDynamicFlagName(flagName: string, winMode: boolean): boolean {
  * unquoted word-splitting expansions (`$FILTER`), splitting compound commands into per-segment argv lists on
  * unquoted shell operators (S52), and flagging unclosed quotes.
  */
-export function tokenizeCommand(command: string, winMode = false): TokenizedCommand {
+export function tokenizeCommand(command: string, winMode = false, opts: { followGroups?: boolean } = {}): TokenizedCommand {
   const segments: ShellToken[][] = [];
   const segmentOps: (string | undefined)[] = [];
   let current: ShellToken[] = [];
@@ -276,6 +276,11 @@ export function tokenizeCommand(command: string, winMode = false): TokenizedComm
       segments.push(current);
       segmentOps.push(opToken);
       current = [];
+    } else if (opts.followGroups && segments.at(-1)?.[0]?.grouped) {
+      // For exit status, a group's last command feeds the operator after
+      // the closing parenthesis. File attribution keeps the original boundary.
+      const last = segmentOps.length - 1;
+      if (opToken === ")" || segmentOps[last] === ")") segmentOps[last] = opToken;
     }
   };
   const failMalformed = (): TokenizedCommand => {

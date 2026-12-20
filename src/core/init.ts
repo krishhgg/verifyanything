@@ -115,7 +115,7 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
   if (/(?:^|[\n;&|])\s*(?:(?:exec|command|sh|bash|npx)\s+)*(?:(?:\.\/)?verify\.sh|va|verifyanything)(?:\s|[;&|]|$)/.test(command)) {
     throw new Error("The standalone script must work without va and cannot call itself.");
   }
-  const { segments, segmentOps } = tokenizeCommand(command);
+  const { segments, segmentOps } = tokenizeCommand(command, false, { followGroups: true });
   let review = false;
   let lastCheck = -1;
   let stopsOnFailure = false;
@@ -148,10 +148,10 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
       empty = placeholder(args.join(" "));
     }
     if (!empty) {
-      lastCheck = i;
       const status = args[1] ?? "$?";
-      const exits = segmentOps[i - 1] === "||" && args[0] === "exit" && !grouped && args.length <= 2 &&
+      const exits = lastCheck === i - 1 && segmentOps[i - 1] === "||" && args[0] === "exit" && !grouped && args.length <= 2 &&
         (status === "$?" || (/^[1-9]\d*$/.test(status) && Number(status) <= 255));
+      lastCheck = i;
       stopsOnFailure = exits || (errexit && segmentOps[i] !== "&&");
     }
     if (args[0] === "case") casePatterns.push(true);

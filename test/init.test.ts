@@ -267,6 +267,11 @@ describe("repo initialization preview", () => {
     ["set -e\n(set +e; echo starting); npm test; echo finished", 0],
     ["set -eo pipefail\n(set +o pipefail; npm test | cat); echo finished", 1],
     ["set -eu\n(npm test || exit \"$?\"); echo finished", 0],
+    ["set -eu\n(npm test || exit \"$?\") && echo ok; echo finished", 1],
+    ["set -eu\n(npm test) || true", 1],
+    ["npm test; echo ok || exit 1; echo finished", 1],
+    ["(cd sub && npm test) && echo done", 0],
+    ["(cd sub && npm test) || exit 1; echo done", 0],
     ["npm test && sh -c 'echo done' && echo finished", 0],
   ] as const)("checks the exit status before accepting shell logging in %s", (body, code) => {
     const repo = makeRepo({ ...packageFiles, "verify.sh": `#!/bin/bash\n${body}\n` });
