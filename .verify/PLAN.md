@@ -1,6 +1,6 @@
 # Verification plan for verifyanything
 
-Generated at commit `0eacc31e0444`. This plan is a starting point from static signals; confirm each lane by reading the code it points at.
+Generated at commit `6c7bf3bb4615`. This plan is a starting point from static signals; confirm each lane by reading the code it points at.
 
 verifyanything looks like an MCP server written mostly in TypeScript. No lane needs adding.
 
@@ -8,7 +8,7 @@ verifyanything looks like an MCP server written mostly in TypeScript. No lane ne
 | --- | --- | --- |
 | rules | present | AGENTS.md already talks about verification. Check that it names the commands, the verify skill, and the evidence a PR must carry. |
 | e2e | present | .agents/skills/verify-verifyanything already exists. Keep its feature map honest with the maintenance pass and use it to prove every UI change. |
-| unit | present | 221 test files found and `npm test` runs them. Tests check the examples someone picked; they say nothing about the inputs nobody tried. |
+| unit | present | 227 test files found and `npm test` runs them. Tests check the examples someone picked; they say nothing about the inputs nobody tried. |
 | determinism | present | The repo already has determinism or replay tests. Confirm they compare state at every step, not only the final result. |
 | property | present | Property-based tests already exist. Check that each one compares against an oracle the agent did not write, and that it has been seen failing. |
 | reference | optional | Useful wherever a spec, standard, or upstream implementation defines the right answer. |
@@ -49,7 +49,7 @@ Evidence:
 
 - `.agents/skills/verify-verifyanything/SKILL.md`
 - `package.json` (depends on @modelcontextprotocol/sdk)
-- `src/mcp/server.ts:243`
+- `src/mcp/server.ts:244`
 
 Tools:
 
@@ -70,7 +70,7 @@ Done when:
 
 ## unit: Tests that check examples (present)
 
-221 test files found and `npm test` runs them. Tests check the examples someone picked; they say nothing about the inputs nobody tried.
+227 test files found and `npm test` runs them. Tests check the examples someone picked; they say nothing about the inputs nobody tried.
 
 Evidence:
 
@@ -138,11 +138,10 @@ Evidence:
 - `test/masking-wrappers.test.ts:8` (fast-check (property-based))
 - `src/format.ts:31` (function errorLabel, function show, function showLines)
 - `bench/verify-change/fixtures.mjs:50` (function computeInvoiceTotal, function computeInvoiceTotal, function computeInvoiceTotal)
+- `src/core/diffChecks.ts:68` (function isTestOrCheckFile, function substantiveSignature, function parseDefinitions)
 - `src/core/formal.ts:71` (function parseExpectation, function parseOutcome, function finalStates)
-- `bench/verify-change/harness.mjs:50` (function loadAnswers, function tildePath, function validateBatchConfig)
 - `src/core/signatures.ts:221` (locks and shared state, atomics, concurrent tasks)
 - `src/core/plan.ts:77` (retries and timeouts, money, state machine)
-- `src/core/registry.ts:79` (function checkTimeoutSeconds, function coverProblem, function piecesProblem)
 
 Tools:
 
@@ -151,7 +150,7 @@ Tools:
 Steps:
 
 1. Pick functions whose rule you can state in one sentence: round trips (decode(encode(x)) == x), agreement with an oracle (a standard library, a reference implementation), invariants (sorting twice equals sorting once), or bounds.
-2. For stateful modules (src/core/signatures.ts, src/core/plan.ts, src/core/registry.ts), add stateful/model-based property tests (fast-check `fc.commands` with `modelRun` or `asyncModelRun`/`scheduledModelRun` for races) comparing operation sequences against a simple reference model.
+2. For stateful modules (src/core/signatures.ts, src/core/plan.ts), add stateful/model-based property tests (fast-check `fc.commands` with `modelRun` or `asyncModelRun`/`scheduledModelRun` for races) comparing operation sequences against a simple reference model.
 3. Prefer an oracle the agent did not write. Writing the rule from the implementation proves nothing.
 4. Write the property, run it, and keep the shrunk counterexample of any failure as a regular test.
 5. Plant a bug in the function (an off-by-one, a missing branch) and confirm the property catches it (`va can-fail`).
@@ -191,7 +190,7 @@ Evidence:
 - `specs/can-fail/CanFailCoreProof.tla` (TLA+ specs (10 files))
 - `src/core/signatures.ts:221` (locks and shared state, atomics, concurrent tasks, channels and queues, retries and timeouts, state machine)
 - `src/core/plan.ts:77` (retries and timeouts, money, state machine)
-- `src/core/canFail.ts:253` (concurrent tasks, retries and timeouts, distributed locks)
+- `src/core/canFail.ts:256` (concurrent tasks, retries and timeouts, distributed locks)
 - `bench/verify-change/harness.mjs:253` (money, concurrent tasks)
 
 Tools:
