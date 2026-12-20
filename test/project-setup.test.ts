@@ -1,21 +1,38 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { matchesAny } from "../src/core/glob.js";
+import type { Registry } from "../src/core/registry.js";
 import { cleanupTemp, makeRepo } from "./helpers.js";
 import { init, packageFiles } from "./init-fixture.js";
 
 afterAll(cleanupTemp);
 
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
+const registry = () => JSON.parse(read(".verify/checks.json")) as Registry;
 
 describe("project setup instructions", () => {
   it("points users from the setup promise to a registered check that exercises both workflows", () => {
     const row = read(".verify/PROMISES.md").split("\n").find((line) => line.startsWith("| `va init"));
     const id = row?.split("|")[3]?.trim().replaceAll("`", "");
-    const checks = JSON.parse(read(".verify/checks.json")).checks as { id: string; command: string }[];
-    const check = checks.find((entry) => entry.id === id);
+    const check = registry().checks.find((entry) => entry.id === id);
     expect(check?.command).toContain("test/project-setup.test.ts");
     expect(check?.command).toContain("test/workflow-status.test.ts");
+  });
+
+  it("selects the root setup files without matching names in nested projects", () => {
+    const covers = registry().checks.find((entry) => entry.id === "project-setup")!.covers;
+    // A slash anywhere in a brace pattern makes its alternatives repo-relative.
+    // Listing the root names separately would also select benchmark fixtures.
+    for (const name of ["AGENTS.md", "README.md", "verify.sh", "package.json", "package-lock.json"]) {
+      expect(matchesAny(name, covers), name).toBe(true);
+      expect(matchesAny(`bench/regression/${name}`, covers), name).toBe(false);
+    }
+    for (const path of ["docs/github-checks.md", ".github/workflows/ci.yml", ".github/workflows/e2e.yml",
+      ".verify/PROMISES.md", "src/core/init.ts", "src/core/initState.ts", "src/core/initGithub.ts",
+      "test/init-fixture.ts", "test/project-setup.test.ts", "test/workflow-status.test.ts"]) {
+      expect(matchesAny(path, covers), path).toBe(true);
+    }
   });
 
   it("keeps the dependency lists used by npm ci in sync with the manifest", () => {

@@ -856,15 +856,9 @@
       "lane": "unit",
       "command": "npx vitest run test/project-setup.test.ts test/workflow-status.test.ts",
       "covers": [
-        ".github/workflows/ci.yml",
-        ".github/workflows/e2e.yml",
+        "{AGENTS.md,README.md,docs/github-checks.md}",
+        "{verify.sh,package.json,package-lock.json,.github/workflows/ci.yml,.github/workflows/e2e.yml}",
         ".verify/PROMISES.md",
-        "verify.sh",
-        "AGENTS.md",
-        "README.md",
-        "docs/github-checks.md",
-        "package.json",
-        "package-lock.json",
         "src/core/init*.ts",
         "test/init-fixture.ts",
         "test/project-setup.test.ts",
@@ -872,16 +866,16 @@
       ],
       "proves": "The setup examples produce a workflow, npm dependency lists match, and both CI decisions require every job to succeed.",
       "syncCommit": "ec81cd2bbd19dc4d8d05760083227d4d633f6a2a",
-      "syncContent": "sha256:c2d5c70d541581645cc8f849a68bb8ce04fc0897f538bb97aac8b6f2e9459d63",
+      "syncContent": "sha256:937d4d99f89e5e1d5472e6a8e0056e3cd4cd6259a2f8808cd2630ab6664a0e0d",
       "failFirst": {
         "commit": "ec81cd2bbd19dc4d8d05760083227d4d633f6a2a",
         "at": "2026-12-20T04:48:42.234Z",
         "break": "end-to-end CI accepts a skipped or failed test job",
         "expect": "e2e refuses any missing",
-        "content": "sha256:c2d5c70d541581645cc8f849a68bb8ce04fc0897f538bb97aac8b6f2e9459d63",
         "command": "npx vitest run test/project-setup.test.ts test/workflow-status.test.ts",
         "lane": "unit",
-        "timeoutSeconds": 600
+        "timeoutSeconds": 600,
+        "content": "sha256:c2d5c70d541581645cc8f849a68bb8ce04fc0897f538bb97aac8b6f2e9459d63"
       }
     },
     {
