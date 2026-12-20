@@ -3424,6 +3424,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const conflict = runs > 1 && (anyFlaky || mixed);
       const knownFiles = c.code !== undefined || (c.head && (!c.dirty || c.changes));
       const verdict = knownFiles || anyFlaky ? "**flaky**" : "**results differ, files unknown**";
+      const latestFailure = conflict && !c.result.passed && !showsBug(c) ? `${failed}, ` : "";
       if (c.flaky || conflict) flakyCheckKeys.add(checkKey(c));
       const status = conflict
         ? c.reproduces
@@ -3447,7 +3448,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const timeout = split && c.timeoutSeconds !== undefined ? ` (timeout: ${c.timeoutSeconds}s)` : "";
       const expected = split && c.expect !== undefined ? ` (expect: ${mdCode(c.expect, { table: true })})` : "";
       const finding = split && c.reproduces ? ` (finding: ${mdText(c.reproduces)})` : "";
-      out.push(`| ${label} | ${status}${bounds}${timeout}${expected}${finding}${tries} | ${seconds(c.result.durationMs)} |`);
+      out.push(`| ${label} | ${latestFailure}${status}${bounds}${timeout}${expected}${finding}${tries} | ${seconds(c.result.durationMs)} |`);
     }
     out.push("");
   }

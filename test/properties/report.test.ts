@@ -262,7 +262,8 @@ function checkReport(r: RunInfo, es: Entry[], linkFor?: (p: string) => string): 
       const n = count.get(name)!;
       const passed = passes.get(name)!;
       if (passed > 0 && passed < n) {
-        expect(cells[1]).toBe(`results differ, files unknown (passed ${passed} of ${n} across ${n} runs)`);
+        const failure = c.result.passed ? "" : c.result.timedOut ? "timed out, " : c.result.spawnError ? "could not start, " : "FAIL (exit 1), ";
+        expect(cells[1]).toBe(`${failure}results differ, files unknown (passed ${passed} of ${n} across ${n} runs)`);
         return;
       }
       expect(cells[1]!.startsWith(c.result.passed ? "pass" : c.result.timedOut ? "timed out" : c.result.spawnError ? "could not start" : "FAIL")).toBe(true);
@@ -409,7 +410,7 @@ describe("renderReport exact output", () => {
       "",
       "| Check | Result | Time |",
       "| --- | --- | --- |",
-      "| unit: `npm test` | **flaky** (passed 1 of 2 across 2 runs) | 1.0s |",
+      "| unit: `npm test` | **FAIL** (exit 1), **flaky** (passed 1 of 2 across 2 runs) | 1.0s |",
       "| lint: `npm run lint` | **timed out** | 61.2s |",
       "| `npm run x` | **FAIL** (exit SIGTERM) | 999ms |",
       "| boot: `./boot.sh` | **could not start** | 999ms |",
