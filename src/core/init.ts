@@ -166,8 +166,10 @@ function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0,
       lostStatus = false;
       // An explicit exit skips later logs in this shell only. At the closing
       // parenthesis the caller can still overwrite the group's failure.
-      guardedUntil = exits ? outer.at(-1)?.end ?? Infinity : 0;
-      if (errexit && segmentOps[i] !== "&&") guardedUntil = Infinity;
+      // An exit in a background job or pipeline cannot stop the calling shell.
+      const op = segmentOps[i];
+      guardedUntil = exits && op !== "&" && op !== "|" ? outer.at(-1)?.end ?? Infinity : 0;
+      if (errexit && op !== "&&" && op !== "&") guardedUntil = Infinity;
     }
     if (args[0] === "case") casePatterns.push(true);
     else if (args[0] === "esac") casePatterns.pop();
