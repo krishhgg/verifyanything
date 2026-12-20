@@ -170,9 +170,9 @@ export function showsBug(e: CheckEntry): boolean {
   return Boolean(e.reproduces) && !e.result.passed && !e.notReproduced && !e.flaky;
 }
 
-/** Whether a check run passes the verification gate (normal check passed steadily, or repro check reproduced the bug steadily). */
+/** A strict refusal takes precedence over a steady pass or a confirmed reproduction. */
 export function gatePassed(e: CheckEntry): boolean {
-  return !e.flaky && (e.reproduces ? showsBug(e) : e.result.passed);
+  return !e.strictFailure && !e.flaky && (e.reproduces ? showsBug(e) : e.result.passed);
 }
 
 /** For a repro check, the break is a candidate fix: reproduces, does-not-reproduce, and fix-fails replace can-fail, never-fails, and baseline-fails. */

@@ -164,6 +164,8 @@ describe("failure comparison against a base", () => {
     ["node scripts/check-calendar.js --root .", "scripts/check-calendar.js"],
     ["cd scripts && node 'calendar rules.js'", "scripts/calendar rules.js"],
     ["node scripts/setup.js && node --test", "scripts/setup.js"],
+    ["node --test", "src/test-year.mjs"],
+    ["node --test --test-reporter=tap", "src/year_test.cjs"],
   ])("does not blame product code when a script in %s changed", async (command, path) => {
     const repo = makeRepo({ [path]: "process.exit(0)", "test.cjs": "require('node:test')('ok', () => {});" });
     const changed = "console.error('calendar failed'); process.exit(1)";

@@ -61,6 +61,13 @@ export interface DiffChecks {
   note?: string;
 }
 
+// Bare node --test does not discover *.spec.js or every file under tests/.
+// Keep setup and comparisons aligned on the oldest supported Node runtime.
+export function nodeDiscovers(path: string): boolean {
+  return /\.(?:[cm]?js)$/.test(path) && (/(?:^|\/)test\//.test(path) ||
+    /(?:^|\/)(?:test(?:-[^/]*)?|[^/]*[._-]test)\.[cm]?js$/.test(path));
+}
+
 /**
  * Whether a repo-relative path defines a test, gate script, check registry, formal spec, or verify-skill script.
  * Changes here can weaken checks (ImpossibleBench), so the report surfaces them alongside fail-first proof status.
@@ -68,7 +75,7 @@ export interface DiffChecks {
 export function isTestOrCheckFile(path: string): boolean {
   if (path.startsWith(`${VERIFY_DIR}/runs/`)) return false;
   if (path === CHECKS_REGISTRY) return true;
-  if (GATE_SCRIPT_RE.test(path)) return true;
+  if (GATE_SCRIPT_RE.test(path) || nodeDiscovers(path)) return true;
   if (isTestFile(path) && !MARKDOWN_RE.test(path)) return true;
   if (FORMAL_SPEC_RE.test(path) || FORMAL_CFG_RE.test(path)) return true;
   if (TEST_RUNNER_CONFIG_RE.test(path) || CI_WORKFLOW_RE.test(path)) return true;

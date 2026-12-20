@@ -1,12 +1,13 @@
 import { createHash } from "node:crypto";
 import { lstatSync } from "node:fs";
 import { dirname, join } from "node:path";
+import { nodeDiscovers } from "./diffChecks.js";
 import { repoFolder, shellJoin } from "./exec.js";
 import { listRepoFiles, readFile } from "./files.js";
 import { gitOrThrow, headCommit, isGitRepo } from "./git.js";
 import { planGithub, workflowPath } from "./initGithub.js";
 import { coverProblem, parseRegistryBytes, REGISTRY_MAX_BYTES } from "./registry.js";
-import { tokenizeCommand, usesNodeTestDiscovery } from "./report.js";
+import { inlineShellCommand, tokenizeCommand, usesNodeTestDiscovery } from "./report.js";
 import { maskSecrets } from "./secrets.js";
 import { isTestFile } from "./survey.js";
 
@@ -104,25 +105,52 @@ function placeholder(command: string): boolean {
 }
 
 function requireStandalone(command: string, existingNotes?: string[]) {
-  if (placeholder(command) ||
-    /(?:^|[\n;&|])\s*(?:(?:exec|command|sh|bash|npx)\s+)*(?:(?:\.\/)?verify\.sh|va|verifyanything)(?:\s|[;&|]|$)/.test(command)) {
-    throw new Error("Pass a real project check after --. The standalone script must work without va and cannot call itself.");
+  if (isPlaceholderGate(command, existingNotes)) {
+    throw new Error("Pass a real project check after --. The standalone script must run a check that can fail.");
+  }
+}
+
+/** A nested logging step can be harmless, but a gate made up only of such steps is empty. */
+function isPlaceholderGate(command: string, existingNotes?: string[], depth = 0, pipefail = false, errexit = false): boolean {
+  if (/(?:^|[\n;&|])\s*(?:(?:exec|command|sh|bash|npx)\s+)*(?:(?:\.\/)?verify\.sh|va|verifyanything)(?:\s|[;&|]|$)/.test(command)) {
+    throw new Error("The standalone script must work without va and cannot call itself.");
   }
   const { segments, segmentOps } = tokenizeCommand(command);
-  let pipefail = false;
   let review = false;
+  let lastCheck = -1;
+  let stopsOnFailure = false;
   const casePatterns: boolean[] = [];
   for (const [i, segment] of segments.entries()) {
     const args = segment.map((t) => t.text);
+    const shell = inlineShellCommand(segment);
+    let empty: boolean;
+    if (shell) {
+      if (!shell.command || depth >= 6) throw new Error("Cannot inspect the nested shell command. Pass the project check directly after --.");
+      empty = isPlaceholderGate(shell.command, existingNotes, depth + 1, shell.pipefail, shell.errexit);
+    } else if (args[0] === "set") {
+      empty = true;
+      for (const [j, flag] of args.entries()) {
+        if (!/^[-+][a-zA-Z]+$/.test(flag)) continue;
+        if (flag.includes("e") || (flag.endsWith("o") && args[j + 1] === "errexit")) errexit = flag.startsWith("-");
+        if (flag.endsWith("o") && args[j + 1] === "pipefail") pipefail = flag.startsWith("-");
+      }
+    } else {
+      empty = placeholder(args.join(" "));
+    }
+    if (!empty) {
+      lastCheck = i;
+      const exits = segmentOps[i - 1] === "||" && args[0] === "exit" &&
+        (args.length === 1 || (/^[1-9]\d*$/.test(args[1]!) && Number(args[1]) <= 255));
+      stopsOnFailure = exits || (errexit && segmentOps[i] !== "&&");
+    }
     if (args[0] === "case") casePatterns.push(true);
     else if (args[0] === "esac") casePatterns.pop();
     if (casePatterns.length) {
       if (segmentOps[i - 1] === ";;") casePatterns[casePatterns.length - 1] = true;
       if (segmentOps[i] === ")") casePatterns[casePatterns.length - 1] = false;
     }
-    if (args[0] === "set" && args.includes("pipefail")) pipefail = args.some((a) => /^-[a-z]*o$/.test(a));
     const pipeline = segmentOps[i] === "|" && !pipefail;
-    if (pipeline || (segmentOps[i - 1] === "||" && placeholder(args.join(" ")))) {
+    if (pipeline || (empty && segmentOps[i - 1] === "||")) {
       // Pipelines in substitutions and case arms, optional tool probes and
       // grouped failure handlers need context that a static preview lacks.
       const previous = segments[i - 1];
@@ -139,14 +167,13 @@ function requireStandalone(command: string, existingNotes?: string[]) {
       throw new Error("The command can hide a test failure. Run the check directly and keep its exit status.");
     }
   }
+  // A final log can replace the check's exit status. Trace the whole suffix:
+  // in "npm test; echo a && echo b" only the two logs depend on each other.
+  if (lastCheck >= 0 && !stopsOnFailure && segmentOps.slice(lastCheck, -1).some((op) => op !== "&&" && op !== "|" && op !== "||")) {
+    throw new Error("The command can hide a test failure. Stop on error or use && before logging success.");
+  }
   if (review) existingNotes?.push("Review the shell logic in verify.sh. Confirm that a broken check still exits nonzero.");
-}
-
-// Bare node --test does not discover *.spec.js or every file under tests/.
-// Only infer files the oldest supported runtime will discover. Newer runners can take explicit paths.
-function nodeDiscovers(path: string): boolean {
-  return /\.(?:[cm]?js)$/.test(path) && (/(?:^|\/)test\//.test(path) ||
-    /(?:^|\/)(?:test(?:-[^/]*)?|[^/]*[._-]test)\.[cm]?js$/.test(path));
+  return lastCheck < 0 || placeholder(command);
 }
 
 type ReadImage = (path: string) => InitImage | undefined;
