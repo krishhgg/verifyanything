@@ -6014,6 +6014,14 @@ test("R53 #1, #2 & #3: cached conflicts survive unreadable environ / empty /proc
   }
   const base = mkdtempSync(join(tmpdir(), "va-r53-"));
   const pidGuard = createPidGuard();
+  // The parent builds its process table as soon as the file appears. Publish
+  // only a complete PID, or a read between open and write hides the child.
+  const publishPid = (path, indent = "") =>
+    [
+      `meta = ${JSON.stringify(path)}`,
+      "with open(meta + '.tmp', 'w') as f: f.write(str(os.getpid()))",
+      "os.replace(meta + '.tmp', meta)",
+    ].join("\n" + indent);
   try {
     // R53 #1a: Previously observed conflicting-token child whose `/proc/<pid>/environ` becomes unreadable while its
     // `stat` remains visible must still be spared from BOTH group and individual signals in `safeSignalProcessGroup`
@@ -6039,7 +6047,7 @@ subprocess.Popen(
         "def on_c(s, f): open(" + repr(${JSON.stringify(r1aChildSig)}) + ", 'a').write(str(s) + '\\\\n')\\n"
         "signal.signal(signal.SIGUSR1, on_c)\\n"
         "signal.signal(signal.SIGTERM, on_c)\\n"
-        "open(" + repr(${JSON.stringify(r1aMeta)}) + ", 'w').write(str(os.getpid()))\\n"
+        ${JSON.stringify(publishPid(r1aMeta) + "\n")}
         "time.sleep(15)\\n",
     ],
     env=env,
@@ -6124,7 +6132,7 @@ subprocess.Popen(
         "def on_c(s, f): open(" + repr(${JSON.stringify(r1bChildSig)}) + ", 'a').write(str(s) + '\\\\n')\\n"
         "signal.signal(signal.SIGUSR1, on_c)\\n"
         "signal.signal(signal.SIGTERM, on_c)\\n"
-        "open(" + repr(${JSON.stringify(r1bMeta)}) + ", 'w').write(str(os.getpid()))\\n"
+        ${JSON.stringify(publishPid(r1bMeta) + "\n")}
         "time.sleep(15)\\n",
     ],
     env=env,
@@ -6200,7 +6208,7 @@ if os.environ.get(${JSON.stringify(RUN_TOKEN_ENV)}) == "tok-other-r53-2":
     open(${JSON.stringify(r2ReexecReady)}, "w").write(str(os.getpid()))
     time.sleep(15)
 else:
-    open(${JSON.stringify(r2Meta)}, "w").write(str(os.getpid()))
+    ${publishPid(r2Meta, "    ")}
     while not os.path.exists(${JSON.stringify(r2Trigger)}):
         time.sleep(0.02)
     env = dict(os.environ)
