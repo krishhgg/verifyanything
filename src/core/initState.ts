@@ -73,6 +73,10 @@ function exists(repo: string, path: string) {
   return Boolean(lstatSync(join(repo, path), { throwIfNoEntry: false }));
 }
 
+function protectsEvidence(repo: string, path: string) {
+  return path === ".verify/.gitignore" && (exists(repo, ".verify/runs") || exists(repo, ".verify/can-fail.lock"));
+}
+
 function undoPlan(repo: string, batch?: Batch): { preview: Preview; changes: Change[] } {
   const changes: Change[] = [];
   const notes: string[] = [];
@@ -85,13 +89,28 @@ function undoPlan(repo: string, batch?: Batch): { preview: Preview; changes: Cha
       blockers.push(`${path} has changed since setup. Keep your edits or restore the setup version before undoing it.`);
       continue;
     }
-    if (path === ".verify/.gitignore" && (exists(repo, ".verify/runs") || exists(repo, ".verify/can-fail.lock"))) {
+    if (protectsEvidence(repo, path)) {
       notes.push("Keep .verify/.gitignore so local evidence stays private.");
       continue;
     }
     const after = saved.before && { text: Buffer.from(before.text).subarray(0, saved.before.bytes).toString(), mode: saved.before.mode };
     if (!matches(after, saved.before)) throw new Error(`The original contents of ${path} do not match the undo record.`);
     changes.push({ path, before, after });
+  }
+  // A crash may leave a complete copy before the atomic rename. Clean it up
+  // only if its name and contents both belong to this unfinished transaction.
+  if (batch?.pending) {
+    for (const dir of new Set(batch.files.map((f) => dirname(f.path)))) {
+      if (changes.some((e) => e.before?.temporary === batch.temp && dirname(e.path) === dir)) continue;
+      const path = dir === "." ? batch.temp : `${dir}/${batch.temp}`;
+      const before = initImage(repo, path);
+      if (!before) continue;
+      if (batch.files.some((f) => dirname(f.path) === dir && (matches(before, f.before) || matches(before, f.after)))) {
+        changes.unshift({ path, before });
+      } else {
+        blockers.push(`Move ${path} outside the checkout before retrying undo. Its contents could not be confirmed.`);
+      }
+    }
   }
   if (blockers.length) changes.length = 0;
   const actions = changes.map(({ path, before, after }) => ({
@@ -123,6 +142,8 @@ export function reviewInit(repo: string, options: Options): { preview: Preview; 
   return { preview, pending };
 }
 
+class PendingCopy extends Error {}
+
 /** Build a complete file beside its destination. Create with no overwrite or
  * replace only after checking the exact version that was approved. */
 function replace(root: string, { path, before, after }: Change, tempName: string = `.va-init-${randomUUID()}.tmp`) {
@@ -136,10 +157,12 @@ function replace(root: string, { path, before, after }: Change, tempName: string
   check();
   if (!after) {
     if (before?.temporary) unlinkSync(join(dirname(target), before.temporary));
+    if (protectsEvidence(root, path)) throw new Error("Evidence appeared during undo. Kept its ignore rules. Rerun va init --undo.");
     return unlinkSync(target);
   }
   const temp = join(dirname(target), tempName);
   const fd = openSync(temp, "wx", 0o600);
+  let renamed = false;
   try {
     try {
       writeFileSync(fd, after.text);
@@ -149,10 +172,19 @@ function replace(root: string, { path, before, after }: Change, tempName: string
       closeSync(fd);
     }
     check();
-    if (before || path === journal) renameSync(temp, target);
-    else linkSync(temp, target);
+    if (before || path === journal) {
+      if (before && before.text.length > after.text.length && protectsEvidence(root, path)) {
+        throw new Error("Evidence appeared during undo. Kept its ignore rules. Rerun va init --undo.");
+      }
+      renameSync(temp, target);
+      renamed = true;
+    } else linkSync(temp, target);
   } finally {
-    try { unlinkSync(temp); } catch (e) { if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e; }
+    if (!renamed) {
+      try { unlinkSync(temp); } catch (e) {
+        if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw new PendingCopy(`Could not remove ${temp}. Review va init --undo --dry-run.`);
+      }
+    }
   }
 }
 
@@ -184,7 +216,7 @@ export function applyInit(repo: string, options: Options, fingerprint: string): 
       const batch = batches.at(-1)!;
       batch.pending = true;
       save();
-      for (const change of changes) replace(repo, change);
+      for (const change of changes) replace(repo, change, batch.temp);
       removeEmptyDirs(repo, batch.dirs);
       batches.pop();
       save();
@@ -212,15 +244,17 @@ export function applyInit(repo: string, options: Options, fingerprint: string): 
       batch.pending = false;
       save();
     } catch (e) {
+      if (e instanceof PendingCopy) throw e;
       const edited: string[] = [];
       try {
         for (const change of done.reverse()) {
           const { path, after, before } = change;
+          if (protectsEvidence(repo, path)) continue;
           if (!matches(initImage(repo, path), stamp(after!))) {
             edited.push(path);
             continue;
           }
-          replace(repo, { path, before: after, after: before });
+          replace(repo, { path, before: after, after: before }, batch.temp);
         }
         removeEmptyDirs(repo, batch.dirs);
         batches.pop();

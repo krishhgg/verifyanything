@@ -18,9 +18,7 @@ function apply(repo: string, ...args: string[]) {
 // Interrupt the real CLI after it changes the top-level files and before it writes
 // the registry. The injected error exists only in this child process.
 function interrupted(repo: string, action: string) {
-  const home = tempDir();
-  writeFiles(home, { "fault.cjs": `
-    const fs = require("node:fs"), path = require("node:path");
+  return fault(repo, `
     const original = fs.openSync;
     fs.openSync = function (file, flags, ...rest) {
       if (flags === "wx" && path.dirname(file) === path.resolve(".verify")) {
@@ -29,9 +27,17 @@ function interrupted(repo: string, action: string) {
       }
       return original(file, flags, ...rest);
     };
+  `);
+}
+
+function fault(repo: string, inject: string, ...args: string[]) {
+  const home = tempDir();
+  writeFiles(home, { "fault.cjs": `
+    const fs = require("node:fs"), path = require("node:path");
+    ${inject}
     require("node:module").syncBuiltinESMExports();
   ` });
-  return spawnSync(process.execPath, ["--require", join(home, "fault.cjs"), join(import.meta.dirname, "../dist/cli.js"), "init", "--yes"], {
+  return spawnSync(process.execPath, ["--require", join(home, "fault.cjs"), join(import.meta.dirname, "../dist/cli.js"), "init", "--yes", ...args], {
     cwd: repo, encoding: "utf8", timeout: 20000, env: { ...process.env, HOME: home, VA_HOME: home, NO_COLOR: "1" },
   });
 }
@@ -208,23 +214,80 @@ describe("applying and undoing project verification", () => {
 
   it("recovers an interruption between creating a new file and unlinking its temporary name", () => {
     const repo = makeRepo(packageFiles);
-    const home = tempDir();
-    writeFiles(home, { "fault.cjs": `
-      const fs = require("node:fs");
+    const result = fault(repo, `
       const original = fs.linkSync;
       fs.linkSync = (from, to) => {
         original(from, to);
         if (to.endsWith("verify.sh")) process.exit(96);
       };
-      require("node:module").syncBuiltinESMExports();
-    ` });
-    const result = spawnSync(process.execPath, ["--require", join(home, "fault.cjs"), join(import.meta.dirname, "../dist/cli.js"), "init", "--yes"], {
-      cwd: repo, env: { ...process.env, HOME: home, VA_HOME: home }, timeout: 20000,
-    });
+    `);
     expect(result.status).toBe(96);
     expect(preview(repo, "--undo").changes).toHaveLength(1);
     expect(statSync(join(repo, "verify.sh")).nlink).toBe(2);
     expect(apply(repo, "--undo").status).toBe("undone");
     expect(git(repo, "status", "--porcelain")).toBe("");
+  });
+
+  it("keeps the journal when unlinking the new file's temporary name fails", () => {
+    const repo = makeRepo(packageFiles);
+    const result = fault(repo, `
+      const unlink = fs.unlinkSync;
+      fs.unlinkSync = p => {
+        if (path.dirname(p) === process.cwd() && path.basename(p).startsWith(".va-init-")) {
+          throw Object.assign(new Error("unlink failed"), { code: "EPERM" });
+        }
+        unlink(p);
+      };
+    `);
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain("va init --undo");
+    expect(existsSync(join(repo, journal))).toBe(true);
+    expect(apply(repo, "--undo").status).toBe("undone");
+    expect(git(repo, "status", "--porcelain")).toBe("");
+  });
+
+  it.each([false, true])("recovers a private temporary copy interrupted before rename (undo=%s)", (undo) => {
+    const repo = makeRepo({ ...packageFiles, "AGENTS.md": "Private original text\n" });
+    if (undo) apply(repo);
+    const result = fault(repo, `
+      const rename = fs.renameSync;
+      fs.renameSync = (from, to) => {
+        if (to.endsWith("AGENTS.md")) process.exit(94);
+        rename(from, to);
+      };
+    `, ...(undo ? ["--undo"] : []));
+    expect(result.status).toBe(94);
+    const leftover = readdirSync(repo).find((name) => name.startsWith(".va-init-"))!;
+    const text = read(repo, leftover);
+    expect(text).toContain("Private original text");
+    writeFiles(repo, { [leftover]: "Someone changed this" });
+    const refused = init(repo, "--yes", "--undo");
+    expect(refused.code).toBe(1);
+    expect(refused.text).toContain(leftover);
+    expect(read(repo, leftover)).toBe("Someone changed this");
+    writeFiles(repo, { [leftover]: text });
+    expect(apply(repo, "--undo").status).toBe("undone");
+    expect(read(repo, "AGENTS.md")).toBe("Private original text\n");
+    expect(git(repo, "status", "--porcelain")).toBe("");
+  });
+
+  it.each([false, true])("protects logs created after approval during rollback or undo (undo=%s)", (undo) => {
+    const repo = makeRepo(packageFiles);
+    if (undo) apply(repo);
+    const result = fault(repo, `
+      const rename = fs.renameSync;
+      let calls = 0;
+      fs.renameSync = (from, to) => {
+        if (to.endsWith("verify-anything-init.json") && ++calls === ${undo ? 1 : 2}) {
+          fs.mkdirSync(".verify/runs", { recursive: true });
+          fs.writeFileSync(".verify/runs/private.txt", "local only");
+          ${undo ? "" : 'throw new Error("finish failed");'}
+        }
+        rename(from, to);
+      };
+    `, ...(undo ? ["--undo"] : []));
+    if (!undo) expect(result.status).toBe(1);
+    expect(read(repo, ".verify/runs/private.txt")).toBe("local only");
+    expect(git(repo, "status", "--porcelain", "--untracked-files=all")).not.toContain("private.txt");
   });
 });
