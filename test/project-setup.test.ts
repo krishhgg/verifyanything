@@ -9,6 +9,15 @@ afterAll(cleanupTemp);
 const read = (path: string) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 
 describe("project setup instructions", () => {
+  it("points users from the setup promise to a registered check that exercises both workflows", () => {
+    const row = read(".verify/PROMISES.md").split("\n").find((line) => line.startsWith("| `va init"));
+    const id = row?.split("|")[3]?.trim().replaceAll("`", "");
+    const checks = JSON.parse(read(".verify/checks.json")).checks as { id: string; command: string }[];
+    const check = checks.find((entry) => entry.id === id);
+    expect(check?.command).toContain("test/project-setup.test.ts");
+    expect(check?.command).toContain("test/workflow-status.test.ts");
+  });
+
   it("keeps the dependency lists used by npm ci in sync with the manifest", () => {
     const manifest = JSON.parse(read("package.json"));
     const lock = JSON.parse(read("package-lock.json")).packages;
