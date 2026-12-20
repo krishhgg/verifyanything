@@ -76,6 +76,17 @@ Review the files and commit them with the executable bit on `verify.sh`. On Wind
 
 To undo the last setup in this checkout, run `va init --undo --dry-run`, then `va init --undo`. It restores unchanged files and refuses to overwrite later edits. An interrupted setup can be undone the same way. A small record under the checkout's Git directory stores paths, sizes, permissions and hashes. It contains no file text and stays local. If you collected evidence, the ignore rules protecting it stay in place. Undo changes working files only. It never edits Git history or the index.
 
+### Run the same check on GitHub
+
+Use `va init --dry-run --github` to preview an optional GitHub Actions workflow. It runs `./verify.sh` on pull requests and merge queue changes. It needs no global CLI, MCP server or project secrets. Keep your current CI checks.
+
+```sh
+va init --dry-run --github --node-version 24.19.0
+va init --dry-run --github --python-version 3.13.15 --requirements requirements-dev.txt -- python -m unittest discover
+```
+
+The template supports locked npm projects and Python projects with exact package versions. For another stack, add `./verify.sh` to the job that already sets up your app. [Review the workflow and test the merge requirement](docs/github-checks.md) before relying on it. Setup leaves GitHub settings unchanged.
+
 ### Use it from the terminal (composable CLI)
 
 Every tool the agent uses is a standalone CLI building block. Install globally to put `va` on your `PATH`, or run the launcher that `npx verifyanything setup` installed, by its full path (`~/.local/share/verifyanything/bin/va` on Linux — or `$XDG_DATA_HOME/verifyanything/bin/va` when `XDG_DATA_HOME` is set — `~/Library/Application Support/verifyanything/bin/va` on macOS, `%LOCALAPPDATA%\verifyanything\bin\va.cmd` on Windows):

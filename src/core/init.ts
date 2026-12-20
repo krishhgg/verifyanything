@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { repoFolder, shellJoin } from "./exec.js";
 import { listRepoFiles, readFile } from "./files.js";
 import { gitOrThrow, headCommit, isGitRepo } from "./git.js";
+import { planGithub, workflowPath } from "./initGithub.js";
 import { coverProblem, parseRegistryBytes, REGISTRY_MAX_BYTES } from "./registry.js";
 import { tokenizeCommand, usesNodeTestDiscovery } from "./report.js";
 import { maskSecrets } from "./secrets.js";
@@ -13,6 +14,10 @@ export interface InitOptions {
   command?: string[];
   prepare?: string;
   covers?: string[];
+  github?: boolean;
+  nodeVersion?: string;
+  pythonVersion?: string;
+  requirements?: string;
 }
 
 export interface InitImage {
@@ -188,9 +193,14 @@ function nativeCommand(repo: string, read: ReadImage, files: Set<string>, opts: 
   if (command) requireStandalone(command);
   let prepare = setup;
   const callsNpm = /(?:^|[\n;&|])\s*(?:(?:exec|command)\s+)*npm\s/.test(command ?? existing?.text ?? "");
-  if ((usingNpm || callsNpm) && npmLock && !otherLock && files.has("package.json")) {
+  const nodeCI = opts.github && opts.pythonVersion === undefined &&
+    (opts.nodeVersion !== undefined || /(?:^|[\n;&|])\s*(?:exec\s+)?node\s/.test(command ?? existing?.text ?? ""));
+  let validatedLock: string | undefined;
+  if ((usingNpm || callsNpm || nodeCI) && npmLock && !otherLock && files.has("package.json")) {
+    if (opts.github && !usingNpm) jsonFile(read, "package.json");
     const lock = jsonFile(read, npmLock);
     if (!Number.isInteger(lock.lockfileVersion)) throw new Error(`Regenerate ${npmLock} with npm before using it to install dependencies.`);
+    validatedLock = npmLock;
     const version = [".nvmrc", ".node-version"].find((f) => files.has(f));
     const pin = !prepare && version ? read(version)?.text.trim() : undefined;
     prepare ??= `Use Node.js${pin && /^v?\d+(?:\.\d+){0,2}$/.test(pin) ? ` ${pin}` : ""} and run \`npm ci\` after checkout or a lockfile change.`;
@@ -203,7 +213,7 @@ function nativeCommand(repo: string, read: ReadImage, files: Set<string>, opts: 
     if (script && script !== existing.text) throw new Error("verify.sh already exists. Edit it directly or omit the command to keep it.");
     command ??= "./verify.sh";
   }
-  return { command: command!, script, prepare: prepare ?? "" };
+  return { command: command!, script, prepare: prepare ?? "", validatedLock };
 }
 
 /** A teammate must be able to get the proposed files by checking out the repo. */
@@ -246,6 +256,7 @@ export function planInit(repoInput: string, opts: InitOptions = {}): InitPlan {
   try {
     if (!isGitRepo(repo)) throw new Error("Choose a Git project or run git init first.");
     const candidates = ["package.json", ...npmLocks, "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb", ".nvmrc", ".node-version"];
+    if (opts.github) candidates.push(".python-version", ":(glob).github/workflows/*.yml", ":(glob).github/workflows/*.yaml");
     const paths = gitOrThrow(repo, ["ls-files", "-z", "--cached", "--others", "--exclude-standard",
       "--exclude=venv/", "--exclude=.venv/", "--exclude=node_modules/", "--", ...candidates,
       ":(glob)**/AGENTS.md", ":(glob)**/CLAUDE.md", ":(glob)**/GEMINI.md"]).split("\0");
@@ -253,6 +264,8 @@ export function planInit(repoInput: string, opts: InitOptions = {}): InitPlan {
     const gate = read("verify.sh");
     const native = nativeCommand(repo, read, files, opts, notes, gate);
     ({ command, prepare } = native);
+    const github = opts.github ? planGithub(opts, files, read, native.validatedLock) : undefined;
+    if (github && opts.prepare === undefined) prepare = github.prepare;
     if (!gate) add("verify.sh", { text: native.script!, mode: 0o755 });
     else notes.push("Keep the existing verify.sh.");
     if (!prepare) notes.push("No setup recipe detected. Use --prepare to describe the local tools and services.");
@@ -315,7 +328,13 @@ export function planInit(repoInput: string, opts: InitOptions = {}): InitPlan {
     const ignore = read(".verify/.gitignore");
     const missing = ["runs/", "can-fail.lock"].filter((line) => !ignore?.text.split(/\r?\n/).includes(line));
     if (missing.length) add(".verify/.gitignore", append(ignore, missing.join("\n")), ignore);
-    checkProjectFiles(repo, ["verify.sh", "AGENTS.md", registry, ".verify/.gitignore"],
+    const required = ["verify.sh", "AGENTS.md", registry, ".verify/.gitignore"];
+    if (github) {
+      if (!github.existing) add(workflowPath, { text: github.text, mode: 0o644 });
+      required.push(workflowPath, ...github.inputs);
+      notes.push(github.note);
+    }
+    checkProjectFiles(repo, required,
       edits.filter((e) => !e.before).map((e) => e.path));
     notes.push("Run ./verify.sh and show that it catches a real break. Keep existing CI checks.");
   } catch (error) {

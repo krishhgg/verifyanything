@@ -85,8 +85,10 @@ Connect your agent
   va version               print the version (also va --version or va -v)
 
 Understand a repo
-  va init [repo] [--dry-run | --yes [--plan fingerprint]] [--prepare "instructions"] [--covers glob]... [-- command...]
+  va init [repo] [--dry-run | --yes [--plan fingerprint]] [--github] [--prepare "instructions"] [--covers glob]... [-- command...]
       Review and install a project verification command and instructions. Runs no project code.
+      --github adds a workflow for locked npm projects [--node-version x.y.z]
+      or Python [--python-version x.y.z --requirements file]. Branch rules stay unchanged.
   va init [repo] --undo [--dry-run | --yes [--plan fingerprint]]
       Undo the last project setup in this checkout if its files still match.
   va survey [repo]         what a user touches, how it runs, existing tests, risky code
@@ -276,14 +278,21 @@ async function cmdInit(args: string[]): Promise<void> {
   const { values, positionals } = parse(before, {
     "dry-run": { type: "boolean" }, yes: { type: "boolean" }, undo: { type: "boolean" }, plan: { type: "string" },
     prepare: { type: "string" }, covers: { type: "string", multiple: true },
+    github: { type: "boolean" }, "node-version": { type: "string" }, "python-version": { type: "string" }, requirements: { type: "string" },
   }, { positionals: 1, hint: afterDashDash("va init --dry-run -- npm test") });
   if (before.length !== args.length && !after.length) die("Give a project command after --.");
   if (values.repo !== undefined && positionals.length) die("Give the project path once, either by itself or with --repo.");
   if (values["dry-run"] && values.yes) die("Choose either --dry-run or --yes.");
-  if (values.undo && (after.length || values.prepare !== undefined || values.covers)) die("Use --undo without setup instructions, covers or a command.");
+  const nodeVersion = values["node-version"];
+  const pythonVersion = values["python-version"];
+  if (values.undo && (values.github || after.length || values.prepare !== undefined || values.covers)) die("Use --undo without setup instructions, covers, --github or a command.");
+  if (!values.github && (nodeVersion !== undefined || pythonVersion !== undefined || values.requirements !== undefined)) die("Use the runtime and requirements options with --github.");
+  if (nodeVersion !== undefined && pythonVersion !== undefined) die("Choose either --node-version or --python-version.");
+  if (values.requirements !== undefined && pythonVersion === undefined) die("Use --requirements with --python-version.");
   if (values.plan !== undefined && (!values.yes || !/^[a-f0-9]{64}$/.test(values.plan))) die("Use --yes --plan with the fingerprint from --dry-run.");
   const repo = repoFrom(values, positionals[0]);
-  const opts = { command: after, prepare: values.prepare, covers: values.covers, undo: values.undo };
+  const opts = { command: after, prepare: values.prepare, covers: values.covers, undo: values.undo,
+    github: values.github, nodeVersion, pythonVersion, requirements: values.requirements };
   const json = Boolean(values.json);
   try {
     const { preview, pending } = values.yes ? applyInit(repo, opts, values.plan) : reviewInit(repo, opts);

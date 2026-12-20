@@ -6,10 +6,11 @@ import { withFileLock } from "./evidence.js";
 import { realpathNative } from "./exec.js";
 import { gitOrThrow } from "./git.js";
 import { initImage, planInit, previewInit, type InitImage, type InitOptions } from "./init.js";
+import { workflowPath } from "./initGithub.js";
 
 const journal = "verify-anything-init.json";
-const allowed = new Set(["verify.sh", "AGENTS.md", "CLAUDE.md", "GEMINI.md", ".verify/checks.json", ".verify/.gitignore"]);
-const directories = [".verify"];
+const allowed = new Set(["verify.sh", "AGENTS.md", "CLAUDE.md", "GEMINI.md", ".verify/checks.json", ".verify/.gitignore", workflowPath]);
+const directories = [".verify", ".github", ".github/workflows"];
 type Options = InitOptions & { undo?: boolean };
 type Preview = ReturnType<typeof previewInit>;
 
@@ -192,10 +193,22 @@ function replace(root: string, { path, before, after, cleanupOnly }: Change, tem
   }
 }
 
+// Check the parent again on creation and cleanup. The directory may have
+// changed since preview or an earlier interrupted setup.
+function directoryPath(repo: string, path: string) {
+  const parent = dirname(path);
+  if (parent !== ".") {
+    const info = lstatSync(join(repo, parent), { throwIfNoEntry: false });
+    if (info && !info.isDirectory()) throw new Error(`${parent} changed during setup. Check the directory before continuing.`);
+  }
+  return join(repo, path);
+}
+
 function removeEmptyDirs(repo: string, dirs: string[]) {
   for (const path of [...dirs].reverse()) {
-    if (!lstatSync(join(repo, path), { throwIfNoEntry: false })?.isDirectory()) continue;
-    try { rmdirSync(join(repo, path)); } catch (e) {
+    const target = directoryPath(repo, path);
+    if (!lstatSync(target, { throwIfNoEntry: false })?.isDirectory()) continue;
+    try { rmdirSync(target); } catch (e) {
       if (!["ENOTEMPTY", "EEXIST", "ENOENT"].includes((e as NodeJS.ErrnoException).code ?? "")) throw e;
     }
   }
@@ -231,13 +244,13 @@ export function applyInit(repo: string, options: Options, fingerprint?: string):
       temp: `.va-init-${randomUUID()}.tmp`,
       pending: true,
       files: changes.map((e) => ({ path: e.path, before: e.before && stamp(e.before), after: stamp(e.after!) })),
-      dirs: directories.filter((d) => !exists(repo, d) && changes.some((e) => e.path.startsWith(d + "/"))),
+      dirs: directories.filter((d) => changes.some((e) => e.path.startsWith(d + "/")) && !exists(repo, d)),
     };
     batches.push(batch);
     save();
     const done: Change[] = [];
     try {
-      for (const path of batch.dirs) mkdirSync(join(repo, path));
+      for (const path of batch.dirs) mkdirSync(directoryPath(repo, path));
       for (const change of changes) {
         replace(repo, change, batch.temp);
         done.push(change);
