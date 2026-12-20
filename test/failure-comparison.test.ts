@@ -159,6 +159,8 @@ describe("failure comparison against a base", () => {
 
   it.each([
     ["node scripts/check-calendar.js", "scripts/check-calendar.js"],
+    ["node --use-strict scripts/check-calendar.js", "scripts/check-calendar.js"],
+    ["node scripts/check-calendar", "scripts/check-calendar"],
     ["node scripts/check-calendar.js --root .", "scripts/check-calendar.js"],
     ["cd scripts && node 'calendar rules.js'", "scripts/calendar rules.js"],
     ["node scripts/setup.js && node --test", "scripts/setup.js"],
@@ -178,6 +180,9 @@ describe("failure comparison against a base", () => {
       expect(explicitCheckFiles(repo, command).has("src/year.js"), command).toBe(false);
     }
     expect(explicitCheckFiles(repo, "./scripts/test-year.sh --root .")).toContain("scripts/test-year.sh");
+    for (const command of ["bash scripts/check-calendar", "./scripts/check-calendar"]) {
+      expect(explicitCheckFiles(repo, command)).toContain("scripts/check-calendar");
+    }
     expect(explicitCheckFiles(repo, "vitest run scripts/calendar.js -t related")).toContain("scripts/calendar.js");
     expect(explicitCheckFiles(repo, "vitest --root src related year.js")).not.toContain("src/year.js");
   });
