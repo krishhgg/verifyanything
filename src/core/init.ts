@@ -5,6 +5,7 @@ import { repoFolder, shellJoin } from "./exec.js";
 import { listRepoFiles, readFile } from "./files.js";
 import { gitOrThrow, headCommit, isGitRepo } from "./git.js";
 import { coverProblem, parseRegistryBytes, REGISTRY_MAX_BYTES } from "./registry.js";
+import { usesNodeTestDiscovery } from "./report.js";
 import { maskSecrets } from "./secrets.js";
 import { isTestFile } from "./survey.js";
 
@@ -133,7 +134,7 @@ function nativeCommand(read: ReadImage, files: Set<string>, opts: InitOptions, e
     runner = script;
     command ??= "npm test";
   }
-  const nodeDefault = /^node\s+--test$/.test(runner?.trim() ?? "");
+  const nodeDefault = runner && usesNodeTestDiscovery(runner);
   if ((usingNpm || nodeDefault) && ![...files].some((f) =>
     nodeDefault ? nodeDiscovers(f) : isTestFile(f) && /\.[cm]?[jt]sx?$/i.test(f))) {
     throw new Error("No test files found. Add a behavior check or give its command after --.");

@@ -878,6 +878,21 @@ const RUNNER_VALUE_FLAGS: Record<RunnerKind, ReadonlySet<string>> = {
   uvu: new Set(["-r", "--require", "-i", "--ignore", "-c", "--cwd"]),
 };
 
+/** Reporting and setup must agree that an option value is not a file selected for testing. */
+export function usesNodeTestDiscovery(command: string): boolean {
+  return tokenizeCommand(command).segments.some((args) => {
+    if (args[0]?.text !== "node") return false;
+    let testing = false;
+    for (let i = 1; i < args.length; i++) {
+      const arg = args[i]!.text;
+      if (arg === "--test") testing = true;
+      else if (RUNNER_VALUE_FLAGS.node.has(arg)) i++;
+      else if (!arg.startsWith("-")) return false;
+    }
+    return testing;
+  });
+}
+
 /**
  * Runner-specific flags (boolean or value-taking) that select a subset of test files, projects,
  * shards, or changed tests in ways we cannot statically map to exact repo paths. When present,

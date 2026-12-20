@@ -177,6 +177,18 @@ describe("repo initialization preview", () => {
     expect(preview(repo).command).toBe("npm test");
   });
 
+  it("keeps Node default discovery with reporter options and honors explicit files", () => {
+    const repo = makeRepo({ ...packageFiles, "src/foo.spec.js": "throw new Error('should fail')\n" });
+    git(repo, "rm", "-q", "test/year.test.js");
+    for (const flags of ["--test-reporter=spec", "--test-reporter spec", '--test-name-pattern "my example" --test-reporter tap']) {
+      const script = `node --test ${flags}`;
+      writeFiles(repo, { "package.json": JSON.stringify({ scripts: { test: script } }) });
+      expect(init(repo, "--dry-run").code, script).toBe(1);
+      expect(init(repo, "--dry-run", "--", script).code, script).toBe(1);
+      expect(preview(repo, "--", script + " src/foo.spec.js").command).toBe(script + " src/foo.spec.js");
+    }
+  });
+
   it("refuses a no-op gate with a trailing comment", () => {
     const repo = makeRepo({ "verify.sh": "#!/bin/sh\nexit 0 # TODO\n" });
     chmodSync(join(repo, "verify.sh"), 0o755);
