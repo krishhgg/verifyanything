@@ -1,6 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { closeSync, fchmodSync, fsyncSync, linkSync, lstatSync, mkdirSync, openSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { assertNoBreakOnDisk } from "./canFail.js";
 import { withFileLock } from "./evidence.js";
 import { realpathNative } from "./exec.js";
@@ -17,7 +17,7 @@ type Preview = ReturnType<typeof previewInit>;
 // file, so the journal needs only its length, permissions and content hash.
 interface Stamp { bytes: number; mode: number; hash: string }
 interface RecordEdit { path: string; before?: Stamp; after: Stamp }
-interface Batch { pending: boolean; files: RecordEdit[]; dirs: string[] }
+interface Batch { temp: string; pending: boolean; files: RecordEdit[]; dirs: string[] }
 interface Change { path: string; before?: InitImage; after?: InitImage }
 
 function digest(text: string): string {
@@ -43,7 +43,7 @@ function privateDir(repo: string): string {
   if (info?.isFile()) {
     const path = gitOrThrow(repo, ["rev-parse", "--absolute-git-dir"]).trimEnd();
     const backlink = initImage(path, "gitdir")?.text.trimEnd();
-    if (backlink && realpathNative(backlink) === realpathNative(marker)) return realpathNative(path);
+    if (backlink && realpathNative(resolve(path, backlink)) === realpathNative(marker)) return realpathNative(path);
   }
   throw new Error("Use a Git checkout with its own .git directory or a linked worktree.");
 }
@@ -58,6 +58,7 @@ function history(image?: InitImage): Batch[] {
   try {
     const batches: Batch[] = JSON.parse(image.text);
     if (Array.isArray(batches) && batches.every((b) =>
+      typeof b.temp === "string" && /^\.va-init-[\da-f-]{36}\.tmp$/.test(b.temp) &&
       typeof b.pending === "boolean" && Array.isArray(b.dirs) && b.dirs.every((p) => directories.includes(p)) &&
       Array.isArray(b.files) && b.files.length > 0 && new Set(b.files.map((e) => e.path)).size === b.files.length &&
       b.files.every((e) => allowed.has(e.path) && validStamp(e.after) &&
@@ -78,7 +79,7 @@ function undoPlan(repo: string, batch?: Batch): { preview: Preview; changes: Cha
   const blockers: string[] = [];
   for (const saved of [...(batch?.files ?? [])].reverse()) {
     const { path } = saved;
-    const before = initImage(repo, path);
+    const before = initImage(repo, path, batch?.pending && !saved.before ? batch.temp : undefined);
     if (matches(before, saved.before)) continue; // Already restored or interrupted before this edit.
     if (!before || !matches(before, saved.after)) {
       blockers.push(`${path} has changed since setup. Keep your edits or restore the setup version before undoing it.`);
@@ -124,14 +125,20 @@ export function reviewInit(repo: string, options: Options): { preview: Preview; 
 
 /** Build a complete file beside its destination. Create with no overwrite or
  * replace only after checking the exact version that was approved. */
-function replace(root: string, { path, before, after }: Change) {
+function replace(root: string, { path, before, after }: Change, tempName: string = `.va-init-${randomUUID()}.tmp`) {
   const target = join(root, path);
   const check = () => {
-    if (!matches(initImage(root, path), before && stamp(before))) throw new Error(`${path} changed during setup. Preview it again.`);
+    const current = initImage(root, path, before?.temporary);
+    if (!matches(current, before && stamp(before)) || current?.temporary !== before?.temporary) {
+      throw new Error(`${path} changed during setup. Preview it again.`);
+    }
   };
   check();
-  if (!after) return unlinkSync(target);
-  const temp = join(dirname(target), `.va-init-${randomUUID()}.tmp`);
+  if (!after) {
+    if (before?.temporary) unlinkSync(join(dirname(target), before.temporary));
+    return unlinkSync(target);
+  }
+  const temp = join(dirname(target), tempName);
   const fd = openSync(temp, "wx", 0o600);
   try {
     try {
@@ -142,7 +149,7 @@ function replace(root: string, { path, before, after }: Change) {
       closeSync(fd);
     }
     check();
-    if (before) renameSync(temp, target);
+    if (before || path === journal) renameSync(temp, target);
     else linkSync(temp, target);
   } finally {
     try { unlinkSync(temp); } catch (e) { if ((e as NodeJS.ErrnoException).code !== "ENOENT") throw e; }
@@ -185,6 +192,7 @@ export function applyInit(repo: string, options: Options, fingerprint: string): 
     }
 
     const batch: Batch = {
+      temp: `.va-init-${randomUUID()}.tmp`,
       pending: true,
       files: changes.map((e) => ({ path: e.path, before: e.before && stamp(e.before), after: stamp(e.after!) })),
       dirs: directories.filter((d) => !exists(repo, d) && changes.some((e) => e.path.startsWith(d + "/"))),
@@ -195,7 +203,7 @@ export function applyInit(repo: string, options: Options, fingerprint: string): 
     try {
       for (const path of batch.dirs) mkdirSync(join(repo, path));
       for (const change of changes) {
-        replace(repo, change);
+        replace(repo, change, batch.temp);
         done.push(change);
       }
       for (const file of batch.files) {

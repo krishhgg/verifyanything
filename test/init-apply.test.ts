@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, readFileSync, readdirSync, statSync, symlinkSync, unlinkSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "./helpers.js";
 import { init, packageFiles, preview } from "./init-fixture.js";
@@ -183,5 +183,48 @@ describe("applying and undoing project verification", () => {
     expect(read(repo, "AGENTS.md")).toBe("My concurrent changes");
     expect(existsSync(join(repo, "verify.sh"))).toBe(false);
     expect(existsSync(join(repo, ".verify/checks.json"))).toBe(false);
+  });
+
+  it("refuses a combined coverage list that would make the new registry unreadable", () => {
+    const repo = makeRepo(packageFiles);
+    const heavy = "*a".repeat(120) + "{a,b}".repeat(8);
+    const r = init(repo, "--yes", "--covers", heavy, "--covers", heavy + "x");
+    expect(r.code).toBe(1);
+    expect(r.text).toMatch(/pieces|covers/);
+    expect(git(repo, "status", "--porcelain")).toBe("");
+  });
+
+  it("keeps worktree undo separate with a relative Git backlink", () => {
+    const repo = makeRepo(packageFiles);
+    const linked = join(tempDir(), "linked");
+    git(repo, "worktree", "add", "-q", "--detach", linked, "HEAD");
+    const dir = git(linked, "rev-parse", "--absolute-git-dir");
+    writeFiles(dir, { gitdir: relative(dir, join(linked, ".git")) + "\n" });
+    expect(apply(linked).status).toBe("applied");
+    expect(apply(repo, "--undo").status).toBe("up_to_date");
+    expect(existsSync(join(linked, "AGENTS.md"))).toBe(true);
+    expect(apply(linked, "--undo").status).toBe("undone");
+  });
+
+  it("recovers an interruption between creating a new file and unlinking its temporary name", () => {
+    const repo = makeRepo(packageFiles);
+    const home = tempDir();
+    writeFiles(home, { "fault.cjs": `
+      const fs = require("node:fs");
+      const original = fs.linkSync;
+      fs.linkSync = (from, to) => {
+        original(from, to);
+        if (to.endsWith("verify.sh")) process.exit(96);
+      };
+      require("node:module").syncBuiltinESMExports();
+    ` });
+    const result = spawnSync(process.execPath, ["--require", join(home, "fault.cjs"), join(import.meta.dirname, "../dist/cli.js"), "init", "--yes"], {
+      cwd: repo, env: { ...process.env, HOME: home, VA_HOME: home }, timeout: 20000,
+    });
+    expect(result.status).toBe(96);
+    expect(preview(repo, "--undo").changes).toHaveLength(1);
+    expect(statSync(join(repo, "verify.sh")).nlink).toBe(2);
+    expect(apply(repo, "--undo").status).toBe("undone");
+    expect(git(repo, "status", "--porcelain")).toBe("");
   });
 });

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { lstatSync } from "node:fs";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { repoFolder, shellJoin } from "./exec.js";
 import { listRepoFiles, readFile } from "./files.js";
 import { gitOrThrow, headCommit, isGitRepo } from "./git.js";
@@ -18,6 +18,7 @@ export interface InitOptions {
 export interface InitImage {
   text: string;
   mode: number;
+  temporary?: string;
 }
 
 export interface InitEdit {
@@ -43,7 +44,7 @@ const start = "<!-- verify-anything:begin -->";
 const end = "<!-- verify-anything:end -->";
 
 /** Never follow a link, including one in a destination's parent directory. */
-export function initImage(repo: string, path: string): InitImage | undefined {
+export function initImage(repo: string, path: string, pendingName?: string): InitImage | undefined {
   const parts = path.split("/");
   if (parts.some((p) => !p || p === "." || p === ".." || /[\\:]/.test(p))) throw new Error("Unsafe project path.");
   let current = repo;
@@ -56,13 +57,18 @@ export function initImage(repo: string, path: string): InitImage | undefined {
       if (!info.isDirectory()) throw new Error(`The parent of ${path} must be a directory.`);
       continue;
     }
-    if (!info.isFile() || info.nlink !== 1) throw new Error(`${path} must be a regular file with a single link.`);
+    // A kill just after a no-overwrite link can leave the temporary name on
+    // disk. Only undo knows that transaction's exact name. Never accept other links.
+    const sibling = info.nlink === 2 && pendingName && /^\.va-init-[\da-f-]{36}\.tmp$/.test(pendingName)
+      ? lstatSync(join(dirname(current), pendingName), { throwIfNoEntry: false }) : undefined;
+    const recovering = sibling?.isFile() && sibling.dev === info.dev && sibling.ino === info.ino;
+    if (!info.isFile() || (info.nlink !== 1 && !recovering)) throw new Error(`${path} must be a regular file with a single link.`);
     const limit = path === registry || npmLocks.includes(path) ? REGISTRY_MAX_BYTES : 1024 * 1024;
     const read = readFile(current, limit, { inside: repo });
     if ("problem" in read) throw new Error(`${path} ${read.problem}.`);
     const text = read.bytes.toString("utf8");
     if (text.includes("\0") || !Buffer.from(text).equals(read.bytes)) throw new Error(`${path} must contain UTF-8 text.`);
-    return { text, mode: info.mode & 0o777 };
+    return { text, mode: info.mode & 0o777, ...(recovering ? { temporary: pendingName } : {}) };
   }
 }
 
@@ -244,7 +250,9 @@ export function planInit(repoInput: string, opts: InitOptions = {}): InitPlan {
       notes.push("Keep the existing registry. Review its checks separately with va checks list.");
     } else {
       const check = { id: "project", lane: "rules", command: "./verify.sh", covers };
-      add(registry, { text: JSON.stringify({ version: 1, checks: [check] }, null, 2) + "\n", mode: 0o644 });
+      const text = JSON.stringify({ version: 1, checks: [check] }, null, 2) + "\n";
+      parseRegistryBytes(repo, registry, Buffer.from(text));
+      add(registry, { text, mode: 0o644 });
       if (!covers.length) notes.push("The project check always runs. It claims no file coverage until you name paths with --covers.");
     }
     const ignore = read(".verify/.gitignore");
