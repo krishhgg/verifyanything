@@ -16,11 +16,17 @@ interface Environment {
 // Only a numeric version goes into the YAML. Never turn a version file or
 // local preparation instructions into a shell command.
 function runtime(name: "node" | "python", override: string | undefined, pins: string[], read: Read) {
-  const hint = `Use --${name}-version with an exact version such as ${name === "node" ? defaultNode : "3.13.15"}.`;
   const notes: string[] = [];
   const versions = pins.map((p) => read(p)?.text.trim().replace(/^v/, "") ?? "");
+  const numeric = versions.filter((v) => /^\d+(?:\.\d+){0,2}$/.test(v)).sort((a, b) => b.split(".").length - a.split(".").length)[0];
+  const hint = numeric
+    ? `Use --${name}-version with an exact version matching ${[...numeric.split("."), "x", "y"].slice(0, 3).join(".")}.`
+    : `Use --${name}-version with an exact version such as ${name === "node" ? defaultNode : "3.13.15"}.`;
   const version = override ?? versions.find((v) => /^\d+\.\d+\.\d+$/.test(v)) ??
     (versions.length === 0 && name === "node" ? defaultNode : "");
+  if (!override && !versions.length && name === "node") {
+    notes.push(`Using the default Node version ${defaultNode}. Set --node-version if the project needs a different release.`);
+  }
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(pins.length ? `Check ${pins.join(" and ")}. ${hint}` : hint);
   for (const [i, prefix] of versions.entries()) {
     if (!/^\d+(?:\.\d+){0,2}$/.test(prefix)) {

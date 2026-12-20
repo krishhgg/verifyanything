@@ -119,6 +119,38 @@ describe("applying and undoing project verification", () => {
     expect(readdirSync(home)).toEqual([]);
   });
 
+  it.skipIf(process.platform === "win32")("undo accepts Git checkout permissions but still protects executable changes", () => {
+    const repo = makeRepo({ ...packageFiles, "AGENTS.md": "Private notes\n" });
+    const gate = join(repo, "verify.sh");
+    const notes = join(repo, "AGENTS.md");
+    chmodSync(notes, 0o600);
+    apply(repo);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "set up");
+    git(repo, "switch", "--detach", "-q", "HEAD~1");
+    git(repo, "switch", "-q", "main");
+    chmodSync(notes, 0o664);
+    chmodSync(join(repo, ".verify/checks.json"), 0o664);
+    chmodSync(gate, 0o664);
+    expect(init(repo, "--undo", "--dry-run").text).toContain("verify.sh has changed");
+    chmodSync(gate, 0o775);
+    expect(git(repo, "status", "--porcelain")).toBe("");
+    expect(apply(repo, "--undo", "--plan", preview(repo, "--undo").fingerprint).status).toBe("undone");
+    expect(read(repo, "AGENTS.md")).toBe("Private notes\n");
+    expect(statSync(notes).mode & 0o777).toBe(0o600);
+    expect(existsSync(gate)).toBe(false);
+  });
+
+  it.skipIf(process.platform === "win32")("undo does not widen permissions tightened after setup", () => {
+    const repo = makeRepo({ ...packageFiles, "AGENTS.md": "Notes\n" });
+    const notes = join(repo, "AGENTS.md");
+    chmodSync(notes, 0o644);
+    apply(repo);
+    chmodSync(notes, 0o600);
+    expect(apply(repo, "--undo").status).toBe("undone");
+    expect(statSync(notes).mode & 0o777).toBe(0o600);
+  });
+
   it("blocks stale approvals and refuses to undo over later edits", () => {
     const repo = makeRepo(packageFiles);
     const { fingerprint } = preview(repo);

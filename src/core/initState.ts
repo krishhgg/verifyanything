@@ -31,9 +31,11 @@ function stamp(image: InitImage): Stamp {
   return { bytes: Buffer.byteLength(image.text), mode: image.mode, hash: digest(image.text) };
 }
 
-function matches(image?: InitImage, expected?: Stamp): boolean {
+function matches(image?: InitImage, expected?: Stamp, checkout = false): boolean {
   if (!image || !expected) return !image && !expected;
-  const mask = process.platform === "win32" ? 0o200 : 0o777;
+  // Git recreates files with the checkout's umask. Only undo may accept that
+  // difference. Publication, rollback and temporary files still match exactly.
+  const mask = process.platform === "win32" ? 0o200 : checkout ? 0o111 : 0o777;
   return (image.mode & mask) === (expected.mode & mask) &&
     Buffer.byteLength(image.text) === expected.bytes && digest(image.text) === expected.hash;
 }
@@ -88,8 +90,8 @@ function undoPlan(repo: string, batch?: Batch): { preview: Preview; changes: Cha
   for (const saved of [...(batch?.files ?? [])].reverse()) {
     const { path } = saved;
     const before = initImage(repo, path, batch?.pending && !saved.before ? batch.temp : undefined);
-    if (matches(before, saved.before)) continue; // Already restored or interrupted before this edit.
-    if (!before || !matches(before, saved.after)) {
+    if (matches(before, saved.before, true)) continue; // Already restored or interrupted before this edit.
+    if (!before || !matches(before, saved.after, true)) {
       blockers.push(`${path} has changed since setup. Keep your edits or restore the setup version before undoing it.`);
       continue;
     }
@@ -98,8 +100,9 @@ function undoPlan(repo: string, batch?: Batch): { preview: Preview; changes: Cha
       if (before.temporary) changes.push({ path, before, cleanupOnly: true });
       continue;
     }
-    const after = saved.before && { text: Buffer.from(before.text).subarray(0, saved.before.bytes).toString(), mode: saved.before.mode };
-    if (!matches(after, saved.before)) throw new Error(`The original contents of ${path} do not match the undo record.`);
+    // Restore the original permissions without widening access tightened since setup.
+    const after = saved.before && { text: Buffer.from(before.text).subarray(0, saved.before.bytes).toString(), mode: saved.before.mode & before.mode };
+    if (!matches(after, saved.before, true)) throw new Error(`The original contents of ${path} do not match the undo record.`);
     changes.push({ path, before, after });
   }
   // A crash may leave a complete copy before the atomic rename. Clean it up
