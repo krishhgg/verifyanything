@@ -195,7 +195,7 @@ function nativeCommand(repo: string, read: ReadImage, files: Set<string>, opts: 
   }
   if (command) requireStandalone(command);
   let prepare = setup;
-  const callsNpm = /(?:^|[\n;&|])\s*(?:(?:exec|command)\s+)*npm\s/.test(command ?? existing?.text ?? "");
+  const callsNpm = /(?:^|[\n;&|])\s*(?:(?:exec|command)\s+)*np[mx]\s/.test(command ?? existing?.text ?? "");
   const nodeCI = opts.github && opts.pythonVersion === undefined &&
     (opts.nodeVersion !== undefined || /(?:^|[\n;&|])\s*(?:exec\s+)?node\s/.test(command ?? existing?.text ?? ""));
   let validatedLock: string | undefined;
@@ -205,7 +205,7 @@ function nativeCommand(repo: string, read: ReadImage, files: Set<string>, opts: 
     if (!Number.isInteger(lock.lockfileVersion)) throw new Error(`Regenerate ${npmLock} with npm before using it to install dependencies.`);
     validatedLock = npmLock;
     const version = [".nvmrc", ".node-version"].find((f) => files.has(f));
-    const pin = !prepare && version ? read(version)?.text.trim() : undefined;
+    const pin = !opts.github && !prepare && version ? read(version)?.text.trim() : undefined;
     prepare ??= `Use Node.js${pin && /^v?\d+(?:\.\d+){0,2}$/.test(pin) ? ` ${pin}` : ""} and run \`npm ci\` after checkout or a lockfile change.`;
   }
   const script = command && `#!/bin/sh\nset -eu\nCDPATH= cd "$(dirname "$0")"\n${command}\n`;
@@ -335,7 +335,10 @@ export function planInit(repoInput: string, opts: InitOptions = {}): InitPlan {
     if (github) {
       if (!github.existing) add(workflowPath, { text: github.text, mode: 0o644 });
       required.push(workflowPath, ...github.inputs);
-      notes.push(github.note);
+      const tracked = new Set(gitOrThrow(repo, ["ls-files", "-z", "--cached", "--", ...github.inputs]).split("\0"));
+      const local = github.inputs.filter((path) => !tracked.has(path));
+      if (local.length) notes.push(`Commit ${local.join(", ")} with the workflow so the runner gets the same setup.`);
+      notes.push(...github.notes);
     }
     checkProjectFiles(repo, required,
       edits.filter((e) => !e.before).map((e) => e.path));

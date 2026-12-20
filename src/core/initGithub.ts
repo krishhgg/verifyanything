@@ -10,31 +10,35 @@ interface Environment {
   steps: string;
   prepare: string;
   inputs: string[];
+  notes: string[];
 }
 
 // Only a numeric version goes into the YAML. Never turn a version file or
 // local preparation instructions into a shell command.
 function runtime(name: "node" | "python", override: string | undefined, pins: string[], read: Read) {
   const hint = `Use --${name}-version with an exact version such as ${name === "node" ? defaultNode : "3.13.15"}.`;
-  const versions = pins.map((p) => {
-    const version = read(p)?.text.trim().replace(/^v/, "");
-    if (!version || !/^\d+(?:\.\d+){0,2}$/.test(version)) throw new Error(`Check ${p}. ${hint}`);
-    return version;
-  });
+  const notes: string[] = [];
+  const versions = pins.map((p) => read(p)?.text.trim().replace(/^v/, "") ?? "");
   const version = override ?? versions.find((v) => /^\d+\.\d+\.\d+$/.test(v)) ??
     (versions.length === 0 && name === "node" ? defaultNode : "");
   if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(hint);
   for (const [i, prefix] of versions.entries()) {
-    if (version !== prefix && !version.startsWith(prefix + ".")) {
-      throw new Error(`The GitHub runtime conflicts with ${pins[i]}. ${hint}`);
+    if (!/^\d+(?:\.\d+){0,2}$/.test(prefix)) {
+      if (override === undefined) throw new Error(`Check ${pins[i]}. ${hint}`);
+      notes.push(`Could not compare ${pins[i]} with ${version}. Check the chosen runtime before committing.`);
+    } else if (version !== prefix && !version.startsWith(prefix + ".")) {
+      if (override === undefined || prefix.split(".").length !== 3 || !version.startsWith(prefix.slice(0, prefix.lastIndexOf(".") + 1))) {
+        throw new Error(`The GitHub runtime conflicts with ${pins[i]}. ${hint}`);
+      }
+      notes.push(`Overriding the patch version in ${pins[i]} with ${version}. Confirm that the checks pass on both versions.`);
     }
   }
-  return version;
+  return { version, notes };
 }
 
 function pythonEnvironment(opts: InitOptions, files: Set<string>, read: Read): Environment {
   const pins = files.has(".python-version") ? [".python-version"] : [];
-  const version = runtime("python", opts.pythonVersion, pins, read);
+  const { version, notes } = runtime("python", opts.pythonVersion, pins, read);
   const path = opts.requirements ?? "requirements.txt";
   if (!path.split("/").every((s) => /^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/.test(s))) {
     throw new Error("Use a relative --requirements path such as ci/requirements.txt.");
@@ -50,6 +54,7 @@ function pythonEnvironment(opts: InitOptions, files: Set<string>, read: Read): E
     throw new Error(`Use --requirements with a file listing every dependency as package==version. Check ${path} or keep your current CI setup.`);
   }
   return {
+    notes,
     inputs: [...pins, path],
     prepare: "Use Python " + version + " in a virtual environment. Run `python -m pip install --no-deps -r " + path + "` and `python -m pip check`.",
     steps: `      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -70,8 +75,9 @@ function nodeEnvironment(opts: InitOptions, files: Set<string>, read: Read, lock
     throw new Error("GitHub setup needs a locked npm project or --python-version with pinned requirements. For another stack, run ./verify.sh in your existing CI job.");
   }
   const pins = [".nvmrc", ".node-version"].filter((p) => files.has(p));
-  const version = runtime("node", opts.nodeVersion, pins, read);
+  const { version, notes } = runtime("node", opts.nodeVersion, pins, read);
   return {
+    notes,
     inputs: ["package.json", lock, ...pins],
     prepare: "Use Node.js " + version + " and run `npm ci` after checkout or a lockfile change.",
     steps: `      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -152,5 +158,5 @@ ${env.steps}
     }
   }
   return { text, existing, inputs: env.inputs, prepare: env.prepare,
-    note: `Review ${workflowPath} and test "${statusName}" on a pull request. Setup does not read or change branch rules. Keep existing requirements.` };
+    notes: [...env.notes, `Review ${workflowPath} and test "${statusName}" on a pull request. Setup does not read or change branch rules. Keep existing requirements.`] };
 }

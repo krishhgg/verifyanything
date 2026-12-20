@@ -20,6 +20,8 @@ va init --dry-run --github
 - **npm** uses the project's `package-lock.json` or `npm-shrinkwrap.json` and runs `npm ci`. Setup reads an exact Node version from `.nvmrc` or `.node-version`. If neither exists, the template proposes Node 24.19.0. Check that version against your project. To select a version for a major-only pin like `22`, pass a compatible exact version such as `--node-version 22.22.0`.
 - **Python** needs `--python-version` and a requirements file. The default is `requirements.txt`. List each dependency, including indirect dependencies, on its own line as `name==version`. The workflow creates a virtual environment, installs just those entries with `--no-deps` and runs `pip check`. For platform markers, hashes, custom indexes or multiple runtimes, keep the project's existing installation job.
 
+Choose a runtime available on Ubuntu 24.04. An explicit version can pick another patch release in the same major and minor series. For a runtime alias or a file listing several versions, setup asks you to check compatibility. Check the test count too. Older Python versions can report success when `unittest discover` finds no tests.
+
 ```sh
 va init --dry-run --github --python-version 3.13.15 \
   --requirements ci/locked.txt -- python -m unittest discover

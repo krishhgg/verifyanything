@@ -161,6 +161,37 @@ describe("GitHub project setup", () => {
     expect(read(repo, "AGENTS.md")).toContain("22.22.0");
   });
 
+  it("acknowledges aliases, multiple runtimes and explicit patch overrides", () => {
+    const repo = makeRepo({ ...packageFiles, ".nvmrc": "lts/iron\n" });
+    expect(init(repo, "--github", "--dry-run").code).toBe(1);
+    const npm = preview(repo, "--github", "--node-version", "20.19.0");
+    expect(npm.notes.join(" ")).toMatch(/\.nvmrc.*20\.19\.0/);
+    for (const pin of ["3.8.10\n3.11.4\n", "3.13.14\n"]) {
+      const py = makeRepo({ ...pyFiles, ".python-version": pin });
+      const result = preview(py, ...python, "--", "python verify.py");
+      expect(result.notes.join(" ")).toMatch(/\.python-version.*3\.13\.15/);
+      expect(result.changes.find((c) => c.path === file)?.diff).toContain("python-version: '3.13.15'");
+    }
+  });
+
+  it("names untracked install inputs that need to travel with the workflow", () => {
+    const repo = makeRepo(pyFiles);
+    git(repo, "rm", "--cached", "ci/locked.txt");
+    const args = [...python, "--", "python verify.py"];
+    const before = preview(repo, ...args);
+    expect(before.notes.join(" ")).toMatch(/Commit .*ci\/locked\.txt/);
+    git(repo, "add", "ci/locked.txt");
+    const after = preview(repo, ...args);
+    expect(after.notes.join(" ")).not.toMatch(/Commit .*ci\/locked\.txt/);
+    expect(after.fingerprint).not.toBe(before.fingerprint);
+  });
+
+  it("prepares locked npm dependencies when a check uses npx", () => {
+    const repo = makeRepo(packageFiles);
+    const result = preview(repo, "--github", "--", "npx --no-install vitest run");
+    expect(result.changes.find((c) => c.path === file)?.diff).toContain("npm ci --no-audit");
+  });
+
   it("rejects shell expressions, drifting requirements and unknown environments without writing", () => {
     const repo = makeRepo(pyFiles);
     for (const args of [
