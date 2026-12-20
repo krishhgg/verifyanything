@@ -203,13 +203,13 @@ function removeEmptyDirs(repo: string, dirs: string[]) {
 
 /** Replan under a lock. Persist the undo record before the first project write.
  * A killed setup or partially completed undo can be resumed with --undo. */
-export function applyInit(repo: string, options: Options, fingerprint: string): Preview {
+export function applyInit(repo: string, options: Options, fingerprint?: string): { preview: Preview; pending: boolean } {
   const dir = privateDir(repo);
   return withFileLock(join(dir, journal + ".lock"), "Another project setup is in progress.", () => {
     assertNoBreakOnDisk(repo, "register");
     const { preview, changes, original, batches, pending } = inspect(repo, options, dir);
-    if (preview.blockers.length || preview.fingerprint !== fingerprint) throw new Error("The project changed. Preview it again with va init --dry-run.");
-    if (!pending) return preview;
+    if (fingerprint && (preview.blockers.length || preview.fingerprint !== fingerprint)) throw new Error("The project changed. Preview it again with va init --dry-run.");
+    if (!pending || preview.blockers.length) return { preview, pending };
     let record = original;
     const save = () => {
       const after = batches.length ? { text: JSON.stringify(batches) + "\n", mode: 0o600 } : undefined;
@@ -224,7 +224,7 @@ export function applyInit(repo: string, options: Options, fingerprint: string): 
       removeEmptyDirs(repo, batch.dirs);
       batches.pop();
       save();
-      return preview;
+      return { preview, pending };
     }
 
     const batch: Batch = {
@@ -269,6 +269,6 @@ export function applyInit(repo: string, options: Options, fingerprint: string): 
       if (edited.length) throw new Error(`Kept concurrent edits to ${edited.join(", ")}. Other changes rolled back. Preview again.`);
       throw e;
     }
-    return preview;
+    return { preview, pending };
   });
 }

@@ -43,6 +43,18 @@ function fault(repo: string, inject: string, ...args: string[]) {
 }
 
 describe("applying and undoing project verification", () => {
+  it("plans once on --yes and limits file discovery for an explicit command", () => {
+    const repo = makeRepo({ "app.py": "print(1)\n", "pkg/AGENTS.md": "Nested directions\n" });
+    const trace = join(tempDir(), "git.json");
+    const run = fault(repo, `process.env.GIT_TRACE2_EVENT = ${JSON.stringify(trace)};`, "--", "pytest");
+    expect(run.status, run.stdout).toBe(0);
+    expect(run.stdout).toContain("pkg/AGENTS.md");
+    const calls = readFileSync(trace, "utf8").trim().split("\n").map((line) => JSON.parse(line))
+      .filter((e) => e.event === "start" && e.argv.includes("ls-files") && e.argv.includes("--others"));
+    expect(calls).toHaveLength(1);
+    expect(calls[0].argv).toContain(":(glob)**/AGENTS.md");
+  });
+
   it("shows the pending changes without a terminal and writes nothing until approved", () => {
     const repo = makeRepo(packageFiles);
     const pending = init(repo, "--json");

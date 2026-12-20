@@ -286,8 +286,7 @@ async function cmdInit(args: string[]): Promise<void> {
   const opts = { command: after, prepare: values.prepare, covers: values.covers, undo: values.undo };
   const json = Boolean(values.json);
   try {
-    const { preview, pending } = reviewInit(repo, opts);
-    if (values.plan && values.plan !== preview.fingerprint) throw new Error("The project changed. Preview it again with --dry-run.");
+    const { preview, pending } = values.yes ? applyInit(repo, opts, values.plan) : reviewInit(repo, opts);
     const interactive = !json && !values["dry-run"] && !values.yes && process.stdin.isTTY && process.stdout.isTTY && process.stderr.isTTY;
     const status = preview.blockers.length ? "blocked" : values["dry-run"] ? "preview" : !pending ? "up_to_date" : "needs_confirmation";
     const summary = () => showLines([
@@ -308,7 +307,7 @@ async function cmdInit(args: string[]): Promise<void> {
       const ok = await p.confirm({ message: values.undo ? "Undo these project changes?" : "Apply these project changes?", initialValue: false });
       if (p.isCancel(ok) || !ok) return cancelled(p.cancel);
     }
-    const result = applyInit(repo, opts, preview.fingerprint);
+    const result = values.yes ? preview : applyInit(repo, opts, preview.fingerprint).preview;
     out({ status: values.undo ? "undone" : "applied", ...result }, json, () => showLines([
       values.undo ? "Undid the last project setup." : "Set up verification in this project.",
       ...result.changes.map((c) => `  ${c.action} ${c.path}`), ...result.notes,

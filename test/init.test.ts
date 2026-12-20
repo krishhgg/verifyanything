@@ -226,4 +226,25 @@ describe("repo initialization preview", () => {
     chmodSync(join(repo, "verify.sh"), 0o755);
     expect(preview(repo).command).toBe("./verify.sh");
   });
+
+  it.each(["count=$(git ls-files | wc -l)", 'case "$1" in a|b) echo ok ;; esac',
+    'command -v docker >/dev/null || echo "skipping"', "make test || (echo failed; exit 1)"])(
+    "keeps an existing gate with shell control flow: %s", (line) => {
+      const repo = makeRepo({ ...packageFiles, "verify.sh": `#!/bin/sh\nset -eu\n${line}\nnpm test\n` });
+      chmodSync(join(repo, "verify.sh"), 0o755);
+      const p = preview(repo);
+      expect(p.command).toBe("./verify.sh");
+      expect(p.changes.map((e) => e.path)).not.toContain("verify.sh");
+    },
+  );
+
+  it("uses only the relevant setup in a mixed project and accepts large valid npm locks", () => {
+    const repo = makeRepo(packageFiles);
+    writeFiles(repo, { "package-lock.json": JSON.stringify({ lockfileVersion: 3, data: "x".repeat(16 * 1024 * 1024) }) });
+    const python = preview(repo, "--", "pytest");
+    expect(JSON.stringify(python)).not.toContain("npm ci");
+    expect(preview(repo).command).toBe("npm test");
+    writeFiles(repo, { "package-lock.json": "not valid JSON" });
+    expect(preview(repo, "--", "pytest").command).toBe("pytest");
+  });
 });

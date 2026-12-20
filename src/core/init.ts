@@ -63,11 +63,16 @@ export function initImage(repo: string, path: string, pendingName?: string): Ini
       ? lstatSync(join(dirname(current), pendingName), { throwIfNoEntry: false }) : undefined;
     const recovering = sibling?.isFile() && sibling.dev === info.dev && sibling.ino === info.ino;
     if (!info.isFile() || (info.nlink !== 1 && !recovering)) throw new Error(`${path} must be a regular file with a single link.`);
-    const limit = path === registry || npmLocks.includes(path) ? REGISTRY_MAX_BYTES : 1024 * 1024;
+    const limit = npmLocks.includes(path) ? 64 * 1024 * 1024 : path === registry ? REGISTRY_MAX_BYTES : 1024 * 1024;
     const read = readFile(current, limit, { inside: repo });
     if ("problem" in read) throw new Error(`${path} ${read.problem}.`);
-    const text = read.bytes.toString("utf8");
-    if (text.includes("\0") || !Buffer.from(text).equals(read.bytes)) throw new Error(`${path} must contain UTF-8 text.`);
+    let text: string;
+    try {
+      text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(read.bytes);
+    } catch {
+      throw new Error(`${path} must contain UTF-8 text.`);
+    }
+    if (text.includes("\0")) throw new Error(`${path} must contain UTF-8 text.`);
     return { text, mode: info.mode & 0o777, ...(recovering ? { temporary: pendingName } : {}) };
   }
 }
@@ -90,23 +95,32 @@ function plain(value: string, label: string): string {
 function placeholder(command: string): boolean {
   return /\bno test specified\b/i.test(command) ||
     command.split(/[\n;]|&&|\|\|/).every((part) =>
-      /^(?:#.*|set\s+-[a-z]+|true|:|exit\s+0|(?:echo|printf)\b.*)?$/.test(part.trim().split(/\s+#/, 1)[0]!));
+      /^(?:#.*|set\s+-[a-z]+|true|:|exit\s+0|(?:echo|printf)\b.*)?$/.test(part.trim().split(/\s#/, 1)[0]!.trimEnd()));
 }
 
-function requireStandalone(command: string) {
+function requireStandalone(command: string, existingNotes?: string[]) {
   if (placeholder(command) ||
     /(?:^|[\n;&|])\s*(?:(?:exec|sh|bash|npx)\s+)*(?:(?:\.\/)?verify\.sh|va|verifyanything)(?:\s|[;&|]|$)/.test(command)) {
     throw new Error("Pass a real project check after --. The standalone script must work without va and cannot call itself.");
   }
   const { segments, segmentOps } = tokenizeCommand(command);
+  const grouped = segmentOps.includes("(") || segmentOps.includes(")") || segments.some((s) => s[0]?.text === "case");
   let pipefail = false;
+  let review = false;
   for (const [i, segment] of segments.entries()) {
     const args = segment.map((t) => t.text);
     if (args[0] === "set" && args.includes("pipefail")) pipefail = args.some((a) => /^-[a-z]*o$/.test(a));
     if ((segmentOps[i] === "|" && !pipefail) || (segmentOps[i - 1] === "||" && placeholder(args.join(" ")))) {
+      // Pipelines in substitutions and case arms, optional tool probes and
+      // grouped failure handlers need context that a static preview lacks.
+      if (existingNotes && (grouped || segments[i - 1]?.[0]?.text === "command")) {
+        review = true;
+        continue;
+      }
       throw new Error("The command can hide a test failure. Run the check directly and keep its exit status.");
     }
   }
+  if (review) existingNotes?.push("Review the shell logic in verify.sh. Confirm that a broken check still exits nonzero.");
 }
 
 // Bare node --test does not discover *.spec.js or every file under tests/.
@@ -130,7 +144,7 @@ function jsonFile(read: ReadImage, path: string): Record<string, unknown> {
 }
 
 /** Infer one root npm test command only when a lockfile and tests back it up. */
-function nativeCommand(read: ReadImage, files: Set<string>, opts: InitOptions, existing?: InitImage) {
+function nativeCommand(repo: string, read: ReadImage, files: Set<string>, opts: InitOptions, notes: string[], existing?: InitImage) {
   const explicit = opts.command?.length ? plain(shellJoin(opts.command, "linux"), "the command") : undefined;
   const setup = opts.prepare !== undefined ? plain(opts.prepare, "the setup instructions") : undefined;
   const npmLock = npmLocks.find((name) => files.has(name));
@@ -150,13 +164,17 @@ function nativeCommand(read: ReadImage, files: Set<string>, opts: InitOptions, e
     command ??= "npm test";
   }
   const nodeDefault = runner && usesNodeTestDiscovery(runner);
-  if ((usingNpm || nodeDefault) && ![...files].some((f) =>
-    nodeDefault ? nodeDiscovers(f) : isTestFile(f) && /\.[cm]?[jt]sx?$/i.test(f))) {
-    throw new Error("No test files found. Add a behavior check or give its command after --.");
+  if (usingNpm || nodeDefault) {
+    const listing = listRepoFiles(repo);
+    if (listing.gitError || listing.truncated) throw new Error("Could not inspect the full project file list. Check Git status before trying again.");
+    if (!listing.files.some((f) => nodeDefault ? nodeDiscovers(f) : isTestFile(f) && /\.[cm]?[jt]sx?$/i.test(f))) {
+      throw new Error("No test files found. Add a behavior check or give its command after --.");
+    }
   }
   if (command) requireStandalone(command);
   let prepare = setup;
-  if ((usingNpm || !prepare) && npmLock && !otherLock && files.has("package.json")) {
+  const callsNpm = /(?:^|[\n;&|])\s*npm\s/.test(command ?? existing?.text ?? "");
+  if ((usingNpm || (!prepare && callsNpm)) && npmLock && !otherLock && files.has("package.json")) {
     const lock = jsonFile(read, npmLock);
     if (!Number.isInteger(lock.lockfileVersion)) throw new Error(`Regenerate ${npmLock} with npm before using it to install dependencies.`);
     const version = [".nvmrc", ".node-version"].find((f) => files.has(f));
@@ -167,7 +185,7 @@ function nativeCommand(read: ReadImage, files: Set<string>, opts: InitOptions, e
   if (existing) {
     if (process.platform !== "win32" && !(existing.mode & 0o111)) throw new Error("verify.sh is not executable. Review it and run chmod +x verify.sh.");
     if (placeholder(existing.text)) throw new Error("Replace the placeholder in verify.sh with a working check.");
-    requireStandalone(existing.text);
+    requireStandalone(existing.text, notes);
     if (script && script !== existing.text) throw new Error("verify.sh already exists. Edit it directly or omit the command to keep it.");
     command ??= "./verify.sh";
   }
@@ -207,17 +225,19 @@ export function planInit(repoInput: string, opts: InitOptions = {}): InitPlan {
   const read: ReadImage = (path) => {
     const image = initImage(repo, path);
     if (image && /^(?:<{7}|>{7})(?: |$)/m.test(image.text)) throw new Error(`Resolve merge conflicts in ${path} first.`);
-    inputs.update(JSON.stringify([path, image]));
+    inputs.update(JSON.stringify([path, image?.mode])).update(image?.text ?? "").update("\0");
     return image;
   };
   const add = (path: string, after: InitImage, before?: InitImage) => edits.push({ path, before, after });
   try {
     if (!isGitRepo(repo)) throw new Error("Choose a Git project or run git init first.");
-    const listing = listRepoFiles(repo);
-    if (listing.gitError || listing.truncated) throw new Error("Could not inspect the full project file list. Check Git status before trying again.");
-    const files = new Set(listing.files);
+    const candidates = ["package.json", ...npmLocks, "yarn.lock", "pnpm-lock.yaml", "bun.lock", "bun.lockb", ".nvmrc", ".node-version"];
+    const paths = gitOrThrow(repo, ["ls-files", "-z", "--cached", "--others", "--exclude-standard",
+      "--exclude=venv/", "--exclude=.venv/", "--exclude=node_modules/", "--", ...candidates,
+      ":(glob)**/AGENTS.md", ":(glob)**/CLAUDE.md", ":(glob)**/GEMINI.md"]).split("\0");
+    const files = new Set(paths.filter((f) => f && lstatSync(join(repo, f), { throwIfNoEntry: false })));
     const gate = read("verify.sh");
-    const native = nativeCommand(read, files, opts, gate);
+    const native = nativeCommand(repo, read, files, opts, notes, gate);
     ({ command, prepare } = native);
     if (!gate) add("verify.sh", { text: native.script!, mode: 0o755 });
     else notes.push("Keep the existing verify.sh.");
@@ -250,7 +270,7 @@ export function planInit(repoInput: string, opts: InitOptions = {}): InitPlan {
         notes.push(`Keep ${file}. Check that its rules include ./verify.sh before relying on them.`);
       } else add(file, append(client, "@AGENTS.md", true), client);
     }
-    const nested = listing.files.filter((f) => /\/(?:AGENTS|CLAUDE|GEMINI)\.md$/.test(f));
+    const nested = [...files].filter((f) => /\/(?:AGENTS|CLAUDE|GEMINI)\.md$/.test(f));
     if (nested.length) notes.push(`Review ${nested.length} nested instruction files for conflicting commands, including ${nested.slice(0, 5).join(", ")}.`);
 
     const covers = [...new Set(opts.covers)];
