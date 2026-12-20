@@ -3,17 +3,19 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, chmodSync, copyFileSync, type Dirent, existsSync, linkSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync, renameSync, rmdirSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { hostname, tmpdir } from "node:os";
+import { isDeepStrictEqual } from "node:util";
 import { basename, dirname, join, resolve, relative, isAbsolute, win32 } from "node:path";
 import { addEntryToCurrentRun, checkedOut, currentRun, currentRunId, ensureVerifyDir, entryCode, movedNote, newEntryId, saveOutputs, type CanFailEntry, type CanFailVerdict } from "./evidence.js";
 import { CommandCancelled, currentCancelSignal, currentPidNs, execGit, killRunningCommands, passed, pidAlive, probeEnv, programFile, realpathNative, repoFolder, runCommand, STOP_GRACE_MS, type CommandResult } from "./exec.js";
 import { withManagedLauncherPath } from "../setup/copy.js";
 import { TOOL_DIRS } from "./files.js";
-import { gitTopLevel, headCommit, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
+import { gitTopLevel, headCommit, isAncestor, isGitRepo, resolveRef, trackedFilesDifferentFromRef, untrackedFiles } from "./git.js";
 import { matchesAny } from "./glob.js";
 import { changedBetween, checkRegExp, coveredFilesNow, getCheck, recordFailFirst, scratchCopyWarning, workingContent } from "./checks.js";
 import { loadCrash, ranNoTests } from "./crash.js";
 import { bare, clause } from "./text.js";
-import { VERIFY_DIR } from "./verifyDir.js";
+import { isVerifyState, VERIFY_DIR } from "./verifyDir.js";
+import { compareFailure, comparisonText } from "./failureComparison.js";
 
 export { loadCrash };
 
@@ -2232,6 +2234,8 @@ async function breakAndRun(
   let description = input.description;
   let untracked: string[] = [];
   let keptSettings: string[] = [];
+  let baseCommit: string | undefined;
+  let obstacle: string | undefined;
   let submodules: string[] = [];
   if (input.edits?.length) {
     // Matched as bytes: the file, find, and replace each as one character per byte (latin1), so a file that
@@ -2280,17 +2284,24 @@ async function breakAndRun(
   } else if (input.againstRef) {
     if (!isGitRepo(repo)) throw new Error("againstRef needs a git repository.");
     const ref = input.againstRef;
-    if (!resolveRef(repo, ref)) throw new Error(`Could not resolve "${ref}".`);
+    const pinned = resolveRef(repo, ref);
+    if (!pinned) throw new Error(`Could not resolve "${ref}".`);
+    baseCommit = pinned;
     const keep = input.keep ?? DEFAULT_KEEP;
     // Only tracked files. An untracked file may be scratch work, build output, or a symlink to outside the
     // repo, and hiding it for the broken run changes more than the code under test.
-    const differing = trackedFilesDifferentFromRef(repo, ref) ?? [];
+    const differing = trackedFilesDifferentFromRef(repo, pinned) ?? [];
     // .verify/ is va's own state, kept whatever the globs say: put back to the ref, the registry and proofs vanish
     // for the broken run, and a check registered meanwhile would be all the registry holds afterwards.
     const changed = differing.filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && !matchesAny(f, keep));
     if (!input.keep) keptSettings = differing.filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && matchesAny(f, SETTINGS_KEEP));
-    untracked = untrackedFiles(repo).filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && !matchesAny(f, keep));
-    const base = treeEntries(repo, ref, changed);
+    const extra = untrackedFiles(repo);
+    untracked = extra.filter((f) => !f.startsWith(`${VERIFY_DIR}/`) && !matchesAny(f, keep));
+    if (extra.some((f) => !isVerifyState(f))) obstacle = "Untracked files stayed in the base run.";
+    else if (input.keep || differing.some((f) => !isVerifyState(f) && matchesAny(f, DEFAULT_KEEP))) {
+      obstacle = "The base run kept changed inputs or used custom keep rules.";
+    }
+    const base = treeEntries(repo, pinned, changed);
     // A submodule is a folder with its own checkout. Moving it is not a file write, so it stays as it is.
     // A submodule is a gitlink, mode 160000, at the ref or in the index now.
     const now = indexEntries(repo, changed);
@@ -2313,7 +2324,7 @@ async function breakAndRun(
     // The bytes a checkout of the ref writes: smudge filters and line endings applied with the ref's own
     // .gitattributes, and a symlink as a symlink, or as a file holding its target where core.symlinks is false.
     const symlinks = gitConfigBool(repo, "core.symlinks") !== false;
-    const attrSource = gitSupportsAttrSource(repo) ? [`--attr-source=${ref}`] : [];
+    const attrSource = gitSupportsAttrSource(repo) ? [`--attr-source=${pinned}`] : [];
     writes = files.map((path) => {
       const entry = base.get(path);
       const rel = safeRepoPathNoFollow(repo, path);
@@ -2322,7 +2333,7 @@ async function breakAndRun(
         const target = gitBytes(repo, ["cat-file", "blob", entry.id], path);
         return symlinks ? { path: rel, content: { link: target } } : { path: rel, content: target, mode: withExec(join(repo, rel), false) };
       }
-      return { path: rel, content: gitBytes(repo, [...attrSource, "cat-file", "--filters", `${ref}:${path}`], path), mode: withExec(join(repo, rel), entry.mode === "100755") };
+      return { path: rel, content: gitBytes(repo, [...attrSource, "cat-file", "--filters", `${pinned}:${path}`], path), mode: withExec(join(repo, rel), entry.mode === "100755") };
     });
     description ??= `product code put back to ${ref} (${writes.length} file${writes.length === 1 ? "" : "s"}), tests kept as they are now`;
   }
@@ -2503,6 +2514,21 @@ async function breakAndRun(
   const crash = judged.crash;
   const [cleanRun, brokenRun] = repro ? [judged.broken, judged.clean] : [judged.clean, judged.broken];
   const [cleanPasses, brokenPasses] = repro ? [judged.brokenPasses, judged.cleanPasses] : [judged.cleanPasses, judged.brokenPasses];
+  let comparison: ReturnType<typeof compareFailure> | undefined;
+  if (baseCommit && !repro && cleanPasses < times) {
+    if (!restored) obstacle = "The original files were not restored.";
+    else if (submodules.length) obstacle = "The base run kept a changed submodule.";
+    else if (changedInClean.length) obstacle = "Covered files changed during the current runs.";
+    else if (!obstacle && times > 1 && expects.length) {
+      try {
+        if (!commit || !isAncestor(repo, baseCommit, commit)) obstacle = "The base is not an ancestor of the current commit.";
+        else if (!isDeepStrictEqual(code, entryCode(checkedOut(repo)))) obstacle = "The checkout changed during the comparison.";
+      } catch {
+        obstacle = "Git could not confirm the history or the restored files.";
+      }
+    }
+    comparison = compareFailure(baseCommit, cleanRuns, brokenRuns, rebuilt, expects.map(checkRegExp), obstacle);
+  }
   // The run it started in may have been closed meanwhile; outputs and the entry go to the run current now.
   const { run: wrote, entry } = addEntryToCurrentRun(repo, (target): CanFailEntry => {
     const saved = new Map([...cleanRuns, ...brokenRuns, ...(rerun ? [rerun] : [])].map((p) => [p, saveOutputs(target, p.label, p.result)]));
@@ -2519,6 +2545,7 @@ async function breakAndRun(
       ...(check.bounds ? { bounds: check.bounds } : {}),
       timeoutSeconds: timeoutSeconds ?? 600,
       verdict,
+      ...(comparison ? { comparison: { ...comparison, ...(rebuilt ? { afterRestore: saveOutputs(target, rebuilt.label, rebuilt.result) } : {}) } } : {}),
       breakDescription: description ?? "unspecified break",
       brokenFiles: writes.map((w) => w.path),
       ...(untracked.length ? { untracked: untracked.slice(0, 50) } : {}),
@@ -2631,6 +2658,10 @@ async function breakAndRun(
       : `The check gave different results on the same code. On the current code it passed ${cleanPasses} of ${times} runs; with the fix, ${brokenPasses} of ${times}. A flaky repro proves nothing. Make it deterministic first, then rerun can-fail.`;
   }
   let explanation = explanations[verdict];
+  if (comparison) {
+    const observation = comparisonText(comparison);
+    explanation = verdict === "inverted" || verdict === "baseline-fails" ? observation : `${explanation} ${observation}`;
+  }
   const moved = movedNote(entry.startedIn, wrote.runId);
   if (moved) explanation += ` ${moved}`;
   if (recorded === false) explanation += " The check's command or expect changed, it was switched between a repro check and a regular one, or it was removed, while this ran, so the proof was not recorded. Rerun can-fail on the check as it is now.";

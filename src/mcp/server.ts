@@ -468,7 +468,7 @@ export function createServer(): McpServer {
         description: z.string().optional().describe("the break in plain words, e.g. 'the lease check is removed'"),
         edits: z.array(z.object({ file: z.string(), find: z.string(), replace: z.string(), all: z.boolean().optional() })).optional(),
         patch: z.string().optional(),
-        againstRef: z.string().optional(),
+        againstRef: z.string().optional().describe("For an existing failure, pass an ancestor, times of at least 2 and a specific expect. Read comparison.status. A match on the base never clears a failure."),
         keep: z.array(z.string()).optional().describe("globs kept at current content with againstRef; defaults to test paths and dependency and test-runner files such as package.json, lockfiles, and vitest or pytest config. .verify/ always stays as it is"),
         timeoutSeconds: z.number().int().positive().max(MAX_TIMEOUT_SECONDS).optional(),
         expect: z.string().optional().describe("regular expression every broken run's output must match, so the check fails for the reason it claims. A check's own expect always applies: this one can only add to it, and the proof is recorded for the check's expect"),
@@ -484,7 +484,9 @@ export function createServer(): McpServer {
         const res = await cancellable(extra, () => checkCanFail(repoOf(repo), input, { onStop: (message) => void (!process.stderr.destroyed && process.stderr.write(`${message}\n`)) }));
         const e = res.entry;
         // A file that was not put back may still hold the break, so the call failed whatever the verdict.
-        const result = json({ verdict: e.verdict, explanation: res.explanation, brokenFiles: e.brokenFiles, restored: e.restored, crash: e.crash, times: e.times, cleanPasses: e.cleanPasses, brokenPasses: e.brokenPasses, clean: { passed: e.clean.passed, exitCode: e.clean.exitCode, ...ending(e.clean), tail: e.clean.passed ? undefined : e.clean.tail }, broken: e.broken && { passed: e.broken.passed, exitCode: e.broken.exitCode, ...ending(e.broken), tail: e.broken.tail }, ...(e.rerun ? { unbrokenAgain: { passed: e.rerun.passed, exitCode: e.rerun.exitCode, ...ending(e.rerun), tail: e.rerun.tail } } : {}) });
+        const after = e.comparison?.afterRestore;
+        const comparison = e.comparison && { ...e.comparison, afterRestore: after && { passed: after.passed, exitCode: after.exitCode, ...ending(after) } };
+        const result = json({ verdict: e.verdict, explanation: res.explanation, comparison, brokenFiles: e.brokenFiles, restored: e.restored, crash: e.crash, times: e.times, cleanPasses: e.cleanPasses, brokenPasses: e.brokenPasses, clean: { passed: e.clean.passed, exitCode: e.clean.exitCode, ...ending(e.clean), tail: e.clean.passed ? undefined : e.clean.tail }, broken: e.broken && { passed: e.broken.passed, exitCode: e.broken.exitCode, ...ending(e.broken), tail: e.broken.tail }, ...(e.rerun ? { unbrokenAgain: { passed: e.rerun.passed, exitCode: e.rerun.exitCode, ...ending(e.rerun), tail: e.rerun.tail } } : {}) });
         return e.restored ? result : { ...result, isError: true };
       } catch (e) {
         return fail(e);

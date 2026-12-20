@@ -4,6 +4,7 @@ import { homedir, hostname, tmpdir } from "node:os";
 import { join, resolve, relative, extname, basename, dirname, isAbsolute, posix, sep } from "node:path";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { assertNoBreakOnDisk } from "./canFail.js";
+import type { FailureComparison } from "./failureComparison.js";
 import { collectDiffChecks, type DiffCheckFile, type DiffChecks } from "./diffChecks.js";
 import { fileShare, shareSum } from "./freshness.js";
 import { currentBranch, dirtyFiles, hasRawBytes, headCommit, isGitRepo, nameBytes, namePath, treeBlobs, untrackedFiles, worktreeBlobs } from "./git.js";
@@ -181,6 +182,8 @@ export interface CanFailEntry extends EntryBase {
   checkId?: string;
   command: string;
   verdict: CanFailVerdict;
+  /** Advisory only, when an ordinary check failed here and ran against an earlier revision. */
+  comparison?: FailureComparison & { afterRestore?: OutputSummary };
   breakDescription: string;
   brokenFiles: string[];
   /** The first unbroken run that failed, or the first one. */

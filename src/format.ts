@@ -212,12 +212,17 @@ export function formatAffected(res: AffectedResult, strict = false): string {
 
 export function formatCanFail(r: CanFailResult): string {
   const e = r.entry;
-  const head = e.verdict === "can-fail" ? green("can fail") : e.verdict === "reproduces" ? green("reproduces") : red(e.verdict);
+  const head = e.comparison ? red("comparison: " + e.comparison.status) : e.verdict === "can-fail" ? green("can fail") : e.verdict === "reproduces" ? green("reproduces") : red(e.verdict);
   const out = [`${head} ${bold(show(e.name))}`, `  ${show(r.explanation)}`];
   const side = (s: OutputSummary | undefined, passes: number | undefined): string =>
     !s ? "did not run" : e.times ? `passed ${passes} of ${e.times}${s.passed ? "" : `, last ${failEnd(s)}`}` : s.passed ? "pass" : failEnd(s);
   const again = e.rerun ? `, unbroken again: ${e.rerun.passed ? "pass" : failEnd(e.rerun)}` : "";
-  out.push(dim(`  unbroken: ${side(e.clean, e.cleanPasses)}, broken: ${side(e.broken, e.brokenPasses)}${again}, files restored: ${e.restored ? "yes" : "NO"}`));
+  const after = e.comparison?.afterRestore;
+  if (e.comparison) {
+    out.push(dim(`  current: ${side(e.clean, e.cleanPasses)}, base: ${side(e.broken, e.brokenPasses)}, files restored: ${e.restored ? "yes" : "NO"}, after restore: ${!after ? "did not run" : after.passed ? "pass" : failEnd(after)}`));
+  } else {
+    out.push(dim(`  unbroken: ${side(e.clean, e.cleanPasses)}, broken: ${side(e.broken, e.brokenPasses)}${again}, files restored: ${e.restored ? "yes" : "NO"}`));
+  }
   if (e.verdict === "baseline-fails") out.push(dim(e.clean.tail.split("\n").map((l) => `    ${l}`).join("\n")));
   // The run that should have failed: the broken one, or for a repro check the one on the current code.
   const failing = e.reproduces ? e.clean : e.broken;

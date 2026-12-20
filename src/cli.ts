@@ -114,6 +114,7 @@ Proof
   va can-fail --check id --edit file --find text --replace text [--all]
   va can-fail --check id --patch break.diff
   va can-fail --check id --against main [--keep glob]...   bug fix: the new test fails on the base code (tracked files only)
+  va can-fail --check id --against main --times 2 --expect "failure text"   compare a failure here with the base
       [--describe text]    what the break does, in plain words; the proof record and the report show it
       [--name text] [--timeout seconds]
       [--expect regex]     the broken output must match it, and the check's own expect too, or the verdict is wrong-reason

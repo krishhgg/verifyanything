@@ -1,5 +1,6 @@
 import { basename, posix, resolve } from "node:path";
 import { assertNoBreakOnDisk } from "./canFail.js";
+import { comparisonText } from "./failureComparison.js";
 import { loadRegistry } from "./checks.js";
 import { CHECKS_REGISTRY, collectDiffChecks, isTestOrCheckFile } from "./diffChecks.js";
 import { realpathNative } from "./exec.js";
@@ -3525,6 +3526,10 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       // The code the proof's unbroken side ran on: this code, or another commit or other uncommitted changes.
       const place = proofStanding(c);
       const here = isCurrent(place) ? "this code" : "the code it ran on";
+      if (c.comparison && (c.verdict === "baseline-fails" || c.verdict === "inverted")) {
+        out.push(`- **${who} failed.** ${mdText(comparisonText(c.comparison, here))}`);
+        continue;
+      }
       const files = c.brokenFiles.length ? ` (${c.brokenFiles.slice(0, 4).map((f) => mdCode(f)).join(", ")}${c.brokenFiles.length > 4 ? ", ..." : ""})` : "";
       switch (c.verdict) {
         case "reproduces":

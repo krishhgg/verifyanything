@@ -67,6 +67,22 @@ describe("an empty optional string means the argument was left out", () => {
     });
   });
 
+  it("returns the same red comparison through check_can_fail", async () => {
+    const repo = makeRepo({
+      "src/state": "good",
+      "test/run.cjs": "if (require('node:fs').readFileSync('src/state','utf8') === 'bad') {console.error('wrong year 1900'); process.exit(1)}",
+    });
+    const baseCommit = git(repo, "rev-parse", "HEAD");
+    writeFiles(repo, { "src/state": "bad" });
+    await withServer(repo, async (call) => {
+      const r = await call("check_can_fail", { command: "node test/run.cjs", againstRef: "HEAD", times: 2, expect: "wrong year" });
+      expect(JSON.parse(r.text)).toMatchObject({
+        verdict: "inverted", restored: true, comparison: { status: "candidate-only", baseCommit },
+        explanation: expect.stringContaining("passed on the base"),
+      });
+    });
+  });
+
   it("check_can_fail runs the edits break when patch, againstRef, checkId, and name are empty", async () => {
     const repo = featRepo();
     await withServer(repo, async (call) => {
