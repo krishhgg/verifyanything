@@ -4,7 +4,7 @@ import { isAbsolute, join } from "node:path";
 import { z } from "zod";
 import { surveyRepo } from "../core/survey.js";
 import { planVerification, writePlan, type VerificationPlan } from "../core/plan.js";
-import { affectedChecks, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
+import { affectedChecks, emptyRunReason, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
 import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "../core/determinism.js";
 import { gatePassed, recordArtifact, recordNote, showsBug, startRun, type OutputSummary } from "../core/evidence.js";
@@ -407,7 +407,7 @@ export function createServer(): McpServer {
     {
       title: "Run the checks a change touches",
       description:
-        "Find files changed since a base (default origin/HEAD, origin/main, main, or master) plus uncommitted changes, select registered checks whose covers match them (checks with no covers always run), and run them unless run is false.",
+        "Find files changed since a base (default origin/HEAD, origin/main, main, or master) plus uncommitted changes, select registered checks whose covers match them (checks with no covers always run), and run them unless run is false. Review unmapped files separately. A run with no registered checks or no match for any changed file returns an error.",
       inputSchema: { repo: repoArg, base: z.string().optional(), run: z.boolean().optional().describe("default true") },
     },
     async ({ repo, base, run }, extra) => {
@@ -417,10 +417,15 @@ export function createServer(): McpServer {
         const summary = {
           base: res.base ?? "(none found)",
           changedFiles: res.changed.length,
+          fallback: res.fallback,
+          unmapped: res.unmapped,
           affected: res.affected.map((a) => ({ id: a.check.id, because: a.because })),
           skipped: res.unaffected.map((c) => c.id),
         };
         if (run === false) return json(summary);
+        const error = emptyRunReason(res);
+        if (error) return { ...json({ error, ...summary, results: [] }), isError: true };
+        if (!res.affected.length) return json({ ...summary, results: [] });
         const results: Record<string, unknown>[] = [];
         // One check run for the whole list, so a check_can_fail call waits for all of them.
         await runChecksTogether(root, res.affected.map((a) => a.check), async () => {

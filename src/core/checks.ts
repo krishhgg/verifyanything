@@ -515,8 +515,19 @@ export function runChecksTogether<T>(repoInput: string, checks: CheckDef[], fn: 
 export interface AffectedResult {
   base?: string;
   changed: string[];
+  /** Changed paths that matched no check, even if another path selected a passing check. */
+  unmapped: string[];
+  /** A comparison was unavailable. An empty changed list here does not mean nothing changed. */
+  fallback?: string;
   affected: { check: CheckDef; because: string[] }[];
   unaffected: CheckDef[];
+}
+
+/** A diagnostic list can be empty. Distinguish a clean comparison from a run that missed work. */
+export function emptyRunReason(res: AffectedResult): string | undefined {
+  if (res.affected.length) return;
+  if (!res.unaffected.length) return "No checks registered. Restore .verify/checks.json or add a check with va checks add.";
+  if (res.changed.length) return "No registered check covers the changed files. Run the full project checks or update the registered paths.";
 }
 
 /** An empty or blank ref means it was left out: some MCP clients send "" for an argument the model omitted. */
@@ -547,13 +558,14 @@ export function affectedChecks(repoInput: string, baseInput?: string): AffectedR
     // Running every check is the safe answer when git cannot say what changed.
     [inGit, gitFailed] = [false, `git ${e.command} failed (${e.reason}), so every check runs`];
   }
-  if (!inGit) {
-    return { changed: [], affected: reg.checks.map((check) => ({ check, because: [gitFailed ?? "not a git repo, so every check runs"] })), unaffected: [] };
-  }
-  const ref = base ?? defaultBase(repo);
+  const ref = inGit ? base ?? defaultBase(repo) : undefined;
   // Counting only uncommitted changes would leave out every commit on the branch, so a check those commits
   // broke would never run. With no base to compare with, nothing can be ruled out.
-  const everyCheck = (because: string): AffectedResult => ({ base: ref, changed: [], affected: reg.checks.map((check) => ({ check, because: [because] })), unaffected: [] });
+  const everyCheck = (fallback: string): AffectedResult => ({
+    base: ref, changed: [], unmapped: [], fallback,
+    affected: reg.checks.map((check) => ({ check, because: [fallback] })), unaffected: [],
+  });
+  if (!inGit) return everyCheck(gitFailed ?? "not a git repo, so every check runs");
   if (!ref) {
     return everyCheck(
       "no base branch to compare with (no origin/HEAD, origin/main, origin/master, main, or master), so every check runs. Pass a base ref to select checks by changed files. A shallow checkout needs the base fetched first, as in git fetch origin main.",
@@ -579,18 +591,22 @@ export function affectedChecks(repoInput: string, baseInput?: string): AffectedR
   // No merge base, as in a shallow clone: nothing can be ruled out.
   if (!since) return everyCheck(`could not compare with ${ref}: no common history (in a shallow clone, fetch more history), so every check runs`);
   const changed = since.filter((f) => !f.startsWith(`${VERIFY_DIR}/runs/`));
+  const unmapped = new Set(changed);
   const affected: AffectedResult["affected"] = [];
   const unaffected: CheckDef[] = [];
   for (const check of reg.checks) {
     if (check.covers.length === 0) {
+      unmapped.clear();
       affected.push({ check, because: ["covers every file"] });
       continue;
     }
     const hits = changed.filter((f) => matchesAny(f, check.covers));
+    // Match every hit before truncating the list shown beside a check.
+    for (const path of hits) unmapped.delete(path);
     if (hits.length) affected.push({ check, because: hits.slice(0, 10) });
     else unaffected.push(check);
   }
-  return { base: ref, changed, affected, unaffected };
+  return { base: ref, changed, unmapped: [...unmapped], affected, unaffected };
 }
 
 export interface DriftItem {
@@ -643,7 +659,7 @@ export function proofOf(check: CheckDef): FailFirst {
 }
 
 export function allCurrent(d: DriftReport): boolean {
-  return d.featureMaps.length === 0 && d.checks.every((c) => c.status === "in-sync" && c.failFirst === "seen" && c.failFirstOn !== "older-code");
+  return d.checks.length > 0 && d.featureMaps.length === 0 && d.checks.every((c) => c.status === "in-sync" && c.failFirst === "seen" && c.failFirstOn !== "older-code");
 }
 
 export function verificationDrift(repoInput: string): DriftReport {

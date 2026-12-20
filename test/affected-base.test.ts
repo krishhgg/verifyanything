@@ -3,6 +3,7 @@
 // passed without running a check. That happened in a shallow CI checkout of a PR branch, which often has
 // no main ref, and on main itself in a repo with no remote, where the base is HEAD's own branch.
 import { spawnSync } from "node:child_process";
+import { rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { affectedChecks, syncCheck, upsertCheck } from "../src/core/checks.js";
@@ -26,6 +27,50 @@ function withChecks(): string {
   git(repo, "commit", "-q", "-m", "checks");
   return repo;
 }
+
+describe("changes without a registered check", () => {
+  it("names every unmapped path even when another check passes", () => {
+    const repo = withChecks();
+    writeFiles(repo, { "docs/x.md": "edited\n", "shared/century.js": "module.exports = false;\n" });
+    const run = va(repo, "affected", "--base", "HEAD", "--run");
+    expect(run.code, run.err).toBe(0);
+    expect(run.out).toContain("shared/century.js");
+    expect(run.out).toContain("Not checked");
+    expect(run.out).toMatch(/pass\s+docs/);
+    const data = JSON.parse(va(repo, "affected", "--base", "HEAD", "--json").out);
+    expect(data.unmapped).toEqual(["shared/century.js"]);
+  });
+
+  it("does not report a successful run when a changed helper selects no checks", () => {
+    const repo = withChecks();
+    writeFiles(repo, { "shared/century.js": "module.exports = false;\n" });
+    const run = va(repo, "affected", "--base", "HEAD", "--run", "--json");
+    expect(run.code, run.err).toBe(1);
+    expect(JSON.parse(run.out)).toMatchObject({ unmapped: ["shared/century.js"], results: [], error: expect.stringContaining("No registered check") });
+    expect(va(repo, "affected", "--base", "HEAD").code).toBe(0);
+  });
+
+  it.each(["removed", "empty"])("rejects an %s registry in affected runs and strict drift", (state) => {
+    const repo = withChecks();
+    if (state === "removed") rmSync(join(repo, ".verify/checks.json"));
+    else writeFiles(repo, { ".verify/checks.json": JSON.stringify({ version: 1, checks: [] }) });
+    const run = va(repo, "affected", "--base", "HEAD", "--run");
+    expect(run.code, run.err).toBe(1);
+    expect(run.out).toContain("No checks registered");
+    expect(va(repo, "drift", "--strict").code).toBe(1);
+    expect(va(repo, "drift").code).toBe(0);
+  });
+
+  it("distinguishes a clean comparison from an unverified change", () => {
+    const repo = withChecks();
+    const clean = va(repo, "affected", "--base", "HEAD", "--run");
+    expect(clean.code, clean.err).toBe(0);
+    expect(clean.out).toContain("No files changed");
+    const fallback = JSON.parse(va(repo, "affected", "--json").out);
+    expect(fallback.fallback).toContain("every check runs");
+    expect(fallback.unmapped).toEqual([]);
+  });
+});
 
 describe("va affected with no base to compare with", () => {
   it("runs every check in a shallow checkout of a PR branch that has no base ref", () => {

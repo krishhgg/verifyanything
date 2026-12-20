@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { surveyRepo } from "./core/survey.js";
 import { planVerification, writePlan } from "./core/plan.js";
-import { affectedChecks, allCurrent, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
+import { affectedChecks, allCurrent, emptyRunReason, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "./core/determinism.js";
 import { currentRunId, gatePassed, recordArtifact, recordNote, startRun, type CheckEntry } from "./core/evidence.js";
@@ -104,8 +104,9 @@ Checks (.verify/checks.json)
       [--repeat n]         run n times to measure pass rate and flag flakiness (default 1; fails if runs fail or disagree, or if a repro check fails to reproduce every time)
       [--timeout seconds]  default 600
   va affected [--base main] [--run]          checks whose covered files changed
+      --run exits 1 if no checks are registered or changed files select none. Check unmapped paths separately.
   va drift [--strict]                        checks whose code changed since they were confirmed
-      --strict exits 1 unless every check is in sync and was seen failing on the code it covers now.
+      --strict exits 1 unless at least one check is registered and every check is in sync and was seen failing on the code it covers now.
 
 Proof
   va can-fail --check id --edit file --find text --replace text [--all]
@@ -735,8 +736,10 @@ async function main(argv: string[]): Promise<void> {
       const { values } = parse(rest, { base: { type: "string" }, run: { type: "boolean" } });
       const repo = repoFrom(values);
       const res = affectedChecks(repo, values.base);
-      if (!values.run) {
-        out(res, Boolean(values.json), () => formatAffected(res));
+      if (!values.run || !res.affected.length) {
+        const error = values.run ? emptyRunReason(res) : undefined;
+        out(values.run ? { ...res, results: [], error } : res, Boolean(values.json), () => formatAffected(res));
+        if (error) process.exitCode = 1;
         return;
       }
       const entries: CheckEntry[] = [];

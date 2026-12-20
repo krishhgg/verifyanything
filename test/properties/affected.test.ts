@@ -94,6 +94,7 @@ describe("affected checks", () => {
         const { repo, touched } = setUp(p);
         const res = affectedChecks(repo, "main");
         expect(res.changed).toEqual([...touched.keys()].sort());
+        expect(res.unmapped).toEqual(res.changed.filter((file) => p.checks.every((covers) => covers.length && !matchesAny(file, covers))));
         const affected = new Map(res.affected.map((a) => [a.check.id, a.because]));
         expect(res.affected.length + res.unaffected.length).toBe(p.checks.length);
         p.checks.forEach((covers, i) => {
@@ -152,7 +153,7 @@ describe("affected checks, examples", () => {
   it("runs every check outside git, and refuses a base it cannot resolve", () => {
     const plain = makeRepo({ "a.txt": "a\n" }, { git: false });
     upsertCheck(plain, { id: "u", lane: "unit", command: "true", covers: ["src/**"] });
-    expect(affectedChecks(plain)).toEqual({ changed: [], affected: [{ check: expect.objectContaining({ id: "u" }), because: ["not a git repo, so every check runs"] }], unaffected: [] });
+    expect(affectedChecks(plain)).toEqual({ changed: [], unmapped: [], fallback: "not a git repo, so every check runs", affected: [{ check: expect.objectContaining({ id: "u" }), because: ["not a git repo, so every check runs"] }], unaffected: [] });
     const repo = makeRepo({ "a.txt": "a\n" });
     expect(() => affectedChecks(repo, "no-such-base")).toThrow('Could not resolve base "no-such-base".');
   });
@@ -174,6 +175,7 @@ describe("affected checks, examples", () => {
     const by = new Map(res.affected.map((a) => [a.check.id, a.because]));
     expect(by.get("all")).toEqual(["covers every file"]);
     expect(by.get("src")).toEqual(res.changed.slice(0, 10));
+    expect(res.unmapped).toEqual([]);
   });
 
   it("runs every check when there is no base branch, since committed work cannot be told from the base", () => {
