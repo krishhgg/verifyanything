@@ -16,6 +16,12 @@ function project(base: string, candidate = "bad", pattern: string | undefined = 
     "test/check.cjs": [
       "const fs = require('node:fs');",
       "const state = fs.readFileSync('src/state', 'utf8');",
+      "if (state === 'first' || state === 'last') {",
+      "  const first = !fs.existsSync('.verify/runs/warned');",
+      "  fs.writeFileSync('.verify/runs/warned', '1');",
+      "  if (first === (state === 'first')) console.error('SyntaxError: handled in a parser test');",
+      "  process.exit(0);",
+      "}",
       "if (state === 'noisy' || state === 'noisy-bad') console.error('SyntaxError: handled in a parser test');",
       "if (state === 'noisy') process.exit(0);",
       "if (state === 'quiet') { console.error('Ran 1 test in 0.001s\\n\\nOK (skipped=1)'); process.exit(0); }",
@@ -82,6 +88,13 @@ describe("failure comparison against a base", () => {
     for (const candidate of ["bad", "noisy-bad"]) {
       const result = await checkCanFail(project("noisy", candidate), input);
       expect(result.entry.comparison?.status).toBe("candidate-only");
+    }
+  });
+
+  it("requires a handled exception in every passing base attempt regardless of order", async () => {
+    for (const base of ["first", "last"]) {
+      const result = await checkCanFail(project(base, "noisy-bad"), input);
+      expect(result.entry.comparison?.status).toBe("inconclusive");
     }
   });
 

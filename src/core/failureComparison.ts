@@ -31,6 +31,18 @@ function diagnostic(attempt: Attempt, patterns: RegExp[]): string | undefined {
   return JSON.stringify([attempt.result.exitCode, lines]);
 }
 
+// Only suppress a warning present in every passing run. Do this work once, and
+// only when a failed attempt actually contains a potential startup error.
+function sharedOutput(runs: Attempt[]): string {
+  const lines = (run: Attempt) => new Set(run.output.split("\n").map((line) => line.trim()));
+  const common = lines(runs[0]!);
+  for (const run of runs.slice(1)) {
+    const seen = lines(run);
+    for (const line of common) if (!seen.has(line)) common.delete(line);
+  }
+  return [...common].join("\n");
+}
+
 /** An observation about a failing check. It never changes the verdict or grants a proof. */
 export function compareFailure(
   baseCommit: string, candidate: Attempt[], base: Attempt[], restored: Attempt | undefined,
@@ -53,9 +65,12 @@ export function compareFailure(
     return unknown("Repeated runs gave different results on the same files.");
   }
   // Parser tests can deliberately log handled exceptions even on a passing suite.
-  const reference = base[0]!.passed ? base[0]!.output : "";
+  let reference: string | undefined;
   for (const run of [...candidate, ...base, restored]) {
-    if (!run.passed && loadCrash(reference, run.output)) return unknown("A run reported a load or compilation error.");
+    if (run.passed || !loadCrash("", run.output)) continue;
+    if (!base[0]!.passed || loadCrash(reference ??= sharedOutput(base), run.output)) {
+      return unknown("A run reported a load or compilation error.");
+    }
   }
   const expected = diagnostic(candidate[0]!, patterns);
   if (!expected) return unknown("Use --expect with a specific diagnostic that appears in the failure output.");
