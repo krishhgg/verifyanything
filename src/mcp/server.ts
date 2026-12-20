@@ -427,7 +427,6 @@ export function createServer(): McpServer {
         if (run === false) return json(summary);
         const error = emptyRunReason(res);
         if (error) return { ...json({ error, ...summary, results: [] }), isError: true };
-        if (!res.affected.length) return json({ ...summary, results: [] });
         const results: Record<string, unknown>[] = [];
         // One check run for the whole list, so a check_can_fail call waits for all of them.
         await runChecksTogether(root, res.affected.map((a) => a.check), async () => {

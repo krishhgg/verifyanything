@@ -737,8 +737,8 @@ async function main(argv: string[]): Promise<void> {
       const repo = repoFrom(values);
       const selection = affectedChecks(repo, values.base);
       const res = { ...selection, selected: selection.affected.length };
-      if (!values.run || !res.affected.length) {
-        const error = values.run ? emptyRunReason(res) : undefined;
+      const error = values.run ? emptyRunReason(res) : undefined;
+      if (!values.run || error) {
         out(values.run ? { ...res, results: [], error } : res, Boolean(values.json), () => formatAffected(res));
         if (error) process.exitCode = 1;
         return;

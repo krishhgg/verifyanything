@@ -89,6 +89,26 @@ describe("an empty optional string means the argument was left out", () => {
     expect(report.out).not.toContain("(empty)");
   });
 
+  it("refuses an empty run with a pending break in both adapters", async () => {
+    const repo = featRepo();
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "register checks");
+    writeFiles(repo, {
+      "shared/century.js": "broken\n",
+      ".verify/can-fail.lock/1.json": JSON.stringify({ version: 2, id: "x", pid: 1, host: "devbox", startedAt: "", state: "breaking", snapshots: [] }),
+    });
+    const run = va(repo, "affected", "--base", "HEAD", "--run");
+    expect(run.code, run.out).not.toBe(0);
+    expect(run.err).toContain("break on disk");
+    await withServer(repo, async (call) => {
+      const preview = await call("run_affected_checks", { repo, base: "HEAD", run: false });
+      expect(JSON.parse(preview.text)).toMatchObject({ selected: 0, unmapped: ["shared/century.js"] });
+      const result = await call("run_affected_checks", { repo, base: "HEAD" });
+      expect(result.isError).toBe(true);
+      expect(result.text).toContain("break on disk");
+    });
+  });
+
   it("reports uncovered paths even when a change selects no checks", async () => {
     const repo = featRepo();
     git(repo, "add", "-A");
