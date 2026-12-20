@@ -100,20 +100,26 @@ function placeholder(command: string): boolean {
 
 function requireStandalone(command: string, existingNotes?: string[]) {
   if (placeholder(command) ||
-    /(?:^|[\n;&|])\s*(?:(?:exec|sh|bash|npx)\s+)*(?:(?:\.\/)?verify\.sh|va|verifyanything)(?:\s|[;&|]|$)/.test(command)) {
+    /(?:^|[\n;&|])\s*(?:(?:exec|command|sh|bash|npx)\s+)*(?:(?:\.\/)?verify\.sh|va|verifyanything)(?:\s|[;&|]|$)/.test(command)) {
     throw new Error("Pass a real project check after --. The standalone script must work without va and cannot call itself.");
   }
   const { segments, segmentOps } = tokenizeCommand(command);
-  const grouped = segmentOps.includes("(") || segmentOps.includes(")") || segments.some((s) => s[0]?.text === "case");
   let pipefail = false;
   let review = false;
   for (const [i, segment] of segments.entries()) {
     const args = segment.map((t) => t.text);
     if (args[0] === "set" && args.includes("pipefail")) pipefail = args.some((a) => /^-[a-z]*o$/.test(a));
-    if ((segmentOps[i] === "|" && !pipefail) || (segmentOps[i - 1] === "||" && placeholder(args.join(" ")))) {
+    const pipeline = segmentOps[i] === "|" && !pipefail;
+    if (pipeline || (segmentOps[i - 1] === "||" && placeholder(args.join(" ")))) {
       // Pipelines in substitutions and case arms, optional tool probes and
       // grouped failure handlers need context that a static preview lacks.
-      if (existingNotes && (grouped || segments[i - 1]?.[0]?.text === "command")) {
+      const previous = segments[i - 1];
+      const next = segments[i + 1];
+      const needsReview = pipeline
+        ? segmentOps[i - 1] === "(" || args[0] === "case" || (args[0] === "git" && args[1] === "ls-files")
+        : (previous?.[0]?.text === "command" && /^-[vV]$/.test(previous[1]?.text ?? "")) ||
+          (segmentOps[i] === ";" && next?.[0]?.text === "exit" && /^[1-9]\d*$/.test(next[1]?.text ?? ""));
+      if (existingNotes && needsReview) {
         review = true;
         continue;
       }

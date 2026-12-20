@@ -211,10 +211,17 @@ describe("repo initialization preview", () => {
     expect(result.changes.map((e) => e.path)).not.toContain("AGENTS.md");
   });
 
-  it.each(["npm test || true", "npm test | tail -3", "npm test || exit 0"])("refuses to hide failures with %s", (cmd) => {
+  it.each(["npm test || true", "npm test | tail -3", "npm test || exit 0",
+    "(npm test || true)", "command npm test || true"])("refuses to hide failures with %s", (cmd) => {
     const repo = makeRepo(packageFiles);
     expect(init(repo, "--dry-run", "--", cmd).code).toBe(1);
     writeFiles(repo, { "verify.sh": `#!/bin/sh\nset -eu\n${cmd}\n` });
+    chmodSync(join(repo, "verify.sh"), 0o755);
+    expect(init(repo, "--dry-run").code).toBe(1);
+  });
+
+  it("still refuses a hidden failure when another line uses shell control flow", () => {
+    const repo = makeRepo({ ...packageFiles, "verify.sh": "#!/bin/sh\nhere=$(pwd)\nnpm test || true\n" });
     chmodSync(join(repo, "verify.sh"), 0o755);
     expect(init(repo, "--dry-run").code).toBe(1);
   });
@@ -228,6 +235,7 @@ describe("repo initialization preview", () => {
   });
 
   it.each(["count=$(git ls-files | wc -l)", 'case "$1" in a|b) echo ok ;; esac',
+    "git ls-files | grep -q .", "git ls-files | while read x; do echo $x; done",
     'command -v docker >/dev/null || echo "skipping"', "make test || (echo failed; exit 1)"])(
     "keeps an existing gate with shell control flow: %s", (line) => {
       const repo = makeRepo({ ...packageFiles, "verify.sh": `#!/bin/sh\nset -eu\n${line}\nnpm test\n` });
