@@ -1,6 +1,6 @@
 import { affectedChecks, emptyRunReason, loadRegistry, runAndRecord, runChecksTogether, type AffectedResult, type CheckDef } from "./checks.js";
 import { CHECKS_REGISTRY, parseDefinitions, readCommittedRegistry, substantiveSignature } from "./diffChecks.js";
-import { checkedOut, gatePassed, recordNote, showsBug, type CheckEntry } from "./evidence.js";
+import { checkedOut, gatePassed, showsBug, type CheckEntry } from "./evidence.js";
 import { isCurrent, standing } from "./freshness.js";
 import { changedFilesSince, mergeBase, readBlob, stagedFileId, treeBlobs } from "./git.js";
 import { REGISTRY_MAX_BYTES } from "./registry.js";
@@ -124,31 +124,37 @@ export async function performAffected(repo: string, opts: Request) {
   const empty = opts.run && !opts.strict ? emptyRunReason(res) : undefined;
   if (opts.run && !empty && !issues.length) {
     await runChecksTogether(repo, res.affected.map((a) => a.check), async () => {
-      for (const { check } of res.affected) {
-        const checkId = check.id;
-        const run = () => runAndRecord(repo, { checkId, selectedCheck: policy ? check : undefined });
-        const entry = await (opts.wrap ? opts.wrap(run) : run());
-        results.push(entry);
-        opts.onResult?.(entry);
-        if (!policy) continue;
+      const strictFailure = (entry: CheckEntry): string | undefined => {
+        if (!policy) return;
+        const checkId = entry.checkId!;
+        const firstIssue = issues.length;
         if (entry.incompleteOutput) issues.push({ code: "incomplete-output", checkId, message: `Output truncated for "${checkId}". Reduce logging and rerun so the test summary can be checked.` });
         else if (entry.noTests) issues.push({ code: "no-tests", checkId, message: `Check "${checkId}" reported no tests. Check its filters and test paths.` });
         else if (entry.unconfirmedTests) issues.push({ code: "unconfirmed-tests", checkId, message: `Check "${checkId}" reported skips without test details. Use verbose output to confirm a test ran.` });
         else if (showsBug(entry)) issues.push({ code: "reproduction", checkId, message: `Check "${checkId}" still reproduces a known bug.` });
         else if (!gatePassed(entry)) issues.push({ code: "failed", checkId, message: `Check "${checkId}" failed. Rerun it on its own. If it still fails, compare the same command with the base.` });
-      }
-      if (policy) {
-        const now = checkedOut(repo);
-        if (now.head !== policy.head || !now.code || results.some((entry) => !isCurrent(standing(entry, now))) ||
-            !pathsMatch(repo, res) || stagedFileId(repo, CHECKS_REGISTRY) !== policy.staged || !registryMatches(repo, policy.current)) {
-          issues.push({ code: "changed-during-run", message: "The checkout or check definitions changed during verification. Rerun on stable files." });
+        // Complete the post-run checks before publishing the last result. A
+        // caller may close the report as soon as it receives that result.
+        if (results.length + 1 === res.affected.length) {
+          const now = checkedOut(repo);
+          if (now.head !== policy.head || !now.code || !isCurrent(standing(entry, now)) ||
+              results.some((earlier) => !isCurrent(standing(earlier, now))) ||
+              !pathsMatch(repo, res) || stagedFileId(repo, CHECKS_REGISTRY) !== policy.staged || !registryMatches(repo, policy.current)) {
+            issues.push({ code: "changed-during-run", message: "The checkout or check definitions changed during verification. Rerun on stable files." });
+          }
         }
-        // A command can exit zero even when the selection is no longer valid.
-        // Keep that decision next to the command results in the saved report.
-        if (issues.length) {
-          const reasons = new Map(issues.map((issue) => [issue.code, issue.message]));
-          recordNote(repo, "not-verified", `Strict verification failed on ${policy.head.slice(0, 12)}. ${[...reasons.values()].join(" ")}`);
+        if (issues.length > firstIssue) {
+          return `Strict verification failed on ${policy.head.slice(0, 12)}. ${issues.slice(firstIssue).map((i) => i.message).join(" ")}`;
         }
+      };
+      for (const { check } of res.affected) {
+        const run = () => runAndRecord(repo, {
+          checkId: check.id,
+          ...(policy ? { selectedCheck: check, strictFailure } : {}),
+        });
+        const entry = await (opts.wrap ? opts.wrap(run) : run());
+        results.push(entry);
+        opts.onResult?.(entry);
       }
     });
   }

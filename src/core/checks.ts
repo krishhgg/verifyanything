@@ -393,7 +393,12 @@ export const MAX_REPEAT = 100;
 
 export async function runAndRecord(
   repoInput: string,
-  opts: { command?: string; checkId?: string; name?: string; timeoutSeconds?: number; repeat?: number; env?: NodeJS.ProcessEnv; selectedCheck?: CheckDef },
+  opts: {
+    command?: string; checkId?: string; name?: string; timeoutSeconds?: number; repeat?: number; env?: NodeJS.ProcessEnv;
+    selectedCheck?: CheckDef;
+    /** Evaluate the selection before the entry is published, under the same run lock. */
+    strictFailure?: (entry: CheckEntry) => string | undefined;
+  },
 ): Promise<CheckEntry> {
   const repo = resolve(repoInput);
   let command = opts.command;
@@ -490,9 +495,13 @@ export async function runAndRecord(
     }
     const flaky = repeat > 1 && (reproduces ? [passes > 0, reproduced > 0, notReproCount > 0].filter(Boolean).length > 1 : passes > 0 && passes < repeat);
     // The run may have been closed while the command ran; the result goes to the run that is current now.
+    const checked = (entry: CheckEntry): CheckEntry => {
+      const strictFailure = opts.strictFailure?.(entry);
+      return strictFailure ? { ...entry, strictFailure } : entry;
+    };
     return addEntryToCurrentRun(
       repo,
-      (run): CheckEntry => ({
+      (run): CheckEntry => checked({
         type: "check",
         id: newEntryId(),
         at: new Date().toISOString(),

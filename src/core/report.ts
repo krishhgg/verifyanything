@@ -3860,8 +3860,9 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   }
 
   out.push("### Not verified", "");
-  const nv = notes.filter((n) => n.kind === "not-verified");
-  if (nv.length) for (const n of nv) out.push(`- ${mdText(n.text)}`);
+  const nv = new Set(notes.filter((n) => n.kind === "not-verified").map((n) => n.text));
+  for (const check of checks) if (typeof check.strictFailure === "string") nv.add(check.strictFailure);
+  if (nv.size) for (const text of nv) out.push(`- ${mdText(text)}`);
   else out.push("- Nothing recorded. Before merging, list what this run did not cover.");
   out.push("");
   return out.join("\n");
