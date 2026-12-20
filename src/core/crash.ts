@@ -133,6 +133,7 @@ export function testCountProblem(output: string): { empty: string } | { uncertai
   const lines = output.replace(COLOR, "").split("\n").map((l) => {
     const text = l.trim();
     if (text.length <= 1024) return text;
+    if (/^[.s]+$/.test(text)) return text.includes(".") ? "." : "s";
     // A pytest summary can sit between very wide separators. Trim those in linear
     // time and never feed a whole log or binary dump to the summary expressions.
     let start = 0;

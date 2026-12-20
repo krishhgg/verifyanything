@@ -36,6 +36,8 @@ describe("ranNoTests", () => {
     const empty = "Ran 0 tests in 0.000s\n\nOK";
     const skipped = "s\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK (skipped=1)";
     expect(ranNoTests(skipped)).toBeDefined();
+    expect(ranNoTests("s".repeat(1025) + "\nRan 1025 tests in 1.234s\n\nOK (skipped=1025)")).toBeDefined();
+    expect(ranNoTests("s".repeat(1025) + ".\nRan 1025 tests in 1.234s\n\nOK (skipped=1025)")).toBeUndefined();
     expect(ranNoTests(empty + "\n" + skipped)).toBeDefined();
     expect(ranNoTests("Ran 2 tests in 0.001s\n\nOK (skipped=1)\n" + empty)).toBeUndefined();
   });
