@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   pull_request:
+  merge_group:
+
+permissions:
+  contents: read
 
 concurrency:
   group: e2e-${{ github.ref }}
@@ -23,6 +27,8 @@ jobs:
       VA_E2E_EVIDENCE: ${{ github.workspace }}/e2e-evidence
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
@@ -52,6 +58,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 20.12.2
@@ -64,3 +72,18 @@ jobs:
           path: ~/.cache/verifyanything/node
           key: node-builds-${{ runner.os }}-${{ runner.arch }}-v1
       - run: node scripts/e2e-node-versions.mjs
+
+  decision:
+    name: Verify Anything end-to-end
+    if: ${{ always() }}
+    needs: [e2e, node-versions]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require both checks to succeed
+        env:
+          E2E: ${{ needs.e2e.result }}
+          NODE_VERSIONS: ${{ needs.node-versions.result }}
+        run: |
+          test "$E2E" = success
+          test "$NODE_VERSIONS" = success
