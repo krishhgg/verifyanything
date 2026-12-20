@@ -141,6 +141,8 @@ For a project that has committed its checks, try `va affected --strict --base ma
 
 Strict mode needs a shared Git history and at least one selected check. It stops before running commands if an ordinary changed file has no explicit match, a base check disappeared, or its command, settings or existing paths changed. Adding paths to a check that already names paths is fine. A runner that reports zero tests or a check that still reproduces a known bug also fails strict mode. If the output is truncated, reduce logging and try again. JSON lists the reasons in `issues`.
 
+When a strict run executes commands and fails, the report records the reason under **Not verified**. For example, a command can pass while changing the list of checks. Rerun on stable files before relying on that result.
+
 Keep the full project checks in CI. File lists can miss dependencies, and unchanged commands can run edited tests. Strict selection cannot establish that an assertion ran or authorize a merge.
 
 On the first PR that adds a registry, run the project's checks directly. Strict mode needs the registry in the base branch first. It checks the staged version too, so inspect `git diff --cached .verify/checks.json` if the working copy looks right and selection still stops.

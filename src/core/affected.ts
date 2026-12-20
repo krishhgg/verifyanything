@@ -1,6 +1,6 @@
 import { affectedChecks, emptyRunReason, loadRegistry, runAndRecord, runChecksTogether, type AffectedResult, type CheckDef } from "./checks.js";
 import { CHECKS_REGISTRY, parseDefinitions, readCommittedRegistry, substantiveSignature } from "./diffChecks.js";
-import { checkedOut, gatePassed, showsBug, type CheckEntry } from "./evidence.js";
+import { checkedOut, gatePassed, recordNote, showsBug, type CheckEntry } from "./evidence.js";
 import { isCurrent, standing } from "./freshness.js";
 import { changedFilesSince, mergeBase, readBlob, stagedFileId, treeBlobs } from "./git.js";
 import { REGISTRY_MAX_BYTES } from "./registry.js";
@@ -142,6 +142,12 @@ export async function performAffected(repo: string, opts: Request) {
         if (now.head !== policy.head || !now.code || results.some((entry) => !isCurrent(standing(entry, now))) ||
             !pathsMatch(repo, res) || stagedFileId(repo, CHECKS_REGISTRY) !== policy.staged || !registryMatches(repo, policy.current)) {
           issues.push({ code: "changed-during-run", message: "The checkout or check definitions changed during verification. Rerun on stable files." });
+        }
+        // A command can exit zero even when the selection is no longer valid.
+        // Keep that decision next to the command results in the saved report.
+        if (issues.length) {
+          const reasons = new Map(issues.map((issue) => [issue.code, issue.message]));
+          recordNote(repo, "not-verified", `Strict verification failed on ${policy.head.slice(0, 12)}. ${[...reasons.values()].join(" ")}`);
         }
       }
     });

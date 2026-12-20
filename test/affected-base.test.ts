@@ -174,6 +174,11 @@ describe("strict affected checks", () => {
     git(repo, "commit", "-qam", "remove the registry during the check");
     writeFiles(repo, { "src/a.ts": "ok\nok\n" });
     expect(strict(repo, "changed-during-run").results[0].result.passed).toBe(true);
+    for (const flags of [[], ["--close"]]) {
+      const report = va(repo, "report", ...flags);
+      expect(report.code, report.err).toBe(0);
+      expect(report.out).toMatch(/### Not verified[\s\S]*Strict verification failed.*changed during verification/);
+    }
   });
 
   it("rejects a successful Node run with only a skipped test", () => {

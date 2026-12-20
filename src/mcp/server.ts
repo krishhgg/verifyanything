@@ -408,7 +408,7 @@ export function createServer(): McpServer {
     {
       title: "Run the checks a change touches",
       description:
-        "Find files changed since a base (default origin/HEAD, origin/main, origin/master, main, or master) plus uncommitted changes, select registered checks whose covers match them (checks with no covers always run), and run them unless run is false. Review unmapped paths even when selected is zero. unmapped lists the first 10 and unmappedCount gives the total. A run with no registered checks returns an error. Set strict to require comparable base checks, explicit coverage and a nonempty selection. Empty suites, failed checks and reproduced bugs also fail strict runs.",
+        "Find files changed since a base (default origin/HEAD, origin/main, origin/master, main, or master) plus uncommitted changes, select registered checks whose covers match them (checks with no covers always run), and run them unless run is false. Review unmapped paths even when selected is zero. unmapped lists the first 10 and unmappedCount gives the total. A run with no registered checks or a failed gate returns an error. Set strict to require comparable base checks, explicit coverage and a nonempty selection. Empty suites and reproduced bugs also fail strict runs.",
       inputSchema: { repo: repoArg, base: z.string().optional(), run: z.boolean().optional().describe("default true"), strict: z.boolean().optional() },
     },
     async ({ repo, base, run, strict }, extra) => {
@@ -432,6 +432,7 @@ export function createServer(): McpServer {
           results: res.results?.map((entry) => ({
             id: entry.checkId,
             passed: entry.result.passed,
+            gatePassed: gatePassed(entry),
             noTests: entry.noTests,
             unconfirmedTests: entry.unconfirmedTests,
             incompleteOutput: entry.incompleteOutput,
@@ -447,7 +448,7 @@ export function createServer(): McpServer {
             tail: entry.result.passed || showsBug(entry) ? undefined : entry.result.tail,
           })),
         };
-        return res.error ? { ...json(summary), isError: true } : json(summary);
+        return res.error || summary.results?.some((r) => !r.gatePassed) ? { ...json(summary), isError: true } : json(summary);
       } catch (e) {
         return fail(e);
       }
