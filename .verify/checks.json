@@ -871,14 +871,14 @@
         "test/workflow-status.test.ts"
       ],
       "proves": "The setup examples produce a workflow, npm dependency lists match, and both CI decisions require every job to succeed.",
-      "syncCommit": "cc17a4959eb8682139b1d2bde06cda1e040aa504",
-      "syncContent": "sha256:c521d88412f4cda0638616327a701bc7fe426b6c9b899e6349921417abf67a4e",
+      "syncCommit": "ec81cd2bbd19dc4d8d05760083227d4d633f6a2a",
+      "syncContent": "sha256:c2d5c70d541581645cc8f849a68bb8ce04fc0897f538bb97aac8b6f2e9459d63",
       "failFirst": {
-        "commit": "cc17a4959eb8682139b1d2bde06cda1e040aa504",
-        "at": "2026-12-20T04:45:44.878Z",
+        "commit": "ec81cd2bbd19dc4d8d05760083227d4d633f6a2a",
+        "at": "2026-12-20T04:48:42.234Z",
         "break": "end-to-end CI accepts a skipped or failed test job",
         "expect": "e2e refuses any missing",
-        "content": "sha256:c521d88412f4cda0638616327a701bc7fe426b6c9b899e6349921417abf67a4e",
+        "content": "sha256:c2d5c70d541581645cc8f849a68bb8ce04fc0897f538bb97aac8b6f2e9459d63",
         "command": "npx vitest run test/project-setup.test.ts test/workflow-status.test.ts",
         "lane": "unit",
         "timeoutSeconds": 600
