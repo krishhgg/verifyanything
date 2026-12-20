@@ -73,7 +73,7 @@ describe("GitHub project setup", () => {
     const workflow = read(repo);
     expect(workflow).toMatch(/actions\/setup-python@[a-f0-9]{40}/);
     expect(workflow).toContain("python-version: '3.13.15'");
-    expect(workflow).toContain("python -m pip install --no-deps -r ci/locked.txt");
+    expect(workflow).toContain("python -m pip install --no-cache-dir --disable-pip-version-check --no-deps -r ci/locked.txt");
     expect(workflow).toContain("python -m pip check");
     expect(workflow).not.toMatch(/MARKER|npm|verify\.py/);
     expect(read(repo, "AGENTS.md")).toContain("touch MARKER");
@@ -83,6 +83,7 @@ describe("GitHub project setup", () => {
   it("keeps other workflows and refuses to replace a modified one", () => {
     const other = ".github/workflows/build.yml";
     const repo = makeRepo({ ...packageFiles, [other]: "name: Existing\n" });
+    expect(preview(repo, "--github").notes.join(" ")).toContain(other);
     apply(repo, "--github");
     expect(read(repo, other)).toBe("name: Existing\n");
     writeFiles(repo, { [file]: "name: Custom\n" });
@@ -172,6 +173,8 @@ describe("GitHub project setup", () => {
       expect(result.notes.join(" ")).toMatch(/\.python-version.*3\.13\.15/);
       expect(result.changes.find((c) => c.path === file)?.diff).toContain("python-version: '3.13.15'");
     }
+    const incompatible = makeRepo({ ...pyFiles, ".python-version": "3.12.4\n" });
+    expect(init(incompatible, "--dry-run", ...python, "--", "python verify.py").code).toBe(1);
   });
 
   it("names untracked install inputs that need to travel with the workflow", () => {

@@ -21,7 +21,7 @@ function runtime(name: "node" | "python", override: string | undefined, pins: st
   const versions = pins.map((p) => read(p)?.text.trim().replace(/^v/, "") ?? "");
   const version = override ?? versions.find((v) => /^\d+\.\d+\.\d+$/.test(v)) ??
     (versions.length === 0 && name === "node" ? defaultNode : "");
-  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(hint);
+  if (!/^\d+\.\d+\.\d+$/.test(version)) throw new Error(pins.length ? `Check ${pins.join(" and ")}. ${hint}` : hint);
   for (const [i, prefix] of versions.entries()) {
     if (!/^\d+(?:\.\d+){0,2}$/.test(prefix)) {
       if (override === undefined) throw new Error(`Check ${pins[i]}. ${hint}`);
@@ -64,7 +64,7 @@ function pythonEnvironment(opts: InitOptions, files: Set<string>, read: Read): E
         run: |
           python -m venv "$RUNNER_TEMP/verify-env"
           source "$RUNNER_TEMP/verify-env/bin/activate"
-          python -m pip install --no-deps -r ${path}
+          python -m pip install --no-cache-dir --disable-pip-version-check --no-deps -r ${path}
           python -m pip check
           echo "$VIRTUAL_ENV/bin" >> "$GITHUB_PATH"`,
   };
@@ -152,10 +152,14 @@ ${env.steps}
   if (existing && existing.text.replace(/\r\n/g, "\n") !== text) {
     throw new Error(`Keep the existing ${workflowPath}. Review it by hand or omit --github.`);
   }
-  for (const path of files) {
-    if (path !== workflowPath && /^\.github\/workflows\/[^/]+\.ya?ml$/.test(path) && competingStatus(path, read(path)?.text ?? "")) {
+  const other = [...files].filter((p) => p !== workflowPath && /^\.github\/workflows\/[^/]+\.ya?ml$/.test(p));
+  for (const path of other) {
+    if (competingStatus(path, read(path)?.text ?? "")) {
       throw new Error(`Check ${path} for a conflicting "${statusName}" job. Keep one unique check name.`);
     }
+  }
+  if (other.length) {
+    env.notes.push(`Review ${other.slice(0, 5).join(", ")}${other.length > 5 ? " and " + (other.length - 5) + " more" : ""}. If a job already sets up the project, add ./verify.sh there to avoid duplicate runs.`);
   }
   return { text, existing, inputs: env.inputs, prepare: env.prepare,
     notes: [...env.notes, `Review ${workflowPath} and test "${statusName}" on a pull request. Setup does not read or change branch rules. Keep existing requirements.`] };
