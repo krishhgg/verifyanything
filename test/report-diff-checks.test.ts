@@ -733,12 +733,18 @@ describe("changed test and check files in va report", () => {
       const md = renderReport(run, [scoped], undefined, { ...run, diffChecks: { files: [{ path: "test/other.js" }] } });
       expect(md, command).toContain("`test/other.js`: **no proof directly covers this path**");
     }
-    for (const command of ["node scripts/build.js && node --test", "node --test && node scripts/cleanup.js"]) {
+    for (const command of [
+      "node scripts/build.js && node --test",
+      "node --test && node scripts/cleanup.js",
+      "node scripts/setup.js && node --test --test-name-pattern=alpha",
+      "node scripts/setup.js && vitest run -t alpha",
+    ]) {
       const file = "test/other.js";
       const md = renderReport(run, [{ ...proof, command, covers: [file] }], undefined, { ...run, diffChecks: { files: [{ path: file }] } });
       expect(md, command).toContain("`test/other.js`: **execution unconfirmed**");
     }
     for (const [command, target] of [
+      ["node scripts/setup.js && node --test --test-name-pattern=alpha test/one.js", "test/one.js"],
       ["cd pkg && npm run build && node --test --test-name-pattern=alpha test/one.js", "pkg/test/one.js"],
       ["cd pkg && echo ready && node --test test/one.js", "pkg/test/one.js"],
       ["cd pkg && npm run build && vitest run --root other", "pkg/other/test.js"],

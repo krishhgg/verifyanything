@@ -3099,9 +3099,9 @@ function explicitCommandScope(
         }
       } else if (segInv.kind === "runner") {
         const segScope = collectExplicitRunnerScope(segInv.runner, segInv.args, roots, segInv.wrapperRoot, segInv.wrapperNarrowed, winMode);
-        // A setup or cleanup script cannot narrow another runner's discovery at the repo root.
-        if (!segScope?.scoped && !segScope?.rootPrefix) unrestrictedRunner = true;
         const targets = segScope?.literalTargets ?? segScope?.scoped;
+        // A name filter can narrow tests without limiting discovery to a particular file.
+        if (!targets?.size && !segScope?.rootPrefix) unrestrictedRunner = true;
         for (const target of targets ?? []) literalTargets.add(target);
         if (!targets?.size && segScope?.rootPrefix) literalRoots.add(segScope.rootPrefix);
         if (segScope?.excluded.length) {
