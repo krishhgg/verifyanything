@@ -2068,6 +2068,7 @@ const INTERP_BOOL_FLAGS: Record<string, ReadonlySet<string>> = {
     "--experimental-permission",
     "--permission",
     "--trace-warnings",
+    "--use-strict",
     "--trace-uncaught",
     "--trace-deprecation",
     "--preserve-symlinks",
@@ -2288,7 +2289,8 @@ function parseScriptInterpreter(
   if (EXPLICIT_FILE_RE.test(p) && !GLOB_META.test(p)) {
     return { kind: "script", file: p };
   }
-  return { kind: "uncertain", withholdAll: false };
+  // Extensionless interpreter inputs can change the comparison without proving test scope.
+  return { kind: "uncertain", withholdAll: false, scriptFile: p };
 }
 
 function hasForwardedExcludeOrRoot(forwarded: readonly ShellToken[], roots: readonly string[], relBase?: string): boolean {
@@ -3034,7 +3036,7 @@ function parseRunnerInvocation(
     if (p === undefined) return { kind: "uncertain", withholdAll: true };
     if (wrapperNarrowed) return { kind: "uncertain", withholdAll: false };
     if (EXPLICIT_FILE_RE.test(p) && !GLOB_META.test(p)) return { kind: "script", file: p };
-    return { kind: "uncertain", withholdAll: false };
+    return { kind: "uncertain", withholdAll: false, scriptFile: p };
   }
   if (wrapperNarrowed || (inPackageWrapper && remainingArgs.length > 0)) {
     return { kind: "uncertain", withholdAll: false };

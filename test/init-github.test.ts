@@ -162,6 +162,35 @@ describe("GitHub project setup", () => {
     expect(read(repo, "AGENTS.md")).toContain("22.22.0");
   });
 
+  it("gives version hints that agree with the project's numeric pins", () => {
+    const node = makeRepo({ ...packageFiles, ".nvmrc": "22\n" });
+    for (const args of [[], ["--node-version", "24.19.0"]]) {
+      const result = init(node, "--dry-run", "--github", ...args);
+      expect(result.code).toBe(1);
+      expect(result.text).toMatch(/--node-version.*22\.x\.y/);
+      expect(result.text).not.toContain("24.19.0");
+    }
+    const py = makeRepo({ ...pyFiles, ".python-version": "3.12\n" });
+    const result = init(py, "--dry-run", ...python, "--", "python verify.py");
+    expect(result.code).toBe(1);
+    expect(result.text).toMatch(/--python-version.*3\.12\.x/);
+    expect(result.text).not.toContain("3.13.15");
+  });
+
+  it("asks to reconcile incompatible runtime files before suggesting a release", () => {
+    const repo = makeRepo({ ...packageFiles, ".nvmrc": "22.22.0\n", ".node-version": "24\n" });
+    const result = init(repo, "--dry-run", "--github");
+    expect(result.code).toBe(1);
+    expect(result.text).toMatch(/\.nvmrc.*\.node-version|\.node-version.*\.nvmrc/);
+    expect(result.text).not.toContain("22.22.0");
+  });
+
+  it("names the default Node runtime when there is no pin or override", () => {
+    const repo = makeRepo(packageFiles);
+    expect(preview(repo, "--github").notes.join(" ")).toMatch(/default.*24\.19\.0.*--node-version/i);
+    expect(preview(repo, "--github", "--node-version", "22.22.0").notes.join(" ")).not.toContain("24.19.0");
+  });
+
   it("acknowledges aliases, multiple runtimes and explicit patch overrides", () => {
     const repo = makeRepo({ ...packageFiles, ".nvmrc": "lts/iron\n" });
     expect(init(repo, "--github", "--dry-run").code).toBe(1);

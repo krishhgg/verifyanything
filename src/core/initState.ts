@@ -31,9 +31,11 @@ function stamp(image: InitImage): Stamp {
   return { bytes: Buffer.byteLength(image.text), mode: image.mode, hash: digest(image.text) };
 }
 
-function matches(image?: InitImage, expected?: Stamp): boolean {
+function matches(image?: InitImage, expected?: Stamp, checkout = false): boolean {
   if (!image || !expected) return !image && !expected;
-  const mask = process.platform === "win32" ? 0o200 : 0o777;
+  // Git records only owner execute. Group and other access can change with
+  // the checkout's umask. Writes, rollback and temporary files still match exactly.
+  const mask = process.platform === "win32" ? 0o200 : checkout ? 0o100 : 0o777;
   return (image.mode & mask) === (expected.mode & mask) &&
     Buffer.byteLength(image.text) === expected.bytes && digest(image.text) === expected.hash;
 }
@@ -83,23 +85,27 @@ function protectsEvidence(repo: string, path: string) {
 
 function undoPlan(repo: string, batch?: Batch): { preview: Preview; changes: Change[] } {
   const changes: Change[] = [];
+  const restoreCopies = new Map<string, Stamp>();
   const notes: string[] = [];
   const blockers: string[] = [];
   for (const saved of [...(batch?.files ?? [])].reverse()) {
     const { path } = saved;
     const before = initImage(repo, path, batch?.pending && !saved.before ? batch.temp : undefined);
-    if (matches(before, saved.before)) continue; // Already restored or interrupted before this edit.
-    if (!before || !matches(before, saved.after)) {
+    if (matches(before, saved.before, true)) continue; // Already restored or interrupted before this edit.
+    if (!before || !matches(before, saved.after, true)) {
       blockers.push(`${path} has changed since setup. Keep your edits or restore the setup version before undoing it.`);
       continue;
     }
+    // Restore the original permissions without widening access tightened since setup.
+    const after = saved.before && { text: Buffer.from(before.text).subarray(0, saved.before.bytes).toString(), mode: saved.before.mode & before.mode };
+    if (!matches(after, saved.before, true)) throw new Error(`The original contents of ${path} do not match the undo record.`);
+    // A previous undo may already have written this copy before evidence arrived.
+    if (batch?.pending && after) restoreCopies.set(path, stamp(after));
     if (protectsEvidence(repo, path)) {
       notes.push("Keep .verify/.gitignore so local evidence stays private.");
       if (before.temporary) changes.push({ path, before, cleanupOnly: true });
       continue;
     }
-    const after = saved.before && { text: Buffer.from(before.text).subarray(0, saved.before.bytes).toString(), mode: saved.before.mode };
-    if (!matches(after, saved.before)) throw new Error(`The original contents of ${path} do not match the undo record.`);
     changes.push({ path, before, after });
   }
   // A crash may leave a complete copy before the atomic rename. Clean it up
@@ -110,7 +116,7 @@ function undoPlan(repo: string, batch?: Batch): { preview: Preview; changes: Cha
       const path = dir === "." ? batch.temp : `${dir}/${batch.temp}`;
       const before = initImage(repo, path);
       if (!before) continue;
-      if (batch.files.some((f) => dirname(f.path) === dir && (matches(before, f.before) || matches(before, f.after)))) {
+      if (batch.files.some((f) => dirname(f.path) === dir && (matches(before, f.after) || matches(before, restoreCopies.get(f.path))))) {
         changes.unshift({ path, before });
       } else {
         blockers.push(`Move ${path} outside the checkout before retrying undo. Its contents could not be confirmed.`);
