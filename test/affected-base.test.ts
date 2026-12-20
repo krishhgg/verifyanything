@@ -191,6 +191,23 @@ describe("strict affected checks", () => {
     writeFiles(repo, { "lib/new.js": "x" });
     strict(repo, "changed-during-run");
   });
+
+  it("rejects new uncovered files even when local proof freshness ignores them", () => {
+    const repo = withChecks();
+    upsertCheck(repo, { id: "notes", lane: "unit", command: "node -e \"require('fs').writeFileSync('AGENTS.md','new instructions')\"", covers: ["src/**"] });
+    git(repo, "commit", "-qam", "write notes");
+    writeFiles(repo, { "src/a.ts": "ok\nok\n" });
+    strict(repo, "changed-during-run");
+  });
+
+  it("does not infer a passing suite from truncated output", () => {
+    const repo = withChecks();
+    upsertCheck(repo, { id: "long", lane: "unit", command: "node -e \"console.log('x'.repeat(17 * 1024 * 1024));console.log('# tests 0')\"", covers: ["lib/**"] });
+    git(repo, "commit", "-qam", "verbose command");
+    writeFiles(repo, { "lib/new.js": "x" });
+    strict(repo, "incomplete-output");
+    expect(va(repo, "report").out).toContain("output truncated");
+  });
 });
 
 describe("va affected with no base to compare with", () => {

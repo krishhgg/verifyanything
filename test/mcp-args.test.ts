@@ -89,6 +89,21 @@ describe("an empty optional string means the argument was left out", () => {
     expect(report.out).not.toContain("(empty)");
   });
 
+  it("does not suggest clearing a reproduction when its runner ran zero tests", async () => {
+    const repo = featRepo();
+    const added = va(repo, "checks", "add", "known", "--lane", "unit", "--covers", "lib/**", "--reproduces", "bug", "--", "node", "-e", "console.log('# tests 0')");
+    expect(added.code, added.err).toBe(0);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "reproduction");
+    writeFiles(repo, { "lib/one.js": "x" });
+    await withServer(repo, async (call) => {
+      const result = await call("run_affected_checks", { repo, base: "HEAD", strict: true });
+      expect(result.isError).toBe(true);
+      expect(JSON.parse(result.text)).toMatchObject({ issues: [{ code: "no-tests" }] });
+      expect(result.text).not.toContain("looks fixed");
+    });
+  });
+
   it("refuses an empty run with a pending break in both adapters", async () => {
     const repo = featRepo();
     git(repo, "add", "-A");

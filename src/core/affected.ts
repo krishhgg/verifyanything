@@ -2,11 +2,12 @@ import { affectedChecks, emptyRunReason, loadRegistry, runAndRecord, runChecksTo
 import { CHECKS_REGISTRY, readCommittedRegistry, substantiveSignature } from "./diffChecks.js";
 import { checkedOut, gatePassed, showsBug, type CheckEntry } from "./evidence.js";
 import { isCurrent, standing } from "./freshness.js";
-import { mergeBase, treeBlobs } from "./git.js";
+import { changedFilesSince, mergeBase, treeBlobs } from "./git.js";
+import { isVerifyState } from "./verifyDir.js";
 
 interface Issue {
   code: "base-unavailable" | "missing-registry" | "invalid-registry" | "empty-registry" | "removed-check" | "changed-check"
-    | "unmapped" | "no-selection" | "failed" | "no-tests" | "reproduction" | "changed-during-run";
+    | "unmapped" | "no-selection" | "failed" | "no-tests" | "incomplete-output" | "reproduction" | "changed-during-run";
   message: string;
   checkId?: string;
 }
@@ -74,6 +75,14 @@ function registryMatches(repo: string, checks: CheckDef[]): boolean {
   }
 }
 
+// Local freshness deliberately ignores some files, such as agent notes. Selection still counts them.
+function pathsMatch(repo: string, before: AffectedResult): boolean {
+  if (!before.commits) return false;
+  const expected = before.changed.filter((f) => !isVerifyState(f));
+  const after = changedFilesSince(repo, before.commits.from, before.commits.head)?.filter((f) => !isVerifyState(f));
+  return after?.length === expected.length && after.every((f, i) => f === expected[i]);
+}
+
 interface Request {
   base?: string;
   strict?: boolean;
@@ -108,13 +117,15 @@ export async function performAffected(repo: string, opts: Request) {
         results.push(entry);
         opts.onResult?.(entry);
         if (!policy) continue;
-        if (entry.noTests) issues.push({ code: "no-tests", checkId, message: `Check "${checkId}" reported no tests. Check its filters and test paths.` });
+        if (entry.incompleteOutput) issues.push({ code: "incomplete-output", checkId, message: `Output truncated for "${checkId}". Reduce logging and rerun so the test summary can be checked.` });
+        else if (entry.noTests) issues.push({ code: "no-tests", checkId, message: `Check "${checkId}" reported no tests. Check its filters and test paths.` });
         else if (showsBug(entry)) issues.push({ code: "reproduction", checkId, message: `Check "${checkId}" still reproduces a known bug.` });
         else if (!gatePassed(entry)) issues.push({ code: "failed", checkId, message: `Check "${checkId}" failed. Rerun it with va run --check ${checkId}.` });
       }
       if (policy) {
         const now = checkedOut(repo);
-        if (now.head !== policy.head || !now.code || results.some((entry) => !isCurrent(standing(entry, now))) || !registryMatches(repo, policy.current)) {
+        if (now.head !== policy.head || !now.code || results.some((entry) => !isCurrent(standing(entry, now))) ||
+            !pathsMatch(repo, res) || !registryMatches(repo, policy.current)) {
           issues.push({ code: "changed-during-run", message: "The checkout or check definitions changed during verification. Rerun on stable files." });
         }
       }

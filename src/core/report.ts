@@ -3464,8 +3464,9 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
         ? `${failed}${c.notReproduced ? `, not the bug: ${mdText(c.notReproduced)}` : ""}, `
         : "";
       if (conflict) conflictingRows.add(c);
-      const noTests = attempts.some((a) => a.noTests);
-      if ((conflict || noTests || !gatePassed(c)) && onThisCode(c, subject)) disputed.add(attemptKey(c));
+      const unverified = attempts.some((a) => a.noTests) ? "**runner reported no tests**" :
+        attempts.some((a) => a.incompleteOutput) ? "**output truncated**" : "";
+      if ((conflict || unverified || !gatePassed(c)) && onThisCode(c, subject)) disputed.add(attemptKey(c));
       const status = conflict
         ? c.reproduces
           ? `${verdict} (reproduced ${totalReproduced} of ${totalAttempts}, passed ${totalPasses} of ${totalAttempts} across ${runs} runs)`
@@ -3488,7 +3489,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const timeout = split && c.timeoutSeconds !== undefined ? ` (timeout: ${c.timeoutSeconds}s)` : "";
       const expected = split && c.expect !== undefined ? ` (expect: ${mdCode(c.expect, { table: true })})` : "";
       const finding = split && c.reproduces ? ` (finding: ${mdText(c.reproduces)})` : "";
-      const summary = noTests ? `**runner reported no tests**${conflict || !c.result.passed ? `, ${latestFailure}${status}` : ""}` : latestFailure + status;
+      const summary = unverified && !conflict && c.result.passed ? unverified : (unverified ? unverified + ", " : "") + latestFailure + status;
       out.push(`| ${label} | ${summary}${bounds}${timeout}${expected}${finding}${tries} | ${seconds(c.result.durationMs)} |`);
     }
     out.push("");

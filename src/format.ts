@@ -156,6 +156,7 @@ export function formatChecks(reg: Registry, drift?: DriftReport): string {
 
 /** `runId` names the evidence run the output was saved in, so the printed path opens from the repo root. */
 export function formatCheckEntry(e: CheckEntry, runId?: string): string {
+  if (e.incompleteOutput) return `${yellow("output truncated")} ${bold(show(e.name))}`;
   if (e.noTests) return `${yellow("no tests")} ${bold(show(e.name))} (${show(e.noTests)})`;
   if (e.flaky) {
     const rate = e.reproduces

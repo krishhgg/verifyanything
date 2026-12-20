@@ -441,11 +441,15 @@ export async function runAndRecord(
     let notReproCount = 0;
     let chosenFailed = false;
     let noTests: string | undefined;
+    let incompleteOutput = false;
     let chosenPriority = 0; // repro checks: 1 = reproduced, 2 = passed, 3 = notRepro
     for (let i = 0; i < repeat; i++) {
       const r = await runCommand(command!, { cwd: repo, timeoutMs, env: withManagedLauncherPath(opts.env) });
       const ok = passed(r);
-      if (ok && opts.selectedCheck) noTests ??= ranNoTests(`${r.stdout}\n${r.stderr}`);
+      if (ok && opts.selectedCheck) {
+        if (r.stdoutTruncated || r.stderrTruncated) incompleteOutput = true;
+        else noTests ??= ranNoTests(`${r.stdout}\n${r.stderr}`);
+      }
       if (ok) passes += 1;
       if (reproduces) {
         if (ok) {
@@ -495,6 +499,7 @@ export async function runAndRecord(
         ...(covers !== undefined ? { covers } : {}),
         result: saveOutputs(run, name, chosen!),
         ...(noTests ? { noTests } : {}),
+        ...(incompleteOutput ? { incompleteOutput: true as const } : {}),
         ...(bounds ? { bounds } : {}),
         timeoutSeconds: effectiveTimeout,
         ...(reproduces ? { reproduces } : {}),
