@@ -55,6 +55,11 @@ describe("changes without a registered check", () => {
   });
 
   it("treats the registry as configuration without hiding source gaps", () => {
+    const first = makeRepo({ "src/a.ts": "ok\n" });
+    upsertCheck(first, { id: "unit", lane: "unit", command: "true", covers: ["src/**"] });
+    const created = affectedChecks(first, "HEAD");
+    expect(created.changed).toContain(".verify/.gitignore");
+    expect(created.unmapped).toEqual([]);
     const repo = withChecks();
     upsertCheck(repo, { id: "lib", lane: "unit", command: "true", covers: ["lib/**"] });
     const registry = va(repo, "affected", "--base", "HEAD", "--run");

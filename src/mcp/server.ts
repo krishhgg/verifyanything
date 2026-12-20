@@ -419,7 +419,8 @@ export function createServer(): McpServer {
           changedFiles: res.changed.length,
           selected: res.affected.length,
           fallback: res.fallback,
-          unmapped: res.unmapped,
+          unmapped: res.unmapped.slice(0, 10),
+          unmappedCount: res.unmapped.length,
           affected: res.affected.map((a) => ({ id: a.check.id, because: a.because })),
           skipped: res.unaffected.map((c) => c.id),
         };

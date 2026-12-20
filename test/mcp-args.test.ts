@@ -103,6 +103,14 @@ describe("an empty optional string means the argument was left out", () => {
       const empty = await call("run_affected_checks", { repo, base: "HEAD" });
       expect(empty.isError).toBe(false);
       expect(JSON.parse(empty.text)).toMatchObject({ unmapped: ["shared/century.js"], results: [], selected: 0 });
+      writeFiles(repo, Object.fromEntries(Array.from({ length: 20 }, (_, n) => [`other/${n}.js`, ""])));
+      const large = JSON.parse((await call("run_affected_checks", { repo, base: "HEAD", run: false })).text);
+      expect(large.unmapped).toHaveLength(10);
+      expect(large.unmappedCount).toBe(21);
+      writeFiles(repo, { ".verify/checks.json": '{"version":1,"checks":[]}' });
+      const missing = await call("run_affected_checks", { repo, base: "HEAD" });
+      expect(missing.isError).toBe(true);
+      expect(JSON.parse(missing.text)).toMatchObject({ error: expect.stringContaining("No checks registered") });
     });
   });
 

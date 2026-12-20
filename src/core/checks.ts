@@ -515,7 +515,7 @@ export function runChecksTogether<T>(repoInput: string, checks: CheckDef[], fn: 
 export interface AffectedResult {
   base?: string;
   changed: string[];
-  /** Changed paths outside explicit covers. The registry is configuration, compared separately. */
+  /** Changed paths outside explicit covers, excluding va's own state. */
   unmapped: string[];
   /** A comparison was unavailable. An empty changed list here does not mean nothing changed. */
   fallback?: string;
@@ -590,8 +590,7 @@ export function affectedChecks(repoInput: string, baseInput?: string): AffectedR
   // No merge base, as in a shallow clone: nothing can be ruled out.
   if (!since) return everyCheck(`could not compare with ${ref}: no common history (in a shallow clone, fetch more history), so every check runs`);
   const changed = since.filter((f) => !f.startsWith(`${VERIFY_DIR}/runs/`));
-  const unmapped = new Set(changed);
-  unmapped.delete(`${VERIFY_DIR}/${REGISTRY}`);
+  const unmapped = new Set(changed.filter((path) => !isVerifyState(path)));
   const affected: AffectedResult["affected"] = [];
   const unaffected: CheckDef[] = [];
   for (const check of reg.checks) {
