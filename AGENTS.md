@@ -25,7 +25,8 @@ Every PR carries proof that the change works (check results, fail-first proofs, 
 
 - Run the repo gate: `./verify.sh` (typecheck, build, full Vitest suite, `test/e2e/` suite, verify-skill drive, skill link check, benchmark tests, and `npm run formal` when Java or Docker is available). It calls project commands directly and never invokes `va`. Checks left out of `./verify.sh`: `node-determinism` (`scripts/e2e-node-versions.mjs`, runs in CI and downloads Node builds on first run), plus optional local runs `formal-can-fail-proof` (`node specs/can-fail/prove.mjs`, TLAPS Linux x86_64) and the `bench/regression` oracle scripts (require `npm ci --prefix bench/regression`).
 - In this repo, `va` means `node dist/cli.js` after `npm run build` (not a global install); without `va`, run `./verify.sh`.
-- Run only what a change touches: `node dist/cli.js affected --run`.
+- Run `node dist/cli.js affected --run` for a quick check. Read the uncovered paths even if the selected checks pass. Use `--strict --base main` to reject gaps.
+- On a pull request, check both `Verify Anything CI` and `Verify Anything end-to-end`. They cover separate workflows. A green status alone does not establish that the branch requires it.
 - Check for stale or unproven checks: `node dist/cli.js drift --strict`.
 - Tracked verification files: `verify.sh`, `.verify/PLAN.md`, `.verify/plan.json`, `.verify/PROMISES.md`, `.verify/checks.json`, and `.agents/skills/verify-verifyanything/`.
 - Before opening or merging a PR, prove new or changed checks fail-first (`node dist/cli.js can-fail ...`) and end the PR report (`node dist/cli.js report --base main --not-verified "<what was not verified>" --close`) with what was not verified.

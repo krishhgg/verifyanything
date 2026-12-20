@@ -37,6 +37,8 @@ describe("project workflow decisions", () => {
     it(`${file} has a final decision covering every other job`, () => {
       const { decision, ...jobs } = workflow(file).jobs;
       expect(decision?.name).toBe(name);
+      const instructions = readFileSync(new URL("../AGENTS.md", import.meta.url), "utf8").split("## Verification")[1]?.split("\n## ")[0];
+      expect(instructions).toContain(name);
       expect(decision?.if).toBe("${{ always() }}");
       expect(decision?.needs?.slice().sort()).toEqual(Object.keys(jobs).sort());
       expect(decision?.steps).toHaveLength(1);
