@@ -2301,7 +2301,11 @@ async function breakAndRun(
     if ((input.times ?? 1) > 1 && (input.expect || narrower) && !input.reproduces) {
       const counts = (f: string) => !isVerifyState(f) && (!isAgentNote(f) || matchesAny(f, check.covers ?? []));
       const unknown = extra.filter(counts);
-      const changedChecks = changed.filter(isTestOrCheckFile);
+      // Use the same interpretation of script paths, quotes and working directories
+      // as the report. Load it only for comparisons that need this extra check.
+      const { explicitCheckFiles } = await import("./report.js");
+      const invoked = explicitCheckFiles(repo, command);
+      const changedChecks = changed.filter((f) => isTestOrCheckFile(f) || invoked.has(f));
       const kept = differing.filter((f) => counts(f) && matchesAny(f, keep));
       if (input.keep) obstacle = "Repeat without custom --keep rules to compare the default inputs.";
       else if (unknown.length) obstacle = `Untracked inputs stayed in the base run (${someFiles(unknown)}). Use a clean checkout.`;

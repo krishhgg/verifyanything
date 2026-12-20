@@ -1588,6 +1588,8 @@ interface CommandScope {
   scoped?: Set<string>;
   /** Name filters and compound commands can narrow literal covers without granting glob credit. */
   literalTargets?: Set<string>;
+  /** Explicit files alongside an unrestricted runner. These do not limit which tests might run. */
+  otherTargets?: Set<string>;
   literalRoots?: Set<string>;
   /** When set (e.g. via `--root packages/ui` or `--dir`), wildcard `covers` globs only credit files under this root. */
   rootPrefix?: string;
@@ -3146,7 +3148,7 @@ function explicitCommandScope(
       }
     }
     // Compound or redirected commands whose segments cannot all be statically scoped withhold wildcard covers credit (S45, S52, S141).
-    if (unrestrictedRunner) return { scoped: new Set(), excluded: allExcluded };
+    if (unrestrictedRunner) return { scoped: new Set(), otherTargets: literalTargets, excluded: allExcluded };
     return { scoped: new Set(), literalTargets, literalRoots: literalTargets.size || literalRoots.size ? literalRoots : otherRoots, excluded: allExcluded };
   }
   const inv = parseRunnerInvocation(parsed.tokens, roots, depth, initialRoot, inheritedEnv, winMode);
@@ -3169,6 +3171,12 @@ function explicitCommandScope(
     return collectExplicitRunnerScope(inv.runner, inv.args, roots, inv.wrapperRoot, inv.wrapperNarrowed, winMode);
   }
   return undefined;
+}
+
+/** A change to a script or test invoked by the command can explain why it fails on just one side. */
+export function explicitCheckFiles(repo: string, command: string): ReadonlySet<string> {
+  const scope = explicitCommandScope(command, repoRootsPosix(repo));
+  return scope?.otherTargets ?? scope?.literalTargets ?? scope?.scoped ?? new Set();
 }
 
 /**

@@ -157,6 +157,31 @@ describe("failure comparison against a base", () => {
     expect(entry.comparison?.status).toBe("inconclusive");
   });
 
+  it.each([
+    ["node scripts/check-calendar.js", "scripts/check-calendar.js"],
+    ["cd scripts && node 'calendar rules.js'", "scripts/calendar rules.js"],
+    ["node scripts/setup.js && node --test", "scripts/setup.js"],
+  ])("does not blame product code when a script in %s changed", async (command, path) => {
+    const repo = makeRepo({ [path]: "process.exit(0)", "test.cjs": "require('node:test')('ok', () => {});" });
+    const changed = "console.error('calendar failed'); process.exit(1)";
+    writeFiles(repo, { [path]: changed });
+    const { entry } = await checkCanFail(repo, { againstRef: "main", command, times: 2, expect: "calendar failed" });
+    expect(entry.comparison).toMatchObject({ status: "inconclusive", reason: expect.stringContaining(path) });
+    expect(readFileSync(join(repo, path), "utf8")).toBe(changed);
+    expect(entry.restored).toBe(true);
+  });
+
+  it("still compares changed product inputs passed to an unchanged script", async () => {
+    const repo = makeRepo({
+      "scripts/check-calendar.js": "if (!require('../' + process.argv[2])) { console.error('calendar failed'); process.exit(1); }",
+      "src/year.js": "module.exports = true;",
+    });
+    writeFiles(repo, { "src/year.js": "module.exports = false;" });
+    const command = "node scripts/check-calendar.js src/year.js";
+    const { entry } = await checkCanFail(repo, { againstRef: "main", command, times: 2, expect: "calendar failed" });
+    expect(entry.comparison?.status).toBe("candidate-only");
+  });
+
   it("keeps conflicting base observations visible even after another retry", async () => {
     const repo = project("old");
     expect((await checkCanFail(repo, input)).entry.comparison?.status).toBe("also-on-base");

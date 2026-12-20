@@ -159,9 +159,9 @@ This runs the check twice here, twice with the base's tracked product files, and
 
 - `candidate-only` means the base passed. Investigate the change.
 - `also-on-base` means both versions failed with the same exit code and matching diagnostic lines. Other failures may be new.
-- `inconclusive` means the evidence was insufficient. For example, changing a test, keeping an untracked input or getting inconsistent results can make the comparison inconclusive.
+- `inconclusive` means the evidence was insufficient. For example, changing a test or the script the command runs can itself explain the failure. Untracked inputs or inconsistent results also make the comparison inconclusive.
 
-All three leave the failure open. None grants a fail-first proof. Ignored files, external services and caches can still affect the result.
+All three leave the failure open. None grants a fail-first proof. Check scripts loaded indirectly, ignored files, external services and caches can still affect the result.
 
 A run keeps results until it is closed, so starting each change with `va new-run` keeps another commit's results out of its report. To render attached images in a GitHub PR, `va publish` previews what it would push to a `verify-evidence/<run>` branch on `github.com`, and `va publish --yes --plan <fingerprint>` pushes that exact plan. Right after `va report --close`, it publishes the run you just closed.
 
