@@ -45,6 +45,16 @@ function tempRepo(files) {
   return dir;
 }
 
+// Some parents use file existence as the ready signal. Publish a complete
+// record in one rename so they never see empty JSON or a partial PID.
+function publishPythonFile(path, expression, indent = "") {
+  return [
+    `meta = ${JSON.stringify(path)}`,
+    `with open(meta + '.tmp', 'w') as f: f.write(${expression})`,
+    "os.replace(meta + '.tmp', meta)",
+  ].join("\n" + indent);
+}
+
 const alive = (pid) => {
   try {
     process.kill(pid, 0);
@@ -2585,7 +2595,7 @@ for _ in range(120):
         rest = st[st.rfind(")") + 2:].split(" ")
         if rest[0] == "Z" and os.path.exists(${JSON.stringify(join(base, "zmember.pid"))}):
             member = int(open(${JSON.stringify(join(base, "zmember.pid"))}).read().strip())
-            open(${JSON.stringify(zombieMeta)}, "w").write(json.dumps({"pid": p.pid, "start": rest[19], "member": member}))
+            ${publishPythonFile(zombieMeta, 'json.dumps({"pid": p.pid, "start": rest[19], "member": member})', "            ")}
             break
     except Exception:
         pass
@@ -2639,7 +2649,7 @@ for _ in range(120):
         rest = st[st.rfind(")") + 2:].split(" ")
         if rest[0] == "Z" and os.path.exists(${JSON.stringify(sleepPidFile1)}):
             sp = int(open(${JSON.stringify(sleepPidFile1)}).read().strip())
-            open(${JSON.stringify(meta1)}, "w").write(json.dumps({"zombieShell": p.pid, "sleepPid": sp}))
+            ${publishPythonFile(meta1, 'json.dumps({"zombieShell": p.pid, "sleepPid": sp})', "            ")}
             break
     except Exception:
         pass
@@ -3633,9 +3643,9 @@ test("R44 #1-#6, #8, #9 & #12: live sweep repo-identity guard, incomplete baseli
     writeFileSync(
       join(r8Repo, "verify.sh"),
       `#!/usr/bin/env python3
-import subprocess, time
+import os, subprocess, time
 p = subprocess.Popen(["/bin/sh", "-c", "cd /tmp && exec sleep 30"], start_new_session=True)
-open(${JSON.stringify(r8WorkerPidFile)}, "w").write(str(p.pid))
+${publishPythonFile(r8WorkerPidFile, "str(p.pid)")}
 time.sleep(30)
 `,
       { mode: 0o755 },
@@ -3660,9 +3670,9 @@ time.sleep(30)
     writeFileSync(
       r8AgentScript,
       `#!/usr/bin/env python3
-import subprocess, time
+import os, subprocess, time
 p = subprocess.Popen(["/bin/sh", "-c", "cd /tmp && exec sleep 30"], start_new_session=True)
-open(${JSON.stringify(r8AgentPidFile)}, "w").write(str(p.pid))
+${publishPythonFile(r8AgentPidFile, "str(p.pid)")}
 time.sleep(30)
 `,
       { mode: 0o755 },
@@ -4090,14 +4100,14 @@ time.sleep(30)
       "python3",
       [
         "-c",
-        `import json, subprocess, time
+        `import json, os, subprocess, time
 p = subprocess.Popen(["/bin/true"])
 for _ in range(120):
     try:
         st = open(f"/proc/{p.pid}/stat").read()
         rest = st[st.rfind(")") + 2:].split(" ")
         if rest[0] == "Z":
-            open(${JSON.stringify(zombieMeta)}, "w").write(json.dumps({"pid": p.pid, "start": rest[19]}))
+            ${publishPythonFile(zombieMeta, 'json.dumps({"pid": p.pid, "start": rest[19]})', "            ")}
             break
     except Exception:
         pass
@@ -4153,8 +4163,7 @@ test("R46 #1-#4, #8 & #10: conflicting-token group signal suppression, sweep ret
 env = dict(os.environ)
 env["${RUN_TOKEN_ENV}"] = "tok-other"
 other = subprocess.Popen(["/bin/sh", "-c", "exec sleep 30"], env=env)
-with open(${JSON.stringify(r1Meta)}, "w") as f:
-    json.dump({"leader": os.getpid(), "other": other.pid}, f)
+${publishPythonFile(r1Meta, 'json.dumps({"leader": os.getpid(), "other": other.pid})')}
 time.sleep(30)
 `,
       ],
@@ -5570,7 +5579,7 @@ signal.signal(signal.SIGUSR1, on_usr1)
 env = dict(os.environ)
 env[${JSON.stringify(RUN_TOKEN_ENV)}] = "tok-mine-r50-4"
 child = subprocess.Popen(["/bin/sh", "-c", "exec sleep 15"], env=env)
-open(${JSON.stringify(r4Meta)}, "w").write(json.dumps({"leader": os.getpid(), "child": child.pid}))
+${publishPythonFile(r4Meta, 'json.dumps({"leader": os.getpid(), "child": child.pid})')}
 time.sleep(15)
 `,
       ],
@@ -5630,7 +5639,7 @@ signal.signal(signal.SIGTERM, on_term)
 env = dict(os.environ)
 env[${JSON.stringify(RUN_TOKEN_ENV)}] = "tok-mine-r51-1"
 child = subprocess.Popen(["/bin/sh", "-c", "exec sleep 15"], env=env)
-open(${JSON.stringify(r1Meta)}, "w").write(json.dumps({"leader": os.getpid(), "child": child.pid}))
+${publishPythonFile(r1Meta, 'json.dumps({"leader": os.getpid(), "child": child.pid})')}
 time.sleep(15)
 `,
       ],
@@ -6014,14 +6023,7 @@ test("R53 #1, #2 & #3: cached conflicts survive unreadable environ / empty /proc
   }
   const base = mkdtempSync(join(tmpdir(), "va-r53-"));
   const pidGuard = createPidGuard();
-  // The parent builds its process table as soon as the file appears. Publish
-  // only a complete PID, or a read between open and write hides the child.
-  const publishPid = (path, indent = "") =>
-    [
-      `meta = ${JSON.stringify(path)}`,
-      "with open(meta + '.tmp', 'w') as f: f.write(str(os.getpid()))",
-      "os.replace(meta + '.tmp', meta)",
-    ].join("\n" + indent);
+  const publishPid = (path, indent) => publishPythonFile(path, "str(os.getpid())", indent);
   try {
     // R53 #1a: Previously observed conflicting-token child whose `/proc/<pid>/environ` becomes unreadable while its
     // `stat` remains visible must still be spared from BOTH group and individual signals in `safeSignalProcessGroup`
@@ -6359,7 +6361,7 @@ if os.environ.get(${JSON.stringify(RUN_TOKEN_ENV)}) == "tok-other-r54-${label}":
     open(${JSON.stringify(reexecReady)}, "w").write(str(os.getpid()))
     time.sleep(20)
 else:
-    open(${JSON.stringify(childPidFile)}, "w").write(str(os.getpid()))
+    ${publishPythonFile(childPidFile, "str(os.getpid())", "    ")}
     while not os.path.exists(${JSON.stringify(triggerFile)}):
         time.sleep(0.02)
     env = dict(os.environ)
@@ -6462,7 +6464,7 @@ if os.environ.get(${JSON.stringify(RUN_TOKEN_ENV)}) == "tok-other-r54-1c":
     open(${JSON.stringify(cReexec)}, "w").write(str(os.getpid()))
     time.sleep(20)
 else:
-    open(${JSON.stringify(cMeta)}, "w").write(str(os.getpid()))
+    ${publishPythonFile(cMeta, "str(os.getpid())", "    ")}
     while not os.path.exists(${JSON.stringify(cTrigger)}):
         time.sleep(0.02)
     env = dict(os.environ)
