@@ -3,7 +3,7 @@
 // passed without running a check. That happened in a shallow CI checkout of a PR branch, which often has
 // no main ref, and on main itself in a repo with no remote, where the base is HEAD's own branch.
 import { spawnSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { affectedChecks, syncCheck, upsertCheck } from "../src/core/checks.js";
@@ -93,6 +93,75 @@ describe("changes without a registered check", () => {
     const fallback = JSON.parse(va(repo, "affected", "--json").out);
     expect(fallback.fallback).toContain("every check runs");
     expect(fallback.unmapped).toEqual([]);
+  });
+});
+
+describe("strict affected checks", () => {
+  function strict(repo: string, reason?: string, base = "HEAD") {
+    const result = va(repo, "affected", "--strict", "--run", "--base", base, "--json");
+    expect(result.code, result.err || result.out).toBe(reason ? 1 : 0);
+    const data = JSON.parse(result.out);
+    expect(data.issues.map((i: { code: string }) => i.code)).toEqual(reason ? expect.arrayContaining([reason]) : []);
+    return data;
+  }
+
+  it("blocks partial matches and empty selections before launching any checks", () => {
+    const repo = withChecks();
+    expect(strict(repo, "no-selection").results).toEqual([]);
+    writeFiles(repo, { "shared/century.js": "broken\n", "src/a.ts": "ok\nok\n" });
+    const partial = strict(repo, "unmapped");
+    expect(partial.unmapped).toEqual(["shared/century.js"]);
+    expect(partial.results).toEqual([]);
+    const list = va(repo, "affected", "--base", "HEAD", "--strict");
+    expect(list.code).toBe(1);
+    expect(list.out).toContain("shared/century.js");
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "grep -qx ok src/a.ts", covers: ["src/**", "shared/**"] });
+    expect(strict(repo).results).toMatchObject([{ checkId: "unit", result: { passed: true } }]);
+    writeFiles(repo, { "src/a.ts": "bad\n" });
+    expect(strict(repo, "failed").results[0].result.passed).toBe(false);
+  });
+
+  it("rejects changes to commands, lost paths and deletions hidden by the working tree", () => {
+    const repo = withChecks();
+    const saved = readFileSync(join(repo, ".verify/checks.json"), "utf8");
+    writeFiles(repo, { "src/a.ts": "bad\n" });
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "node -e \"require('fs').writeFileSync('launched','')\"", covers: ["src/**"] });
+    expect(strict(repo, "changed-check").issues[0].checkId).toBe("unit");
+    expect(existsSync(join(repo, "launched"))).toBe(false);
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "grep -qx ok src/a.ts", covers: ["src/a.ts"] });
+    strict(repo, "changed-check");
+    writeFiles(repo, { ".verify/checks.json": JSON.stringify({ version: 1, checks: JSON.parse(saved).checks.filter((c: { id: string }) => c.id !== "unit") }) });
+    strict(repo, "removed-check");
+    git(repo, "commit", "-qm", "drop a check", "--", ".verify/checks.json");
+    writeFiles(repo, { ".verify/checks.json": saved });
+    expect(strict(repo, "removed-check", "HEAD~1").results).toEqual([]);
+  });
+
+  it("does not promote fallback, missing or unreadable registries to strict success", () => {
+    const repo = withChecks();
+    expect(va(repo, "affected", "--strict", "--run").code).toBe(1);
+    strict(repo, "base-unavailable", "missing-branch");
+    strict(repo, "missing-registry", "HEAD~1");
+    const saved = readFileSync(join(repo, ".verify/checks.json"), "utf8");
+    for (const [value, code] of [["{", "invalid-registry"], ['{"version":1,"checks":[]}', "empty-registry"]] as const) {
+      writeFiles(repo, { ".verify/checks.json": value });
+      strict(repo, code);
+      git(repo, "commit", "-qam", "bad baseline");
+      writeFiles(repo, { ".verify/checks.json": saved });
+      strict(repo, code);
+    }
+  });
+
+  it("withholds credit for a successful empty suite and a reproduced bug", () => {
+    const repo = withChecks();
+    upsertCheck(repo, { id: "empty", lane: "unit", command: "node -e \"console.log('# tests 0'); console.log('tail\\n'.repeat(500))\"", covers: ["lib/**"] });
+    upsertCheck(repo, { id: "bug", lane: "unit", command: "node -e \"console.log('bug');process.exit(1)\"", covers: ["bug/**"], reproduces: "known failure", expect: "bug" });
+    git(repo, "commit", "-qam", "more checks");
+    writeFiles(repo, { "lib/new.js": "x" });
+    expect(strict(repo, "no-tests").results[0].result.passed).toBe(true);
+    writeFiles(repo, { "bug/new.js": "x" });
+    const data = strict(repo, "reproduction");
+    expect(data.results).toHaveLength(2);
   });
 });
 

@@ -134,6 +134,8 @@ export interface CheckEntry extends EntryBase {
   lane?: string;
   command: string;
   result: OutputSummary;
+  /** A test runner reported no tests, even though the command succeeded. */
+  noTests?: string;
   /** For a formal check: the bounds it ran at, such as "2 workers, 3 retries". */
   bounds?: string;
   /** The finding a repro check reproduces. A failure is then the bug showing, not a regression. */

@@ -1,0 +1,121 @@
+import { affectedChecks, emptyRunReason, loadRegistry, runAndRecord, runChecksTogether, type AffectedResult, type CheckDef } from "./checks.js";
+import { CHECKS_REGISTRY, readCommittedRegistry, substantiveSignature } from "./diffChecks.js";
+import { checkedOut, gatePassed, showsBug, type CheckEntry } from "./evidence.js";
+import { isCurrent, standing } from "./freshness.js";
+import { mergeBase, resolveRef, treeBlobs } from "./git.js";
+
+interface Issue {
+  code: "base-unavailable" | "missing-registry" | "invalid-registry" | "empty-registry" | "removed-check" | "changed-check"
+    | "unmapped" | "no-selection" | "failed" | "no-tests" | "reproduction" | "changed-during-run";
+  message: string;
+  checkId?: string;
+}
+
+function definitions(repo: string, sha: string, where: string, issues: Issue[]): CheckDef[] | undefined {
+  const blobs = treeBlobs(repo, sha, { path: CHECKS_REGISTRY });
+  const saved = readCommittedRegistry(repo, sha, blobs && new Map(blobs.map((b) => [b.path, b.mode])));
+  if (saved.status !== "ok") {
+    const missing = saved.status === "absent";
+    issues.push({ code: missing ? "missing-registry" : "invalid-registry",
+      message: `${CHECKS_REGISTRY} ${missing ? "is missing" : "could not be read"} at ${where} (${sha}). Restore it before using --strict.` });
+  } else if (!saved.checks.length) {
+    issues.push({ code: "empty-registry", message: `No checks registered at ${where} (${sha}). Register a check before using --strict.` });
+  } else return saved.checks;
+}
+
+/** Permit additional paths, but do not let a changed command or smaller set of paths replace a base check. */
+function compareChecks(base: CheckDef[], current: CheckDef[], where: string, issues: Issue[]): void {
+  const byId = new Map(current.map((c) => [c.id, c]));
+  for (const before of base) {
+    const checkId = before.id;
+    const after = byId.get(checkId);
+    if (!after) {
+      issues.push({ code: "removed-check", checkId, message: `${where} removed check "${checkId}". Restore it or review the replacement separately.` });
+      continue;
+    }
+    const paths = new Set(after.covers);
+    const narrowed = before.covers.length ? before.covers.some((p) => !paths.has(p)) : paths.size > 0;
+    if (narrowed || substantiveSignature(before) !== substantiveSignature({ ...after, covers: before.covers })) {
+      issues.push({ code: "changed-check", checkId, message: `${where} changed check "${checkId}" or dropped a path. Review its definition against the base.` });
+    }
+  }
+}
+
+function validateSelection(repo: string, res: AffectedResult, issues: Issue[]) {
+  const head = resolveRef(repo, "HEAD");
+  const base = head && res.base && !res.fallback && mergeBase(repo, res.base, head);
+  if (!base) {
+    issues.push({ code: "base-unavailable", message: "Cannot establish the base policy. Fetch the base branch and pass --base <ref>." });
+    return;
+  }
+  const before = definitions(repo, base, "the merge base", issues);
+  const current = [...res.affected.map((a) => a.check), ...res.unaffected];
+  if (!current.length) issues.push({ code: "empty-registry", message: emptyRunReason(res)! });
+  if (before && current.length) {
+    // A local edit can put a check back that the proposed commit removed.
+    if (head !== base && res.changed.includes(CHECKS_REGISTRY)) {
+      const committed = definitions(repo, head, "HEAD", issues);
+      if (committed) compareChecks(before, committed, "HEAD", issues);
+    }
+    compareChecks(before, current, "The working tree", issues);
+  }
+  if (res.unmapped.length) issues.push({ code: "unmapped", message: "Run the full project checks and add the missing paths to the checks that cover them." });
+  if (!res.affected.length && !issues.length) issues.push({ code: "no-selection", message: "No checks selected. Choose an earlier base or run the full project checks." });
+  return { head, base, current };
+}
+
+interface Request {
+  base?: string;
+  strict?: boolean;
+  run: boolean;
+  onSelection?: (result: AffectedResult) => void;
+  onResult?: (entry: CheckEntry) => void;
+  wrap?: (run: () => Promise<CheckEntry>) => Promise<CheckEntry>;
+}
+
+/** One selection and execution policy for the CLI and MCP. A preview never executes a check. */
+export async function performAffected(repo: string, opts: Request) {
+  const issues: Issue[] = [];
+  let res: AffectedResult;
+  try {
+    res = affectedChecks(repo, opts.base);
+  } catch (error) {
+    if (!opts.strict) throw error;
+    const message = (error as Error).message;
+    issues.push({ code: message.startsWith("Could not resolve base") ? "base-unavailable" : "invalid-registry", message });
+    res = { base: opts.base, changed: [], unmapped: [], affected: [], unaffected: [] };
+  }
+  const policy = opts.strict && !issues.length ? validateSelection(repo, res, issues) : undefined;
+  const results: CheckEntry[] = [];
+  const empty = opts.run && !opts.strict ? emptyRunReason(res) : undefined;
+  opts.onSelection?.(res);
+  if (opts.run && !empty && !issues.length) {
+    await runChecksTogether(repo, res.affected.map((a) => a.check), async () => {
+      for (const { check } of res.affected) {
+        const checkId = check.id;
+        const run = () => runAndRecord(repo, { checkId, selectedCheck: policy ? check : undefined });
+        const entry = await (opts.wrap ? opts.wrap(run) : run());
+        results.push(entry);
+        opts.onResult?.(entry);
+        if (!policy) continue;
+        if (entry.noTests) issues.push({ code: "no-tests", checkId, message: `Check "${checkId}" reported no tests. Check its filters and test paths.` });
+        else if (showsBug(entry)) issues.push({ code: "reproduction", checkId, message: `Check "${checkId}" still reproduces a known bug.` });
+        else if (!gatePassed(entry)) issues.push({ code: "failed", checkId, message: `Check "${checkId}" failed. Rerun it with va run --check ${checkId}.` });
+      }
+      if (policy) {
+        const now = checkedOut(repo);
+        const original = new Map(policy.current.map((c) => [c.id, substantiveSignature(c)]));
+        const registry = loadRegistry(repo);
+        if (now.head !== policy.head || !now.code || results.some((entry) => !isCurrent(standing(entry, now))) ||
+            registry.checks.length !== original.size || registry.checks.some((c) => original.get(c.id) !== substantiveSignature(c))) {
+          issues.push({ code: "changed-during-run", message: "The checkout or check definitions changed during verification. Rerun on stable files." });
+        }
+      }
+    });
+  }
+  const error = issues[0]?.message ?? empty;
+  return {
+    ...res, selected: res.affected.length, ...(opts.run ? { results } : {}),
+    ...(opts.strict ? { issues, mergeBase: policy?.base } : {}), ...(error ? { error } : {}),
+  };
+}

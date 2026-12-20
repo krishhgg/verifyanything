@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { surveyRepo } from "./core/survey.js";
 import { planVerification, writePlan } from "./core/plan.js";
-import { affectedChecks, allCurrent, emptyRunReason, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
+import { performAffected } from "./core/affected.js";
+import { allCurrent, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "./core/determinism.js";
 import { currentRunId, gatePassed, recordArtifact, recordNote, startRun, type CheckEntry } from "./core/evidence.js";
@@ -103,8 +104,9 @@ Checks (.verify/checks.json)
       [--name text]        the label the report shows (default: the check id or the command)
       [--repeat n]         run n times to measure pass rate and flag flakiness (default 1; fails if runs fail or disagree, or if a repro check fails to reproduce every time)
       [--timeout seconds]  default 600
-  va affected [--base main] [--run]          checks whose covered files changed
+  va affected [--base main] [--run] [--strict]   checks whose covered files changed
       --run exits 1 if no checks are registered or a check fails. Check unmapped paths separately.
+      --strict requires a comparable registry, unchanged base checks and explicit coverage. No selection, no tests or a reproduced bug fails it.
   va drift [--strict]                        checks whose code changed since they were confirmed
       --strict exits 1 unless at least one check is registered and every check is in sync and was seen failing on the code it covers now.
 
@@ -733,27 +735,16 @@ async function main(argv: string[]): Promise<void> {
       return;
     }
     case "affected": {
-      const { values } = parse(rest, { base: { type: "string" }, run: { type: "boolean" } });
+      const { values } = parse(rest, { base: { type: "string" }, run: { type: "boolean" }, strict: { type: "boolean" } });
       const repo = repoFrom(values);
-      const selection = affectedChecks(repo, values.base);
-      const res = { ...selection, selected: selection.affected.length };
-      const error = values.run ? emptyRunReason(res) : undefined;
-      if (!values.run || error) {
-        out(values.run ? { ...res, results: [], error } : res, Boolean(values.json), () => formatAffected(res));
-        if (error) process.exitCode = 1;
-        return;
-      }
-      const entries: CheckEntry[] = [];
-      if (!values.json) write(formatAffected(res) + "\n\n");
-      await runChecksTogether(repo, res.affected.map((a) => a.check), async () => {
-        for (const a of res.affected) {
-          const e = await runAndRecord(repo, { checkId: a.check.id });
-          entries.push(e);
-          if (!values.json) write(formatCheckEntry(e, currentRunId(repo)) + "\n");
-        }
+      const res = await performAffected(repo, {
+        base: values.base, run: Boolean(values.run), strict: values.strict,
+        onSelection: (selection) => { if (!values.json) write(formatAffected(selection) + "\n"); },
+        onResult: (entry) => { if (!values.json) write(formatCheckEntry(entry, currentRunId(repo)) + "\n"); },
       });
-      if (values.json) out({ ...res, results: entries }, true, () => "");
-      if (entries.some(failsGate)) process.exitCode = 1;
+      if (values.json) out(res, true, () => "");
+      else for (const issue of res.issues ?? []) write(errorLabel() + " " + show(issue.message) + "\n");
+      if (res.error || res.results?.some(failsGate)) process.exitCode = 1;
       return;
     }
     case "can-fail": {

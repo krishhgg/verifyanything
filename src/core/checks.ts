@@ -5,7 +5,7 @@ import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { passed, realpathNative, runCommand, type CommandResult } from "./exec.js";
 import { withManagedLauncherPath } from "../setup/copy.js";
-import { loadCrash } from "./crash.js";
+import { loadCrash, ranNoTests } from "./crash.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, defaultBase, dirtyFiles, GitReadError, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
 import { readFile } from "./files.js";
 import { bracesClosed, expandBraces, forwardSlashes, globPieces, globProblem, matchesAny, MAX_REGISTRY_PIECES, shortGlob } from "./glob.js";
@@ -393,7 +393,7 @@ export const MAX_REPEAT = 100;
 
 export async function runAndRecord(
   repoInput: string,
-  opts: { command?: string; checkId?: string; name?: string; timeoutSeconds?: number; repeat?: number; env?: NodeJS.ProcessEnv },
+  opts: { command?: string; checkId?: string; name?: string; timeoutSeconds?: number; repeat?: number; env?: NodeJS.ProcessEnv; selectedCheck?: CheckDef },
 ): Promise<CheckEntry> {
   const repo = resolve(repoInput);
   let command = opts.command;
@@ -406,7 +406,8 @@ export async function runAndRecord(
   // Running the registered command in place of the one given would file proof for a command that never ran.
   if (opts.checkId && opts.command) throw new Error("Pass a check id or a command, not both. To label a command's run, pass a name.");
   if (opts.checkId) {
-    const check = getCheck(repo, opts.checkId);
+    const check = opts.selectedCheck ?? getCheck(repo, opts.checkId);
+    if (check.id !== opts.checkId) throw new Error("Selected check does not match the requested id.");
     command = check.command;
     lane = check.lane;
     timeoutSeconds ??= check.timeoutSeconds;
@@ -439,10 +440,12 @@ export async function runAndRecord(
     let reproduced = 0;
     let notReproCount = 0;
     let chosenFailed = false;
+    let noTests: string | undefined;
     let chosenPriority = 0; // repro checks: 1 = reproduced, 2 = passed, 3 = notRepro
     for (let i = 0; i < repeat; i++) {
       const r = await runCommand(command!, { cwd: repo, timeoutMs, env: withManagedLauncherPath(opts.env) });
       const ok = passed(r);
+      if (ok && opts.selectedCheck) noTests ??= ranNoTests(`${r.stdout}\n${r.stderr}`);
       if (ok) passes += 1;
       if (reproduces) {
         if (ok) {
@@ -491,6 +494,7 @@ export async function runAndRecord(
         ...code,
         ...(covers !== undefined ? { covers } : {}),
         result: saveOutputs(run, name, chosen!),
+        ...(noTests ? { noTests } : {}),
         ...(bounds ? { bounds } : {}),
         timeoutSeconds: effectiveTimeout,
         ...(reproduces ? { reproduces } : {}),

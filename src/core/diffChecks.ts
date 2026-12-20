@@ -91,7 +91,7 @@ function pathKind(repo: string, path: string): "file" | "symlink" | "other" | "m
 }
 
 /** Canonical substantive signature of a CheckDef, ignoring routine syncCommit/failFirst/description/proves metadata. */
-function substantiveSignature(c: CheckDef): string {
+export function substantiveSignature(c: CheckDef): string {
   return JSON.stringify({
     lane: c.lane,
     command: c.command,
@@ -103,14 +103,17 @@ function substantiveSignature(c: CheckDef): string {
   });
 }
 
-function parseSubstantiveMap(repo: string, bytes: Buffer): Map<string, string> | undefined {
+function parseDefinitions(repo: string, bytes: Buffer): CheckDef[] | undefined {
   if (bytes.length > REGISTRY_MAX_BYTES) return undefined;
   try {
-    const reg = parseRegistryBytes(repo, CHECKS_REGISTRY, bytes);
-    return new Map(reg.checks.map((c) => [c.id, substantiveSignature(c)]));
+    return parseRegistryBytes(repo, CHECKS_REGISTRY, bytes).checks;
   } catch {
     return undefined;
   }
+}
+
+function signatures(checks: CheckDef[]): Map<string, string> {
+  return new Map(checks.map((c) => [c.id, substantiveSignature(c)]));
 }
 
 function diffMaps(previous: Map<string, string>, current: Map<string, string>): { added: string[]; modified: string[]; removed: string[] } {
@@ -126,21 +129,21 @@ function diffMaps(previous: Map<string, string>, current: Map<string, string>): 
   return { added: added.sort(), modified: modified.sort(), removed: removed.sort() };
 }
 
-type CommittedBlob = { status: "absent" } | { status: "unreadable" } | { status: "ok"; map: Map<string, string> };
+type CommittedBlob = { status: "absent" } | { status: "unreadable" } | { status: "ok"; checks: CheckDef[] };
 
 /**
  * Reads and validates .verify/checks.json from a commit tree, checking tree membership first so an
  * inaccessible, oversized, or non-regular blob is never mistaken for an absent registry.
  */
-function readCommittedRegistry(repo: string, ref: string, treeModes: Map<string, string> | undefined): CommittedBlob {
+export function readCommittedRegistry(repo: string, ref: string, treeModes: Map<string, string> | undefined): CommittedBlob {
   if (!treeModes) return { status: "unreadable" };
   const mode = treeModes.get(CHECKS_REGISTRY);
   if (mode === undefined) return { status: "absent" };
   if (mode !== "100644" && mode !== "100755") return { status: "unreadable" };
   const bytes = fileAtRef(repo, ref, CHECKS_REGISTRY);
   if (bytes === undefined) return { status: "unreadable" };
-  const map = parseSubstantiveMap(repo, bytes);
-  return map ? { status: "ok", map } : { status: "unreadable" };
+  const checks = parseDefinitions(repo, bytes);
+  return checks ? { status: "ok", checks } : { status: "unreadable" };
 }
 
 /**
@@ -163,7 +166,7 @@ function diffChecksRegistry(
   } else {
     const baseReg = readCommittedRegistry(repo, compareRef, baseModes);
     if (baseReg.status === "absent") baseline = new Map();
-    else if (baseReg.status === "ok") baseline = baseReg.map;
+    else if (baseReg.status === "ok") baseline = signatures(baseReg.checks);
     else baselineUnreadable = true;
   }
 
@@ -179,7 +182,7 @@ function diffChecksRegistry(
     } else if (headReg.status === "unreadable") {
       committedUnreadable = true;
     } else {
-      headMap = headReg.map;
+      headMap = signatures(headReg.checks);
       if (baseline) headDiff = diffMaps(baseline, headMap);
     }
   }
@@ -194,7 +197,8 @@ function diffChecksRegistry(
 
   const abs = join(repo, CHECKS_REGISTRY);
   const read = readFile(abs, REGISTRY_MAX_BYTES, { inside: repo });
-  const current = "bytes" in read ? parseSubstantiveMap(repo, read.bytes) : undefined;
+  const definitions = "bytes" in read ? parseDefinitions(repo, read.bytes) : undefined;
+  const current = definitions && signatures(definitions);
   if (!current) {
     return {
       path: CHECKS_REGISTRY,

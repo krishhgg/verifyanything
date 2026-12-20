@@ -488,8 +488,8 @@ export function commitSubjects(cwd: string, from: string, to: string, paths: str
  * read the tree, as for a commit a squash merge left behind. With `strict`, for a commit that must be
  * there, such as HEAD, that is a GitReadError instead.
  */
-export function treeBlobs(cwd: string, ref: string, opts: { strict?: boolean } = {}): { path: string; mode: string; id: string }[] | undefined {
-  const out = gitList(cwd, ["ls-tree", "-r", "-z", "--full-tree", ref], undefined, opts.strict);
+export function treeBlobs(cwd: string, ref: string, opts: { strict?: boolean; path?: string } = {}): { path: string; mode: string; id: string }[] | undefined {
+  const out = gitList(cwd, ["ls-tree", "-r", "-z", "--full-tree", ref, ...(opts.path ? ["--", opts.path] : [])], undefined, opts.strict);
   if (out === undefined) return undefined;
   const blobs: { path: string; mode: string; id: string }[] = [];
   // Each entry is "<mode> <type> <id>\t<path>".

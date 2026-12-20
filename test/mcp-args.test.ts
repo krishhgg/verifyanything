@@ -123,6 +123,9 @@ describe("an empty optional string means the argument was left out", () => {
       const empty = await call("run_affected_checks", { repo, base: "HEAD" });
       expect(empty.isError).toBe(false);
       expect(JSON.parse(empty.text)).toMatchObject({ unmapped: ["shared/century.js"], results: [], selected: 0 });
+      const blocked = await call("run_affected_checks", { repo, base: "HEAD~1", strict: true });
+      expect(blocked.isError).toBe(true);
+      expect(JSON.parse(blocked.text)).toMatchObject({ issues: [{ code: "unmapped" }], results: [], selected: 1 });
       writeFiles(repo, Object.fromEntries(Array.from({ length: 20 }, (_, n) => [`other/${n}.js`, ""])));
       const large = JSON.parse((await call("run_affected_checks", { repo, base: "HEAD", run: false })).text);
       expect(large.unmapped).toHaveLength(10);

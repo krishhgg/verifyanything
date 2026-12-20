@@ -4,7 +4,8 @@ import { isAbsolute, join } from "node:path";
 import { z } from "zod";
 import { surveyRepo } from "../core/survey.js";
 import { planVerification, writePlan, type VerificationPlan } from "../core/plan.js";
-import { affectedChecks, emptyRunReason, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
+import { performAffected } from "../core/affected.js";
+import { loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, runAndRecord, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
 import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "../core/determinism.js";
 import { gatePassed, recordArtifact, recordNote, showsBug, startRun, type OutputSummary } from "../core/evidence.js";
@@ -407,49 +408,43 @@ export function createServer(): McpServer {
     {
       title: "Run the checks a change touches",
       description:
-        "Find files changed since a base (default origin/HEAD, origin/main, origin/master, main, or master) plus uncommitted changes, select registered checks whose covers match them (checks with no covers always run), and run them unless run is false. Review unmapped paths even when selected is zero. unmapped lists the first 10 and unmappedCount gives the total. A run with no registered checks returns an error.",
-      inputSchema: { repo: repoArg, base: z.string().optional(), run: z.boolean().optional().describe("default true") },
+        "Find files changed since a base (default origin/HEAD, origin/main, origin/master, main, or master) plus uncommitted changes, select registered checks whose covers match them (checks with no covers always run), and run them unless run is false. Review unmapped paths even when selected is zero. unmapped lists the first 10 and unmappedCount gives the total. A run with no registered checks returns an error. Set strict to require comparable base checks, explicit coverage and a nonempty selection. Empty suites, failed checks and reproduced bugs also fail strict runs.",
+      inputSchema: { repo: repoArg, base: z.string().optional(), run: z.boolean().optional().describe("default true"), strict: z.boolean().optional() },
     },
-    async ({ repo, base, run }, extra) => {
+    async ({ repo, base, run, strict }, extra) => {
       try {
-        const root = repoOf(repo);
-        const res = affectedChecks(root, given(base));
+        const res = await performAffected(repoOf(repo), {
+          base: given(base), run: run !== false, strict, wrap: (fn) => cancellable(extra, fn),
+        });
         const summary = {
           base: res.base ?? "(none found)",
           changedFiles: res.changed.length,
-          selected: res.affected.length,
+          selected: res.selected,
+          mergeBase: res.mergeBase,
           fallback: res.fallback,
           unmapped: res.unmapped.slice(0, 10),
           unmappedCount: res.unmapped.length,
+          issues: res.issues,
+          error: res.error,
           affected: res.affected.map((a) => ({ id: a.check.id, because: a.because })),
           skipped: res.unaffected.map((c) => c.id),
+          results: res.results?.map((entry) => ({
+            id: entry.checkId,
+            passed: entry.result.passed,
+            noTests: entry.noTests,
+            ...(entry.reproduces
+              ? {
+                  reproduces: entry.reproduces,
+                  note: entry.result.passed ? "now passes; the bug looks fixed, so it fails the gate. Clear reproduces and re-prove it." : showsBug(entry) ? "fails as expected: the bug still reproduces" : `fails, but not the bug: ${entry.notReproduced}`,
+                }
+              : {}),
+            exitCode: entry.result.exitCode,
+            ...ending(entry.result),
+            durationMs: entry.result.durationMs,
+            tail: entry.result.passed || showsBug(entry) ? undefined : entry.result.tail,
+          })),
         };
-        if (run === false) return json(summary);
-        const error = emptyRunReason(res);
-        if (error) return { ...json({ error, ...summary, results: [] }), isError: true };
-        const results: Record<string, unknown>[] = [];
-        // One check run for the whole list, so a check_can_fail call waits for all of them.
-        await runChecksTogether(root, res.affected.map((a) => a.check), async () => {
-          for (const a of res.affected) {
-            // A cancelled call stops the check it is running and starts no other.
-            const entry = await cancellable(extra, () => runAndRecord(root, { checkId: a.check.id }));
-            results.push({
-              id: a.check.id,
-              passed: entry.result.passed,
-              ...(entry.reproduces
-                ? {
-                    reproduces: entry.reproduces,
-                    note: entry.result.passed ? "now passes; the bug looks fixed, so it fails the gate. Clear reproduces and re-prove it." : showsBug(entry) ? "fails as expected: the bug still reproduces" : `fails, but not the bug: ${entry.notReproduced}`,
-                  }
-                : {}),
-              exitCode: entry.result.exitCode,
-              ...ending(entry.result),
-              durationMs: entry.result.durationMs,
-              tail: entry.result.passed || showsBug(entry) ? undefined : entry.result.tail,
-            });
-          }
-        });
-        return json({ ...summary, results });
+        return res.error ? { ...json(summary), isError: true } : json(summary);
       } catch (e) {
         return fail(e);
       }
