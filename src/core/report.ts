@@ -3461,7 +3461,10 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     // A different break can fail for an unrelated reason. Only a conflicting result on the
     // unbroken side counts against a previous proof for the same settings.
     const unstableClean = p.verdict === "flaky" && (p.rerun || !p.times || p.cleanPasses !== (p.reproduces ? 0 : p.times));
-    const contradicts = p.comparison || unstableClean || p.verdict === "inverted" || p.verdict === "baseline-fails"
+    // No-tests can take precedence over a failing unbroken run. Check that side separately.
+    const emptyConflict = p.verdict === "no-tests" && (p.unconfirmedRepro || p.noTestsOn === "current" || p.noTestsOn === "restored"
+      || (p.cleanPasses ?? Number(p.clean.passed)) !== (p.reproduces ? 0 : p.times ?? 1));
+    const contradicts = p.comparison || unstableClean || emptyConflict || p.verdict === "inverted" || p.verdict === "baseline-fails"
       || p.verdict === "does-not-reproduce" || (p.reproduces && p.verdict === "wrong-reason");
     if (!contradicts) continue;
     const key = attemptKey(p);
@@ -3602,7 +3605,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
           out.push(`- **${who} did not fail** when ${what}${files}. It does not detect that break.`);
           break;
         case "no-tests":
-          out.push(`- **${who} ran no tests** (${mdCode(c.crash ?? "")}), so its fail-first run when ${what}${files} shows nothing.`);
+          out.push(`- **${who} ran no tests**${c.noTestsOn === "restored" ? " after the restore" : ""} (${mdCode(c.crash ?? "")}), so its fail-first run when ${what}${files} shows nothing.`);
           break;
         case "baseline-fails":
           out.push(`- **${who} fails on the unbroken code**, so the fail-first run proves nothing yet.`);

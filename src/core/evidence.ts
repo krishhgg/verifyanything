@@ -182,6 +182,10 @@ export interface CanFailEntry extends EntryBase {
   checkId?: string;
   command: string;
   verdict: CanFailVerdict;
+  /** A filtered break alone does not invalidate a separate proof on the unbroken code. */
+  noTestsOn?: "current" | "broken" | "restored";
+  /** The proposed fix ran no tests and the original failure did not confirm the known bug. */
+  unconfirmedRepro?: true;
   /** Advisory only, when an ordinary check failed here and ran against an earlier revision. */
   comparison?: FailureComparison & { patterns?: string[]; customKeep?: true; afterRestore?: OutputSummary };
   breakDescription: string;

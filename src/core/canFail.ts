@@ -2518,7 +2518,18 @@ async function breakAndRun(
       if (rerun.passed !== !repro) verdict = "flaky";
     } else rebuilt = again;
   }
-  const crash = judged.crash;
+  const emptyRestore = rerun && ranNoTests(rerun.output);
+  if (emptyRestore) verdict = "no-tests";
+  const noTestsOn = verdict !== "no-tests" ? undefined
+    : emptyRestore ? "restored" : judged.noTestsClean === Boolean(repro) ? "broken" : "current";
+  // For a reproduction we judge the fix first. An empty fix must not hide a
+  // different diagnostic, timeout or load failure on the original code. A
+  // narrower pattern applies only to this attempt, not to earlier proofs.
+  const unconfirmedRepro = repro && noTestsOn === "broken" && (
+    (input.expect && missedExpect(cleanRuns, [input.expect])) ||
+    cleanRuns.some((r) => r.result.timedOut || (!input.expect && loadCrash("", r.output)))
+  );
+  const crash = emptyRestore ?? judged.crash;
   const [cleanRun, brokenRun] = repro ? [judged.broken, judged.clean] : [judged.clean, judged.broken];
   const [cleanPasses, brokenPasses] = repro ? [judged.brokenPasses, judged.cleanPasses] : [judged.cleanPasses, judged.brokenPasses];
   let comparison: ReturnType<typeof compareFailure> | undefined;
@@ -2552,6 +2563,8 @@ async function breakAndRun(
       ...(check.bounds ? { bounds: check.bounds } : {}),
       timeoutSeconds: timeoutSeconds ?? 600,
       verdict,
+      ...(noTestsOn ? { noTestsOn } : {}),
+      ...(unconfirmedRepro ? { unconfirmedRepro: true } : {}),
       ...(comparison ? { comparison: {
         ...comparison,
         patterns: expects,
@@ -2616,8 +2629,7 @@ async function breakAndRun(
   const finishIt = "Make it finish, or raise its timeout, then rerun can-fail.";
   // The proof is recorded for the check's own expect, which the narrower one only adds to.
   const narrowed = narrower ? ` Its output matched /${narrower}/ and the check's own expect /${input.expect}/, which the proof is recorded for.` : "";
-  // judge's clean side is the run with the fix for a repro check, the broken runs here.
-  const noTestsWhere = judged.noTestsClean === Boolean(repro) ? `when ${what}` : "on the current code";
+  const noTestsWhere = noTestsOn === "restored" ? "after the restore" : noTestsOn === "broken" ? `when ${what}` : "on the current code";
   const explanations: Record<CanFailVerdict, string> = {
     "can-fail": `The check passes on the current code and fails when ${what}. It can catch this break.${all}${narrowed}`,
     "no-tests": `The check ran no tests ${noTestsWhere}: "${crash}". A run that tests nothing passes or fails whatever the code does, so the break proves nothing and no proof is recorded. Fix the command's test filter or path so it runs the tests it is meant to, then rerun can-fail.`,

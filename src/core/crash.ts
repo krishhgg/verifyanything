@@ -120,7 +120,8 @@ const RAN_SOME = [
   /^--- (?:PASS|FAIL)\b/,
   /^running [1-9]\d* tests?$/,
   /^[1-9]\d* (?:passing|failing)\b/,
-  /^(?:#|ℹ) tests [1-9]\d*$/,
+  // Node counts skipped and todo tests in "tests". Only outcomes establish execution.
+  /^(?:#|ℹ) (?:pass|fail) [1-9]\d*$/,
 ];
 
 const COLOR = /\x1b\[[0-9;]*m/g;
@@ -177,7 +178,10 @@ export function testCountProblem(output: string): { empty: string } | { uncertai
       start = i + 1;
     }
   }
-  const line = python ?? lines.find((l) => RAN_NONE.some((re) => re.test(l)));
+  const nodeSkipped = lines.some((l) => /^(?:#|ℹ) pass 0$/.test(l)) && lines.some((l) => /^(?:#|ℹ) fail 0$/.test(l))
+    ? lines.find((l) => /^(?:#|ℹ) (?:skipped|todo) [1-9]\d*$/.test(l))
+    : undefined;
+  const line = python ?? nodeSkipped ?? lines.find((l) => RAN_NONE.some((re) => re.test(l)));
   if (line !== undefined) return { empty: line.length > 200 ? line.slice(0, 197) + "..." : line };
   return uncertain ? { uncertain: true } : undefined;
 }
