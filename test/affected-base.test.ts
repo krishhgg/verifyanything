@@ -159,9 +159,37 @@ describe("strict affected checks", () => {
     git(repo, "commit", "-qam", "more checks");
     writeFiles(repo, { "lib/new.js": "x" });
     expect(strict(repo, "no-tests").results[0].result.passed).toBe(true);
+    expect(va(repo, "report").out).toContain("runner reported no tests");
     writeFiles(repo, { "bug/new.js": "x" });
     const data = strict(repo, "reproduction");
     expect(data.results).toHaveLength(2);
+  });
+
+  it("runs the selected definitions and rejects a rewrite during the run", () => {
+    const repo = withChecks();
+    writeFiles(repo, { "rewrite.cjs": [
+      "const fs = require('fs');",
+      "const file = '.verify/checks.json';",
+      "const registry = JSON.parse(fs.readFileSync(file));",
+      "registry.checks.find(c => c.id === 'z').command = 'node wrong.cjs';",
+      "fs.writeFileSync(file, JSON.stringify(registry));",
+    ].join("\n"), "wrong.cjs": "require('fs').writeFileSync('ran-wrong', 'yes')" });
+    upsertCheck(repo, { id: "a", lane: "unit", command: "node rewrite.cjs", covers: ["lib/**"] });
+    upsertCheck(repo, { id: "z", lane: "unit", command: "node -e 0", covers: ["lib/**"] });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "checks");
+    writeFiles(repo, { "lib/new.js": "x" });
+    const result = strict(repo, "changed-during-run");
+    expect(result.results).toMatchObject([{ checkId: "a" }, { checkId: "z", command: "node -e 0" }]);
+    expect(existsSync(join(repo, "ran-wrong"))).toBe(false);
+  });
+
+  it("rejects changes to checked files even if the command exits successfully", () => {
+    const repo = withChecks();
+    upsertCheck(repo, { id: "write", lane: "unit", command: "node -e \"require('fs').writeFileSync('src/a.ts','bad')\"", covers: ["lib/**"] });
+    git(repo, "commit", "-qam", "add writer");
+    writeFiles(repo, { "lib/new.js": "x" });
+    strict(repo, "changed-during-run");
   });
 });
 

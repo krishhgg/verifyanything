@@ -95,6 +95,12 @@ va drift --strict
 
 `va affected --run` lists changed files outside the paths your checks name. A check with no paths always runs and leaves those gaps visible. If nothing matches, the command says so and exits successfully. Run the full project checks for any remaining paths. An empty registry fails both `va affected --run` and `va drift --strict`.
 
+For a project that has committed its checks, try `va affected --strict --base main` to inspect a change. Add `--run` to run the selected commands. The MCP equivalent is `run_affected_checks` with `strict: true`.
+
+Strict mode needs a shared Git history and at least one selected check. It stops before running commands if an ordinary changed file has no explicit match, a base check disappeared, or its command, settings or existing paths changed. Adding paths to a check that already names paths is fine. A runner that reports zero tests or a check that still reproduces a known bug also fails strict mode. JSON lists the reasons in `issues`.
+
+Keep the full project checks in CI. File lists can miss dependencies, and unchanged commands can run edited tests. Strict selection cannot establish that an assertion ran or authorize a merge.
+
 A run keeps results until it is closed, so starting each change with `va new-run` keeps another commit's results out of its report. To render attached images in a GitHub PR, `va publish` previews what it would push to a `verify-evidence/<run>` branch on `github.com`, and `va publish --yes --plan <fingerprint>` pushes that exact plan. Right after `va report --close`, it publishes the run you just closed.
 
 `va --help` lists every command and flag. Every command except `va mcp` supports `--json`.
