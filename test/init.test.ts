@@ -212,7 +212,8 @@ describe("repo initialization preview", () => {
   });
 
   it.each(["npm test || true", "npm test | tail -3", "npm test || exit 0",
-    "(npm test || true)", "command npm test || true"])("refuses to hide failures with %s", (cmd) => {
+    "(npm test || true)", "command npm test || true", "npm test || exit 0; exit 1",
+    'case "$1" in a|b|c) npm test | tail -3 ;; esac'])("refuses to hide failures with %s", (cmd) => {
     const repo = makeRepo(packageFiles);
     expect(init(repo, "--dry-run", "--", cmd).code).toBe(1);
     writeFiles(repo, { "verify.sh": `#!/bin/sh\nset -eu\n${cmd}\n` });
@@ -235,6 +236,7 @@ describe("repo initialization preview", () => {
   });
 
   it.each(["count=$(git ls-files | wc -l)", 'case "$1" in a|b) echo ok ;; esac',
+    'case "$1" in a|b|c) echo ok ;; esac', 'case "$1" in\na|b) echo ok ;;\nx|y) echo ok ;;\nesac',
     "git ls-files | grep -q .", "git ls-files | while read x; do echo $x; done",
     'command -v docker >/dev/null || echo "skipping"', "make test || (echo failed; exit 1)"])(
     "keeps an existing gate with shell control flow: %s", (line) => {

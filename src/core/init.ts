@@ -106,8 +106,15 @@ function requireStandalone(command: string, existingNotes?: string[]) {
   const { segments, segmentOps } = tokenizeCommand(command);
   let pipefail = false;
   let review = false;
+  const casePatterns: boolean[] = [];
   for (const [i, segment] of segments.entries()) {
     const args = segment.map((t) => t.text);
+    if (args[0] === "case") casePatterns.push(true);
+    else if (args[0] === "esac") casePatterns.pop();
+    if (casePatterns.length) {
+      if (segmentOps[i - 1] === ";;") casePatterns[casePatterns.length - 1] = true;
+      if (segmentOps[i] === ")") casePatterns[casePatterns.length - 1] = false;
+    }
     if (args[0] === "set" && args.includes("pipefail")) pipefail = args.some((a) => /^-[a-z]*o$/.test(a));
     const pipeline = segmentOps[i] === "|" && !pipefail;
     if (pipeline || (segmentOps[i - 1] === "||" && placeholder(args.join(" ")))) {
@@ -116,9 +123,10 @@ function requireStandalone(command: string, existingNotes?: string[]) {
       const previous = segments[i - 1];
       const next = segments[i + 1];
       const needsReview = pipeline
-        ? segmentOps[i - 1] === "(" || args[0] === "case" || (args[0] === "git" && args[1] === "ls-files")
+        ? segmentOps[i - 1] === "(" || casePatterns.at(-1) || (args[0] === "git" && args[1] === "ls-files")
         : (previous?.[0]?.text === "command" && /^-[vV]$/.test(previous[1]?.text ?? "")) ||
-          (segmentOps[i] === ";" && next?.[0]?.text === "exit" && /^[1-9]\d*$/.test(next[1]?.text ?? ""));
+          ((args[0] === "echo" || args[0] === "printf") && segmentOps[i] === ";" &&
+           next?.[0]?.text === "exit" && /^[1-9]\d*$/.test(next[1]?.text ?? ""));
       if (existingNotes && needsReview) {
         review = true;
         continue;
