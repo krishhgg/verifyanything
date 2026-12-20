@@ -87,6 +87,7 @@ describe("repo initialization preview", () => {
 
   it.each([
     ["a no-op check", "echo done && exit 0"],
+    ["a shell containing only a no-op", "sh -c 'echo starting'"],
     ["a recursive check", "sh ./verify.sh"],
     ["a recursive check in a shell", "sh -c './verify.sh'"],
     ["a shell with no visible command", 'sh -c "$CHECK"'],
@@ -218,6 +219,8 @@ describe("repo initialization preview", () => {
   it.each(["npm test || true", "npm test | tail -3", "npm test || exit 0",
     "(npm test || true)", "command npm test || true", "npm test || exit 0; exit 1",
     "sh -c 'npm test || true'", "env CI=1 /bin/bash -ec 'npm test | tail -3'",
+    "bash -O extglob -c 'npm test || true'", "bash +O extglob -c 'npm test || true'",
+    "npm test || sh -c 'true'",
     "bash -c -e \"sh -c 'npm test || true'\"",
     'case "$1" in a|b|c) npm test | tail -3 ;; esac'])("refuses to hide failures with %s", (cmd) => {
     const repo = makeRepo(packageFiles);
@@ -252,7 +255,7 @@ describe("repo initialization preview", () => {
     expect(preview(repo).command).toBe("./verify.sh");
   });
 
-  it.each(["count=$(git ls-files | wc -l)", 'case "$1" in a|b) echo ok ;; esac',
+  it.each(["sh -c 'echo starting'", "count=$(git ls-files | wc -l)", 'case "$1" in a|b) echo ok ;; esac',
     'case "$1" in a|b|c) echo ok ;; esac', 'case "$1" in\na|b) echo ok ;;\nx|y) echo ok ;;\nesac',
     "git ls-files | grep -q .", "git ls-files | while read x; do echo $x; done",
     'command -v docker >/dev/null || echo "skipping"', "make test || (echo failed; exit 1)"])(

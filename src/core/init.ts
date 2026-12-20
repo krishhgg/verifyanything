@@ -104,21 +104,32 @@ function placeholder(command: string): boolean {
       /^(?:#.*|set\s+-[a-z]+|true|:|exit\s+0|(?:echo|printf)\b.*)?$/.test(part.trim().split(/\s#/, 1)[0]!.trimEnd()));
 }
 
-function requireStandalone(command: string, existingNotes?: string[], depth = 0, pipefail = false) {
-  if (placeholder(command) ||
-    /(?:^|[\n;&|])\s*(?:(?:exec|command|sh|bash|npx)\s+)*(?:(?:\.\/)?verify\.sh|va|verifyanything)(?:\s|[;&|]|$)/.test(command)) {
-    throw new Error("Pass a real project check after --. The standalone script must work without va and cannot call itself.");
+function requireStandalone(command: string, existingNotes?: string[]) {
+  if (isPlaceholderGate(command, existingNotes, 0, false)) {
+    throw new Error("Pass a real project check after --. The standalone script must run a check that can fail.");
+  }
+}
+
+/** A nested logging step can be harmless, but a gate made up only of such steps is empty. */
+function isPlaceholderGate(command: string, existingNotes: string[] | undefined, depth: number, pipefail: boolean): boolean {
+  if (/(?:^|[\n;&|])\s*(?:(?:exec|command|sh|bash|npx)\s+)*(?:(?:\.\/)?verify\.sh|va|verifyanything)(?:\s|[;&|]|$)/.test(command)) {
+    throw new Error("The standalone script must work without va and cannot call itself.");
   }
   const { segments, segmentOps } = tokenizeCommand(command);
   let review = false;
+  let onlyPlaceholders = true;
   const casePatterns: boolean[] = [];
   for (const [i, segment] of segments.entries()) {
+    const args = segment.map((t) => t.text);
     const shell = inlineShellCommand(segment);
+    let empty: boolean;
     if (shell) {
       if (!shell.command || depth >= 6) throw new Error("Cannot inspect the nested shell command. Pass the project check directly after --.");
-      requireStandalone(shell.command, existingNotes, depth + 1, shell.pipefail);
+      empty = isPlaceholderGate(shell.command, existingNotes, depth + 1, shell.pipefail);
+    } else {
+      empty = placeholder(args.join(" "));
     }
-    const args = segment.map((t) => t.text);
+    if (!empty) onlyPlaceholders = false;
     if (args[0] === "case") casePatterns.push(true);
     else if (args[0] === "esac") casePatterns.pop();
     if (casePatterns.length) {
@@ -127,7 +138,7 @@ function requireStandalone(command: string, existingNotes?: string[], depth = 0,
     }
     if (args[0] === "set" && args.includes("pipefail")) pipefail = args.some((a) => /^-[a-z]*o$/.test(a));
     const pipeline = segmentOps[i] === "|" && !pipefail;
-    if (pipeline || (segmentOps[i - 1] === "||" && placeholder(args.join(" ")))) {
+    if (pipeline || (segmentOps[i - 1] === "||" && empty)) {
       // Pipelines in substitutions and case arms, optional tool probes and
       // grouped failure handlers need context that a static preview lacks.
       const previous = segments[i - 1];
@@ -145,6 +156,7 @@ function requireStandalone(command: string, existingNotes?: string[], depth = 0,
     }
   }
   if (review) existingNotes?.push("Review the shell logic in verify.sh. Confirm that a broken check still exits nonzero.");
+  return onlyPlaceholders || placeholder(command);
 }
 
 type ReadImage = (path: string) => InitImage | undefined;

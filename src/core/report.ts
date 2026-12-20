@@ -894,7 +894,11 @@ export function inlineShellCommand(segment: readonly ShellToken[]) {
     if (opt === "--rcfile" || opt === "--init-file") i++;
     else if (/^[-+][a-zA-Z]+$/.test(opt)) {
       if (opt.startsWith("-") && opt.includes("c")) dashC = true;
-      if (opt.includes("o") && rest[++i]?.text === "pipefail") pipefail = opt.startsWith("-");
+      // Bash consumes an option name after both -o/+o and -O/+O (shopt).
+      if (/[oO]/.test(opt)) {
+        const name = rest[++i]?.text;
+        if (opt.includes("o") && name === "pipefail") pipefail = opt.startsWith("-");
+      }
     } else if (!opt.startsWith("--")) break;
   }
   if (!dashC) return;
