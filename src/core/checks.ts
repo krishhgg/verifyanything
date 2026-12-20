@@ -5,7 +5,7 @@ import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { passed, realpathNative, runCommand, type CommandResult } from "./exec.js";
 import { withManagedLauncherPath } from "../setup/copy.js";
-import { loadCrash, ranNoTests } from "./crash.js";
+import { loadCrash, testCountProblem } from "./crash.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, defaultBase, dirtyFiles, GitReadError, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
 import { readFile } from "./files.js";
 import { bracesClosed, expandBraces, forwardSlashes, globPieces, globProblem, matchesAny, MAX_REGISTRY_PIECES, shortGlob } from "./glob.js";
@@ -441,6 +441,7 @@ export async function runAndRecord(
     let notReproCount = 0;
     let chosenFailed = false;
     let noTests: string | undefined;
+    let unconfirmedTests = false;
     let incompleteOutput = false;
     let chosenPriority = 0; // repro checks: 1 = reproduced, 2 = passed, 3 = notRepro
     for (let i = 0; i < repeat; i++) {
@@ -448,7 +449,11 @@ export async function runAndRecord(
       const ok = passed(r);
       if (ok && opts.selectedCheck) {
         if (r.stdoutTruncated || r.stderrTruncated) incompleteOutput = true;
-        else noTests ??= ranNoTests(`${r.stdout}\n${r.stderr}`);
+        else {
+          const problem = testCountProblem(`${r.stdout}\n${r.stderr}`);
+          if (problem && "empty" in problem) noTests ??= problem.empty;
+          else if (problem) unconfirmedTests = true;
+        }
       }
       if (ok) passes += 1;
       if (reproduces) {
@@ -499,6 +504,7 @@ export async function runAndRecord(
         ...(covers !== undefined ? { covers } : {}),
         result: saveOutputs(run, name, chosen!),
         ...(noTests ? { noTests } : {}),
+        ...(unconfirmedTests ? { unconfirmedTests: true as const } : {}),
         ...(incompleteOutput ? { incompleteOutput: true as const } : {}),
         ...(bounds ? { bounds } : {}),
         timeoutSeconds: effectiveTimeout,

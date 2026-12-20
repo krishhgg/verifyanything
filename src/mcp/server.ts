@@ -433,8 +433,9 @@ export function createServer(): McpServer {
             id: entry.checkId,
             passed: entry.result.passed,
             noTests: entry.noTests,
+            unconfirmedTests: entry.unconfirmedTests,
             incompleteOutput: entry.incompleteOutput,
-            ...(entry.reproduces && !entry.noTests && !entry.incompleteOutput
+            ...(entry.reproduces && !entry.noTests && !entry.unconfirmedTests && !entry.incompleteOutput
               ? {
                   reproduces: entry.reproduces,
                   note: entry.result.passed ? "now passes; the bug looks fixed, so it fails the gate. Clear reproduces and re-prove it." : showsBug(entry) ? "fails as expected: the bug still reproduces" : `fails, but not the bug: ${entry.notReproduced}`,

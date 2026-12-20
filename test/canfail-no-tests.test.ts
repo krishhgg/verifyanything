@@ -21,10 +21,18 @@ describe("ranNoTests", () => {
 
   it("does not let skipped Python tests conceal an empty suite", () => {
     const empty = "Ran 0 tests in 0.000s\n\nOK";
-    const skipped = "Ran 1 test in 0.001s\n\nOK (skipped=1)";
+    const skipped = "s\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nOK (skipped=1)";
     expect(ranNoTests(skipped)).toBeDefined();
     expect(ranNoTests(empty + "\n" + skipped)).toBeDefined();
     expect(ranNoTests("Ran 2 tests in 0.001s\n\nOK (skipped=1)\n" + empty)).toBeUndefined();
+  });
+
+  it("counts Python successes despite skipped classes and multiple skipped subtests", () => {
+    const separator = "-".repeat(70);
+    expect(ranNoTests(`.s\n${separator}\nRan 1 test in 0.001s\n\nOK (skipped=1)`)).toBeUndefined();
+    expect(ranNoTests(`.ss\n${separator}\nRan 2 tests in 0.003s\n\nOK (skipped=2)`)).toBeUndefined();
+    expect(ranNoTests(`test_good (Live.test_good) ... ok\nsetUpClass (Skip) ... skipped 'disabled'\n\n${separator}\nRan 1 test in 0.001s\n\nOK (skipped=1)`)).toBeUndefined();
+    expect(ranNoTests(`${separator}\nRan 1 test in 0.001s\n\nOK (skipped=1)`)).toBeUndefined();
   });
   it.each([
     ["vitest -t", " Test Files  1 skipped (1)\n      Tests  3 skipped (3)\n   Start at  08:27:13\n", "Tests  3 skipped (3)"],

@@ -3465,6 +3465,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
         : "";
       if (conflict) conflictingRows.add(c);
       const unverified = attempts.some((a) => a.noTests) ? "**runner reported no tests**" :
+        attempts.some((a) => a.unconfirmedTests) ? "**test execution unconfirmed**" :
         attempts.some((a) => a.incompleteOutput) ? "**output truncated**" : "";
       if ((conflict || unverified || !gatePassed(c)) && onThisCode(c, subject)) disputed.add(attemptKey(c));
       const status = conflict

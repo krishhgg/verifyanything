@@ -158,6 +158,7 @@ export function formatChecks(reg: Registry, drift?: DriftReport): string {
 export function formatCheckEntry(e: CheckEntry, runId?: string): string {
   if (e.incompleteOutput) return `${yellow("output truncated")} ${bold(show(e.name))}`;
   if (e.noTests) return `${yellow("no tests")} ${bold(show(e.name))} (${show(e.noTests)})`;
+  if (e.unconfirmedTests) return `${yellow("test execution unconfirmed")} ${bold(show(e.name))}`;
   if (e.flaky) {
     const rate = e.reproduces
       ? `reproduced ${e.reproduced ?? 0} of ${e.repeat}${e.passes ? `, passed ${e.passes} of ${e.repeat}` : ""}`

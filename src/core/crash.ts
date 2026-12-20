@@ -129,23 +129,45 @@ const COLOR = /\x1b\[[0-9;]*m/g;
  * The line of a run's output that shows its test runner ran no tests, when no other line shows that one ran.
  * Such a run passes or fails whatever the code does, so it shows nothing about a break.
  */
-export function ranNoTests(output: string): string | undefined {
+export function testCountProblem(output: string): { empty: string } | { uncertain: true } | undefined {
   const lines = output.replace(COLOR, "").split("\n").map((l) => l.trim());
   if (lines.some((l) => RAN_SOME.some((re) => re.test(l)))) return undefined;
   // Python unittest and Django include skipped tests in the count. The next nonempty
   // line carries the skip count. Only a suite that ran something overrides an empty one.
   let python: string | undefined;
+  let uncertain = false;
   if (output.includes("Ran ")) {
+    let start = 0;
     for (const [i, text] of lines.entries()) {
       const summary = /^Ran (\d+) tests? in [\d.]+s$/.exec(text);
       if (!summary) continue;
       let next = i + 1;
       while (lines[next] === "") next++;
       const skipped = /^OK \(skipped=(\d+)\b/.exec(lines[next] ?? "");
-      if (Number(summary[1]) > Number(skipped?.[1] ?? 0)) return undefined;
-      python ??= skipped ? `${text} (all skipped)` : text;
+      const count = Number(summary[1]);
+      if (count > Number(skipped?.[1] ?? 0)) return undefined;
+      if (!count) python ??= text;
+      else {
+        // Skipped classes and subtests add to the skip count independently of testsRun.
+        // A dot or a verbose success proves something ran. Quiet summaries alone cannot.
+        let sawSkip = false;
+        for (let j = start; j < i; j++) {
+          const line = lines[j]!;
+          if (/^[.s]+$/.test(line) && line.includes(".") || / \.\.\. ok$/.test(line)) return undefined;
+          if (/^s+$/.test(line) || / \.\.\. skipped /.test(line)) sawSkip = true;
+        }
+        if (sawSkip) python ??= `${text} (all skipped)`;
+        else uncertain = true;
+      }
+      start = i + 1;
     }
   }
   const line = python ?? lines.find((l) => RAN_NONE.some((re) => re.test(l)));
-  return line === undefined ? undefined : line.length > 200 ? line.slice(0, 197) + "..." : line;
+  if (line !== undefined) return { empty: line.length > 200 ? line.slice(0, 197) + "..." : line };
+  return uncertain ? { uncertain: true } : undefined;
+}
+
+export function ranNoTests(output: string): string | undefined {
+  const problem = testCountProblem(output);
+  return problem && "empty" in problem ? problem.empty : undefined;
 }

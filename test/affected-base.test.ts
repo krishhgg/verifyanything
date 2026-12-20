@@ -184,6 +184,16 @@ describe("strict affected checks", () => {
     expect(strict(repo, "no-tests").results[0].result.passed).toBe(true);
   });
 
+  it("requires more detail when quiet Python output cannot distinguish skipped cases", () => {
+    const repo = withChecks();
+    upsertCheck(repo, { id: "unit", lane: "unit", command: "node -e \"console.error('Ran 1 test in 0.001s\\n\\nOK (skipped=1)')\"", covers: ["src/**"] });
+    git(repo, "commit", "-qam", "quiet discovery");
+    writeFiles(repo, { "src/a.ts": "ok\nok\n" });
+    const data = strict(repo, "unconfirmed-tests");
+    expect(data.error).toContain("verbose");
+    expect(data.results[0].noTests).toBeUndefined();
+  });
+
   it("withholds credit for a successful empty suite and a reproduced bug", () => {
     const repo = withChecks();
     upsertCheck(repo, { id: "empty", lane: "unit", command: "node -e \"console.log('# tests 0'); console.log('tail\\n'.repeat(500))\"", covers: ["lib/**"] });

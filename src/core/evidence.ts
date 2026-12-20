@@ -136,6 +136,8 @@ export interface CheckEntry extends EntryBase {
   result: OutputSummary;
   /** A test runner reported no tests, even though the command succeeded. */
   noTests?: string;
+  /** Runner counts alone leave it unclear whether any test ran. */
+  unconfirmedTests?: true;
   /** The runner summary may be missing from a successful command's captured output. */
   incompleteOutput?: true;
   /** For a formal check: the bounds it ran at, such as "2 workers, 3 retries". */
