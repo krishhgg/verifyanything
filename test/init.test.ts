@@ -137,12 +137,13 @@ describe("repo initialization preview", () => {
   });
 
   it("keeps the contents of a malformed registry out of both output formats", () => {
-    const repo = makeRepo({ ...packageFiles, ".verify/checks.json": "private-registry-data" });
+    const marker = "zQ8n3Sy";
+    const repo = makeRepo({ ...packageFiles, ".verify/checks.json": marker + "-registry-data" });
     for (const args of [[], ["--json"]]) {
       const r = init(repo, "--dry-run", ...args);
       expect(r.code).toBe(1);
       expect(r.text).toContain(".verify/checks.json");
-      expect(r.text + r.err).not.toContain("private");
+      expect(r.text + r.err).not.toContain(marker);
     }
   });
 
