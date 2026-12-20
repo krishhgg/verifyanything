@@ -108,6 +108,23 @@ describe("strict affected checks", () => {
     return data;
   }
 
+  it("preserves a failed committed diff when the base shares history", () => {
+    const repo = withChecks();
+    git(repo, "config", "diff.algorithm", "bogus");
+    const data = strict(repo, "base-unavailable", "HEAD^");
+    expect(data.results).toEqual([]);
+    expect(data.error).toMatch(/git diff failed .*diff\.algorithm/i);
+    expect(data.error).not.toMatch(/no common history/i);
+    expect(affectedChecks(repo, "HEAD^").affected).toHaveLength(2);
+  });
+
+  it("suggests fetching more history when the base really is unrelated", () => {
+    const repo = withChecks();
+    git(repo, "checkout", "-q", "--orphan", "unrelated");
+    git(repo, "commit", "-qm", "unrelated history");
+    expect(strict(repo, "base-unavailable", "main").error).toMatch(/no common history.*fetch/i);
+  });
+
   it("blocks partial matches and empty selections before launching any checks", () => {
     const repo = withChecks();
     expect(strict(repo, "no-selection").results).toEqual([]);

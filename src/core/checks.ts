@@ -616,9 +616,9 @@ export function affectedChecks(repoInput: string, baseInput?: string, opts: { pi
   if (opts.pin && !head) return everyCheck("HEAD has no commit, so every check runs", "HEAD has no commit. Create a commit before comparing changes.");
   let since: string[] | undefined;
   try {
-    since = changedFilesSince(repo, from, head);
+    since = changedFilesSince(repo, from, head, { strict: opts.pin });
   } catch (e) {
-    // git could not read the uncommitted changes. Read as none, a check on a broken file would be skipped.
+    // Treating unreadable changes as an empty diff would silently skip checks.
     if (!(e instanceof GitReadError)) throw e;
     const failure = `git ${e.command} failed (${e.reason})`;
     return everyCheck(`${failure}, so no check can be ruled out and every check runs. Run git ${e.command} to see why`,
