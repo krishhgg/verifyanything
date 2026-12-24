@@ -8,6 +8,15 @@ const SKILL = readFileSync(join(import.meta.dirname, "..", "skill", "verify-anyt
 const fastPath = SKILL.slice(SKILL.indexOf("### 2. Fast path"), SKILL.indexOf("### 3. "));
 
 describe("the skill's fast path", () => {
+  it("keeps the existing gate, avoids duplicate execution and updates the same rule", () => {
+    expect(SKILL).toContain("va init --dry-run");
+    expect(fastPath).toContain("project");
+    expect(fastPath).toContain("twice");
+    const deepen = SKILL.slice(SKILL.indexOf("### 4. Deepen"), SKILL.indexOf("### 5. "));
+    expect(deepen).toContain("registration strategy");
+    expect(deepen).not.toContain("add to `verify.sh`, register,");
+    expect(SKILL).toContain("verify-anything:begin");
+  });
   it("drives a package users install through the installed copy, and does not accept the install as not covered", () => {
     expect(fastPath).toMatch(/runs the installed copy: pack it, install it into a fresh prefix or venv/);
     expect(fastPath).toContain("references/e2e.md#installed-the-way-users-get-it");

@@ -72,7 +72,8 @@ describe("Council #1 hardening: flake preservation and closed-run immutability",
     expect(enoughTime.result.passed).toBe(true);
     const slowMd = buildReport(slowRepo).markdown;
     expect(slowMd).not.toContain("**flaky**");
-    expect(slowMd).toContain("pass (2 runs, latest shown)");
+    expect(slowMd).toContain("**timed out** (0 of 2 passed) (timeout: 1s)");
+    expect(slowMd).toContain("pass (timeout: 5s)");
   });
 
   it("recomputes flaky cleanly when reproduces is cleared, and keeps closed runs frozen", async () => {
@@ -593,9 +594,9 @@ describe("Council #1 hardening: unified bounds/lane/timeout freshness, diffCheck
       ...run,
       diffChecks: { base: "main", files: [{ path: "proofs/Lease.cfg" }] },
     };
-    expect(renderReport(run, [makeProof("va formal --runner=java proofs")], undefined, subject)).toContain("re-proven on this code");
-    expect(renderReport(run, [makeProof("node /opt/va/dist/cli.js formal proofs")], undefined, subject)).toContain("re-proven on this code");
-    expect(renderReport(run, [makeProof("va.cmd formal .")], undefined, subject)).toContain("re-proven on this code");
+    expect(renderReport(run, [makeProof("va formal --runner=java proofs")], undefined, subject)).toContain("**execution unconfirmed** (in scope for");
+    expect(renderReport(run, [makeProof("node /opt/va/dist/cli.js formal proofs")], undefined, subject)).toContain("**execution unconfirmed** (in scope for");
+    expect(renderReport(run, [makeProof("va.cmd formal .")], undefined, subject)).toContain("**execution unconfirmed** (in scope for");
     expect(renderReport(run, [makeProof("va formal --help proofs")], undefined, subject)).toContain("no proof directly covers");
   });
 

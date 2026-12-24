@@ -1,5 +1,6 @@
 import { basename, posix, resolve } from "node:path";
 import { assertNoBreakOnDisk } from "./canFail.js";
+import { comparisonText } from "./failureComparison.js";
 import { loadRegistry } from "./checks.js";
 import { CHECKS_REGISTRY, collectDiffChecks, isTestOrCheckFile } from "./diffChecks.js";
 import { realpathNative } from "./exec.js";
@@ -7,7 +8,7 @@ import { TOOL_DIRS } from "./files.js";
 import { bracesClosed, matchesAny, matchesGlob } from "./glob.js";
 import { maskSecrets } from "./secrets.js";
 import { bare, clause, trimEndWhile } from "./text.js";
-import { addEntry, assertNoteText, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, loadRun, newEntryId, noRun, readEntries, runFile, showsBug, startRun, withStateLock, writeRunFile, type CanFailEntry, type Checkout, type Entry, type RunInfo } from "./evidence.js";
+import { addEntry, assertNoteText, checkedOut, checkIds, checkShapes, closedBefore, currentRun, currentRunId, loadRun, metExpectation, newEntryId, noRun, readEntries, runFile, showsBug, startRun, withStateLock, writeRunFile, type CanFailEntry, type CheckEntry, type Checkout, type Entry, type RunInfo } from "./evidence.js";
 import { filesKey, isCurrent, standing, type Recorded, type Standing } from "./freshness.js";
 
 export { checkedOut, collectDiffChecks, isTestOrCheckFile };
@@ -202,6 +203,8 @@ const FORMAL_SKIP_DIRS = new Set([".git", ...TOOL_DIRS]);
 
 interface ShellToken {
   text: string;
+  /** An exit inside unquoted parentheses only stops the nested shell. */
+  grouped?: boolean;
   /** True when any unquoted or double-quoted part of this token contained shell expansion or escaping (`$VAR`, `` ` ``, `\`). */
   dynamic: boolean;
   /** True when this token contains runtime shell expansion (`$VAR`, `$(...)`, `` `...` ``), quoted or unquoted. */
@@ -217,6 +220,8 @@ interface ShellToken {
 interface TokenizedCommand {
   tokens: ShellToken[];
   segments: ShellToken[][];
+  /** Subshell ranges in opening order, indexed by segment with an exclusive end. */
+  groups?: { start: number; end: number }[];
   /** Unquoted operator that terminated each segment (`&&`, `||`, `|`, `;`, `;;`, `&`, `(`, `)`, `\n`, `\r`, `#`), or undefined at EOF (S146, S150). */
   segmentOps: (string | undefined)[];
   hasOperators: boolean;
@@ -260,10 +265,12 @@ function hasDynamicFlagName(flagName: string, winMode: boolean): boolean {
  * unquoted word-splitting expansions (`$FILTER`), splitting compound commands into per-segment argv lists on
  * unquoted shell operators (S52), and flagging unclosed quotes.
  */
-function tokenizeCommand(command: string, winMode = false): TokenizedCommand {
+export function tokenizeCommand(command: string, winMode = false, opts: { followGroups?: boolean } = {}): TokenizedCommand {
   const segments: ShellToken[][] = [];
   const segmentOps: (string | undefined)[] = [];
   let current: ShellToken[] = [];
+  const groups: { start: number; end: number }[] = [];
+  const openGroups: number[] = [];
   let hasOperators = false;
   let hasNonLinearOp = false;
   let i = 0;
@@ -272,11 +279,16 @@ function tokenizeCommand(command: string, winMode = false): TokenizedCommand {
       segments.push(current);
       segmentOps.push(opToken);
       current = [];
+    } else if (opts.followGroups && segments.at(-1)?.[0]?.grouped) {
+      // For exit status, a group's last command feeds the operator after
+      // the closing parenthesis. File attribution keeps the original boundary.
+      const last = segmentOps.length - 1;
+      if (opToken === ")" || segmentOps[last] === ")") segmentOps[last] = opToken;
     }
   };
   const failMalformed = (): TokenizedCommand => {
     flushSegment();
-    return { tokens: segments[0] ?? [], segments, segmentOps, hasOperators, hasNonLinearOp, malformed: true };
+    return { tokens: segments[0] ?? [], segments, segmentOps, ...(opts.followGroups && { groups }), hasOperators, hasNonLinearOp, malformed: true };
   };
   const skipWsAndContinuations = (): void => {
     while (i < command.length) {
@@ -510,6 +522,11 @@ function tokenizeCommand(command: string, winMode = false): TokenizedCommand {
         hasNonLinearOp = true;
       }
       flushSegment(opToken);
+      if (opts.followGroups && opToken === "(") {
+        openGroups.push(groups.length);
+        groups.push({ start: segments.length, end: Infinity });
+      }
+      if (opToken === ")" && openGroups.length) groups[openGroups.pop()!]!.end = segments.length;
       i += isTwoChar ? 2 : 1;
       continue;
     }
@@ -522,6 +539,7 @@ function tokenizeCommand(command: string, winMode = false): TokenizedCommand {
       }
       current.push({
         text: word.text,
+        ...(openGroups.length ? { grouped: true } : {}),
         dynamic: word.dynamic,
         expanded: word.expanded,
         wordSplit: word.wordSplit,
@@ -531,7 +549,7 @@ function tokenizeCommand(command: string, winMode = false): TokenizedCommand {
     }
   }
   flushSegment();
-  return { tokens: segments[0] ?? [], segments, segmentOps, hasOperators, hasNonLinearOp, malformed: false };
+  return { tokens: segments[0] ?? [], segments, segmentOps, ...(opts.followGroups && { groups }), hasOperators, hasNonLinearOp, malformed: false };
 }
 
 /**
@@ -611,6 +629,9 @@ const RUNNER_BOOL_FLAGS: Record<RunnerKind, ReadonlySet<string>> = {
     "--experimental-test-module-mocks",
     "--watch",
     "--no-warnings",
+    "--trace-warnings",
+    "--trace-uncaught",
+    "--trace-deprecation",
     "--enable-source-maps",
     "--experimental-strip-types",
     "--no-experimental-strip-types",
@@ -876,6 +897,53 @@ const RUNNER_VALUE_FLAGS: Record<RunnerKind, ReadonlySet<string>> = {
   ava: new Set(["-c", "--config", "-m", "--match", "-T", "--timeout", "--concurrency", "--node-arguments", "--files"]),
   uvu: new Set(["-r", "--require", "-i", "--ignore", "-c", "--cwd"]),
 };
+
+/** The command string passed to a POSIX shell, excluding options and arguments to the script. */
+export function inlineShellCommand(segment: readonly ShellToken[]) {
+  const { rest } = stripLeadingEnvTokens(segment);
+  if (!rest[0] || !/^(?:ba|da|z|k|a)?sh$/.test(exeName(rest[0].text))) return;
+  let dashC = false;
+  let pipefail = false;
+  let errexit = false;
+  let i = 1;
+  for (; i < rest.length; i++) {
+    const opt = rest[i]!.text;
+    if (opt === "--") {
+      i++;
+      break;
+    }
+    if (opt === "--rcfile" || opt === "--init-file") i++;
+    else if (/^[-+][a-zA-Z]+$/.test(opt)) {
+      if (opt.startsWith("-") && opt.includes("c")) dashC = true;
+      if (opt.includes("e")) errexit = opt.startsWith("-");
+      // Bash consumes an option name after both -o/+o and -O/+O (shopt).
+      if (/[oO]/.test(opt)) {
+        const name = rest[++i]?.text;
+        if (opt.includes("o") && name === "pipefail") pipefail = opt.startsWith("-");
+        if (opt.includes("o") && name === "errexit") errexit = opt.startsWith("-");
+      }
+    } else if (!opt.startsWith("--")) break;
+  }
+  if (!dashC) return;
+  const body = rest[i];
+  return { command: body?.expanded || body?.globbed ? undefined : body?.text, pipefail, errexit };
+}
+
+/** Reporting and setup must agree that an option value is not a file selected for testing. */
+export function usesNodeTestDiscovery(command: string): boolean {
+  return tokenizeCommand(command).segments.some((args) => {
+    if (args[0]?.text !== "node") return false;
+    let testing = false;
+    for (let i = 1; i < args.length; i++) {
+      const arg = args[i]!.text;
+      if (arg === "--") return testing && i === args.length - 1;
+      if (arg === "--test") testing = true;
+      else if (RUNNER_VALUE_FLAGS.node.has(arg)) i++;
+      else if (!arg.startsWith("-")) return false;
+    }
+    return testing;
+  });
+}
 
 /**
  * Runner-specific flags (boolean or value-taking) that select a subset of test files, projects,
@@ -1569,6 +1637,9 @@ function matchesFnmatch(str: string, pat: string, caseInsensitive = false): bool
 interface CommandScope {
   /** When set, wildcard `covers` globs only grant direct credit to files in this set. */
   scoped?: Set<string>;
+  /** Name filters and compound commands can narrow literal covers without granting glob credit. */
+  literalTargets?: Set<string>;
+  literalRoots?: Set<string>;
   /** When set (e.g. via `--root packages/ui` or `--dir`), wildcard `covers` globs only credit files under this root. */
   rootPrefix?: string;
   /** Additional base directories against which relative exclusions may resolve (e.g. both `--dir` and `--root`). */
@@ -1680,6 +1751,7 @@ function collectExplicitRunnerScope(
   initialRoot?: string,
   wrapperNarrowed = false,
   shellWinMode?: boolean,
+  purpose: "report" | "comparison" = "report",
 ): CommandScope | undefined {
   const winShell = shellWinMode ?? isWindowsRepo(roots);
   // Any unquoted expansion or POSIX brace expansion in runner arguments can split into extra flags (such as
@@ -1759,6 +1831,7 @@ function collectExplicitRunnerScope(
     }
     if (t.startsWith("-")) {
       const eq = t.indexOf("=");
+      if (purpose === "comparison" && runner === "jest" && t === "--findRelatedTests") return undefined;
       if (eq !== -1) {
         const rawFlag = t.slice(0, eq);
         const flag = runner === "node" ? normalizeNodeFlag(rawFlag) : rawFlag;
@@ -1847,10 +1920,13 @@ function collectExplicitRunnerScope(
       sawDynamicOption = true;
       continue;
     }
-    // Vitest allows options before the `run` subcommand, but only the first `run` is the subcommand (S38).
-    if (runner === "vitest" && !consumedVitestRun && rawPositionals.length === 0 && !tokExp && t === "run") {
-      consumedVitestRun = true;
-      continue;
+    // Only the first positional can be a subcommand. Related-test selectors name product inputs.
+    if (runner === "vitest" && !consumedVitestRun && rawPositionals.length === 0 && !tokExp) {
+      if (purpose === "comparison" && t === "related") return undefined;
+      if (t === "run") {
+        consumedVitestRun = true;
+        continue;
+      }
     }
     rawPositionals.push(tok);
   }
@@ -1905,7 +1981,7 @@ function collectExplicitRunnerScope(
     else files.push(p);
   }
   // Ambiguous selectors or positional filters that cannot be resolved to explicit repo files withhold wildcard credit.
-  if (sawAmbiguous || sawNonFilePositional) return { scoped: new Set(), rootPrefix: effectiveRoot, excludeBases, excluded };
+  if (sawAmbiguous || sawNonFilePositional) return { scoped: new Set(), literalTargets: new Set(files), rootPrefix: effectiveRoot, excludeBases, excluded };
   if (files.length) return { scoped: new Set(files), rootPrefix: effectiveRoot, excludeBases, excluded };
   return excluded.length || effectiveRoot ? { rootPrefix: effectiveRoot, excludeBases, excluded } : undefined;
 }
@@ -1916,7 +1992,7 @@ function exeName(token: string, winRepo = false): string {
 
 type ParsedRunner =
   | { kind: "none" }
-  | { kind: "uncertain"; withholdAll: boolean; skipRawFlagScan?: boolean }
+  | { kind: "uncertain"; withholdAll: boolean; skipRawFlagScan?: boolean; scriptFile?: string }
   | { kind: "chdir"; dir?: string }
   | { kind: "setenv"; envUpdates: ReadonlyMap<string, EnvVarEntry>; unsetKeys?: readonly string[] }
   | { kind: "scoped-root"; rootPrefix: string }
@@ -2040,6 +2116,7 @@ const INTERP_BOOL_FLAGS: Record<string, ReadonlySet<string>> = {
     "--experimental-permission",
     "--permission",
     "--trace-warnings",
+    "--use-strict",
     "--trace-uncaught",
     "--trace-deprecation",
     "--preserve-symlinks",
@@ -2251,7 +2328,8 @@ function parseScriptInterpreter(
   // so exclusion/root flags or external targets cannot hide behind script execution (S145).
   const scriptArgs = restArgs.slice(i + 1);
   if (hasForwardedExcludeOrRoot(scriptArgs, roots, wrapperRoot) || scriptArgs.some((at) => RAW_EXCLUDE_OR_ROOT_FLAG.test(at.text))) {
-    return { kind: "uncertain", withholdAll: true };
+    // Forwarded flags obscure test discovery without changing the interpreter's entry point.
+    return { kind: "uncertain", withholdAll: true, scriptFile: sawUnknownOpt ? undefined : p };
   }
   if (sawUnknownOpt || wrapperNarrowed) {
     return { kind: "uncertain", withholdAll: false };
@@ -2259,7 +2337,8 @@ function parseScriptInterpreter(
   if (EXPLICIT_FILE_RE.test(p) && !GLOB_META.test(p)) {
     return { kind: "script", file: p };
   }
-  return { kind: "uncertain", withholdAll: false };
+  // Extensionless interpreter inputs can change the comparison without proving test scope.
+  return { kind: "uncertain", withholdAll: false, scriptFile: p };
 }
 
 function hasForwardedExcludeOrRoot(forwarded: readonly ShellToken[], roots: readonly string[], relBase?: string): boolean {
@@ -2991,23 +3070,21 @@ function parseRunnerInvocation(
     }
   }
   const remainingArgs = tokens.slice(idx + 1);
-  if (
-    wrapperRootUncertain ||
-    hasForwardedExcludeOrRoot(remainingArgs, roots, wrapperRoot) ||
-    remainingArgs.some((at) => RAW_EXCLUDE_OR_ROOT_FLAG.test(at.text))
-  ) {
-    return { kind: "uncertain", withholdAll: true };
-  }
+  if (wrapperRootUncertain) return { kind: "uncertain", withholdAll: true };
   // Apply executable-path containment and script scoping to both direct and wrapped script paths,
   // including bare Python scripts executed directly by `uv run test_a.py` or `uv run --script ...` (S61, S80, S89).
   const execPath = inPackageWrapper ? runnerTok?.text : rawExe;
   const isDirectUvScript = exe === "uv" && inPackageWrapper && Boolean(execPath && (uvScript || /\.pyw?$/i.test(execPath)));
-  if (execPath && !execPath.startsWith("@") && (isDirectUvScript || execPath.includes("/") || execPath.includes("\\"))) {
-    const p = normalizePathInRepo(execPath, roots, wrapperRoot);
+  const direct = execPath && !execPath.startsWith("@") && (isDirectUvScript || execPath.includes("/") || execPath.includes("\\"));
+  const p = direct ? normalizePathInRepo(execPath, roots, wrapperRoot) : undefined;
+  if (hasForwardedExcludeOrRoot(remainingArgs, roots, wrapperRoot) || remainingArgs.some((at) => RAW_EXCLUDE_OR_ROOT_FLAG.test(at.text))) {
+    return { kind: "uncertain", withholdAll: true, scriptFile: p };
+  }
+  if (direct) {
     if (p === undefined) return { kind: "uncertain", withholdAll: true };
     if (wrapperNarrowed) return { kind: "uncertain", withholdAll: false };
     if (EXPLICIT_FILE_RE.test(p) && !GLOB_META.test(p)) return { kind: "script", file: p };
-    return { kind: "uncertain", withholdAll: false };
+    return { kind: "uncertain", withholdAll: false, scriptFile: p };
   }
   if (wrapperNarrowed || (inPackageWrapper && remainingArgs.length > 0)) {
     return { kind: "uncertain", withholdAll: false };
@@ -3062,6 +3139,10 @@ function explicitCommandScope(
     let chainHadCondEnv = false;
     let stateUncertain = false;
     const allExcluded: ExclusionPattern[] = [];
+    const literalTargets = new Set<string>();
+    const literalRoots = new Set<string>();
+    const otherRoots = new Set<string>();
+    let unrestrictedRunner = false;
     for (let si = 0; si < parsed.segments.length; si++) {
       if (stateUncertain) {
         return { scoped: new Set(), excluded: [{ raw: "", regex: false }] };
@@ -3092,6 +3173,11 @@ function explicitCommandScope(
         }
       } else if (segInv.kind === "runner") {
         const segScope = collectExplicitRunnerScope(segInv.runner, segInv.args, roots, segInv.wrapperRoot, segInv.wrapperNarrowed, winMode);
+        const targets = segScope?.literalTargets ?? segScope?.scoped;
+        // A name filter can narrow tests without limiting discovery to a particular file.
+        if (!targets?.size && !segScope?.rootPrefix) unrestrictedRunner = true;
+        for (const target of targets ?? []) literalTargets.add(target);
+        if (!targets?.size && segScope?.rootPrefix) literalRoots.add(segScope.rootPrefix);
         if (segScope?.excluded.length) {
           // Preserve each segment's root/dir resolution bases on its exclusions when aggregating (S144).
           const segBases = segScope.excludeBases?.length ? segScope.excludeBases : segScope.rootPrefix ? [segScope.rootPrefix] : undefined;
@@ -3099,6 +3185,11 @@ function explicitCommandScope(
             allExcluded.push(!ex.fromCwd && segBases && !ex.bases ? { ...ex, bases: segBases } : ex);
           }
         }
+      } else if (segInv.kind === "script") {
+        literalTargets.add(segInv.file);
+      } else if (segInv.kind === "scoped-root") {
+        // A setup step in the same directory cannot expand a runner's explicit targets.
+        otherRoots.add(segInv.rootPrefix);
       } else if (segInv.kind === "none" && seg.some((tok) => RAW_EXCLUDE_OR_ROOT_FLAG.test(tok.text))) {
         return { scoped: new Set(), excluded: [{ raw: "", regex: false }] };
       }
@@ -3112,7 +3203,8 @@ function explicitCommandScope(
       }
     }
     // Compound or redirected commands whose segments cannot all be statically scoped withhold wildcard covers credit (S45, S52, S141).
-    return { scoped: new Set(), excluded: allExcluded };
+    if (unrestrictedRunner) return { scoped: new Set(), excluded: allExcluded };
+    return { scoped: new Set(), literalTargets, literalRoots: literalTargets.size || literalRoots.size ? literalRoots : otherRoots, excluded: allExcluded };
   }
   const inv = parseRunnerInvocation(parsed.tokens, roots, depth, initialRoot, inheritedEnv, winMode);
   if (inv.kind === "chdir" || inv.kind === "setenv") {
@@ -3136,13 +3228,29 @@ function explicitCommandScope(
   return undefined;
 }
 
+/** A change to a script or test invoked by the command can explain why it fails on just one side. */
+export function explicitCheckFiles(repo: string, command: string): ReadonlySet<string> {
+  const roots = repoRootsPosix(repo);
+  const winMode = isWindowsRepo(roots);
+  const parsed = tokenizeCommand(command, winMode);
+  const files = new Set<string>();
+  let cwd: string | undefined;
+  for (const segment of parsed.segments) {
+    const inv = parseRunnerInvocation(segment, roots, 0, cwd);
+    if (inv.kind === "chdir") cwd = inv.dir;
+    else if (inv.kind === "script") files.add(inv.file);
+    else if (inv.kind === "uncertain" && inv.scriptFile) files.add(inv.scriptFile);
+    else if (inv.kind === "runner") {
+      const scope = collectExplicitRunnerScope(inv.runner, inv.args, roots, inv.wrapperRoot, inv.wrapperNarrowed, winMode, "comparison");
+      for (const path of scope?.literalTargets ?? scope?.scoped ?? []) files.add(path);
+    }
+  }
+  return files;
+}
+
 /**
- * Whether a proof's check directly covered or unambiguously targeted `file` WHEN THE PROOF RAN.
- * Uses only proof-time `covers` (never post-proof edits to checks.json) and strict single-command selectors
- * (explicit-path direct script execution or `va formal <path>` matching formal.ts discovery rules). When
- * the command explicitly scopes execution to specific file(s) (e.g. `node --test test/tax.test.js`), a
- * wildcard `covers` glob like `test/**` does not grant direct credit to other files; only the targeted
- * file(s) or an exact literal cover entry match directly.
+ * A proof-time mapping or a direct script target suggests scope. Neither establishes that a test ran.
+ * A literal mapping, like a glob, cannot expand a known set of runner targets or override its root.
  */
 function proofTargetsFile(proof: CanFailEntry, file: string, repoRoots: readonly string[]): boolean {
   if (proof.covers?.length) {
@@ -3150,12 +3258,15 @@ function proofTargetsFile(proof: CanFailEntry, file: string, repoRoots: readonly
       const scope = explicitCommandScope(proof.command, repoRoots);
       if (scope && isExcludedByCommand(file, scope.excluded, repoRoots, scope.excludeBases ?? (scope.rootPrefix ? [scope.rootPrefix] : undefined))) {
         // Explicitly excluded by the command (exact path, directory, glob, regex, or uncertain root/exclusion): never credit through covers.
-      } else if (scope?.scoped) {
+      } else if (scope?.scoped?.size) {
         if (scope.scoped.has(file) && matchesAny(file, proof.covers)) return true;
-        if (proof.covers.some((g) => !GLOB_META.test(g) && normRel(g) === file)) return true;
       } else if (scope?.rootPrefix && file !== scope.rootPrefix && !file.startsWith(`${scope.rootPrefix}/`)) {
-        // Root override restricts wildcard covers to files inside the effective root; exact literal covers still apply.
-        if (proof.covers.some((g) => !GLOB_META.test(g) && normRel(g) === file)) return true;
+        // A root override restricts broad discovery to that directory.
+      } else if (scope?.scoped) {
+        const inScope = (!scope.literalTargets?.size && !scope.literalRoots?.size)
+          || scope.literalTargets?.has(file)
+          || [...(scope.literalRoots ?? [])].some((root) => file === root || file.startsWith(`${root}/`));
+        if (inScope && proof.covers.some((g) => !GLOB_META.test(g) && normRel(g) === file)) return true;
       } else if (matchesAny(file, proof.covers)) {
         return true;
       }
@@ -3275,6 +3386,30 @@ function shownPerKey<E extends Recorded>(list: E[], keyOf: (e: E) => string, sub
   return [...groups.values()].map((all) => ({ shown: [...all].reverse().find((e) => onThisCode(e, subject)) ?? all.at(-1)!, all }));
 }
 
+/** A normal proof's expect applies to the break. For a reproduction it classifies the unbroken run. */
+function attemptKey(e: CheckEntry | CanFailEntry): string {
+  return JSON.stringify([checkKey(e), e.timeoutSeconds, e.bounds, e.reproduces, e.reproduces ? e.expect : undefined]);
+}
+
+/** Keep each set of settings on the selected checkout visible, even after a retry with another timeout. */
+function attemptsBySettings(row: { shown: CheckEntry; all: CheckEntry[] }, subject: ReportSubject) {
+  const { shown, all } = row;
+  const covers = shown.checkId !== undefined ? subject.checks?.[shown.checkId]?.covers : undefined;
+  const files = filesKey(shown, covers, subject.outputs);
+  const current = onThisCode(shown, subject);
+  const groups = new Map<string, CheckEntry[]>();
+  for (const e of all) {
+    if (filesKey(e, covers, subject.outputs) !== files) continue;
+    // An absent note can have the same recorded key even when only one attempt counted its later addition.
+    if (current && e !== shown && !onThisCode(e, subject)) continue;
+    const key = attemptKey(e);
+    const group = groups.get(key);
+    if (group) group.push(e);
+    else groups.set(key, [e]);
+  }
+  return [...groups.values()].map((attempts) => ({ last: attempts.at(-1)!, attempts, split: groups.size > 1 }));
+}
+
 /**
  * The header lines that name results not recorded on the code the header names: results from another
  * commit, grouped by commit; results recorded with uncommitted changes; and results recorded before the
@@ -3327,8 +3462,8 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
 
   const checks = entries.filter((e): e is Extract<Entry, { type: "check" }> => e.type === "check");
   const canFail = entries.filter((e): e is Extract<Entry, { type: "can-fail" }> => e.type === "can-fail");
-  // One row per check, and one line per check and break: the latest recorded on this code (with matching
-  // targeted untracked outputs), or else the latest, which the header then names. Earlier attempts are superseded.
+  // One row per check and settings, and one line per check and break: the latest on this code (with matching
+  // targeted untracked outputs), or else the latest. Count all comparable attempts when reporting flakes.
   const repoRoots = repoRootsPosix(run.repo);
   const targetedMatchCache = new Map<CanFailEntry, boolean>();
   const targetedOutputsMatch = (p: CanFailEntry): boolean => {
@@ -3354,10 +3489,23 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   const rows = shownPerKey(checks, checkKey, subject);
   const proofGroups = new Map<string, CanFailEntry[]>();
   for (const c of canFail) {
-    const key = JSON.stringify([checkKey(c), c.breakDescription, c.brokenFiles]);
-    proofGroups.set(key, [...(proofGroups.get(key) ?? []), c]);
+    // Retrying the same comparison with a different description cannot hide a disagreement.
+    const key = c.comparison
+      ? JSON.stringify(["comparison", attemptKey(c), c.comparison.patterns ?? [c.expect], c.comparison.baseCommit, c.comparison.customKeep,
+        filesKey(c, c.checkId ? subject.checks?.[c.checkId]?.covers : undefined, subject.outputs)])
+      : JSON.stringify([checkKey(c), c.breakDescription, c.brokenFiles]);
+    const group = proofGroups.get(key);
+    if (group) group.push(c);
+    else proofGroups.set(key, [c]);
   }
-  const proofs = [...proofGroups.values()].map((all) => [...all].reverse().find(proofCurrent) ?? all.at(-1)!);
+  const conflictingComparisons = new Set<CanFailEntry>();
+  const proofs = [...proofGroups.values()].map((all) => {
+    const shown = [...all].reverse().find(proofCurrent) ?? all.at(-1)!;
+    if (shown.comparison && all.some((p) => p.comparison?.status !== shown.comparison?.status && proofCurrent(p) === proofCurrent(shown))) {
+      conflictingComparisons.add(shown);
+    }
+    return shown;
+  });
   const det = entries.filter((e): e is Extract<Entry, { type: "determinism" }> => e.type === "determinism");
   const artifacts = entries.filter((e): e is Extract<Entry, { type: "artifact" }> => e.type === "artifact");
   out.push(
@@ -3381,30 +3529,33 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     return true;
   });
 
-  const flakyCheckKeys = new Set<string>();
+  const disputed = new Set<string>();
+  const conflictingRows = new Set<CheckEntry>();
+  for (const p of canFail) {
+    // A different break can fail for an unrelated reason. Only a conflicting result on the
+    // unbroken side counts against a previous proof for the same settings.
+    const unstableClean = p.verdict === "flaky" && (p.rerun || !p.times || p.cleanPasses !== (p.reproduces ? 0 : p.times));
+    // No-tests can take precedence over a failing unbroken run. Check that side separately.
+    const emptyConflict = p.verdict === "no-tests" && (p.unconfirmedRepro || p.noTestsOn === "current" || p.noTestsOn === "restored"
+      || (p.cleanPasses ?? Number(p.clean.passed)) !== (p.reproduces ? 0 : p.times ?? 1));
+    const contradicts = p.comparison || unstableClean || emptyConflict || p.verdict === "inverted" || p.verdict === "baseline-fails"
+      || p.verdict === "does-not-reproduce" || (p.reproduces && p.verdict === "wrong-reason");
+    if (!contradicts) continue;
+    const key = attemptKey(p);
+    if (!disputed.has(key) && proofCurrent(p)) disputed.add(key);
+  }
   if (rows.length) {
     out.push("| Check | Result | Time |", "| --- | --- | --- |");
-    for (const { shown: c, all } of rows) {
+    for (const { last: c, attempts, split } of rows.flatMap((row) => attemptsBySettings(row, subject))) {
       const command = mdCode(c.command, { table: true });
       const label = c.checkId ? `${mdText(c.checkId)}: ${command}` : c.name !== c.command ? `${mdText(c.name)}: ${command}` : command;
       const failed = c.result.timedOut ? "**timed out**" : c.result.spawnError ? "**could not start**" : `**FAIL** (exit ${c.result.exitCode ?? c.result.signal})`;
-      // Runs on the same files as the one shown; runs on other files are not attempts at this result.
-      const covers = c.checkId !== undefined ? subject.checks?.[c.checkId]?.covers : undefined;
-      const shownFiles = filesKey(c, covers, subject.outputs);
-      const sameFiles = all.filter((a) => filesKey(a, covers, subject.outputs) === shownFiles);
-      const runs = sameFiles.length;
-      const sameDef = sameFiles.filter(
-        (a) =>
-          a.command === c.command &&
-          (a.reproduces ?? "") === (c.reproduces ?? "") &&
-          (a.timeoutSeconds ?? null) === (c.timeoutSeconds ?? null),
-      );
-      const anyFlaky = sameDef.some((a) => Boolean(a.flaky));
-      const anyRepeated = sameDef.some((a) => (a.repeat ?? 1) > 1);
+      const runs = attempts.length;
+      const anyFlaky = attempts.some((a) => Boolean(a.flaky));
       let totalAttempts = 0;
       let totalPasses = 0;
       let totalReproduced = 0;
-      for (const a of sameDef) {
+      for (const a of attempts) {
         const rep = a.repeat && a.repeat > 1 ? a.repeat : 1;
         totalAttempts += rep;
         totalPasses += a.repeat && a.repeat > 1 ? (a.passes ?? 0) : a.result.passed ? 1 : 0;
@@ -3415,13 +3566,22 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const mixed = c.reproduces
         ? (totalReproduced > 0 && totalReproduced < totalAttempts) || (totalPasses > 0 && totalPasses < totalAttempts)
         : totalPasses > 0 && totalPasses < totalAttempts;
-      // Never let a single passing rerun hide a measured flake on the exact same unchanged files.
-      const multiFlaky = sameDef.length > 1 && (anyFlaky || (anyRepeated && mixed));
-      if (c.flaky || multiFlaky) flakyCheckKeys.add(checkKey(c));
-      const status = multiFlaky
+      // Separate invocations can disagree just as attempts within one --repeat can.
+      const conflict = runs > 1 && (anyFlaky || mixed);
+      const knownFiles = c.code !== undefined || (c.head && (!c.dirty || c.changes));
+      const verdict = knownFiles || anyFlaky ? "**flaky**" : "**results differ, files unknown**";
+      const latestFailure = conflict && !c.result.passed && !showsBug(c)
+        ? `${failed}${c.notReproduced ? `, not the bug: ${mdText(c.notReproduced)}` : ""}, `
+        : "";
+      if (conflict) conflictingRows.add(c);
+      const unverified = attempts.some((a) => a.noTests) ? "**runner reported no tests**" :
+        attempts.some((a) => a.unconfirmedTests) ? "**test execution unconfirmed**" :
+        attempts.some((a) => a.incompleteOutput) ? "**output truncated**" : "";
+      if ((conflict || unverified || !metExpectation(c)) && onThisCode(c, subject)) disputed.add(attemptKey(c));
+      const status = conflict
         ? c.reproduces
-          ? `**flaky** (reproduced ${totalReproduced} of ${totalAttempts}, passed ${totalPasses} of ${totalAttempts} across ${sameDef.length} runs)`
-          : `**flaky** (passed ${totalPasses} of ${totalAttempts} across ${sameDef.length} runs)`
+          ? `${verdict} (reproduced ${totalReproduced} of ${totalAttempts}, passed ${totalPasses} of ${totalAttempts} across ${runs} runs)`
+          : `${verdict} (passed ${totalPasses} of ${totalAttempts} across ${runs} runs)`
         : c.flaky
           ? c.reproduces
             ? `**flaky** (reproduced ${c.reproduced ?? 0} of ${c.repeat}, passed ${c.passes ?? 0} of ${c.repeat}${c.notReproduced ? `; not the bug: ${mdText(c.notReproduced)}` : ""})`
@@ -3435,9 +3595,13 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
                 : c.notReproduced
                   ? `${failed}${c.repeat && c.repeat > 1 ? ` (0 of ${c.repeat} reproduced)` : ""}, not the bug: ${mdText(c.notReproduced)}`
                   : `${failed}${c.repeat && c.repeat > 1 ? ` (0 of ${c.repeat} passed)` : ""}`;
-      const tries = !multiFlaky && runs > 1 ? ` (${runs} runs, latest shown)` : "";
+      const tries = !conflict && runs > 1 ? ` (${runs} runs, latest shown)` : "";
       const bounds = c.bounds ? ` (bounds: ${mdText(c.bounds)})` : "";
-      out.push(`| ${label} | ${status}${bounds}${tries} | ${seconds(c.result.durationMs)} |`);
+      const timeout = split && c.timeoutSeconds !== undefined ? ` (timeout: ${c.timeoutSeconds}s)` : "";
+      const expected = split && c.expect !== undefined ? ` (expect: ${mdCode(c.expect, { table: true })})` : "";
+      const finding = split && c.reproduces ? ` (finding: ${mdText(c.reproduces)})` : "";
+      const summary = unverified && !conflict && c.result.passed ? unverified : (unverified ? unverified + ", " : "") + latestFailure + status;
+      out.push(`| ${label} | ${summary}${bounds}${timeout}${expected}${finding}${tries} | ${seconds(c.result.durationMs)} |`);
     }
     out.push("");
   }
@@ -3447,12 +3611,13 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   for (const c of proofs) {
     if (c.verdict !== "reproduces") continue;
     const place = proofStanding(c);
+    if (isCurrent(place) && disputed.has(attemptKey(c))) continue;
     const proof = isCurrent(place) ? "Fails on this code and passes when" : place === "redefined" ? "Failed for the check before it changed, and passed when" : "Failed on other code and passed when";
     reproduced.set(c.checkId ?? c.name, `${mdText(bare(c.reproduces ?? ""))}. ${proof} ${mdText(clause(c.breakDescription))}.`);
   }
   for (const { shown: c } of rows) {
     const who = c.checkId ?? c.name;
-    if (showsBug(c) && !flakyCheckKeys.has(checkKey(c)) && !reproduced.has(who)) reproduced.set(who, `${mdText(bare(c.reproduces ?? ""))}. ${onThisCode(c, subject) ? "Fails on this code" : "Failed on other code"}.`);
+    if (showsBug(c) && !conflictingRows.has(c) && !disputed.has(attemptKey(c)) && !reproduced.has(who)) reproduced.set(who, `${mdText(bare(c.reproduces ?? ""))}. ${onThisCode(c, subject) ? "Fails on this code" : "Failed on other code"}.`);
   }
   if (reproduced.size) {
     out.push("### Reproduced bugs", "");
@@ -3460,19 +3625,34 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     out.push("");
   }
 
-  const seen = proofs.filter((c) => c.verdict !== "reproduces");
+  const seen = proofs.filter((c) => c.verdict !== "reproduces" || (proofCurrent(c) && disputed.has(attemptKey(c))));
   if (seen.length) {
     out.push("### Seen failing first", "");
+    const retryAdvice = `Save the conflicting results with ${mdCode(`va report --run ${run.runId} --close`)}. Fix the cause, then repeat the check and proof in a fresh run.`;
     for (const c of seen) {
       const who = mdCode(c.checkId ?? c.name);
       const what = mdText(clause(c.breakDescription));
       // The code the proof's unbroken side ran on: this code, or another commit or other uncommitted changes.
       const place = proofStanding(c);
       const here = isCurrent(place) ? "this code" : "the code it ran on";
+      if (c.comparison) {
+        const observation = conflictingComparisons.has(c)
+          ? `The comparisons disagree on ${here}. The result against ${c.comparison.baseCommit.slice(0, 10)} is inconclusive. ${retryAdvice}`
+          : mdText(comparisonText(c.comparison, here));
+        const verdict = c.comparison.status === "inconclusive" ? ` ${mdCode(c.verdict)}` : "";
+        const additional = c.comparison.patterns?.[1];
+        const filter = typeof additional === "string" ? ` with ${mdCode("--expect " + additional)}` : "";
+        out.push(`- **${who}**${filter}${verdict} ${observation}`);
+        continue;
+      }
       const files = c.brokenFiles.length ? ` (${c.brokenFiles.slice(0, 4).map((f) => mdCode(f)).join(", ")}${c.brokenFiles.length > 4 ? ", ..." : ""})` : "";
       switch (c.verdict) {
+        case "reproduces":
+          out.push(`- ${who} has **conflicting results on this code** for ${mdText(bare(c.reproduces ?? ""))}. ${retryAdvice}`);
+          break;
         case "can-fail":
           if (c.crash) out.push(`- ${who} fails when ${what}${files}, **but only because the code stopped loading**: ${mdCode(c.crash)}.`);
+          else if (isCurrent(place) && disputed.has(attemptKey(c))) out.push(`- ${who} caught the break when ${what}${files}, but has **conflicting results on this code**. ${retryAdvice}`);
           else if (isCurrent(place)) out.push(`- ${who} passes on this code and fails when ${what}${files}${c.times ? `, on all ${c.times} runs` : ""}.`);
           else if (place === "redefined") out.push(`- ${who} fails when ${what}${files}, but that proof is for another command or expect than the check has now. Prove it again.`);
           else out.push(`- ${who} fails when ${what}${files}, but that proof ran on other code. Prove it again on this code.`);
@@ -3499,7 +3679,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
           out.push(`- **${who} did not fail** when ${what}${files}. It does not detect that break.`);
           break;
         case "no-tests":
-          out.push(`- **${who} ran no tests** (${mdCode(c.crash ?? "")}), so its fail-first run when ${what}${files} shows nothing.`);
+          out.push(`- **${who} ran no tests**${c.noTestsOn === "restored" ? " after the restore" : ""} (${mdCode(c.crash ?? "")}), so its fail-first run when ${what}${files} shows nothing.`);
           break;
         case "baseline-fails":
           out.push(`- **${who} fails on the unbroken code**, so the fail-first run proves nothing yet.`);
@@ -3578,13 +3758,13 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
       const out: CanFailEntry[] = [];
       for (const group of proofGroups.values()) {
         const latest = [...group].reverse().find((c) => isCurrent(rawStanding(c)) && matchesState(c));
-        if (latest && isPassingProof(latest)) out.push(latest);
+        if (latest && isPassingProof(latest) && !disputed.has(attemptKey(latest))) out.push(latest);
       }
       return out;
     };
     const staleProofs = proofs.filter((c) => isPassingProof(c) && !proofCurrent(c));
-    type Bucket = "critical" | "unproven" | "indirect" | "proven";
-    const priorityOf: Record<Bucket, number> = { critical: 0, unproven: 1, indirect: 2, proven: 3 };
+    type Bucket = "critical" | "unproven" | "indirect" | "mapped" | "proven";
+    const priorityOf: Record<Bucket, number> = { critical: 0, unproven: 1, indirect: 2, mapped: 3, proven: 4 };
     const items: { bucket: Bucket; path: string; line: string }[] = [];
 
     for (const f of subject.diffChecks.files) {
@@ -3689,7 +3869,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
           items.push({
             bucket: "unproven",
             path: f.path,
-            line: `- ${label}: **committed version differs from local working tree** (proven only on uncommitted local copy via ${names} — commit or revert local changes and re-prove).`,
+            line: `- ${label}: **committed version differs from local working tree** (only the local copy was in scope for ${names}). Commit or revert local changes and re-prove.`,
           });
         } else if (validForFile.length) {
           const names = listOf([...new Set(validForFile.map((p) => mdCode(p.checkId ?? p.name)))]);
@@ -3707,7 +3887,7 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
         }
       } else if (direct.length) {
         const names = listOf([...new Set(direct.map((p) => mdCode(p.checkId ?? p.name)))]);
-        items.push({ bucket: "proven", path: f.path, line: `- ${label}: re-proven on this code (${names}).` });
+        items.push({ bucket: "mapped", path: f.path, line: `- ${label}: **execution unconfirmed** (in scope for ${names}).` });
       } else if (validForFile.length) {
         const names = listOf([...new Set(validForFile.map((p) => mdCode(p.checkId ?? p.name)))]);
         items.push({
@@ -3733,17 +3913,21 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
     const shown = items.slice(0, MAX_DIFF_CHECK_LINES);
     const hidden = items.slice(MAX_DIFF_CHECK_LINES);
     out.push("### Changed test and check files", "");
+    if (items.some((item) => item.bucket === "mapped")) {
+      out.push("A fail-first proof shows that a command caught a break. Check the runner output to see which tests ran.", "");
+    }
     if (subject.diffChecks.note) out.push(mdText(subject.diffChecks.note), "");
     if (shown.length) {
       out.push(subject.diffChecks.base ? `Changed since ${mdCode(subject.diffChecks.base)}:` : "Changed in uncommitted files:", "");
       for (const item of shown) out.push(item.line);
       if (hidden.length) {
-        const counts: Record<Bucket, number> = { critical: 0, unproven: 0, indirect: 0, proven: 0 };
+        const counts: Record<Bucket, number> = { critical: 0, unproven: 0, indirect: 0, mapped: 0, proven: 0 };
         for (const h of hidden) counts[h.bucket]++;
         const breakdown = [
           counts.critical ? `${counts.critical} deletion/removal/invalid warning${counts.critical === 1 ? "" : "s"}` : "",
           counts.unproven ? `${counts.unproven} not re-proven` : "",
           counts.indirect ? `${counts.indirect} without direct proof` : "",
+          counts.mapped ? `${counts.mapped} with execution unconfirmed` : "",
           counts.proven ? `${counts.proven} re-proven` : "",
         ].filter(Boolean);
         out.push(`- ...and ${hidden.length} more changed test or check file${hidden.length === 1 ? "" : "s"} (${breakdown.join(", ")}).`);
@@ -3753,8 +3937,9 @@ export function renderReport(run: RunInfo, entries: Entry[], linkFor: (p: string
   }
 
   out.push("### Not verified", "");
-  const nv = notes.filter((n) => n.kind === "not-verified");
-  if (nv.length) for (const n of nv) out.push(`- ${mdText(n.text)}`);
+  const nv = new Set(notes.filter((n) => n.kind === "not-verified").map((n) => n.text));
+  for (const check of checks) if (typeof check.strictFailure === "string") nv.add(check.strictFailure);
+  if (nv.size) for (const text of nv) out.push(`- ${mdText(text)}`);
   else out.push("- Nothing recorded. Before merging, list what this run did not cover.");
   out.push("");
   return out.join("\n");
@@ -3784,7 +3969,7 @@ export function presentEntries(run: RunInfo, entries: Entry[]): Entry[] {
     // A file that is gone, or that a link stands in for, is left out: the report links only files va kept.
     if (e.type === "artifact" && !runFile(run, e.path)) return [];
     if (e.type === "check" && e.reproduces && e.checkId !== undefined && reproducing?.get(e.checkId) === false) {
-      const { reproduces: _r, notReproduced: _n, reproduced: _rc, flaky: _f, ...plain } = e;
+      const { reproduces: _r, expect: _e, notReproduced: _n, reproduced: _rc, flaky: _f, ...plain } = e;
       const plainFlaky = Boolean(plain.repeat && plain.repeat > 1 && (plain.passes ?? 0) > 0 && (plain.passes ?? 0) < plain.repeat);
       return [plainFlaky ? { ...plain, flaky: true } : plain];
     }

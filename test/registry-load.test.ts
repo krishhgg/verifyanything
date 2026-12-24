@@ -21,11 +21,11 @@ function va(cwd: string, ...args: string[]): { code: number | null; out: string;
 const registry = (checks: unknown): Record<string, string> => ({ ".verify/checks.json": JSON.stringify({ version: 1, checks }, null, 2) + "\n", "src/a.ts": "a\n" });
 
 describe("loading .verify/checks.json", () => {
-  it("reads a check with no covers as covering every file", () => {
+  it("always selects a check with no covers without claiming it covers every file", () => {
     const repo = makeRepo(registry([{ id: "unit", lane: "unit", command: "true" }]));
     expect(loadRegistry(repo).checks[0]!.covers).toEqual([]);
     writeFiles(repo, { "src/a.ts": "changed\n" });
-    expect(affectedChecks(repo, "HEAD").affected).toMatchObject([{ check: { id: "unit" }, because: ["covers every file"] }]);
+    expect(affectedChecks(repo, "HEAD")).toMatchObject({ unmapped: ["src/a.ts"], affected: [{ check: { id: "unit" }, because: ["always runs (no paths specified)"] }] });
     git(repo, "commit", "-qam", "change");
     expect(verificationDrift(repo).checks[0]).toMatchObject({ id: "unit", status: "unknown" });
   });

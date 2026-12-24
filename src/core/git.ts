@@ -415,12 +415,25 @@ export function dirtyFiles(cwd: string, untracked = true): string[] {
 /**
  * Files changed on this branch since it left `from`, plus uncommitted changes. A rename counts as both paths.
  * Undefined when git cannot diff, for example when `from` and HEAD share no history. Throws a GitReadError
- * when git cannot read the uncommitted changes.
+ * when git cannot read the uncommitted changes. In strict mode, also throw on a failed committed
+ * diff unless Git confirms that the commits have no common ancestor.
  */
-export function changedFilesSince(cwd: string, from: string): string[] | undefined {
+export function changedFilesSince(cwd: string, from: string, to = "HEAD", opts: { strict?: boolean } = {}): string[] | undefined {
   // `--` ends the revisions: without it, a file on disk named like one, such as HEAD, makes git stop with
   // "ambiguous argument".
-  const committed = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, `${from}...HEAD`, "--"]);
+  let committed: string[] | undefined;
+  try {
+    committed = gitList(cwd, ["diff", "--name-only", "--no-renames", "-z", SUBMODULES, `${from}...${to}`, "--"], undefined, opts.strict);
+  } catch (error) {
+    if (!(error instanceof GitReadError)) throw error;
+    // A failed three-dot diff alone cannot tell an unrelated history from a bad diff configuration.
+    try {
+      execGit(["merge-base", from, to], { cwd, stdio: "ignore" });
+    } catch (probe) {
+      if ((probe as { status?: number }).status === 1) return undefined;
+    }
+    throw error;
+  }
   if (committed === undefined) return undefined;
   const files = new Set(committed);
   for (const f of dirtyFiles(cwd)) files.add(f);
@@ -448,6 +461,26 @@ export function trackedFilesDifferentFromRef(cwd: string, ref: string): string[]
 /** Untracked files that .gitignore does not exclude. None outside git; a GitReadError when git fails in a repository. */
 export function untrackedFiles(cwd: string): string[] {
   return (gitList(cwd, ["ls-files", "-z", "--others", "--exclude-standard"], undefined, true) ?? []).sort();
+}
+
+/** The staged regular file's id. Null for a missing path, undefined for a conflict, link or read error. */
+export function stagedFileId(cwd: string, path: string): string | null | undefined {
+  const entries = gitList(cwd, ["ls-files", "--stage", "-z", "--", path]);
+  if (!entries) return undefined;
+  if (!entries.length) return null;
+  if (entries.length !== 1) return undefined;
+  const match = /^100(?:644|755) ([0-9a-f]+) 0\t/.exec(entries[0]!);
+  return match && entries[0]!.slice(match[0].length) === path ? match[1] : undefined;
+}
+
+/** Read the pinned blob even if the index has changed since we inspected it. */
+export function readBlob(cwd: string, id: string, maxBuffer: number): Buffer | undefined {
+  if (!/^[0-9a-f]+$/.test(id)) return undefined;
+  try {
+    return execGit(["cat-file", "blob", id], { cwd, stdio: ["ignore", "pipe", "ignore"], maxBuffer });
+  } catch {
+    return undefined;
+  }
 }
 
 /** Content of a file at a ref, or undefined if it did not exist there. */
@@ -488,8 +521,8 @@ export function commitSubjects(cwd: string, from: string, to: string, paths: str
  * read the tree, as for a commit a squash merge left behind. With `strict`, for a commit that must be
  * there, such as HEAD, that is a GitReadError instead.
  */
-export function treeBlobs(cwd: string, ref: string, opts: { strict?: boolean } = {}): { path: string; mode: string; id: string }[] | undefined {
-  const out = gitList(cwd, ["ls-tree", "-r", "-z", "--full-tree", ref], undefined, opts.strict);
+export function treeBlobs(cwd: string, ref: string, opts: { strict?: boolean; path?: string } = {}): { path: string; mode: string; id: string }[] | undefined {
+  const out = gitList(cwd, ["ls-tree", "-r", "-z", "--full-tree", ref, ...(opts.path ? ["--", opts.path] : [])], undefined, opts.strict);
   if (out === undefined) return undefined;
   const blobs: { path: string; mode: string; id: string }[] = [];
   // Each entry is "<mode> <type> <id>\t<path>".

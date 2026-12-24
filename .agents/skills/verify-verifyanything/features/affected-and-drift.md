@@ -12,7 +12,7 @@
 
 ## How to get to it (user POV)
 
-- `va affected`, `va affected --base <ref>`, `va affected --run`.
+- `va affected`, `va affected --base <ref>`, `va affected --run`, `va affected --base <ref> --strict --run`.
 - `va drift`, `va drift --strict`.
 - MCP `run_affected_checks` and `verification_drift`.
 
@@ -33,8 +33,11 @@ Preconditions:
 
 ## Gotchas
 
+- Compare a mapped change and an unmapped change together. The ordinary preview should list the gap. The strict run must refuse it. Check `strict: true` through MCP too. With a registry new on this branch, run the full project command until the registry reaches the base.
+- A check with no file patterns always runs and supplies no explicit file coverage. A zero selection with a nonempty registry is advisory by default. A missing or empty registry cannot satisfy a run.
+
 - With no base branch to compare with, or on the base branch itself with no remote, `affected` selects every check and says why. `--base HEAD` selects by uncommitted changes only.
-- Files under `.verify/` count as changed for `affected` until committed, but no check covers them unless its globs say so.
+- The gap list excludes internal state and the registry. Edits to `.verify/PROMISES.md` still need coverage.
 - Drift reads feature-map links with a title, in angle brackets, or as reference definitions (`[search]: search.md`). It follows a symlinked skill folder and reports one whose target is gone. A `verify-<area>-formal` folder, or one a non-e2e check names in `--skill`, is a formal skill: drift checks only its SKILL.md frontmatter.
 - A check with no `covers` is always affected and always `unknown` for drift.
 - `va checks sync` also records `syncContent`, a hash of the covered files. After a squash merge drops the sync commit from HEAD's history, drift compares that hash with HEAD: equal is `in sync`, different is `needs review`. A sync recorded before the hash existed is `unknown` until it is synced again.

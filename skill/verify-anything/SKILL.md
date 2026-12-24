@@ -5,7 +5,7 @@ description: Verify a PR, branch, or repo with fail-first proof and evidence. Us
 
 # Verify Anything
 
-Leave this repo able to catch the next change that breaks what users rely on, and prove its own changes. Tests passing is not proof when the agent wrote the tests. Proof is the real app working on the real user path, checks seen failing on broken code, and an honest list of gaps. Write for the next agent reading cold; the repo carries what it needs, not the thread.
+Exercise the real user path. Show that the check catches a plausible break, record gaps and leave a command the next contributor can run.
 
 ## Tools
 
@@ -30,6 +30,7 @@ Every tool call resends the conversation:
 
 | Need | CLI | MCP tool |
 | --- | --- | --- |
+| Preview project setup | `va init --dry-run` | CLI only |
 | Survey / plan / doctor | `va survey` / `va plan --write` / `va doctor` | `survey_repo` / `plan_verification` / `doctor` |
 | List, add, remove, or sync check | `va checks` / `va checks add <id> --lane <l> --covers <g> [--bounds <t>] [--reproduces <bug>] -- <cmd>` / `rm\|sync` | `list_checks` / `register_check` / `remove_check` / `sync_check` |
 | Run check or affected checks | `va run --check <id> [--repeat N] [--timeout N]` / `va affected --run` | `run_check` / `run_affected_checks` |
@@ -51,8 +52,6 @@ Evidence lands in gitignored `.verify/runs/<run>/`; save captures in a temp fold
 
 ## Set up
 
-Work in order so a green gate survives if stopped early.
-
 ### 1. Start the clock
 
 Run `date` and note the time. Use the person's budget, or hand off within 30 minutes. At two thirds gone (20 of 30 minutes), finish the current check and go to **Hand off**. Drop checks that will not go green quickly and list them as not verified.
@@ -60,7 +59,9 @@ Run `date` and note the time. Use the person's budget, or hand off within 30 min
 ### 2. Fast path: a green gate in the first 10 minutes
 
 1. **Learn how it runs.** Read README, scripts/Makefile, and tests. Run `va survey`. Install and run existing tests; if untouched code fails, fix or report it first.
-2. **One entry point.** Create executable `./verify.sh` (or use the repo's verify script) calling each check directly, exiting non-zero on failure. Never call `va` in `verify.sh` so CI and fresh clones need no `va`:
+2. **One entry point.** Keep the existing gate or create executable `./verify.sh`. Call project commands directly and exit nonzero on failure. Never call `va` in `verify.sh`.
+
+   For a new gate, preview `va init --dry-run`. Review additions before applying. Only propose `--github` if requested. See [project setup and undo](references/repo-rules.md#project-setup). A manual gate can look like this.
 
    ```bash
    #!/usr/bin/env bash
@@ -73,7 +74,7 @@ Run `date` and note the time. Use the person's budget, or hand off within 30 min
 3. **One real drive of the entry point.** Start the app the README's way with defaults (no `PORT` or test flags), wait until ready, do the main action, verify visible output and side effects, and stop what you started ([references/e2e.md#the-first-drive](references/e2e.md#the-first-drive)). Add it to `verify.sh`.
    - **A web UI?** Use a real browser drive, even when an HTTP API sits behind the page. Copy [scripts/onscreen.mjs](scripts/onscreen.mjs) unchanged and check key controls with `expectOnScreen` and `pressOnScreen`. An API drive alone does not finish this step, and "no dependencies" is no reason to skip the browser ([references/e2e.md#a-web-ui-gets-a-browser-drive](references/e2e.md#a-web-ui-gets-a-browser-drive)).
    - **Users install it?** For a `bin`, published entry point, `[project.scripts]`, or `go install`, the drive runs the installed copy: pack it, install it into a fresh prefix or venv, and run it outside the checkout ([references/e2e.md#installed-the-way-users-get-it](references/e2e.md#installed-the-way-users-get-it)). Marking it `not covered` does not finish this step.
-4. **Register and run.** Batch `va checks add` for both checks with lane, `--covers`, and `--proves`, then run `./verify.sh`.
+4. **Register and run.** If `va init` registered `project`, avoid running the suite twice. [Choose one registration strategy](references/repo-rules.md#project-setup). Otherwise batch `va checks add` for both checks with lane, `--covers` and `--proves`. Run `./verify.sh`.
 
 ### 3. Prove each check once
 
@@ -93,7 +94,7 @@ Run `va plan --write`, open only the lanes you will do in `.verify/PLAN.md`, and
 4. **Property, stateful, and mutation tests:** generated inputs, stateful models, reference vectors ([references/property.md](references/property.md)), and mutation testing on changed code only ([references/mutation.md](references/mutation.md)).
 5. **Formal models:** TLA+ / TLC via `va formal` interactively (Java 11+ or Docker, seeded-bug `\* expect: violation <Name|temporal>` configs; call a repo-owned TLC command in `verify.sh` and register with `--bounds`), or Kani / Verus / loom for Rust ([references/formal.md](references/formal.md)). Start only with time left.
 
-For each check: add to `verify.sh`, register, run `./verify.sh`, and prove with `va can-fail`. Visual baselines / binary releases: [references/scenarios-and-release.md](references/scenarios-and-release.md).
+Add each check to `verify.sh` and follow the [registration strategy](references/repo-rules.md#project-setup). If you keep only `project`, use that ID for proofs. Run `./verify.sh` and prove each break with `va can-fail`. See [visual baselines and releases](references/scenarios-and-release.md).
 
 ### 5. Found defects become repro checks
 
@@ -103,33 +104,36 @@ When a check fails because the product is wrong, keep the finding and keep the g
 2. Register with `va checks add <id> --reproduces "<finding>" --expect "<plain phrase>" ...` and prove with `va can-fail` using a candidate fix (verdict: `reproduces`).
 3. Run it in `verify.sh` through this wrapper (never `va run`):
 
-   ```bash
-   # repro <id> <expect> <command...>: passes while the bug reproduces.
-   repro() {
-     local id=$1 expect=$2 out
-     shift 2
-     if out=$("$@" 2>&1); then
-       echo "$id passes now, so the bug looks fixed. Clear reproduces, prove it again, and call its command directly." >&2
-       return 1
-     fi
-     if ! grep -Eq -- "$expect" <<<"$out"; then
-       printf '%s\n' "$out" >&2
-       echo "$id failed, but its output does not match /$expect/, so this is not the bug." >&2
-       return 1
-     fi
-     echo "$id: the bug still reproduces"
-   }
-   repro leap-1900 '1900 is not a leap year' node --test test/repro/leap-1900.test.js
-   ```
+```bash
+# repro <id> <expect> <command...>: passes while the bug reproduces.
+repro() (
+  id=$1 expect=$2
+  shift 2
+  if out=$("$@" 2>&1); then
+    echo "$id passes now, so the bug looks fixed. Clear reproduces, prove it again, and call its command directly." >&2
+    return 1
+  fi
+  if ! grep -Eq -- "$expect" <<VERIFY_OUTPUT
+$out
+VERIFY_OUTPUT
+  then
+    printf '%s\n' "$out" >&2
+    echo "$id failed, but its output does not match /$expect/, so this is not the bug." >&2
+    return 1
+  fi
+  echo "$id: the bug still reproduces"
+)
+repro leap-1900 '1900 is not a leap year' node --test test/repro/leap-1900.test.js
+```
 
-4. Report input and actual output. Do not fix product code during setup unless asked.
+Report input and actual output. Do not fix product code during setup unless asked.
 
 ### 6. Hand off
 
 Start by 25 of 30 minutes (or same share of another budget):
 
 1. **Green gate & fresh evidence.** Run `./verify.sh` twice (drop/report flakes). After the last edit to tests or `verify.sh`, rerun affected checks and any invalidated proofs via `va` so evidence matches final files (or list stale proofs in `--not-verified`). Check `git status`.
-2. **Repo rules.** Add `## Verification` to `AGENTS.md` from `.verify/PLAN.md` (`./verify.sh` first, real commands only); add `CLAUDE.md` (and `GEMINI.md` if used) containing `@AGENTS.md` when missing ([references/repo-rules.md](references/repo-rules.md)).
+2. **Repo rules.** Keep one `## Verification` in `AGENTS.md`. Update the existing `verify-anything:begin` block if present. Put `./verify.sh` first. Check [client imports](references/repo-rules.md#agentsmd).
 3. **Verify skill.** Write `.agents/skills/verify-<app>/` from the first drive ([references/e2e.md#write-the-verify-skill](references/e2e.md#write-the-verify-skill)).
 4. **Promise table.** Confirm every check in `.verify/PROMISES.md` is registered and in `verify.sh`, and every row with an assertion names the break that proved it. Run `va attach .verify/PROMISES.md --label "Promise table"`.
 5. **Evidence.** Run `va report --not-verified ... --close` (skipped lanes, unproven checks, undriven entry points, and each `Promise not covered: <promise>`).

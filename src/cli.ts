@@ -4,7 +4,9 @@ import { readFileSync } from "node:fs";
 import { isAbsolute, relative, resolve, sep } from "node:path";
 import { surveyRepo } from "./core/survey.js";
 import { planVerification, writePlan } from "./core/plan.js";
-import { affectedChecks, allCurrent, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
+import { performAffected } from "./core/affected.js";
+import { applyInit, reviewInit } from "./core/initState.js";
+import { allCurrent, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, removeCheck, runAndRecord, syncCheck, upsertCheck, verificationDrift } from "./core/checks.js";
 import { checkCanFail, recoverInterruptedBreak, type Edit } from "./core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "./core/determinism.js";
 import { currentRunId, gatePassed, recordArtifact, recordNote, startRun, type CheckEntry } from "./core/evidence.js";
@@ -83,6 +85,12 @@ Connect your agent
   va version               print the version (also va --version or va -v)
 
 Understand a repo
+  va init [repo] [--dry-run | --yes [--plan fingerprint]] [--github] [--prepare "instructions"] [--covers glob]... [-- command...]
+      Review and install a project verification command and instructions. Runs no project code.
+      --github adds a workflow for locked npm projects [--node-version x.y.z]
+      or Python [--python-version x.y.z --requirements file]. Branch rules stay unchanged.
+  va init [repo] --undo [--dry-run | --yes [--plan fingerprint]]
+      Undo the last project setup in this checkout if its files still match.
   va survey [repo]         what a user touches, how it runs, existing tests, risky code
   va plan [repo] [--write]   verification lanes with tools and steps; --write saves .verify/PLAN.md
 
@@ -103,14 +111,17 @@ Checks (.verify/checks.json)
       [--name text]        the label the report shows (default: the check id or the command)
       [--repeat n]         run n times to measure pass rate and flag flakiness (default 1; fails if runs fail or disagree, or if a repro check fails to reproduce every time)
       [--timeout seconds]  default 600
-  va affected [--base main] [--run]          checks whose covered files changed
+  va affected [--base main] [--run] [--strict]   checks whose covered files changed
+      --run exits 1 if no checks are registered or a check fails. Check unmapped paths separately.
+      --strict requires a comparable registry, unchanged base checks and explicit coverage. No selection, no tests or a reproduced bug fails it.
   va drift [--strict]                        checks whose code changed since they were confirmed
-      --strict exits 1 unless every check is in sync and was seen failing on the code it covers now.
+      --strict exits 1 unless at least one check is registered and every check is in sync and was seen failing on the code it covers now.
 
 Proof
   va can-fail --check id --edit file --find text --replace text [--all]
   va can-fail --check id --patch break.diff
   va can-fail --check id --against main [--keep glob]...   bug fix: the new test fails on the base code (tracked files only)
+  va can-fail --check id --against main --times 2 --expect "failure text"   compare a failure here with the base
       [--describe text]    what the break does, in plain words; the proof record and the report show it
       [--name text] [--timeout seconds]
       [--expect regex]     the broken output must match it, and the check's own expect too, or the verdict is wrong-reason
@@ -260,6 +271,62 @@ const afterDashDash = (example: string) => (): string => `Put the command after 
 function splitDashDash(args: string[]): { before: string[]; after: string[] } {
   const i = args.indexOf("--");
   return i === -1 ? { before: args, after: [] } : { before: args.slice(0, i), after: args.slice(i + 1) };
+}
+
+async function cmdInit(args: string[]): Promise<void> {
+  const { before, after } = splitDashDash(args);
+  const { values, positionals } = parse(before, {
+    "dry-run": { type: "boolean" }, yes: { type: "boolean" }, undo: { type: "boolean" }, plan: { type: "string" },
+    prepare: { type: "string" }, covers: { type: "string", multiple: true },
+    github: { type: "boolean" }, "node-version": { type: "string" }, "python-version": { type: "string" }, requirements: { type: "string" },
+  }, { positionals: 1, hint: afterDashDash("va init --dry-run -- npm test") });
+  if (before.length !== args.length && !after.length) die("Give a project command after --.");
+  if (values.repo !== undefined && positionals.length) die("Give the project path once, either by itself or with --repo.");
+  if (values["dry-run"] && values.yes) die("Choose either --dry-run or --yes.");
+  const nodeVersion = values["node-version"];
+  const pythonVersion = values["python-version"];
+  if (values.undo && (values.github || after.length || values.prepare !== undefined || values.covers)) die("Use --undo without setup instructions, covers, --github or a command.");
+  if (!values.github && (nodeVersion !== undefined || pythonVersion !== undefined || values.requirements !== undefined)) die("Use the runtime and requirements options with --github.");
+  if (nodeVersion !== undefined && pythonVersion !== undefined) die("Choose either --node-version or --python-version.");
+  if (values.requirements !== undefined && pythonVersion === undefined) die("Use --requirements with --python-version.");
+  if (values.plan !== undefined && (!values.yes || !/^[a-f0-9]{64}$/.test(values.plan))) die("Use --yes --plan with the fingerprint from --dry-run.");
+  const repo = repoFrom(values, positionals[0]);
+  const opts = { command: after, prepare: values.prepare, covers: values.covers, undo: values.undo,
+    github: values.github, nodeVersion, pythonVersion, requirements: values.requirements };
+  const json = Boolean(values.json);
+  try {
+    const { preview, pending } = values.yes ? applyInit(repo, opts, values.plan) : reviewInit(repo, opts);
+    const interactive = !json && !values["dry-run"] && !values.yes && process.stdin.isTTY && process.stdout.isTTY && process.stderr.isTTY;
+    const status = preview.blockers.length ? "blocked" : values["dry-run"] ? "preview" : !pending ? "up_to_date" : "needs_confirmation";
+    const summary = () => showLines([
+      `Project: ${repo}`, ...preview.changes.map((c) => c.diff), ...preview.notes,
+      ...preview.blockers.map((b) => `Blocked: ${b}`),
+    ].join("\n\n"));
+    if (status !== "needs_confirmation" || (!interactive && !values.yes)) {
+      out({ status, ...preview }, json, () => [
+        summary(), status === "up_to_date" ? "Already up to date." : "No files changed.",
+        ...(status === "needs_confirmation" ? ["Review these changes and rerun with --yes to apply."] : []),
+      ].join("\n\n"));
+      if (status === "blocked" || status === "needs_confirmation") process.exitCode = 1;
+      return;
+    }
+    if (interactive) {
+      const p = await import("@clack/prompts");
+      write(summary() + "\n\n");
+      const ok = await p.confirm({ message: values.undo ? "Undo these project changes?" : "Apply these project changes?", initialValue: false });
+      if (p.isCancel(ok) || !ok) return cancelled(p.cancel);
+    }
+    const result = values.yes ? preview : applyInit(repo, opts, preview.fingerprint).preview;
+    out({ status: values.undo ? "undone" : "applied", ...result }, json, () => showLines([
+      values.undo ? "Undid the last project setup." : "Set up verification in this project.",
+      ...result.changes.map((c) => `  ${c.action} ${c.path}`), ...result.notes,
+      ...(values.undo ? [] : ["Review and commit the project files so teammates get the same checks."]),
+    ].join("\n")));
+  } catch (error) {
+    const message = (error as Error).message;
+    out({ status: "blocked", blockers: [message], changes: [] }, json, () => showLines(`Blocked: ${message}`));
+    process.exitCode = 1;
+  }
 }
 
 async function cmdSetup(args: string[], uninstall: boolean): Promise<void> {
@@ -581,6 +648,8 @@ async function main(argv: string[]): Promise<void> {
     }
     case "setup":
       return cmdSetup(rest, false);
+    case "init":
+      return cmdInit(rest);
     case "uninstall":
       return cmdSetup(rest, true);
     case "doctor": {
@@ -732,24 +801,16 @@ async function main(argv: string[]): Promise<void> {
       return;
     }
     case "affected": {
-      const { values } = parse(rest, { base: { type: "string" }, run: { type: "boolean" } });
+      const { values } = parse(rest, { base: { type: "string" }, run: { type: "boolean" }, strict: { type: "boolean" } });
       const repo = repoFrom(values);
-      const res = affectedChecks(repo, values.base);
-      if (!values.run) {
-        out(res, Boolean(values.json), () => formatAffected(res));
-        return;
-      }
-      const entries: CheckEntry[] = [];
-      if (!values.json) write(formatAffected(res) + "\n\n");
-      await runChecksTogether(repo, res.affected.map((a) => a.check), async () => {
-        for (const a of res.affected) {
-          const e = await runAndRecord(repo, { checkId: a.check.id });
-          entries.push(e);
-          if (!values.json) write(formatCheckEntry(e, currentRunId(repo)) + "\n");
-        }
+      const res = await performAffected(repo, {
+        base: values.base, run: Boolean(values.run), strict: values.strict,
+        onSelection: (selection) => { if (!values.json) write(formatAffected(selection, values.strict) + "\n"); },
+        onResult: (entry) => { if (!values.json) write(formatCheckEntry(entry, currentRunId(repo)) + "\n"); },
       });
-      if (values.json) out({ ...res, results: entries }, true, () => "");
-      if (entries.some(failsGate)) process.exitCode = 1;
+      if (values.json) out(res, true, () => "");
+      else for (const issue of res.issues ?? []) write(errorLabel() + " " + show(issue.message) + "\n");
+      if (res.error || res.results?.some(failsGate)) process.exitCode = 1;
       return;
     }
     case "can-fail": {

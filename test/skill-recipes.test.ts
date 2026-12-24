@@ -5,18 +5,15 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { cleanupTemp, makeRepo } from "./helpers.js";
+import { init, packageFiles } from "./init-fixture.js";
 
 const SKILL = join(import.meta.dirname, "..", "skill", "verify-anything");
 const read = (file: string): string => readFileSync(join(SKILL, file), "utf8").replace(/\r\n/g, "\n");
 
-/** Every fenced bash block in a Markdown file, without its fence and with list indentation removed. */
+/** Use the raw source between fences so a pasted here-document keeps its actual indentation. */
 function bashBlocks(markdown: string): string[] {
-  return [...markdown.matchAll(/^( *)```bash\n([\s\S]*?)^\1```/gm)].map(([, indent = "", body = ""]) =>
-    body
-      .split("\n")
-      .map((line) => (line.startsWith(indent) ? line.slice(indent.length) : line))
-      .join("\n"),
-  );
+  return [...markdown.matchAll(/^( *)```bash\n([\s\S]*?)^\1```/gm)].map(([, , body = ""]) => body);
 }
 
 /** The one bash block that holds `needle`. */
@@ -29,14 +26,15 @@ function blockWith(file: string, needle: string): string {
 const dirs: string[] = [];
 afterAll(() => {
   for (const d of dirs) rmSync(d, { recursive: true, force: true });
+  cleanupTemp();
 });
 
 describe.skipIf(process.platform === "win32")("the repro wrapper in SKILL.md", () => {
   // The skill's block defines repro() and shows one call. Keep the definition and make our own calls.
   const definition = (): string =>
-    blockWith("SKILL.md", "repro() {")
+    blockWith("SKILL.md", "repro()")
       .split("\n")
-      .filter((line) => !/^repro\s/.test(line))
+      .filter((line) => !/^\s*repro\s/.test(line))
       .join("\n");
 
   function gate(...call: string[]): { status: number | null; out: string } {
@@ -47,6 +45,27 @@ describe.skipIf(process.platform === "win32")("the repro wrapper in SKILL.md", (
     const r = spawnSync("bash", [script], { cwd: dir, encoding: "utf8" });
     return { status: r.status, out: `${r.stdout}${r.stderr}` };
   }
+
+  it("runs the copied recipe under the shell installed by va init", () => {
+    const dir = makeRepo(packageFiles);
+    const installed = init(dir, "--yes", "--", "node --test");
+    expect(installed.code, installed.text).toBe(0);
+    const script = join(dir, "verify.sh");
+    const original = readFileSync(script, "utf8");
+    expect(original).toMatch(/^#!\/bin\/sh\n/);
+    for (const [cmd, code, message] of [
+      ["echo 'wrong year'; exit 1", 0, "the bug still reproduces"],
+      ["echo 'other issue'; exit 1", 1, "this is not the bug"],
+      ["exit 0", 1, "the bug looks fixed"],
+    ] as const) {
+      writeFileSync(script, `${original}\n${definition()}\nrepro year 'wrong year' sh -c "${cmd}"\n`);
+      const result = spawnSync(script, [], { cwd: dir, encoding: "utf8" });
+      expect(result.status, result.stderr).toBe(code);
+      expect(result.stdout + result.stderr).toContain(message);
+      const next = init(dir, "--dry-run");
+      expect(next.code, next.text).toBe(0);
+    }
+  });
 
   it("passes the gate while the command fails with the bug's message", () => {
     const r = gate("repro", "ics-escape", "'escapes semicolons'", "sh", "-c", "'echo \"not ok: escapes semicolons in a title\"; exit 1'");

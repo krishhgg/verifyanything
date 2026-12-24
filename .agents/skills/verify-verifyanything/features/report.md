@@ -33,6 +33,8 @@ Preconditions:
 
 ## Gotchas
 
+- Run one check twice on the same files and settings, once failing and once passing. The earlier failure must stay visible. A literal coverage mapping alone cannot establish that a test ran. Keep the report's limits on file execution in the handoff.
+
 - The header names the commit checked out when the report is written. Results recorded on another commit in the same run are named on the next line, such as ``Recorded on another commit: `unit` on `52a0111ceb`.`` Rerun those checks, or start a new run with `va new-run` after committing.
 - Images render inline in the report as `![label](artifacts/...)`. On GitHub they show only after `publish`.
 - `report` writes `REPORT.md` every time it runs, and `--not-verified` notes are added to the run each time, so running it twice with the same flag lists the gap twice.

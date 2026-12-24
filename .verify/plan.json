@@ -1,7 +1,7 @@
 {
   "name": "verifyanything",
   "slug": "verifyanything",
-  "head": "0eacc31e044401d26200caad3305b96c5dbd0907",
+  "head": "45a4e0154956f0a59d6bbc8d00e66cf5896ce9a3",
   "primarySurface": "mcp",
   "summary": "verifyanything looks like an MCP server written mostly in TypeScript. No lane needs adding.",
   "order": [],
@@ -56,7 +56,7 @@
         },
         {
           "path": "src/mcp/server.ts",
-          "line": 243
+          "line": 244
         }
       ],
       "targets": [
@@ -90,7 +90,7 @@
       "lane": "unit",
       "title": "Tests that check examples",
       "verdict": "present",
-      "why": "221 test files found and `npm test` runs them. Tests check the examples someone picked; they say nothing about the inputs nobody tried.",
+      "why": "227 test files found and `npm test` runs them. Tests check the examples someone picked; they say nothing about the inputs nobody tried.",
       "evidence": [
         {
           "path": "bench/agent-ab.test.mjs"
@@ -233,14 +233,14 @@
           "note": "function computeInvoiceTotal, function computeInvoiceTotal, function computeInvoiceTotal"
         },
         {
+          "path": "src/core/diffChecks.ts",
+          "line": 66,
+          "note": "function nodeDiscovers, function isTestOrCheckFile, function substantiveSignature"
+        },
+        {
           "path": "src/core/formal.ts",
           "line": 71,
           "note": "function parseExpectation, function parseOutcome, function finalStates"
-        },
-        {
-          "path": "bench/verify-change/harness.mjs",
-          "line": 50,
-          "note": "function loadAnswers, function tildePath, function validateBatchConfig"
         },
         {
           "path": "src/core/signatures.ts",
@@ -251,19 +251,14 @@
           "path": "src/core/plan.ts",
           "line": 77,
           "note": "retries and timeouts, money, state machine"
-        },
-        {
-          "path": "src/core/registry.ts",
-          "line": 79,
-          "note": "function checkTimeoutSeconds, function coverProblem, function piecesProblem"
         }
       ],
       "targets": [
         "src/format.ts",
         "bench/verify-change/fixtures.mjs",
+        "src/core/diffChecks.ts",
         "src/core/formal.ts",
-        "bench/verify-change/harness.mjs",
-        "src/core/git.ts"
+        "bench/verify-change/harness.mjs"
       ],
       "tools": [
         {
@@ -275,7 +270,7 @@
       ],
       "steps": [
         "Pick functions whose rule you can state in one sentence: round trips (decode(encode(x)) == x), agreement with an oracle (a standard library, a reference implementation), invariants (sorting twice equals sorting once), or bounds.",
-        "For stateful modules (src/core/signatures.ts, src/core/plan.ts, src/core/registry.ts), add stateful/model-based property tests (fast-check `fc.commands` with `modelRun` or `asyncModelRun`/`scheduledModelRun` for races) comparing operation sequences against a simple reference model.",
+        "For stateful modules (src/core/signatures.ts, src/core/plan.ts), add stateful/model-based property tests (fast-check `fc.commands` with `modelRun` or `asyncModelRun`/`scheduledModelRun` for races) comparing operation sequences against a simple reference model.",
         "Prefer an oracle the agent did not write. Writing the rule from the implementation proves nothing.",
         "Write the property, run it, and keep the shrunk counterexample of any failure as a regular test.",
         "Plant a bug in the function (an off-by-one, a missing branch) and confirm the property catches it (`va can-fail`).",
@@ -341,7 +336,7 @@
         },
         {
           "path": "src/core/canFail.ts",
-          "line": 253,
+          "line": 256,
           "note": "concurrent tasks, retries and timeouts, distributed locks"
         },
         {

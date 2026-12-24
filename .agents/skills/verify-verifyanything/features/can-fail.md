@@ -45,6 +45,8 @@ Preconditions:
 
 ## Gotchas
 
+- To investigate a failing check, use an ancestor with `--against <ref> --times 2 --expect '<diagnostic>'`. Look for `candidate-only`, `also-on-base` or `inconclusive`. A base failure is an observation. It cannot turn the current failure into a pass.
+
 - `--find` must match exactly once unless `--all` is set. A typo prints `error The text to find was not found in <file>.` and exits 1 before anything runs.
 - Two can-fail runs never overlap, whether they are two processes or two `check_can_fail` calls in one MCP server. The second fails at once with `Another can-fail run (pid <n>) is changing files in this repo. Wait for it to finish.` and changes nothing. Retry it after the first ends.
 - `kill -9` on the `va` process leaves its child command running until it exits on its own. Wait for it before you read results from that repo.

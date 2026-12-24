@@ -5,11 +5,12 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
+import { performAffected } from "../src/core/affected.js";
 import { checkCanFail } from "../src/core/canFail.js";
 import { runAndRecord, upsertCheck } from "../src/core/checks.js";
 import { currentRun } from "../src/core/evidence.js";
 import { buildReport } from "../src/core/report.js";
-import { cleanupTemp, git, makeRepo, writeFiles } from "./helpers.js";
+import { cleanupTemp, git, makeRepo, tempDir, writeFiles } from "./helpers.js";
 
 afterAll(cleanupTemp);
 
@@ -20,6 +21,125 @@ const SRC = {
   "src/a.js": "module.exports = 1;\n",
   "test.js": 'if (require("./src/a.js") !== 1) { console.error("bad"); process.exit(1); }\n',
 };
+
+describe("separate attempts on the same files", () => {
+  it("keeps a confirmed reproduction when strict verification rejects the bug", async () => {
+    const repo = makeRepo(SRC);
+    upsertCheck(repo, { id: "unit", command: "node test.js", lane: "unit", covers: ["src/**"], reproduces: "wrong value", expect: "bad" });
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "register reproduction");
+    writeFiles(repo, { "src/a.js": "module.exports = 2;\n" });
+    const proof = await checkCanFail(repo, {
+      checkId: "unit", edits: [{ file: "src/a.js", find: "= 2", replace: "= 1" }], description: "the value returns to 1",
+    });
+    expect(proof.entry.verdict).toBe("reproduces");
+    const result = await performAffected(repo, { base: "HEAD", run: true, strict: true });
+    expect(result.issues).toMatchObject([{ code: "reproduction" }]);
+    const md = buildReport(repo, { close: true }).markdown;
+    expect(md).toContain("### Reproduced bugs");
+    expect(md).toContain("Fails on this code and passes when the value returns to 1");
+    expect(md).not.toContain("conflicting results on this code");
+    expect(md).toMatch(/### Not verified[\s\S]*Strict verification failed.*still reproduces a known bug/);
+  });
+
+  it("keeps a failing run visible after a single passing retry, including after close", async () => {
+    const repo = makeRepo({
+      "retry.cjs": "const fs = require('node:fs'); if (!fs.existsSync('.seen')) { fs.writeFileSync('.seen', '1'); process.exit(1); }\n",
+      ".gitignore": ".seen\n.verify/runs/\n",
+    });
+    const command = "node retry.cjs";
+    expect((await runAndRecord(repo, { command })).result.passed).toBe(false);
+    git(repo, "commit", "-q", "--allow-empty", "-m", "same files");
+    expect((await runAndRecord(repo, { command })).result.passed).toBe(true);
+    const closed = buildReport(repo, { close: true });
+    expect(closed.markdown).toContain("| `node retry.cjs` | **flaky** (passed 1 of 2 across 2 runs)");
+    expect(buildReport(repo, { runId: closed.run.runId }).markdown).toBe(closed.markdown);
+    await runAndRecord(repo, { command });
+    expect(buildReport(repo).markdown).toContain("| `node retry.cjs` | pass |");
+  });
+
+  it("distinguishes a reproduction from a different failure on the same code", async () => {
+    const repo = makeRepo({
+      "bug.cjs": "const fs = require('node:fs'); console.error(fs.existsSync('.seen') ? 'missing item' : 'offline'); fs.writeFileSync('.seen', '1'); process.exit(1);\n",
+      ".gitignore": ".seen\n.verify/runs/\n",
+    });
+    upsertCheck(repo, { id: "search", command: "node bug.cjs", lane: "unit", covers: ["bug.cjs"], reproduces: "search skips an item", expect: "missing item" });
+    await runAndRecord(repo, { checkId: "search" });
+    await runAndRecord(repo, { checkId: "search", name: "retry" });
+    const md = buildReport(repo).markdown;
+    expect(md).toContain("**flaky** (reproduced 1 of 2, passed 0 of 2 across 2 runs)");
+    expect(md).not.toContain("### Reproduced bugs");
+  });
+
+  it("separates attempts judged against different failure patterns", async () => {
+    const repo = makeRepo({ "bug.cjs": "console.error('missing item'); process.exit(1);\n" });
+    for (const pattern of ["offline", "missing item"]) {
+      upsertCheck(repo, { id: "search", command: "node bug.cjs", lane: "unit", covers: ["bug.cjs"], reproduces: "search skips an item", expect: pattern });
+      await runAndRecord(repo, { checkId: "search" });
+    }
+    const md = buildReport(repo).markdown;
+    expect(md).not.toContain("**flaky**");
+    expect(md).toContain("### Reproduced bugs");
+  });
+
+  it("excludes a stale attempt when only that attempt covered a newly added note", async () => {
+    const repo = makeRepo({ "check.cjs": "process.exit(Number(process.env.TEST_EXIT));\n" });
+    const check = { id: "unit", lane: "unit" as const, command: "node check.cjs", covers: ["check.cjs"] };
+    upsertCheck(repo, check);
+    await runAndRecord(repo, { checkId: "unit", env: { TEST_EXIT: "0" } });
+    upsertCheck(repo, { ...check, covers: [...check.covers, "AGENTS.md"] });
+    await runAndRecord(repo, { checkId: "unit", env: { TEST_EXIT: "1" } });
+    writeFiles(repo, { "AGENTS.md": "Run the tests.\n" });
+    upsertCheck(repo, check);
+    const md = buildReport(repo, { close: true }).markdown;
+    expect(md).toContain("| unit: `node check.cjs` | pass |");
+    expect(md).not.toContain("**flaky**");
+    expect(md).not.toContain("**FAIL**");
+  });
+
+  it("keeps a missed expectation visible and reports a later reproduction with a different timeout", async () => {
+    const repo = makeRepo({ "bug.cjs": "console.error(process.env.MESSAGE); process.exit(1);\n" });
+    upsertCheck(repo, { id: "search", command: "node bug.cjs", lane: "unit", covers: ["bug.cjs"], reproduces: "search skips an item", expect: "missing item" });
+    const run = (timeoutSeconds: number, MESSAGE: string) => runAndRecord(repo, { checkId: "search", timeoutSeconds, env: { MESSAGE } });
+    await run(10, "missing item");
+    const failed = await run(10, "offline");
+    expect(failed.notReproduced).toContain("missing item");
+    const before = buildReport(repo).markdown;
+    expect.soft(before).toContain(failed.notReproduced!);
+    expect(before).not.toContain("### Reproduced bugs");
+    await run(20, "missing item");
+    const after = buildReport(repo).markdown;
+    expect(after).toContain("**flaky** (reproduced 1 of 2, passed 0 of 2 across 2 runs) (timeout: 10s)");
+    expect(after).toContain("reproduces the bug (timeout: 20s)");
+    expect(after).toContain("### Reproduced bugs");
+  });
+
+  it("shows the earlier conflict even after a change of timeout or formal bounds", async () => {
+    const repo = makeRepo({ "verify.cjs": "process.exit(Number(process.env.TEST_EXIT));\n" });
+    const check = { id: "model", command: "node verify.cjs", lane: "formal" as const, covers: ["verify.cjs"] };
+    upsertCheck(repo, { ...check, bounds: "two workers" });
+    for (const [timeoutSeconds, exit] of [[10, "1"], [10, "0"], [20, "0"]] as const) {
+      await runAndRecord(repo, { checkId: "model", timeoutSeconds, env: { TEST_EXIT: exit } });
+    }
+    upsertCheck(repo, { ...check, bounds: "three workers" });
+    await runAndRecord(repo, { checkId: "model", timeoutSeconds: 10, env: { TEST_EXIT: "0" } });
+    const md = buildReport(repo).markdown;
+    expect(md).toContain("**flaky** (passed 1 of 2 across 2 runs) (bounds: two workers) (timeout: 10s)");
+    expect(md).toContain("| pass (bounds: two workers) (timeout: 20s)");
+    expect(md).toContain("| pass (bounds: three workers) (timeout: 10s)");
+  });
+
+  it("reports differing outcomes without inferring a flake when there is no Git snapshot", async () => {
+    const repo = tempDir("va-retry-");
+    for (const exit of [1, 0]) {
+      writeFiles(repo, { "app.cjs": `process.exit(${exit});\n` });
+      await runAndRecord(repo, { command: "node app.cjs" });
+    }
+    const md = buildReport(repo).markdown;
+    expect(md).toContain("**results differ, files unknown** (passed 1 of 2 across 2 runs)");
+    expect(md).not.toContain("**flaky**");
+  });
+});
 
 describe("a check registered again with another command", () => {
   it("does not credit the old command's fail-first proof to the new command", async () => {

@@ -1,6 +1,6 @@
 import type { Survey } from "./core/types.js";
 import type { VerificationPlan } from "./core/plan.js";
-import { proofOf, type DriftReport, type Registry, type AffectedResult } from "./core/checks.js";
+import { emptyRunReason, proofOf, type DriftReport, type Registry, type AffectedResult } from "./core/checks.js";
 import type { DoctorReport } from "./core/doctor.js";
 import { showsBug, type CheckEntry, type DeterminismEntry, type OutputSummary } from "./core/evidence.js";
 import type { CanFailResult, RecoveryResult } from "./core/canFail.js";
@@ -156,6 +156,18 @@ export function formatChecks(reg: Registry, drift?: DriftReport): string {
 
 /** `runId` names the evidence run the output was saved in, so the printed path opens from the repo root. */
 export function formatCheckEntry(e: CheckEntry, runId?: string): string {
+  const warning = e.incompleteOutput ? "output truncated" : e.noTests ? "no tests" : e.unconfirmedTests ? "test execution unconfirmed" : undefined;
+  if (warning) {
+    const dir = `.verify/runs/${runId ?? "..."}`;
+    const detail = e.noTests && !e.incompleteOutput ? ` (${show(e.noTests)})` : "";
+    const out = [
+      `${yellow(warning)} ${bold(show(e.name))}${detail} ${dim(ms(e.result.durationMs))}`,
+      dim(`  output: ${dir}/${e.result.stdout}`),
+      dim(`  stderr: ${dir}/${e.result.stderr}`),
+    ];
+    if (e.startedIn && runId) out.push(`  Run ${e.startedIn} was closed while this ran, so this result is in run ${runId}.`);
+    return out.join("\n");
+  }
   if (e.flaky) {
     const rate = e.reproduces
       ? `reproduced ${e.reproduced ?? 0} of ${e.repeat}${e.passes ? `, passed ${e.passes} of ${e.repeat}` : ""}`
@@ -191,9 +203,17 @@ export function formatCheckEntry(e: CheckEntry, runId?: string): string {
   return out.join("\n");
 }
 
-export function formatAffected(res: AffectedResult): string {
-  const out = [`Base: ${res.base ?? "(none found)"}. ${res.changed.length} changed files.`];
-  if (!res.affected.length) out.push("No registered check covers the changed files.");
+export function formatAffected(res: AffectedResult, strict = false): string {
+  const out = [`Base: ${show(res.base ?? "(none found)")}. ${res.fallback ? "Changed files unknown." : `${res.changed.length} changed files.`}`];
+  if (strict && res.fallback) return out[0]!;
+  const reason = emptyRunReason(res);
+  if (!strict && reason) out.push(yellow(reason));
+  else if (!strict && !res.affected.length) out.push(res.changed.length ? "No checks selected for these changes." : "No files changed. No checks selected.");
+  if (res.unmapped.length) {
+    const paths = res.unmapped.slice(0, 10).map((path) => show(path)).join(", ");
+    out.push(yellow(`No check explicitly covers ${paths}${res.unmapped.length > 10 ? ` and ${res.unmapped.length - 10} more (see --json)` : ""}.`));
+    if (!reason && !strict) out.push("Run the full project checks or update the registered paths.");
+  }
   for (const a of res.affected) out.push(`  ${bold(show(a.check.id))} ${dim(`because ${show(a.because.slice(0, 3).join(", "))}${a.because.length > 3 ? ", ..." : ""}`)}`);
   if (res.unaffected.length) out.push(dim(`Not affected: ${show(res.unaffected.map((c) => c.id).join(", "))}`));
   return out.join("\n");
@@ -201,12 +221,17 @@ export function formatAffected(res: AffectedResult): string {
 
 export function formatCanFail(r: CanFailResult): string {
   const e = r.entry;
-  const head = e.verdict === "can-fail" ? green("can fail") : e.verdict === "reproduces" ? green("reproduces") : red(e.verdict);
+  const head = e.comparison && e.comparison.status !== "inconclusive" ? red("comparison: " + e.comparison.status) : e.verdict === "can-fail" ? green("can fail") : e.verdict === "reproduces" ? green("reproduces") : red(e.verdict);
   const out = [`${head} ${bold(show(e.name))}`, `  ${show(r.explanation)}`];
   const side = (s: OutputSummary | undefined, passes: number | undefined): string =>
     !s ? "did not run" : e.times ? `passed ${passes} of ${e.times}${s.passed ? "" : `, last ${failEnd(s)}`}` : s.passed ? "pass" : failEnd(s);
   const again = e.rerun ? `, unbroken again: ${e.rerun.passed ? "pass" : failEnd(e.rerun)}` : "";
-  out.push(dim(`  unbroken: ${side(e.clean, e.cleanPasses)}, broken: ${side(e.broken, e.brokenPasses)}${again}, files restored: ${e.restored ? "yes" : "NO"}`));
+  const after = e.comparison?.afterRestore;
+  if (e.comparison) {
+    out.push(dim(`  current: ${side(e.clean, e.cleanPasses)}, base: ${side(e.broken, e.brokenPasses)}, files restored: ${e.restored ? "yes" : "NO"}, after restore: ${!after ? "did not run" : after.passed ? "pass" : failEnd(after)}`));
+  } else {
+    out.push(dim(`  unbroken: ${side(e.clean, e.cleanPasses)}, broken: ${side(e.broken, e.brokenPasses)}${again}, files restored: ${e.restored ? "yes" : "NO"}`));
+  }
   if (e.verdict === "baseline-fails") out.push(dim(e.clean.tail.split("\n").map((l) => `    ${l}`).join("\n")));
   // The run that should have failed: the broken one, or for a repro check the one on the current code.
   const failing = e.reproduces ? e.clean : e.broken;

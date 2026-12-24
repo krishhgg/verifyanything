@@ -67,6 +67,22 @@ describe("an empty optional string means the argument was left out", () => {
     });
   });
 
+  it("returns the same red comparison through check_can_fail", async () => {
+    const repo = makeRepo({
+      "src/state": "good",
+      "test/run.cjs": "if (require('node:fs').readFileSync('src/state','utf8') === 'bad') {console.error('wrong year 1900'); process.exit(1)}",
+    });
+    const baseCommit = git(repo, "rev-parse", "HEAD");
+    writeFiles(repo, { "src/state": "bad" });
+    await withServer(repo, async (call) => {
+      const r = await call("check_can_fail", { command: "node test/run.cjs", againstRef: "HEAD", times: 2, expect: "wrong year" });
+      expect(JSON.parse(r.text)).toMatchObject({
+        verdict: "inverted", restored: true, comparison: { status: "candidate-only", baseCommit },
+        explanation: expect.stringContaining("passed on the base"),
+      });
+    });
+  });
+
   it("check_can_fail runs the edits break when patch, againstRef, checkId, and name are empty", async () => {
     const repo = featRepo();
     await withServer(repo, async (call) => {
@@ -87,6 +103,128 @@ describe("an empty optional string means the argument was left out", () => {
     const report = va(repo, "report");
     expect(report.out).toContain("grep -q 1 src/a.js");
     expect(report.out).not.toContain("(empty)");
+  });
+
+  it("does not suggest clearing a reproduction when its runner ran zero tests", async () => {
+    const repo = featRepo();
+    const added = va(repo, "checks", "add", "known", "--lane", "unit", "--covers", "lib/**", "--reproduces", "bug", "--", "node", "-e", "console.log('# tests 0')");
+    expect(added.code, added.err).toBe(0);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "reproduction");
+    writeFiles(repo, { "lib/one.js": "x" });
+    await withServer(repo, async (call) => {
+      const result = await call("run_affected_checks", { repo, base: "HEAD", strict: true });
+      expect(result.isError).toBe(true);
+      expect(JSON.parse(result.text)).toMatchObject({ issues: [{ code: "no-tests" }] });
+      expect(result.text).not.toContain("looks fixed");
+    });
+  });
+
+  it("rejects a Node test suite with no executed tests in strict mode", async () => {
+    const repo = makeRepo({ "lib/one.js": "ok", "skip.cjs": "require('node:test').skip('deferred', () => {});" });
+    const added = va(repo, "checks", "add", "unit", "--lane", "unit", "--covers", "lib/**", "--", "node", "--test", "skip.cjs");
+    expect(added.code, added.err).toBe(0);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "register skipped test");
+    writeFiles(repo, { "lib/one.js": "change" });
+    await withServer(repo, async (call) => {
+      const result = await call("run_affected_checks", { repo, base: "HEAD", strict: true });
+      expect(result.isError).toBe(true);
+      expect(JSON.parse(result.text)).toMatchObject({ issues: [{ code: "no-tests" }], results: [{ passed: true, gatePassed: false }] });
+      const regular = await call("run_affected_checks", { repo, base: "HEAD" });
+      expect(JSON.parse(regular.text).results).toMatchObject([{ passed: true, gatePassed: true }]);
+    });
+  });
+
+  it("keeps a strict rejection in the report even when the underlying command succeeds", async () => {
+    const repo = makeRepo({ "lib/one.js": "ok" });
+    const added = va(repo, "checks", "add", "unit", "--lane", "unit", "--covers", "lib/**", "--", "git", "rm", "--cached", ".verify/checks.json");
+    expect(added.code, added.err).toBe(0);
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "stage registry removal from the check");
+    writeFiles(repo, { "lib/one.js": "change" });
+    await withServer(repo, async (call) => {
+      const result = await call("run_affected_checks", { repo, base: "HEAD", strict: true });
+      expect(result.isError).toBe(true);
+      expect(JSON.parse(result.text)).toMatchObject({ issues: [{ code: "changed-during-run" }], results: [{ passed: true, gatePassed: false }] });
+      const report = await call("evidence_report", { repo, close: true });
+      expect(report.isError).toBe(false);
+      expect(report.text).toMatch(/### Not verified[\s\S]*Strict verification failed.*changed during verification/);
+    });
+  });
+
+  it("reports affected command failures as tool errors unless they confirm a registered bug", async () => {
+    const repo = makeRepo({ "lib/check.js": "console.error('wrong year'); process.exit(1);" });
+    await withServer(repo, async (call) => {
+      for (const known of [false, true]) {
+        const flags = known ? ["--reproduces", "century", "--expect", "wrong year"] : [];
+        const added = va(repo, "checks", "add", "unit", "--lane", "unit", "--covers", "lib/**", ...flags, "--", "node", "lib/check.js");
+        expect(added.code, added.err).toBe(0);
+        git(repo, "add", "-A");
+        git(repo, "commit", "-qm", "register check");
+        writeFiles(repo, { "lib/input": known ? "known" : "new" });
+        const result = await call("run_affected_checks", { repo, base: "HEAD" });
+        expect(result.isError).toBe(!known);
+        expect(JSON.parse(result.text).results).toMatchObject([{ passed: false, gatePassed: known }]);
+        expect(va(repo, "affected", "--base", "HEAD", "--run").code).toBe(known ? 0 : 1);
+        if (known) {
+          const strict = await call("run_affected_checks", { repo, base: "HEAD", strict: true });
+          expect(strict.isError).toBe(true);
+          expect(JSON.parse(strict.text)).toMatchObject({ issues: [{ code: "reproduction" }], results: [{ passed: false, gatePassed: false }] });
+        }
+      }
+    });
+  });
+
+  it("refuses an empty run with a pending break in both adapters", async () => {
+    const repo = featRepo();
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "register checks");
+    writeFiles(repo, {
+      "shared/century.js": "broken\n",
+      ".verify/can-fail.lock/1.json": JSON.stringify({ version: 2, id: "x", pid: 1, host: "devbox", startedAt: "", state: "breaking", snapshots: [] }),
+    });
+    const run = va(repo, "affected", "--base", "HEAD", "--run");
+    expect(run.code, run.out).not.toBe(0);
+    expect(run.err).toContain("break on disk");
+    await withServer(repo, async (call) => {
+      const preview = await call("run_affected_checks", { repo, base: "HEAD", run: false });
+      expect(JSON.parse(preview.text)).toMatchObject({ selected: 0, unmapped: ["shared/century.js"] });
+      const result = await call("run_affected_checks", { repo, base: "HEAD" });
+      expect(result.isError).toBe(true);
+      expect(result.text).toContain("break on disk");
+    });
+  });
+
+  it("reports uncovered paths even when a change selects no checks", async () => {
+    const repo = featRepo();
+    git(repo, "add", "-A");
+    git(repo, "commit", "-qm", "register checks");
+    writeFiles(repo, { "src/b.js": "export const g = 3;\n" });
+    git(repo, "commit", "-qam", "change source");
+    writeFiles(repo, { "shared/century.js": "module.exports = false;\n" });
+    await withServer(repo, async (call) => {
+      const mixed = await call("run_affected_checks", { repo, base: "HEAD~1", run: false });
+      expect(mixed.isError).toBe(false);
+      expect(JSON.parse(mixed.text)).toMatchObject({ unmapped: ["shared/century.js"], skipped: ["docs"] });
+      const empty = await call("run_affected_checks", { repo, base: "HEAD" });
+      expect(empty.isError).toBe(false);
+      expect(JSON.parse(empty.text)).toMatchObject({ unmapped: ["shared/century.js"], results: [], selected: 0 });
+      const blocked = await call("run_affected_checks", { repo, base: "HEAD~1", strict: true });
+      expect(blocked.isError).toBe(true);
+      expect(JSON.parse(blocked.text)).toMatchObject({ issues: [{ code: "unmapped" }], results: [], selected: 1 });
+      const noBase = await call("run_affected_checks", { repo, base: "no-such-branch", strict: true, run: false });
+      expect(noBase.isError).toBe(true);
+      expect(JSON.parse(noBase.text)).toMatchObject({ issues: [{ code: "base-unavailable" }] });
+      writeFiles(repo, Object.fromEntries(Array.from({ length: 20 }, (_, n) => [`other/${n}.js`, ""])));
+      const large = JSON.parse((await call("run_affected_checks", { repo, base: "HEAD", run: false })).text);
+      expect(large.unmapped).toHaveLength(10);
+      expect(large.unmappedCount).toBe(21);
+      writeFiles(repo, { ".verify/checks.json": '{"version":1,"checks":[]}' });
+      const missing = await call("run_affected_checks", { repo, base: "HEAD" });
+      expect(missing.isError).toBe(true);
+      expect(JSON.parse(missing.text)).toMatchObject({ error: expect.stringContaining("No checks registered") });
+    });
   });
 
   it("run_check runs the command when checkId and name are empty, and run_affected_checks picks the default base", async () => {

@@ -4,6 +4,7 @@ import { homedir, hostname, tmpdir } from "node:os";
 import { join, resolve, relative, extname, basename, dirname, isAbsolute, posix, sep } from "node:path";
 import { createHash, createHmac, randomBytes } from "node:crypto";
 import { assertNoBreakOnDisk } from "./canFail.js";
+import type { FailureComparison } from "./failureComparison.js";
 import { collectDiffChecks, type DiffCheckFile, type DiffChecks } from "./diffChecks.js";
 import { fileShare, shareSum } from "./freshness.js";
 import { currentBranch, dirtyFiles, hasRawBytes, headCommit, isGitRepo, nameBytes, namePath, treeBlobs, untrackedFiles, worktreeBlobs } from "./git.js";
@@ -134,10 +135,20 @@ export interface CheckEntry extends EntryBase {
   lane?: string;
   command: string;
   result: OutputSummary;
+  /** A test runner reported no tests, even though the command succeeded. */
+  noTests?: string;
+  /** Runner counts alone leave it unclear whether any test ran. */
+  unconfirmedTests?: true;
+  /** The runner summary may be missing from a successful command's captured output. */
+  incompleteOutput?: true;
+  /** A strict decision that must stay with the command even if the run is closed immediately. */
+  strictFailure?: string;
   /** For a formal check: the bounds it ran at, such as "2 workers, 3 retries". */
   bounds?: string;
   /** The finding a repro check reproduces. A failure is then the bug showing, not a regression. */
   reproduces?: string;
+  /** The failure pattern used to classify a reproduction when it ran. */
+  expect?: string;
   /**
    * For a repro check that failed: why the failure is not the bug showing, such as a timeout, or output
    * that misses the check's expect. A failure without it is the bug.
@@ -159,9 +170,13 @@ export function showsBug(e: CheckEntry): boolean {
   return Boolean(e.reproduces) && !e.result.passed && !e.notReproduced && !e.flaky;
 }
 
-/** Whether a check run passes the verification gate (normal check passed steadily, or repro check reproduced the bug steadily). */
+/** A confirmed reproduction agrees with the check's expectation even when strict mode rejects the bug. */
+export function metExpectation(e: CheckEntry): boolean {
+  return e.reproduces ? showsBug(e) : !e.flaky && e.result.passed;
+}
+
 export function gatePassed(e: CheckEntry): boolean {
-  return !e.flaky && (e.reproduces ? showsBug(e) : e.result.passed);
+  return !e.strictFailure && metExpectation(e);
 }
 
 /** For a repro check, the break is a candidate fix: reproduces, does-not-reproduce, and fix-fails replace can-fail, never-fails, and baseline-fails. */
@@ -173,6 +188,12 @@ export interface CanFailEntry extends EntryBase {
   checkId?: string;
   command: string;
   verdict: CanFailVerdict;
+  /** A filtered break alone does not invalidate a separate proof on the unbroken code. */
+  noTestsOn?: "current" | "broken" | "restored";
+  /** The proposed fix ran no tests and the original failure did not confirm the known bug. */
+  unconfirmedRepro?: true;
+  /** Advisory only, when an ordinary check failed here and ran against an earlier revision. */
+  comparison?: FailureComparison & { patterns?: string[]; customKeep?: true; afterRestore?: OutputSummary };
   breakDescription: string;
   brokenFiles: string[];
   /** The first unbroken run that failed, or the first one. */

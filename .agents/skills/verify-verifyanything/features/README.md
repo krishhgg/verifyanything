@@ -45,6 +45,7 @@ A scripted check proves only what its assertions check. For the report, drive th
 
 | Feature | File | Entry points | Scripted checks |
 | --- | --- | --- | --- |
+| Set up a project | [init.md](./init.md) | `va init --dry-run`, `va init --yes --plan`, `--github`, `--undo` | `test/init.test.ts`, `test/init-apply.test.ts`, `test/init-github.test.ts`, `test/skill-recipes.test.ts` |
 | Connect agents | [setup.md](./setup.md) | `va setup` in a terminal, `va setup --client ... --yes`, `--dry-run`, `--json` | `test/setup.test.ts`, `test/e2e/setup-pty.e2e.ts`, `test/e2e/clients.e2e.ts`, `test/e2e/cli-setup-closing.e2e.ts`, `test/e2e/tarball.e2e.ts` |
 | Remove what setup added | [uninstall.md](./uninstall.md) | `va uninstall` in a terminal, `va uninstall --yes` | `test/setup.test.ts`, `test/e2e/setup-pty.e2e.ts`, `test/e2e/clients.e2e.ts`, `test/e2e/cli-setup-closing.e2e.ts`, `test/e2e/tarball.e2e.ts` |
 | Tool readiness | [doctor.md](./doctor.md) | `va doctor`, MCP `doctor` | none |

@@ -2,6 +2,8 @@
 
 Point your coding agent at any repo. It sets up the checks that prove a change works, runs them, and brings back proof for the PR.
 
+To try project setup before release, [run the local build](#development). The following command connects your personal tools to the published version.
+
 ```bash
 npx verifyanything setup
 ```
@@ -49,6 +51,46 @@ Use the verify-anything skill to verify this change against main and write the P
 Use the verify-anything skill to check for verification drift and update stale checks.
 ```
 
+### Set up verification for one project
+
+`va setup` connects your personal tools. Run `va init --dry-run` in a Git project to see what a teammate would get after checkout. It shows the proposed additions without writing files, installing dependencies or running project code.
+
+```sh
+va init --dry-run --covers 'src/**'
+va init --dry-run --prepare "Use Python 3.13 and install requirements-dev.txt." -- python -m unittest discover
+```
+
+The preview keeps an existing executable `verify.sh`. Otherwise it looks for an npm lockfile, a test script and test files. For other projects, pass the command after `--` and describe setup with `--prepare`. Review the script and its dependencies before running it. Never include credentials.
+
+The proposed `./verify.sh` runs project commands without `va`. The preview also shows instructions in `AGENTS.md`, imports for `CLAUDE.md` and `GEMINI.md`, and a check in `.verify/checks.json`. Existing checks stay in place. Only name paths with `--covers` if the check exercises them. With no paths, the new check runs for every change and claims no specific files.
+
+A preview cannot tell whether the check catches a bug. Try a realistic break and confirm that the command fails for the expected reason. Keep your current CI requirements in place.
+
+Remove `--dry-run` to review the changes in a terminal. The default answer is no. For a script, repeat the same arguments with `--yes --plan <fingerprint>` using the fingerprint from `--dry-run --json`. A changed plan stops the install. `--yes` alone applies the current plan. Neither form runs your project.
+
+```sh
+va init --covers 'src/**'
+./verify.sh
+git status --short
+```
+
+Review the files and commit them with the executable bit on `verify.sh`. On Windows, use a POSIX shell and `git add --chmod=+x verify.sh`. Teammates can run the same checks without installing Verify Anything. Restart any sessions that already loaded the old instructions.
+
+To undo the last setup in this checkout, run `va init --undo --dry-run`, then `va init --undo`. A later edit to any setup file stops the whole undo before it starts. That includes a new check or proof saved in `.verify/checks.json`. If undo stops, review the diff and preserve later work. An interrupted setup can be recovered with the same commands.
+
+The checkout's Git directory holds a local undo record with paths, sizes, permissions, hashes and directory identities. It contains no file text. On macOS and Linux, undo checks the executable bit Git tracks and keeps any tighter permissions on files it restores. If you collected evidence, the ignore rules protecting it stay in place. Undo changes working files only. It never edits Git history or the index.
+
+### Run the same check on GitHub
+
+Use `va init --dry-run --github` to preview an optional GitHub Actions workflow. It runs `./verify.sh` on pull requests and merge queue changes. It needs no global CLI, MCP server or project secrets. Keep your current CI checks.
+
+```sh
+va init --dry-run --github --node-version 24.19.0
+va init --dry-run --github --python-version 3.13.15 --requirements requirements-dev.txt -- python -m unittest discover
+```
+
+The template supports locked npm projects and Python projects with exact package versions. For another stack, add `./verify.sh` to the job that already sets up your app. [Review the workflow and test the merge requirement](docs/github-checks.md) before relying on it. Setup leaves GitHub settings unchanged.
+
 ### Use it from the terminal (composable CLI)
 
 Every tool the agent uses is a standalone CLI building block. Install globally to put `va` on your `PATH`, or run the launcher that `npx verifyanything setup` installed, by its full path (`~/.local/share/verifyanything/bin/va` on Linux — or `$XDG_DATA_HOME/verifyanything/bin/va` when `XDG_DATA_HOME` is set — `~/Library/Application Support/verifyanything/bin/va` on macOS, `%LOCALAPPDATA%\verifyanything\bin\va.cmd` on Windows):
@@ -93,6 +135,34 @@ va report --base main --not-verified "Safari was not tested" --close
 va drift --strict
 ```
 
+`va affected --run` lists changed files outside the paths your checks name. A check with no paths always runs and leaves those gaps visible. If nothing matches, the command says so and exits successfully. Run the full project checks for any remaining paths. An empty registry fails both `va affected --run` and `va drift --strict`.
+
+For a project that has committed its checks, try `va affected --strict --base main` to inspect a change. Add `--run` to run the selected commands. The MCP equivalent is `run_affected_checks` with `strict: true`.
+
+Strict mode needs a shared Git history and at least one selected check. It stops before running commands if an ordinary changed file has no explicit match, a base check disappeared, or its command, settings or existing paths changed. Adding paths to a check that already names paths is fine. A runner that reports zero tests or a check that still reproduces a known bug also fails strict mode. If the output is truncated, reduce logging and try again. JSON lists the reasons in `issues`.
+
+When a strict run executes commands and fails, the report records the reason under **Not verified**. For example, a command can pass while changing the list of checks. Rerun on stable files before relying on that result.
+
+Keep the full project checks in CI. File lists can miss dependencies, and unchanged commands can run edited tests. Strict selection cannot establish that an assertion ran or authorize a merge.
+
+On the first PR that adds a registry, run the project's checks directly. Strict mode needs the registry in the base branch first. It checks the staged version too, so inspect `git diff --cached .verify/checks.json` if the working copy looks right and selection still stops.
+
+### Did this change cause the failure?
+
+If a check fails, repeat it against the commit the branch started from. Pick a message specific to the failing assertion.
+
+```sh
+va can-fail --check calendar --against "$(git merge-base main HEAD)" --times 2 --expect "wrong year 1900"
+```
+
+This runs the check twice here, twice with the base's tracked product files, and once after restoring your files. It uses the installed dependencies throughout. JSON and MCP report `comparison.status`.
+
+- `candidate-only` means the base passed. Investigate the change.
+- `also-on-base` means both versions failed with the same exit code and matching diagnostic lines. Other failures may be new.
+- `inconclusive` means the evidence was insufficient. For example, changing a test or the script the command runs can itself explain the failure. Untracked inputs or inconsistent results also make the comparison inconclusive.
+
+All three leave the failure open. None grants a fail-first proof. Check scripts loaded indirectly, ignored files, external services and caches can still affect the result.
+
 A run keeps results until it is closed, so starting each change with `va new-run` keeps another commit's results out of its report. To render attached images in a GitHub PR, `va publish` previews what it would push to a `verify-evidence/<run>` branch on `github.com`, and `va publish --yes --plan <fingerprint>` pushes that exact plan. Right after `va report --close`, it publishes the run you just closed.
 
 `va --help` lists every command and flag. Every command except `va mcp` supports `--json`.
@@ -103,7 +173,7 @@ A run keeps results until it is closed, so starting each change with `va new-run
 2. **Plan.** Turns the survey into lanes, each with a verdict (`present`, `recommended`, `optional`, `skip`), the reason, the files, the tool choice, the steps, and the bar for done. It also drafts the `Verification` section for `AGENTS.md`.
 3. **Build.** Your agent follows the skill to build a standalone `./verify.sh` (which never depends on `va`), repo rules, a project-local verify skill and feature map, and whatever deeper lanes fit. Every scripted check goes into `.verify/checks.json` with the files it covers.
 4. **Prove.** `va can-fail` runs each check on the current code, plants a break (or checks out the base branch's product files with `--against`), confirms the check fails for the expected reason (`--expect`), and restores every file byte for byte.
-5. **Report.** Run outputs, screenshots, and videos land in `.verify/runs/` (gitignored). `va report` renders PR-ready Markdown and, with `--base`, lists changed, deleted, or replaced test and check files, registry edits, and checks not re-proven. `va publish` optionally pushes approved evidence to a `verify-evidence/<run>` branch on `github.com`.
+5. **Report.** Run outputs, screenshots, and videos land in `.verify/runs/` (gitignored). `va report` renders PR-ready Markdown and, with `--base`, lists changed, deleted, or replaced test and check files, registry edits, and checks not re-proven. A fail-first result tells you which command caught the break. Check the runner output to confirm which tests actually ran. `va publish` optionally pushes approved evidence to a `verify-evidence/<run>` branch on `github.com`.
 6. **Maintain.** Each check records the commit and file contents where it last matched the code. `va drift` (and `va drift --strict`) lists checks whose covered code changed since then or that lack a valid fail-first proof.
 
 The repo, not the agent thread, carries what the next agent needs: `AGENTS.md`, `verify.sh`, `.agents/skills/verify-<app>/`, and `.verify/checks.json`. Open a fresh agent on the next task and it verifies the same way.
@@ -173,14 +243,21 @@ Verify Anything sends no telemetry and runs locally, except when you run `va for
 
 ## Development
 
+From a trusted checkout of this branch, install the versions in the lockfile and build once.
+
 ```bash
-npm install
+npm ci
 npm run build
-npm test
 node dist/cli.js --help
 ```
 
-To try a local build in your agents: `node dist/cli.js setup` registers this checkout directly.
+To preview project setup without installing a global command, stay in this checkout and point the CLI at your project.
+
+```sh
+node dist/cli.js init --repo /path/to/project --dry-run
+```
+
+For commands with relative file arguments, switch to your project and run `node /path/to/verifyanything/dist/cli.js` in place of `va`. Run `npm test` in the Verify Anything checkout to test the tool itself. Run `node dist/cli.js setup` there to connect your personal tools to this checkout.
 
 ## Credits
 

@@ -5,7 +5,7 @@ import { join, posix, resolve, sep } from "node:path";
 import { addEntryToCurrentRun, checkedOut, ensureVerifyDir, entryCode, currentRun, newEntryId, saveOutputs, withStateLock, writeFileAtomic, type CheckEntry } from "./evidence.js";
 import { passed, realpathNative, runCommand, type CommandResult } from "./exec.js";
 import { withManagedLauncherPath } from "../setup/copy.js";
-import { loadCrash } from "./crash.js";
+import { loadCrash, testCountProblem } from "./crash.js";
 import { changedFilesBetween, changedFilesSince, commitSubjects, defaultBase, dirtyFiles, GitReadError, hasRemote, headCommit, isAncestor, isGitRepo, listGitFiles, resolveRef, treeBlobs, UNREADABLE, worktreeBlobs } from "./git.js";
 import { readFile } from "./files.js";
 import { bracesClosed, expandBraces, forwardSlashes, globPieces, globProblem, matchesAny, MAX_REGISTRY_PIECES, shortGlob } from "./glob.js";
@@ -393,7 +393,12 @@ export const MAX_REPEAT = 100;
 
 export async function runAndRecord(
   repoInput: string,
-  opts: { command?: string; checkId?: string; name?: string; timeoutSeconds?: number; repeat?: number; env?: NodeJS.ProcessEnv },
+  opts: {
+    command?: string; checkId?: string; name?: string; timeoutSeconds?: number; repeat?: number; env?: NodeJS.ProcessEnv;
+    selectedCheck?: CheckDef;
+    /** Evaluate the selection before the entry is published, under the same run lock. */
+    strictFailure?: (entry: CheckEntry) => string | undefined;
+  },
 ): Promise<CheckEntry> {
   const repo = resolve(repoInput);
   let command = opts.command;
@@ -406,7 +411,8 @@ export async function runAndRecord(
   // Running the registered command in place of the one given would file proof for a command that never ran.
   if (opts.checkId && opts.command) throw new Error("Pass a check id or a command, not both. To label a command's run, pass a name.");
   if (opts.checkId) {
-    const check = getCheck(repo, opts.checkId);
+    const check = opts.selectedCheck ?? getCheck(repo, opts.checkId);
+    if (check.id !== opts.checkId) throw new Error("Selected check does not match the requested id.");
     command = check.command;
     lane = check.lane;
     timeoutSeconds ??= check.timeoutSeconds;
@@ -439,10 +445,21 @@ export async function runAndRecord(
     let reproduced = 0;
     let notReproCount = 0;
     let chosenFailed = false;
+    let noTests: string | undefined;
+    let unconfirmedTests = false;
+    let incompleteOutput = false;
     let chosenPriority = 0; // repro checks: 1 = reproduced, 2 = passed, 3 = notRepro
     for (let i = 0; i < repeat; i++) {
       const r = await runCommand(command!, { cwd: repo, timeoutMs, env: withManagedLauncherPath(opts.env) });
       const ok = passed(r);
+      if (ok && opts.selectedCheck) {
+        if (r.stdoutTruncated || r.stderrTruncated) incompleteOutput = true;
+        else {
+          const problem = testCountProblem(`${r.stdout}\n${r.stderr}`);
+          if (problem && "empty" in problem) noTests ??= problem.empty;
+          else if (problem) unconfirmedTests = true;
+        }
+      }
       if (ok) passes += 1;
       if (reproduces) {
         if (ok) {
@@ -478,9 +495,13 @@ export async function runAndRecord(
     }
     const flaky = repeat > 1 && (reproduces ? [passes > 0, reproduced > 0, notReproCount > 0].filter(Boolean).length > 1 : passes > 0 && passes < repeat);
     // The run may have been closed while the command ran; the result goes to the run that is current now.
+    const checked = (entry: CheckEntry): CheckEntry => {
+      const strictFailure = opts.strictFailure?.(entry);
+      return strictFailure ? { ...entry, strictFailure } : entry;
+    };
     return addEntryToCurrentRun(
       repo,
-      (run): CheckEntry => ({
+      (run): CheckEntry => checked({
         type: "check",
         id: newEntryId(),
         at: new Date().toISOString(),
@@ -491,9 +512,13 @@ export async function runAndRecord(
         ...code,
         ...(covers !== undefined ? { covers } : {}),
         result: saveOutputs(run, name, chosen!),
+        ...(noTests ? { noTests } : {}),
+        ...(unconfirmedTests ? { unconfirmedTests: true as const } : {}),
+        ...(incompleteOutput ? { incompleteOutput: true as const } : {}),
         ...(bounds ? { bounds } : {}),
         timeoutSeconds: effectiveTimeout,
         ...(reproduces ? { reproduces } : {}),
+        ...(reproduces && expect !== undefined ? { expect } : {}),
         ...(chosenNotRepro ? { notReproduced: chosenNotRepro } : {}),
         ...(repeat > 1 ? { repeat, passes, ...(reproduces ? { reproduced } : {}), ...(flaky ? { flaky: true } : {}) } : {}),
         ...(run.runId !== startedIn ? { startedIn } : {}),
@@ -513,9 +538,21 @@ export function runChecksTogether<T>(repoInput: string, checks: CheckDef[], fn: 
 
 export interface AffectedResult {
   base?: string;
+  /** Exact commits used for a strict comparison, even if a branch moves later. */
+  commits?: { from: string; head: string };
   changed: string[];
+  /** Changed paths outside explicit covers, excluding va's own state. */
+  unmapped: string[];
+  /** A comparison was unavailable. An empty changed list here does not mean nothing changed. */
+  fallback?: string;
   affected: { check: CheckDef; because: string[] }[];
   unaffected: CheckDef[];
+}
+
+/** An ordinary selection may be empty. Running with no registered checks is a configuration error. */
+export function emptyRunReason(res: AffectedResult): string | undefined {
+  if (res.affected.length) return;
+  if (!res.unaffected.length) return "No checks registered. Restore .verify/checks.json or add a check with va checks add.";
 }
 
 /** An empty or blank ref means it was left out: some MCP clients send "" for an argument the model omitted. */
@@ -533,7 +570,7 @@ function isAncestorOrUnknown(repo: string, ancestor: string, descendant: string)
   }
 }
 
-export function affectedChecks(repoInput: string, baseInput?: string): AffectedResult {
+export function affectedChecks(repoInput: string, baseInput?: string, opts: { pin?: boolean } = {}): AffectedResult {
   const repo = resolve(repoInput);
   const base = given(baseInput);
   const reg = loadRegistry(repo);
@@ -544,18 +581,24 @@ export function affectedChecks(repoInput: string, baseInput?: string): AffectedR
   } catch (e) {
     if (!(e instanceof GitReadError)) throw e;
     // Running every check is the safe answer when git cannot say what changed.
-    [inGit, gitFailed] = [false, `git ${e.command} failed (${e.reason}), so every check runs`];
+    [inGit, gitFailed] = [false, `git ${e.command} failed (${e.reason})`];
   }
-  if (!inGit) {
-    return { changed: [], affected: reg.checks.map((check) => ({ check, because: [gitFailed ?? "not a git repo, so every check runs"] })), unaffected: [] };
-  }
-  const ref = base ?? defaultBase(repo);
+  const ref = inGit ? base ?? defaultBase(repo) : undefined;
   // Counting only uncommitted changes would leave out every commit on the branch, so a check those commits
   // broke would never run. With no base to compare with, nothing can be ruled out.
-  const everyCheck = (because: string): AffectedResult => ({ base: ref, changed: [], affected: reg.checks.map((check) => ({ check, because: [because] })), unaffected: [] });
+  const everyCheck = (why: string, strictReason: string): AffectedResult => {
+    const fallback = opts.pin ? strictReason : why;
+    return {
+      base: ref, changed: [], unmapped: [], fallback,
+      affected: reg.checks.map((check) => ({ check, because: [fallback] })), unaffected: [],
+    };
+  };
+  if (!inGit) return everyCheck(`${gitFailed ?? "not a git repo"}, so every check runs`,
+    gitFailed ? `${gitFailed}. Check the repository before retrying.` : "Strict verification needs a Git checkout.");
   if (!ref) {
     return everyCheck(
       "no base branch to compare with (no origin/HEAD, origin/main, origin/master, main, or master), so every check runs. Pass a base ref to select checks by changed files. A shallow checkout needs the base fetched first, as in git fetch origin main.",
+      "No base branch to compare with. Fetch the base in a shallow checkout and pass --base <ref>.",
     );
   }
   // Compared by commit, not by name: on main with a remote the base is origin/main, and a detached HEAD has
@@ -564,32 +607,42 @@ export function affectedChecks(repoInput: string, baseInput?: string): AffectedR
     const where = resolveRef(repo, "HEAD") === resolveRef(repo, ref) ? `at ${ref}, the base itself` : `behind ${ref}, the base`;
     return everyCheck(
       `HEAD is ${where}, so commits on it cannot be told from the base and every check runs. Pass a base ref to compare with an earlier commit, or HEAD to select by uncommitted changes only.`,
+      `HEAD is ${where}. Use --base <earlier-commit> to include committed changes, or --base HEAD for uncommitted changes only.`,
     );
   }
-  if (!resolveRef(repo, ref)) throw new Error(`Could not resolve base "${ref}".`);
+  const from = resolveRef(repo, ref);
+  if (!from) throw new Error(`Could not resolve base "${ref}".`);
+  const head = opts.pin ? resolveRef(repo, "HEAD") : undefined;
+  if (opts.pin && !head) return everyCheck("HEAD has no commit, so every check runs", "HEAD has no commit. Create a commit before comparing changes.");
   let since: string[] | undefined;
   try {
-    since = changedFilesSince(repo, ref);
+    since = changedFilesSince(repo, from, head, { strict: opts.pin });
   } catch (e) {
-    // git could not read the uncommitted changes. Read as none, a check on a broken file would be skipped.
+    // Treating unreadable changes as an empty diff would silently skip checks.
     if (!(e instanceof GitReadError)) throw e;
-    return everyCheck(`git ${e.command} failed (${e.reason}), so no check can be ruled out and every check runs. Run git ${e.command} to see why`);
+    const failure = `git ${e.command} failed (${e.reason})`;
+    return everyCheck(`${failure}, so no check can be ruled out and every check runs. Run git ${e.command} to see why`,
+      `${failure}. Run git ${e.command} to see why.`);
   }
   // No merge base, as in a shallow clone: nothing can be ruled out.
-  if (!since) return everyCheck(`could not compare with ${ref}: no common history (in a shallow clone, fetch more history), so every check runs`);
+  if (!since) return everyCheck(`could not compare with ${ref}: no common history (in a shallow clone, fetch more history), so every check runs`,
+    `No common history with ${ref}. Fetch more history or pass --base <ref> with a shared ancestor.`);
   const changed = since.filter((f) => !f.startsWith(`${VERIFY_DIR}/runs/`));
+  const unmapped = new Set(changed.filter((path) => !isVerifyState(path)));
   const affected: AffectedResult["affected"] = [];
   const unaffected: CheckDef[] = [];
   for (const check of reg.checks) {
     if (check.covers.length === 0) {
-      affected.push({ check, because: ["covers every file"] });
+      affected.push({ check, because: ["always runs (no paths specified)"] });
       continue;
     }
     const hits = changed.filter((f) => matchesAny(f, check.covers));
+    // Match every hit before truncating the list shown beside a check.
+    for (const path of hits) unmapped.delete(path);
     if (hits.length) affected.push({ check, because: hits.slice(0, 10) });
     else unaffected.push(check);
   }
-  return { base: ref, changed, affected, unaffected };
+  return { base: ref, ...(head ? { commits: { from, head } } : {}), changed, unmapped: [...unmapped], affected, unaffected };
 }
 
 export interface DriftItem {
@@ -642,7 +695,7 @@ export function proofOf(check: CheckDef): FailFirst {
 }
 
 export function allCurrent(d: DriftReport): boolean {
-  return d.featureMaps.length === 0 && d.checks.every((c) => c.status === "in-sync" && c.failFirst === "seen" && c.failFirstOn !== "older-code");
+  return d.checks.length > 0 && d.featureMaps.length === 0 && d.checks.every((c) => c.status === "in-sync" && c.failFirst === "seen" && c.failFirstOn !== "older-code");
 }
 
 export function verificationDrift(repoInput: string): DriftReport {

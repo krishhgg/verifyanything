@@ -45,6 +45,16 @@ function tempRepo(files) {
   return dir;
 }
 
+// Some parents use file existence as the ready signal. Publish a complete
+// record in one rename so they never see empty JSON or a partial PID.
+function publishPythonFile(path, expression, indent = "") {
+  return [
+    `meta = ${JSON.stringify(path)}`,
+    `with open(meta + '.tmp', 'w') as f: f.write(${expression})`,
+    "os.replace(meta + '.tmp', meta)",
+  ].join("\n" + indent);
+}
+
 const alive = (pid) => {
   try {
     process.kill(pid, 0);
@@ -2585,7 +2595,7 @@ for _ in range(120):
         rest = st[st.rfind(")") + 2:].split(" ")
         if rest[0] == "Z" and os.path.exists(${JSON.stringify(join(base, "zmember.pid"))}):
             member = int(open(${JSON.stringify(join(base, "zmember.pid"))}).read().strip())
-            open(${JSON.stringify(zombieMeta)}, "w").write(json.dumps({"pid": p.pid, "start": rest[19], "member": member}))
+            ${publishPythonFile(zombieMeta, 'json.dumps({"pid": p.pid, "start": rest[19], "member": member})', "            ")}
             break
     except Exception:
         pass
@@ -2639,7 +2649,7 @@ for _ in range(120):
         rest = st[st.rfind(")") + 2:].split(" ")
         if rest[0] == "Z" and os.path.exists(${JSON.stringify(sleepPidFile1)}):
             sp = int(open(${JSON.stringify(sleepPidFile1)}).read().strip())
-            open(${JSON.stringify(meta1)}, "w").write(json.dumps({"zombieShell": p.pid, "sleepPid": sp}))
+            ${publishPythonFile(meta1, 'json.dumps({"zombieShell": p.pid, "sleepPid": sp})', "            ")}
             break
     except Exception:
         pass
@@ -3633,9 +3643,9 @@ test("R44 #1-#6, #8, #9 & #12: live sweep repo-identity guard, incomplete baseli
     writeFileSync(
       join(r8Repo, "verify.sh"),
       `#!/usr/bin/env python3
-import subprocess, time
+import os, subprocess, time
 p = subprocess.Popen(["/bin/sh", "-c", "cd /tmp && exec sleep 30"], start_new_session=True)
-open(${JSON.stringify(r8WorkerPidFile)}, "w").write(str(p.pid))
+${publishPythonFile(r8WorkerPidFile, "str(p.pid)")}
 time.sleep(30)
 `,
       { mode: 0o755 },
@@ -3660,9 +3670,9 @@ time.sleep(30)
     writeFileSync(
       r8AgentScript,
       `#!/usr/bin/env python3
-import subprocess, time
+import os, subprocess, time
 p = subprocess.Popen(["/bin/sh", "-c", "cd /tmp && exec sleep 30"], start_new_session=True)
-open(${JSON.stringify(r8AgentPidFile)}, "w").write(str(p.pid))
+${publishPythonFile(r8AgentPidFile, "str(p.pid)")}
 time.sleep(30)
 `,
       { mode: 0o755 },
@@ -4001,7 +4011,8 @@ time.sleep(30)
     // invoke `onCleanupFailed` with verified `{ pid, start }` survivors and preserve the original error in `cause`.
     const r6Repo = join(base, "r45-6-repo");
     mkdirSync(r6Repo, { recursive: true });
-    writeFileSync(join(r6Repo, "verify.sh"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    // Keep the leader alive until onSpawn cleanup can read its run token from /proc.
+    writeFileSync(join(r6Repo, "verify.sh"), "#!/bin/sh\nsleep 10\n", { mode: 0o755 });
     const fakeProc6 = join(base, "r45-6-proc");
     mkdirSync(join(fakeProc6, "1"), { recursive: true });
     writeFileSync(join(fakeProc6, "1", "stat"), "1 (init) S 0 1 1 0 -1 0 0 0 0 0 0 0 0 0 20 0 1 0 1 0 0\n");
@@ -4036,7 +4047,7 @@ time.sleep(30)
     let aSpawnPid = null;
     await assert.rejects(
       () =>
-        runAgent("/bin/sh", ["-c", "exit 0"], {
+        runAgent("/bin/sleep", ["10"], {
           cwd: r6Repo,
           env: process.env,
           timeoutMs: 10_000,
@@ -4089,14 +4100,14 @@ time.sleep(30)
       "python3",
       [
         "-c",
-        `import json, subprocess, time
+        `import json, os, subprocess, time
 p = subprocess.Popen(["/bin/true"])
 for _ in range(120):
     try:
         st = open(f"/proc/{p.pid}/stat").read()
         rest = st[st.rfind(")") + 2:].split(" ")
         if rest[0] == "Z":
-            open(${JSON.stringify(zombieMeta)}, "w").write(json.dumps({"pid": p.pid, "start": rest[19]}))
+            ${publishPythonFile(zombieMeta, 'json.dumps({"pid": p.pid, "start": rest[19]})', "            ")}
             break
     except Exception:
         pass
@@ -4152,8 +4163,7 @@ test("R46 #1-#4, #8 & #10: conflicting-token group signal suppression, sweep ret
 env = dict(os.environ)
 env["${RUN_TOKEN_ENV}"] = "tok-other"
 other = subprocess.Popen(["/bin/sh", "-c", "exec sleep 30"], env=env)
-with open(${JSON.stringify(r1Meta)}, "w") as f:
-    json.dump({"leader": os.getpid(), "other": other.pid}, f)
+${publishPythonFile(r1Meta, 'json.dumps({"leader": os.getpid(), "other": other.pid})')}
 time.sleep(30)
 `,
       ],
@@ -5569,7 +5579,7 @@ signal.signal(signal.SIGUSR1, on_usr1)
 env = dict(os.environ)
 env[${JSON.stringify(RUN_TOKEN_ENV)}] = "tok-mine-r50-4"
 child = subprocess.Popen(["/bin/sh", "-c", "exec sleep 15"], env=env)
-open(${JSON.stringify(r4Meta)}, "w").write(json.dumps({"leader": os.getpid(), "child": child.pid}))
+${publishPythonFile(r4Meta, 'json.dumps({"leader": os.getpid(), "child": child.pid})')}
 time.sleep(15)
 `,
       ],
@@ -5629,7 +5639,7 @@ signal.signal(signal.SIGTERM, on_term)
 env = dict(os.environ)
 env[${JSON.stringify(RUN_TOKEN_ENV)}] = "tok-mine-r51-1"
 child = subprocess.Popen(["/bin/sh", "-c", "exec sleep 15"], env=env)
-open(${JSON.stringify(r1Meta)}, "w").write(json.dumps({"leader": os.getpid(), "child": child.pid}))
+${publishPythonFile(r1Meta, 'json.dumps({"leader": os.getpid(), "child": child.pid})')}
 time.sleep(15)
 `,
       ],
@@ -6013,6 +6023,7 @@ test("R53 #1, #2 & #3: cached conflicts survive unreadable environ / empty /proc
   }
   const base = mkdtempSync(join(tmpdir(), "va-r53-"));
   const pidGuard = createPidGuard();
+  const publishPid = (path, indent) => publishPythonFile(path, "str(os.getpid())", indent);
   try {
     // R53 #1a: Previously observed conflicting-token child whose `/proc/<pid>/environ` becomes unreadable while its
     // `stat` remains visible must still be spared from BOTH group and individual signals in `safeSignalProcessGroup`
@@ -6038,7 +6049,7 @@ subprocess.Popen(
         "def on_c(s, f): open(" + repr(${JSON.stringify(r1aChildSig)}) + ", 'a').write(str(s) + '\\\\n')\\n"
         "signal.signal(signal.SIGUSR1, on_c)\\n"
         "signal.signal(signal.SIGTERM, on_c)\\n"
-        "open(" + repr(${JSON.stringify(r1aMeta)}) + ", 'w').write(str(os.getpid()))\\n"
+        ${JSON.stringify(publishPid(r1aMeta) + "\n")}
         "time.sleep(15)\\n",
     ],
     env=env,
@@ -6123,7 +6134,7 @@ subprocess.Popen(
         "def on_c(s, f): open(" + repr(${JSON.stringify(r1bChildSig)}) + ", 'a').write(str(s) + '\\\\n')\\n"
         "signal.signal(signal.SIGUSR1, on_c)\\n"
         "signal.signal(signal.SIGTERM, on_c)\\n"
-        "open(" + repr(${JSON.stringify(r1bMeta)}) + ", 'w').write(str(os.getpid()))\\n"
+        ${JSON.stringify(publishPid(r1bMeta) + "\n")}
         "time.sleep(15)\\n",
     ],
     env=env,
@@ -6199,7 +6210,7 @@ if os.environ.get(${JSON.stringify(RUN_TOKEN_ENV)}) == "tok-other-r53-2":
     open(${JSON.stringify(r2ReexecReady)}, "w").write(str(os.getpid()))
     time.sleep(15)
 else:
-    open(${JSON.stringify(r2Meta)}, "w").write(str(os.getpid()))
+    ${publishPid(r2Meta, "    ")}
     while not os.path.exists(${JSON.stringify(r2Trigger)}):
         time.sleep(0.02)
     env = dict(os.environ)
@@ -6350,7 +6361,7 @@ if os.environ.get(${JSON.stringify(RUN_TOKEN_ENV)}) == "tok-other-r54-${label}":
     open(${JSON.stringify(reexecReady)}, "w").write(str(os.getpid()))
     time.sleep(20)
 else:
-    open(${JSON.stringify(childPidFile)}, "w").write(str(os.getpid()))
+    ${publishPythonFile(childPidFile, "str(os.getpid())", "    ")}
     while not os.path.exists(${JSON.stringify(triggerFile)}):
         time.sleep(0.02)
     env = dict(os.environ)
@@ -6453,7 +6464,7 @@ if os.environ.get(${JSON.stringify(RUN_TOKEN_ENV)}) == "tok-other-r54-1c":
     open(${JSON.stringify(cReexec)}, "w").write(str(os.getpid()))
     time.sleep(20)
 else:
-    open(${JSON.stringify(cMeta)}, "w").write(str(os.getpid()))
+    ${publishPythonFile(cMeta, "str(os.getpid())", "    ")}
     while not os.path.exists(${JSON.stringify(cTrigger)}):
         time.sleep(0.02)
     env = dict(os.environ)
@@ -7223,7 +7234,8 @@ test("R58 #1, #2 & #3: null-start post-exit freshGroup verification, onCleanupFa
     // so subsequent recovery rejects a conflicting-token survivor instead of signaling it.
     const repo2 = join(base, "r58-2-repo");
     mkdirSync(repo2, { recursive: true });
-    writeFileSync(join(repo2, "verify.sh"), "#!/bin/sh\nexit 0\n", { mode: 0o755 });
+    // Keep the leader alive until onSpawn cleanup can read its run token from /proc.
+    writeFileSync(join(repo2, "verify.sh"), "#!/bin/sh\nsleep 10\n", { mode: 0o755 });
     const proc2 = join(base, "r58-2-proc");
     mkdirSync(join(proc2, "1"), { recursive: true });
     writeFileSync(join(proc2, "1", "stat"), "1 (init) S 0 1 1 0 -1 0 0 0 0 0 0 0 0 0 20 0 1 0 1 0 0\n");
@@ -7294,7 +7306,7 @@ test("R58 #1, #2 & #3: null-start post-exit freshGroup verification, onCleanupFa
     let a2CleanupToken = null;
     await assert.rejects(
       () =>
-        runAgent("/bin/sh", ["-c", "exit 0"], {
+        runAgent("/bin/sleep", ["10"], {
           cwd: repo2,
           env: process.env,
           timeoutMs: 10_000,

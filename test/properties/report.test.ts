@@ -237,14 +237,16 @@ function checkReport(r: RunInfo, es: Entry[], linkFor?: (p: string) => string): 
   expect(headings).toEqual(expectedSections(es));
   const intro = section(tokens, "Verification");
 
-  // Checks: one row per check and command (its id, or else its label), latest result, label intact.
+  // One row per check and command. Mixed outcomes must remain visible in either order.
   const checks = es.filter((e): e is CheckEntry => e.type === "check");
   const latest = new Map<string, CheckEntry>();
   const count = new Map<string, number>();
+  const passes = new Map<string, number>();
   for (const c of checks) {
     const key = c.checkId !== undefined ? `id ${c.checkId}\u0000${c.command}` : `run ${c.name}\u0000${c.command}`;
     latest.set(key, c);
     count.set(key, (count.get(key) ?? 0) + 1);
+    passes.set(key, (passes.get(key) ?? 0) + Number(c.result.passed));
   }
   const tables = intro.filter((t) => t.type === "table") as Tokens.Table[];
   expect(tables).toHaveLength(checks.length ? 1 : 0);
@@ -257,6 +259,13 @@ function checkReport(r: RunInfo, es: Entry[], linkFor?: (p: string) => string): 
       expect(cells).toHaveLength(3);
       const label = c.checkId ? `${c.checkId}: ${codeText(c.command)}` : c.name !== c.command ? `${flat(c.name)}: ${codeText(c.command)}` : codeText(c.command);
       expect(cells[0]).toBe(label);
+      const n = count.get(name)!;
+      const passed = passes.get(name)!;
+      if (passed > 0 && passed < n) {
+        const failure = c.result.passed ? "" : c.result.timedOut ? "timed out, " : c.result.spawnError ? "could not start, " : "FAIL (exit 1), ";
+        expect(cells[1]).toBe(`${failure}results differ, files unknown (passed ${passed} of ${n} across ${n} runs)`);
+        return;
+      }
       expect(cells[1]!.startsWith(c.result.passed ? "pass" : c.result.timedOut ? "timed out" : c.result.spawnError ? "could not start" : "FAIL")).toBe(true);
       expect(cells[1]!.includes(`(${count.get(name)} runs, latest shown)`)).toBe(count.get(name)! > 1);
     });
@@ -401,14 +410,14 @@ describe("renderReport exact output", () => {
       "",
       "| Check | Result | Time |",
       "| --- | --- | --- |",
-      "| unit: `npm test` | **FAIL** (exit 1) (2 runs, latest shown) | 1.0s |",
+      "| unit: `npm test` | **FAIL** (exit 1), **flaky** (passed 1 of 2 across 2 runs) | 1.0s |",
       "| lint: `npm run lint` | **timed out** | 61.2s |",
       "| `npm run x` | **FAIL** (exit SIGTERM) | 999ms |",
       "| boot: `./boot.sh` | **could not start** | 999ms |",
       "",
       "### Seen failing first",
       "",
-      "- `unit` passes on this code and fails when the century rule is removed (`a.js`, `b.js`, `c.js`, `d.js`, ...).",
+      "- `unit` caught the break when the century rule is removed (`a.js`, `b.js`, `c.js`, `d.js`, ...), but has **conflicting results on this code**. Save the conflicting results with `va report --run r1 --close`. Fix the cause, then repeat the check and proof in a fresh run.",
       "- **`npm test` did not fail** when x is 2 (`x.js`). It does not detect that break.",
       "- **`e2e` fails on the unbroken code**, so the fail-first run proves nothing yet.",
       "- **`e2e` fails on this code and passes when broken.** The check or the break is backwards.",
@@ -474,18 +483,18 @@ describe("renderReport exact output", () => {
       "| unit tests: `npx vitest checkout` | **FAIL** (exit 1) | 999ms |",
       "| unit tests: `npx vitest cart` | pass | 999ms |",
     ]);
-    // A rerun of the same command under the same label is one check: the latest result shows.
+    // A successful retry of the same command does not clear its failure.
     const rerun: Entry = { ...failing, id: "c", result: s(true) };
     expect(renderReport(head, [failing, passing, rerun]).split("\n").filter((l) => l.startsWith("| "))).toEqual([
       "| Check | Result | Time |",
       "| --- | --- | --- |",
-      "| unit tests: `npx vitest checkout` | pass (2 runs, latest shown) | 999ms |",
+      "| unit tests: `npx vitest checkout` | **flaky** (passed 1 of 2 across 2 runs) | 999ms |",
       "| unit tests: `npx vitest cart` | pass | 999ms |",
     ]);
     // A registered check is one check whatever label a run gave it.
-    const registered = (id: string, name: string, passed: boolean): Entry => ({ id, at, type: "check", name, checkId: "unit", command: "npm test", result: s(passed) });
+    const registered = (id: string, name: string, passed: boolean): Entry => ({ id, at, type: "check", name, checkId: "unit", command: "npm test", result: s(passed), head: head.head });
     expect(renderReport(head, [registered("d", "unit", false), registered("e", "unit (retry)", true)]).split("\n").filter((l) => l.startsWith("| unit"))).toEqual([
-      "| unit: `npm test` | pass (2 runs, latest shown) | 999ms |",
+      "| unit: `npm test` | **flaky** (passed 1 of 2 across 2 runs) | 999ms |",
     ]);
     // The header names each command recorded on another commit, even when they share a label.
     const moved = (e: Entry, head: string): Entry => ({ ...e, head });

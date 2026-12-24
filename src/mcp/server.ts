@@ -4,7 +4,8 @@ import { isAbsolute, join } from "node:path";
 import { z } from "zod";
 import { surveyRepo } from "../core/survey.js";
 import { planVerification, writePlan, type VerificationPlan } from "../core/plan.js";
-import { affectedChecks, loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, runAndRecord, runChecksTogether, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
+import { performAffected } from "../core/affected.js";
+import { loadRegistry, MAX_REPEAT, MAX_TIMEOUT_SECONDS, runAndRecord, syncCheck, upsertCheck, verificationDrift, removeCheck } from "../core/checks.js";
 import { checkCanFail, recoverInterruptedBreak } from "../core/canFail.js";
 import { checkDeterminism, MAX_TIMES } from "../core/determinism.js";
 import { gatePassed, recordArtifact, recordNote, showsBug, startRun, type OutputSummary } from "../core/evidence.js";
@@ -42,7 +43,7 @@ const INSTRUCTIONS = `Verify Anything sets up and runs the checks that prove a c
 
 Typical flows:
 - Set up verification: a green gate first. survey_repo, run the existing tests, write ./verify.sh that runs every check, add one real drive of the app's entry point, register_check each, and prove each with check_can_fail. Then plan_verification, write .verify/PROMISES.md starting with the top 3 to 5 user-facing promises, and deepen lane by lane as time allows.
-- Verify a change: new_evidence_run, run_affected_checks (use run_check with repeat to measure flakes), drive the changed feature with the repo's verify skill and record_artifact the proof, check_can_fail for new tests (or check_determinism with againstRef for refactors), evidence_report with base and close: true for the PR body (lists changed test and check files and whether each was re-proven), then publish_evidence only after the person approves its plan.
+- Verify a change: new_evidence_run, run_affected_checks (use run_check with repeat to measure flakes), drive the changed feature with the repo's verify skill and record_artifact the proof, check_can_fail for new tests (or check_determinism with againstRef for refactors), evidence_report with base and close: true for the PR body (lists changed files, check proofs and gaps in test execution), then publish_evidence only after the person approves its plan.
 - Maintain: verification_drift lists checks whose covered code changed since they were last confirmed.
 - Formal TLA+ specs: run \`va formal [dir-or-cfg...]\` interactively via the CLI (uses Java 11+ or Docker fallback, checks \`\\* expect: violation <Name>\` or \`violation temporal\` seeded-bug configs); call a repo-owned TLC command in verify.sh and pass \`bounds\` to \`register_check\`.
 
@@ -407,43 +408,47 @@ export function createServer(): McpServer {
     {
       title: "Run the checks a change touches",
       description:
-        "Find files changed since a base (default origin/HEAD, origin/main, main, or master) plus uncommitted changes, select registered checks whose covers match them (checks with no covers always run), and run them unless run is false.",
-      inputSchema: { repo: repoArg, base: z.string().optional(), run: z.boolean().optional().describe("default true") },
+        "Find files changed since a base (default origin/HEAD, origin/main, origin/master, main, or master) plus uncommitted changes, select registered checks whose covers match them (checks with no covers always run), and run them unless run is false. Review unmapped paths even when selected is zero. unmapped lists the first 10 and unmappedCount gives the total. A run with no registered checks or a failed gate returns an error. Set strict to require comparable base checks, explicit coverage and a nonempty selection. Empty suites and reproduced bugs also fail strict runs.",
+      inputSchema: { repo: repoArg, base: z.string().optional(), run: z.boolean().optional().describe("default true"), strict: z.boolean().optional() },
     },
-    async ({ repo, base, run }, extra) => {
+    async ({ repo, base, run, strict }, extra) => {
       try {
-        const root = repoOf(repo);
-        const res = affectedChecks(root, given(base));
+        const res = await performAffected(repoOf(repo), {
+          base: given(base), run: run !== false, strict, wrap: (fn) => cancellable(extra, fn),
+        });
         const summary = {
           base: res.base ?? "(none found)",
           changedFiles: res.changed.length,
+          selected: res.selected,
+          mergeBase: res.mergeBase,
+          commits: res.commits,
+          fallback: res.fallback,
+          unmapped: res.unmapped.slice(0, 10),
+          unmappedCount: res.unmapped.length,
+          issues: res.issues,
+          error: res.error,
           affected: res.affected.map((a) => ({ id: a.check.id, because: a.because })),
           skipped: res.unaffected.map((c) => c.id),
+          results: res.results?.map((entry) => ({
+            id: entry.checkId,
+            passed: entry.result.passed,
+            gatePassed: gatePassed(entry),
+            noTests: entry.noTests,
+            unconfirmedTests: entry.unconfirmedTests,
+            incompleteOutput: entry.incompleteOutput,
+            ...(entry.reproduces && !entry.noTests && !entry.unconfirmedTests && !entry.incompleteOutput
+              ? {
+                  reproduces: entry.reproduces,
+                  note: entry.result.passed ? "now passes; the bug looks fixed, so it fails the gate. Clear reproduces and re-prove it." : showsBug(entry) ? "fails as expected: the bug still reproduces" : `fails, but not the bug: ${entry.notReproduced}`,
+                }
+              : {}),
+            exitCode: entry.result.exitCode,
+            ...ending(entry.result),
+            durationMs: entry.result.durationMs,
+            tail: entry.result.passed || showsBug(entry) ? undefined : entry.result.tail,
+          })),
         };
-        if (run === false) return json(summary);
-        const results: Record<string, unknown>[] = [];
-        // One check run for the whole list, so a check_can_fail call waits for all of them.
-        await runChecksTogether(root, res.affected.map((a) => a.check), async () => {
-          for (const a of res.affected) {
-            // A cancelled call stops the check it is running and starts no other.
-            const entry = await cancellable(extra, () => runAndRecord(root, { checkId: a.check.id }));
-            results.push({
-              id: a.check.id,
-              passed: entry.result.passed,
-              ...(entry.reproduces
-                ? {
-                    reproduces: entry.reproduces,
-                    note: entry.result.passed ? "now passes; the bug looks fixed, so it fails the gate. Clear reproduces and re-prove it." : showsBug(entry) ? "fails as expected: the bug still reproduces" : `fails, but not the bug: ${entry.notReproduced}`,
-                  }
-                : {}),
-              exitCode: entry.result.exitCode,
-              ...ending(entry.result),
-              durationMs: entry.result.durationMs,
-              tail: entry.result.passed || showsBug(entry) ? undefined : entry.result.tail,
-            });
-          }
-        });
-        return json({ ...summary, results });
+        return res.error || summary.results?.some((r) => !r.gatePassed) ? { ...json(summary), isError: true } : json(summary);
       } catch (e) {
         return fail(e);
       }
@@ -464,7 +469,7 @@ export function createServer(): McpServer {
         description: z.string().optional().describe("the break in plain words, e.g. 'the lease check is removed'"),
         edits: z.array(z.object({ file: z.string(), find: z.string(), replace: z.string(), all: z.boolean().optional() })).optional(),
         patch: z.string().optional(),
-        againstRef: z.string().optional(),
+        againstRef: z.string().optional().describe("For an existing failure, pass an ancestor, times of at least 2 and a specific expect. Read comparison.status. A match on the base never clears a failure."),
         keep: z.array(z.string()).optional().describe("globs kept at current content with againstRef; defaults to test paths and dependency and test-runner files such as package.json, lockfiles, and vitest or pytest config. .verify/ always stays as it is"),
         timeoutSeconds: z.number().int().positive().max(MAX_TIMEOUT_SECONDS).optional(),
         expect: z.string().optional().describe("regular expression every broken run's output must match, so the check fails for the reason it claims. A check's own expect always applies: this one can only add to it, and the proof is recorded for the check's expect"),
@@ -480,7 +485,9 @@ export function createServer(): McpServer {
         const res = await cancellable(extra, () => checkCanFail(repoOf(repo), input, { onStop: (message) => void (!process.stderr.destroyed && process.stderr.write(`${message}\n`)) }));
         const e = res.entry;
         // A file that was not put back may still hold the break, so the call failed whatever the verdict.
-        const result = json({ verdict: e.verdict, explanation: res.explanation, brokenFiles: e.brokenFiles, restored: e.restored, crash: e.crash, times: e.times, cleanPasses: e.cleanPasses, brokenPasses: e.brokenPasses, clean: { passed: e.clean.passed, exitCode: e.clean.exitCode, ...ending(e.clean), tail: e.clean.passed ? undefined : e.clean.tail }, broken: e.broken && { passed: e.broken.passed, exitCode: e.broken.exitCode, ...ending(e.broken), tail: e.broken.tail }, ...(e.rerun ? { unbrokenAgain: { passed: e.rerun.passed, exitCode: e.rerun.exitCode, ...ending(e.rerun), tail: e.rerun.tail } } : {}) });
+        const after = e.comparison?.afterRestore;
+        const comparison = e.comparison && { ...e.comparison, afterRestore: after && { passed: after.passed, exitCode: after.exitCode, ...ending(after) } };
+        const result = json({ verdict: e.verdict, explanation: res.explanation, comparison, brokenFiles: e.brokenFiles, restored: e.restored, crash: e.crash, times: e.times, cleanPasses: e.cleanPasses, brokenPasses: e.brokenPasses, clean: { passed: e.clean.passed, exitCode: e.clean.exitCode, ...ending(e.clean), tail: e.clean.passed ? undefined : e.clean.tail }, broken: e.broken && { passed: e.broken.passed, exitCode: e.broken.exitCode, ...ending(e.broken), tail: e.broken.tail }, ...(e.rerun ? { unbrokenAgain: { passed: e.rerun.passed, exitCode: e.rerun.exitCode, ...ending(e.rerun), tail: e.rerun.tail } } : {}) });
         return e.restored ? result : { ...result, isError: true };
       } catch (e) {
         return fail(e);
@@ -781,7 +788,7 @@ export function createServer(): McpServer {
               "3. Drive the changed feature through the repo's verify-<app> skill. Keep screenshots, video, or transcripts with record_artifact, naming the feature and what each shows. If the change alters what a user is told, update its row in .verify/PROMISES.md and the assertion with it, and prove the row again with its break.",
               `4. For every new or changed test, call check_can_fail. For a bug fix, use againstRef${given(baseArg) ? ` ${baseArg}` : " with the base branch"} so the test is shown failing without the fix. For a pure refactor, also compare behavior against the base commit with check_determinism using againstRef${given(baseArg) ? ` ${baseArg}` : ""}.`,
               "5. If the change touched code a formal or determinism check covers, rerun that check.",
-              `6. Call evidence_report${given(baseArg) ? ` with base ${baseArg},` : " with"} notVerified listing what you did not cover and close: true (the report lists detected test files and substantive check changes in the diff and whether each was re-proven). Put the Markdown in the PR body.`,
+              `6. Call evidence_report${given(baseArg) ? ` with base ${baseArg},` : " with"} notVerified listing what you did not cover and close: true (the report lists detected test files and substantive check changes in the diff). Check runner output for individual tests. Put the Markdown in the PR body.`,
               "7. To make images render, call publish_evidence without confirm and show me the plan: the run, the remote, the branch, and every artifact with its source. Only after I agree, call it again with confirm: true and that plan's fingerprint.",
               CLI_LINE,
             ].join("\n"),

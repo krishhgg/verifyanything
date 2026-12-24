@@ -115,12 +115,13 @@ const RAN_NONE = [
 /** Summary lines that show a runner ran at least one test, so a RAN_NONE line from another part of the command does not decide. */
 const RAN_SOME = [
   /^Tests:?\s+.*\b[1-9]\d* (?:passed|failed)\b/,
-  /^=*\s*.*\b[1-9]\d* (?:passed|failed|errors?|xfailed|xpassed)\b.* in [\d.]+s\s*=*$/,
+  /^=*[^\n=]*\b[1-9]\d* (?:passed|failed|errors?|xfailed|xpassed)\b.* in [\d.]+s\s*=*$/,
   /^(?:ok|FAIL)\s+\S+\s+(?:[\d.]+s|\(cached\))(?:\s+coverage: [^[]*)?$/,
   /^--- (?:PASS|FAIL)\b/,
   /^running [1-9]\d* tests?$/,
   /^[1-9]\d* (?:passing|failing)\b/,
-  /^(?:#|ℹ) tests [1-9]\d*$/,
+  // Node counts skipped and todo tests in "tests". Only outcomes establish execution.
+  /^(?:#|ℹ) (?:pass|fail) [1-9]\d*$/,
 ];
 
 const COLOR = /\x1b\[[0-9;]*m/g;
@@ -129,9 +130,63 @@ const COLOR = /\x1b\[[0-9;]*m/g;
  * The line of a run's output that shows its test runner ran no tests, when no other line shows that one ran.
  * Such a run passes or fails whatever the code does, so it shows nothing about a break.
  */
-export function ranNoTests(output: string): string | undefined {
-  const lines = output.replace(COLOR, "").split("\n").map((l) => l.trim());
+export function testCountProblem(output: string): { empty: string } | { uncertain: true } | undefined {
+  const lines = output.replace(COLOR, "").split("\n").map((l) => {
+    const text = l.trim();
+    if (text.length <= 1024) return text;
+    if (/^[.s]+$/.test(text)) return text.includes(".") ? "." : "s";
+    // A pytest summary can sit between very wide separators. Trim those in linear
+    // time and never feed a whole log or binary dump to the summary expressions.
+    let start = 0;
+    let end = text.length;
+    while (text[start] === "=") start++;
+    while (end > start && text[end - 1] === "=") end--;
+    return end - start > 1024 ? "" : text.slice(start, end).trim();
+  });
   if (lines.some((l) => RAN_SOME.some((re) => re.test(l)))) return undefined;
-  const line = lines.find((l) => RAN_NONE.some((re) => re.test(l)));
-  return line === undefined ? undefined : line.length > 200 ? line.slice(0, 197) + "..." : line;
+  // Python unittest and Django include skipped tests in the count. The next nonempty
+  // line carries the skip count. Only a suite that ran something overrides an empty one.
+  let python: string | undefined;
+  let uncertain = false;
+  if (output.includes("Ran ")) {
+    let start = 0;
+    for (const [i, text] of lines.entries()) {
+      const summary = /^Ran (\d+) tests? in [\d.]+s$/.exec(text);
+      if (!summary) continue;
+      let next = i + 1;
+      while (lines[next] === "") next++;
+      const skipped = /^OK \(skipped=(\d+)\b/.exec(lines[next] ?? "");
+      const count = Number(summary[1]);
+      if (count > Number(skipped?.[1] ?? 0)) return undefined;
+      if (!count) python ??= text;
+      else {
+        // Skipped classes and subtests add to the skip count independently of testsRun.
+        // A dot or a verbose success proves something ran. Quiet summaries alone cannot.
+        let sawSkip = false;
+        let verboseTest = false;
+        for (let j = start; j < i; j++) {
+          const line = lines[j]!;
+          if ((/^[.s]+$/.test(line) && line.includes(".")) || / \.\.\. ok$/.test(line)) return undefined;
+          // A test writing to stderr can put its result on a new line.
+          if (line.includes(" ... ")) verboseTest = !line.includes(" ... skipped ");
+          if (verboseTest && line === "ok") return undefined;
+          if (/^s+$/.test(line) || / \.\.\. skipped /.test(line)) sawSkip = true;
+        }
+        if (sawSkip) python ??= `${text} (all skipped)`;
+        else uncertain = true;
+      }
+      start = i + 1;
+    }
+  }
+  const nodeSkipped = lines.some((l) => /^(?:#|ℹ) pass 0$/.test(l)) && lines.some((l) => /^(?:#|ℹ) fail 0$/.test(l))
+    ? lines.find((l) => /^(?:#|ℹ) (?:skipped|todo) [1-9]\d*$/.test(l))
+    : undefined;
+  const line = python ?? nodeSkipped ?? lines.find((l) => RAN_NONE.some((re) => re.test(l)));
+  if (line !== undefined) return { empty: line.length > 200 ? line.slice(0, 197) + "..." : line };
+  return uncertain ? { uncertain: true } : undefined;
+}
+
+export function ranNoTests(output: string): string | undefined {
+  const problem = testCountProblem(output);
+  return problem && "empty" in problem ? problem.empty : undefined;
 }

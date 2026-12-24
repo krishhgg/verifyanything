@@ -280,9 +280,9 @@ describe("Council #2 Section 2 hardening", () => {
     expect(proof.entry.verdict).toBe("can-fail");
 
     const md = buildReport(repo).markdown;
-    expect(md).toContain("- `test/tax.test.js`: re-proven on this code (`tax-only`).");
+    expect(md).toContain("- `test/tax.test.js`: **execution unconfirmed** (in scope for `tax-only`).");
     expect(md).toContain("- `test/search.test.js`: **no proof directly covers this path**");
-    expect(md).not.toContain("- `test/search.test.js`: re-proven on this code");
+    expect(md).not.toContain("- `test/search.test.js`: **execution unconfirmed**");
   });
 
   it.skipIf(process.platform === "win32")("S2/S3/S8/S9: keeps symlink wrapper foreign, catches symlinked copy leaf and 0666 dist/cli.js, and shows accurate MCP copy remedies", () => {
@@ -459,7 +459,7 @@ describe("Council #2 Section 2 hardening", () => {
       ["python3 -m pytest -q test/test_a.py::test_tax", "test/test_a.py", "test/test_b.py"],
     ] as const) {
       const md = check(cmd, ["test/**"], [targeted, other]);
-      expect(md, cmd).toContain(`- \`${targeted}\`: re-proven on this code (\`unit\`).`);
+      expect(md, cmd).toContain(`- \`${targeted}\`: **execution unconfirmed** (in scope for \`unit\`).`);
       expect(md, cmd).toContain(`- \`${other}\`: **no proof directly covers this path**`);
     }
 
@@ -478,13 +478,13 @@ describe("Council #2 Section 2 hardening", () => {
     }
     // Positive check: with known value flag `--test-coverage-exclude`, the actual positional target still gets credit under wildcard covers.
     const pos = check("node --test --test-coverage-exclude test/b.test.js test/a.test.js", ["test/**"], ["test/a.test.js", "test/b.test.js"]);
-    expect(pos).toContain("- `test/a.test.js`: re-proven on this code (`unit`).");
+    expect(pos).toContain("- `test/a.test.js`: **execution unconfirmed** (in scope for `unit`).");
     expect(pos).toContain("- `test/b.test.js`: **no proof directly covers this path**");
 
     // S13: Vitest line/column selectors narrow wildcard covers to the targeted file only.
     for (const cmd of ["vitest run test/a.test.ts:2", "npx vitest run test/a.test.ts:14:5"]) {
       const md = check(cmd, ["test/**"], ["test/a.test.ts", "test/b.test.ts"]);
-      expect(md, cmd).toContain("- `test/a.test.ts`: re-proven on this code (`unit`).");
+      expect(md, cmd).toContain("- `test/a.test.ts`: **execution unconfirmed** (in scope for `unit`).");
       expect(md, cmd).toContain("- `test/b.test.ts`: **no proof directly covers this path**");
     }
 
@@ -503,7 +503,7 @@ describe("Council #2 Section 2 hardening", () => {
     ] as const) {
       const md = check(cmd, ["test/**"], [excludedFile, keptFile]);
       expect(md, cmd).toContain(`- \`${excludedFile}\`: **no proof directly covers this path**`);
-      expect(md, cmd).toContain(`- \`${keptFile}\`: re-proven on this code (\`unit\`).`);
+      expect(md, cmd).toContain(`- \`${keptFile}\`: **execution unconfirmed** (in scope for \`unit\`).`);
     }
     // S21/S22/S25: uncertain absolute exclusions, unparseable runner commands with `$VAR`, and malformed globs withhold wildcard credit.
     for (const cmd of [
@@ -524,7 +524,7 @@ describe("Council #2 Section 2 hardening", () => {
       "packages/ui/test/b.test.ts",
       "packages/other/test/c.test.ts",
     ]);
-    expect(rootMd).toContain("- `packages/ui/test/a.test.ts`: re-proven on this code (`unit`).");
+    expect(rootMd).toContain("- `packages/ui/test/a.test.ts`: **execution unconfirmed** (in scope for `unit`).");
     expect(rootMd).toContain("- `packages/ui/test/b.test.ts`: **no proof directly covers this path**");
     expect(rootMd).toContain("- `packages/other/test/c.test.ts`: **no proof directly covers this path**");
 
@@ -539,7 +539,7 @@ describe("Council #2 Section 2 hardening", () => {
       "packages/ui/test/a.test.ts",
       "packages/ui/test/b.test.ts",
     ]);
-    expect(envTok).toContain("- `packages/ui/test/a.test.ts`: re-proven on this code (`unit`).");
+    expect(envTok).toContain("- `packages/ui/test/a.test.ts`: **execution unconfirmed** (in scope for `unit`).");
     expect(envTok).toContain("- `packages/ui/test/b.test.ts`: **no proof directly covers this path**");
     const envAmb = check('CI=1 vitest run packages/ui/test/a.test.ts -t "$NAME"', ["packages/**"], ["packages/ui/test/b.test.ts"]);
     expect(envAmb).toContain("- `packages/ui/test/b.test.ts`: **no proof directly covers this path**");
@@ -556,7 +556,7 @@ describe("Council #2 Section 2 hardening", () => {
       "packages/ui/test/b.test.ts",
       "packages/other/test/c.test.ts",
     ]);
-    expect(aliasMd).toContain("- `packages/ui/test/a.test.ts`: re-proven on this code (`unit`).");
+    expect(aliasMd).toContain("- `packages/ui/test/a.test.ts`: **execution unconfirmed** (in scope for `unit`).");
     expect(aliasMd).toContain("- `packages/ui/test/b.test.ts`: **no proof directly covers this path**");
     expect(aliasMd).toContain("- `packages/other/test/c.test.ts`: **no proof directly covers this path**");
 
@@ -564,7 +564,7 @@ describe("Council #2 Section 2 hardening", () => {
       "packages/ui/test/a.test.ts",
       "packages/ui/test/b.test.ts",
     ]);
-    expect(comboMd).toContain("- `packages/ui/test/a.test.ts`: re-proven on this code (`unit`).");
+    expect(comboMd).toContain("- `packages/ui/test/a.test.ts`: **execution unconfirmed** (in scope for `unit`).");
     expect(comboMd).toContain("- `packages/ui/test/b.test.ts`: **no proof directly covers this path**");
 
     // S31 & S36: out-of-repo root overrides (including with dynamic flags or normalized `..` escapes) withhold exact-cover credit too.
@@ -585,7 +585,7 @@ describe("Council #2 Section 2 hardening", () => {
       'env -u DEBUG CI=1 "./node_modules/.bin/vitest" run packages/ui/test/a.test.ts --reporter="$FMT"',
     ]) {
       const md = check(cmd, ["packages/**"], ["packages/ui/test/a.test.ts", "packages/ui/test/b.test.ts", "packages/other/test/c.test.ts"]);
-      expect(md, cmd).toContain("- `packages/ui/test/a.test.ts`: re-proven on this code (`unit`).");
+      expect(md, cmd).toContain("- `packages/ui/test/a.test.ts`: **execution unconfirmed** (in scope for `unit`).");
       expect(md, cmd).toContain("- `packages/ui/test/b.test.ts`: **no proof directly covers this path**");
       expect(md, cmd).toContain("- `packages/other/test/c.test.ts`: **no proof directly covers this path**");
     }
@@ -595,7 +595,7 @@ describe("Council #2 Section 2 hardening", () => {
       "packages/ui/test/a.test.ts",
       "packages/ui/test/b.test.ts",
     ]);
-    expect(afterOpt).toContain("- `packages/ui/test/a.test.ts`: re-proven on this code (`unit`).");
+    expect(afterOpt).toContain("- `packages/ui/test/a.test.ts`: **execution unconfirmed** (in scope for `unit`).");
     expect(afterOpt).toContain("- `packages/ui/test/b.test.ts`: **no proof directly covers this path**");
 
     const partialFilter = check("vitest run packages/ui/test/a.test.ts packages/ui/test/b", ["packages/**"], ["packages/other/test/c.test.ts"]);
@@ -622,7 +622,7 @@ describe("Council #2 Section 2 hardening", () => {
 
     // S44: `npm exec -- vitest ...` narrows wildcard covers and rejects out-of-repo roots under exact covers too.
     const npmExecScoped = check("npm exec -- vitest run test/a.test.ts", ["test/**"], ["test/a.test.ts", "test/b.test.ts"]);
-    expect(npmExecScoped).toContain("- `test/a.test.ts`: re-proven on this code (`unit`).");
+    expect(npmExecScoped).toContain("- `test/a.test.ts`: **execution unconfirmed** (in scope for `unit`).");
     expect(npmExecScoped).toContain("- `test/b.test.ts`: **no proof directly covers this path**");
     const npmExecOut = check("npm exec -- vitest run --root ../other", ["test/b.test.ts"], ["test/b.test.ts"]);
     expect(npmExecOut).toContain("- `test/b.test.ts`: **no proof directly covers this path**");
@@ -637,7 +637,7 @@ describe("Council #2 Section 2 hardening", () => {
       "bench/imports.test.mjs",
       "bench/score.test.mjs",
     ]);
-    expect(compoundExact).toContain("- `bench/imports.test.mjs`: re-proven on this code (`unit`).");
+    expect(compoundExact).toContain("- `bench/imports.test.mjs`: **execution unconfirmed** (in scope for `unit`).");
     expect(compoundExact).toContain("- `bench/score.test.mjs`: **no proof directly covers this path**");
     const shellDashC = check("sh -c 'vitest run test/a.test.ts'", ["test/**"], ["test/b.test.ts"]);
     expect(shellDashC).toContain("- `test/b.test.ts`: **no proof directly covers this path**");
@@ -650,7 +650,7 @@ describe("Council #2 Section 2 hardening", () => {
       "yarn dlx vitest@latest run test/a.test.ts",
     ]) {
       const md = check(cmd, ["test/**"], ["test/a.test.ts", "test/b.test.ts"]);
-      expect(md, cmd).toContain("- `test/a.test.ts`: re-proven on this code (`unit`).");
+      expect(md, cmd).toContain("- `test/a.test.ts`: **execution unconfirmed** (in scope for `unit`).");
       expect(md, cmd).toContain("- `test/b.test.ts`: **no proof directly covers this path**");
     }
     for (const cmd of [
@@ -705,8 +705,8 @@ describe("Council #2 Section 2 hardening", () => {
       expect(md, cmd).toContain("- `test/b.test.ts`: **no proof directly covers this path**");
     }
     const plainNpmTest = check("npm test", ["test/**"], ["test/a.test.ts", "test/b.test.ts"]);
-    expect(plainNpmTest).toContain("- `test/a.test.ts`: re-proven on this code (`unit`).");
-    expect(plainNpmTest).toContain("- `test/b.test.ts`: re-proven on this code (`unit`).");
+    expect(plainNpmTest).toContain("- `test/a.test.ts`: **execution unconfirmed** (in scope for `unit`).");
+    expect(plainNpmTest).toContain("- `test/b.test.ts`: **execution unconfirmed** (in scope for `unit`).");
 
     // S49: inner shell expansions in `sh -c '...'` and compound commands withhold exact credit too.
     for (const cmd of [
@@ -721,7 +721,7 @@ describe("Council #2 Section 2 hardening", () => {
       expect(md, cmd).toContain("- `test/b.test.js`: **no proof directly covers this path**");
     }
     const staticShExact = check("sh -c 'npm run build && node scripts/e2e.mjs'", ["scripts/e2e.mjs"], ["scripts/e2e.mjs"]);
-    expect(staticShExact).toContain("- `scripts/e2e.mjs`: re-proven on this code (`unit`).");
+    expect(staticShExact).toContain("- `scripts/e2e.mjs`: **execution unconfirmed** (in scope for `unit`).");
 
     // S50: wrapped `node --test` invocations (including version-pinned `npx node@22 --test`) narrow wildcard covers.
     for (const cmd of [
@@ -731,7 +731,7 @@ describe("Council #2 Section 2 hardening", () => {
       "npm exec node@22 -- --test test/a.test.js",
     ]) {
       const md = check(cmd, ["test/**"], ["test/a.test.js", "test/b.test.js"]);
-      expect(md, cmd).toContain("- `test/a.test.js`: re-proven on this code (`unit`).");
+      expect(md, cmd).toContain("- `test/a.test.js`: **execution unconfirmed** (in scope for `unit`).");
       expect(md, cmd).toContain("- `test/b.test.js`: **no proof directly covers this path**");
     }
     const wrappedNodeOut = check("npx --prefix ../other node@22 --test", ["test/b.test.js"], ["test/b.test.js"]);
@@ -771,7 +771,7 @@ describe("Council #2 Section 2 hardening", () => {
       expect(md, cmd).toContain("- `test/b.test.js`: **no proof directly covers this path**");
     }
     const safeFlagVal = check('vitest run -t="$NAME"', ["test/b.test.ts"], ["test/b.test.ts"]);
-    expect(safeFlagVal).toContain("- `test/b.test.ts`: re-proven on this code (`unit`).");
+    expect(safeFlagVal).toContain("- `test/b.test.ts`: **execution unconfirmed** (in scope for `unit`).");
 
     // S54: script interpreters parse options strictly before the script, stop parsing once the script is found, and withhold wildcard credit if unresolved.
     for (const cmd of [
@@ -784,7 +784,7 @@ describe("Council #2 Section 2 hardening", () => {
       const target = cmd.includes("pytest") ? "test/test_a.py" : "test/a.test.js";
       const other = cmd.includes("pytest") ? "test/test_b.py" : "test/b.test.js";
       const md = check(cmd, ["test/**"], [target, other]);
-      expect(md, cmd).toContain(`- \`${target}\`: re-proven on this code (\`unit\`).`);
+      expect(md, cmd).toContain(`- \`${target}\`: **execution unconfirmed** (in scope for \`unit\`).`);
       expect(md, cmd).toContain(`- \`${other}\`: **no proof directly covers this path**`);
     }
     for (const cmd of [
@@ -860,7 +860,7 @@ describe("Council #2 Section 2 hardening", () => {
 
     // S61: wrapped script paths apply the same scoping and out-of-repo containment checks as direct script paths.
     const wrappedLocal = check("pnpm exec ./test/verify.sh", ["test/**"], ["test/verify.sh", "test/b.test.js"]);
-    expect(wrappedLocal).toContain("- `test/verify.sh`: re-proven on this code (`unit`).");
+    expect(wrappedLocal).toContain("- `test/verify.sh`: **execution unconfirmed** (in scope for `unit`).");
     expect(wrappedLocal).toContain("- `test/b.test.js`: **no proof directly covers this path**");
     for (const covers of [["test/**"], ["test/b.test.js"]]) {
       const wrappedOut = check("pnpm exec ../other/verify.sh", covers, ["test/b.test.js"]);
@@ -909,7 +909,7 @@ describe("Council #2 Section 2 hardening", () => {
         expect(md, `${cmd} (${JSON.stringify(covers)})`).toContain("- `test/test_b.py`: **no proof directly covers this path**");
       }
       const kept = check(cmd, ["test/**"], ["test/test_a.py", "test/test_b.py"]);
-      expect(kept, cmd).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+      expect(kept, cmd).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
       expect(kept, cmd).toContain("- `test/test_b.py`: **no proof directly covers this path**");
     }
 
@@ -922,10 +922,10 @@ describe("Council #2 Section 2 hardening", () => {
       "test/unit/sub/test_a.py",
       "test/unit/sub/test_b.py",
     ]);
-    expect(fnmatchKept).toContain("- `test/unit/sub/test_a.py`: re-proven on this code (`unit`).");
+    expect(fnmatchKept).toContain("- `test/unit/sub/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(fnmatchKept).toContain("- `test/unit/sub/test_b.py`: **no proof directly covers this path**");
     const literalIgnore = check("pytest --ignore 'test/*.py'", ["test/**"], ["test/test_a.py"]);
-    expect(literalIgnore).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(literalIgnore).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
 
     // S68 & S69: `node --test --test-name-pattern`, `jest -t`, and `vitest -t` / `--testNamePattern` withhold wildcard credit.
     for (const cmd of [
@@ -945,7 +945,7 @@ describe("Council #2 Section 2 hardening", () => {
       expect(rootIgnoreGlob, JSON.stringify(covers)).toContain("- `test/test_d.py`: **no proof directly covers this path**");
     }
     const nestedNotBasename = check("pytest --ignore-glob='test_*.py'", ["test/**"], ["test/sub/test_a.py", "test_top.py"]);
-    expect(nestedNotBasename).toContain("- `test/sub/test_a.py`: re-proven on this code (`unit`).");
+    expect(nestedNotBasename).toContain("- `test/sub/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(nestedNotBasename).toContain("- `test_top.py`: **no proof directly covers this path**");
 
     // S71: pytest `--deselect=test/unit/` preserves its trailing slash so sibling `test/unitary/test_c.py` is not excluded.
@@ -954,7 +954,7 @@ describe("Council #2 Section 2 hardening", () => {
       "test/unitary/test_c.py",
     ]);
     expect(trailingSlashDeselect).toContain("- `test/unit/test_b.py`: **no proof directly covers this path**");
-    expect(trailingSlashDeselect).toContain("- `test/unitary/test_c.py`: re-proven on this code (`unit`).");
+    expect(trailingSlashDeselect).toContain("- `test/unitary/test_c.py`: **execution unconfirmed** (in scope for `unit`).");
 
     // S72: non-empty `PYTEST_ADDOPTS` withholds wildcard credit (and exact credit when dynamic or excluding/root-overriding).
     for (const cmd of [
@@ -967,7 +967,7 @@ describe("Council #2 Section 2 hardening", () => {
     const addoptsExclude = check("PYTEST_ADDOPTS='--deselect=test/test_b.py' pytest", ["test/test_b.py"], ["test/test_b.py"]);
     expect(addoptsExclude).toContain("- `test/test_b.py`: **no proof directly covers this path**");
     const addoptsEmpty = check("PYTEST_ADDOPTS='' pytest", ["test/**"], ["test/test_b.py"]);
-    expect(addoptsEmpty).toContain("- `test/test_b.py`: re-proven on this code (`unit`).");
+    expect(addoptsEmpty).toContain("- `test/test_b.py`: **execution unconfirmed** (in scope for `unit`).");
 
     // S73: pytest positional targets resolve against the invocation directory, not `--rootdir`.
     const pytestRootPos = check("pytest --rootdir=test test/test_a.py", ["test/**"], [
@@ -975,7 +975,7 @@ describe("Council #2 Section 2 hardening", () => {
       "test/test/test_a.py",
       "test/test_b.py",
     ]);
-    expect(pytestRootPos).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(pytestRootPos).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(pytestRootPos).toContain("- `test/test/test_a.py`: **no proof directly covers this path**");
     expect(pytestRootPos).toContain("- `test/test_b.py`: **no proof directly covers this path**");
 
@@ -990,7 +990,7 @@ describe("Council #2 Section 2 hardening", () => {
       expect(md, cmd).toContain("- `test/b.test.js`: **no proof directly covers this path**");
     }
     const safeNodeOpts = check("NODE_OPTIONS='--max-old-space-size=4096' node --test", ["test/**"], ["test/a.test.js"]);
-    expect(safeNodeOpts).toContain("- `test/a.test.js`: re-proven on this code (`unit`).");
+    expect(safeNodeOpts).toContain("- `test/a.test.js`: **execution unconfirmed** (in scope for `unit`).");
 
     // S75: pytest `--stepwise` / `--sw` (and `--collect-only` / `--co`) withhold wildcard credit.
     for (const cmd of ["pytest --stepwise", "pytest --sw", "pytest --stepwise-skip", "pytest --collect-only"]) {
@@ -1007,12 +1007,12 @@ describe("Council #2 Section 2 hardening", () => {
       "uv run python3 -m pytest test/test_a.py",
     ]) {
       const md = check(cmd, ["test/**"], ["test/test_a.py", "test/test_b.py"]);
-      expect(md, cmd).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+      expect(md, cmd).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
       expect(md, cmd).toContain("- `test/test_b.py`: **no proof directly covers this path**");
     }
     const uvFull = check("uv run pytest", ["test/**"], ["test/test_a.py", "test/test_b.py"]);
-    expect(uvFull).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
-    expect(uvFull).toContain("- `test/test_b.py`: re-proven on this code (`unit`).");
+    expect(uvFull).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
+    expect(uvFull).toContain("- `test/test_b.py`: **execution unconfirmed** (in scope for `unit`).");
     const uvOut = check("uv run --directory ../other pytest", ["test/test_b.py"], ["test/test_b.py"]);
     expect(uvOut).toContain("- `test/test_b.py`: **no proof directly covers this path**");
 
@@ -1047,13 +1047,13 @@ describe("Council #2 Section 2 hardening", () => {
       "pkg/test/test_a.py",
       "test/test_b.py",
     ]);
-    expect(uvProject).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(uvProject).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(uvProject).toContain("- `pkg/test/test_a.py`: **no proof directly covers this path**");
     expect(uvProject).toContain("- `test/test_b.py`: **no proof directly covers this path**");
 
     // S80: bare Python script names under `uv run` narrow wildcard covers directly.
     const uvBareScript = check("uv run test_a.py", ["**/*.py"], ["test_a.py", "test_b.py"]);
-    expect(uvBareScript).toContain("- `test_a.py`: re-proven on this code (`unit`).");
+    expect(uvBareScript).toContain("- `test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(uvBareScript).toContain("- `test_b.py`: **no proof directly covers this path**");
 
     // S81: `--env-file` / `--env-file-if-exists` on `node --test` and `uv run` withhold wildcard credit.
@@ -1077,13 +1077,13 @@ describe("Council #2 Section 2 hardening", () => {
       "pypy3 test/test_a.py",
     ]) {
       const md = check(cmd, ["test/**"], ["test/test_a.py", "test/test_b.py"]);
-      expect(md, cmd).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+      expect(md, cmd).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
       expect(md, cmd).toContain("- `test/test_b.py`: **no proof directly covers this path**");
     }
 
     // S83: `.pyw` scripts under `uv run --directory` resolve and receive credit cleanly.
     const uvPyw = check("uv run --directory test test_a.pyw", ["test/**"], ["test/test_a.pyw", "test/test_b.pyw"]);
-    expect(uvPyw).toContain("- `test/test_a.pyw`: re-proven on this code (`unit`).");
+    expect(uvPyw).toContain("- `test/test_a.pyw`: **execution unconfirmed** (in scope for `unit`).");
     expect(uvPyw).toContain("- `test/test_b.pyw`: **no proof directly covers this path**");
 
     // S84: `uv run -C foo=bar` treats `-C` as a build config setting (not cwd), while `poetry -C pkg` still changes cwd.
@@ -1092,14 +1092,14 @@ describe("Council #2 Section 2 hardening", () => {
       "foo=bar/test/test_a.py",
       "test/test_b.py",
     ]);
-    expect(uvConfigSetting).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(uvConfigSetting).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(uvConfigSetting).toContain("- `foo=bar/test/test_a.py`: **no proof directly covers this path**");
     expect(uvConfigSetting).toContain("- `test/test_b.py`: **no proof directly covers this path**");
     const poetryCwd = check("poetry -C pkg run pytest test/test_a.py", ["**/*.py"], [
       "pkg/test/test_a.py",
       "test/test_a.py",
     ]);
-    expect(poetryCwd).toContain("- `pkg/test/test_a.py`: re-proven on this code (`unit`).");
+    expect(poetryCwd).toContain("- `pkg/test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(poetryCwd).toContain("- `test/test_a.py`: **no proof directly covers this path**");
 
     // S85: non-empty `UV_ENV_FILE` withholds wildcard credit.
@@ -1112,13 +1112,13 @@ describe("Council #2 Section 2 hardening", () => {
       "pkg/test/test_a.py",
       "test/test_a.py",
     ]);
-    expect(uvWorkDir).toContain("- `pkg/test/test_a.py`: re-proven on this code (`unit`).");
+    expect(uvWorkDir).toContain("- `pkg/test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(uvWorkDir).toContain("- `test/test_a.py`: **no proof directly covers this path**");
     const uvWorkDirOverride = check("UV_WORKING_DIR=pkg uv run --directory sub python test/test_a.py", ["**/*.py"], [
       "sub/test/test_a.py",
       "pkg/test/test_a.py",
     ]);
-    expect(uvWorkDirOverride).toContain("- `sub/test/test_a.py`: re-proven on this code (`unit`).");
+    expect(uvWorkDirOverride).toContain("- `sub/test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(uvWorkDirOverride).toContain("- `pkg/test/test_a.py`: **no proof directly covers this path**");
     const uvWorkDirOut = check("UV_WORKING_DIR=../other uv run python test/test_a.py", ["test/test_a.py"], ["test/test_a.py"]);
     expect(uvWorkDirOut).toContain("- `test/test_a.py`: **no proof directly covers this path**");
@@ -1135,7 +1135,7 @@ describe("Council #2 Section 2 hardening", () => {
     // S89: `uv run --script` / `-s` is a boolean flag and scopes wildcard covers to the script path.
     for (const cmd of ["uv run --script test/test_a.py", "uv run -s test/test_a.py"]) {
       const md = check(cmd, ["test/**"], ["test/test_a.py", "test/test_b.py"]);
-      expect(md, cmd).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+      expect(md, cmd).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
       expect(md, cmd).toContain("- `test/test_b.py`: **no proof directly covers this path**");
     }
 
@@ -1147,7 +1147,7 @@ describe("Council #2 Section 2 hardening", () => {
       "uv run --index-strategy unsafe-best-match python test/test_a.py",
     ]) {
       const md = check(cmd, ["test/**"], ["test/test_a.py", "test/test_b.py"]);
-      expect(md, cmd).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+      expect(md, cmd).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
       expect(md, cmd).toContain("- `test/test_b.py`: **no proof directly covers this path**");
     }
     for (const cmd of [
@@ -1177,7 +1177,7 @@ describe("Council #2 Section 2 hardening", () => {
       expect(md, cmd).toContain("- `test/a.test.js`: **no proof directly covers this path**");
     }
     const escapedInRepo = check("node --test test/my\\ file.test.js", ["test/**"], ["test/my file.test.js", "test/b.test.js"]);
-    expect(escapedInRepo).toContain("- `test/my file.test.js`: re-proven on this code (`unit`).");
+    expect(escapedInRepo).toContain("- `test/my file.test.js`: **execution unconfirmed** (in scope for `unit`).");
     expect(escapedInRepo).toContain("- `test/b.test.js`: **no proof directly covers this path**");
 
     // S95: expanded positional targets after `--` cannot be checked for repo containment, so withhold exact credit too.
@@ -1208,7 +1208,7 @@ describe("Council #2 Section 2 hardening", () => {
       diffChecks: { base: "main", files: [{ path: "test/unit/test_a.py" }, { path: "test/unit/test_b.py" }] },
     };
     const winMd = renderReport(winRun, [makeProof('pytest "test\\unit\\test_a.py"', ["test/**"])], undefined, winSubject);
-    expect(winMd).toContain("- `test/unit/test_a.py`: re-proven on this code (`unit`).");
+    expect(winMd).toContain("- `test/unit/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(winMd).toContain("- `test/unit/test_b.py`: **no proof directly covers this path**");
 
     // S97: Windows commands preserve unquoted backslashes during tokenization so paths do not collapse or escape containment.
@@ -1222,7 +1222,7 @@ describe("Council #2 Section 2 hardening", () => {
       undefined,
       winUnquotedSubject,
     );
-    expect(winUnquotedMd).toContain("- `test/unit/a.test.js`: re-proven on this code (`unit`).");
+    expect(winUnquotedMd).toContain("- `test/unit/a.test.js`: **execution unconfirmed** (in scope for `unit`).");
     expect(winUnquotedMd).toContain("- `testunita.test.js`: **no proof directly covers this path**");
     const winOutSubject: ReportSubject = { ...winRun, diffChecks: { base: "main", files: [{ path: "test/test_a.py" }] } };
     const winOutMd = renderReport(winRun, [makeProof("pytest ..\\other\\test_a.py", ["test/test_a.py"])], undefined, winOutSubject);
@@ -1260,7 +1260,7 @@ describe("Council #2 Section 2 hardening", () => {
     const bsOtherDir = renderReport(bsRun, [makeProof("pytest /tmp/my/repo/test/test_a.py", ["test/**"])], undefined, bsSubject);
     expect(bsOtherDir).toContain("- `test/test_a.py`: **no proof directly covers this path**");
     const bsSameDir = renderReport(bsRun, [makeProof('pytest "/tmp/my\\repo/test/test_a.py"', ["test/**"])], undefined, bsSubject);
-    expect(bsSameDir).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(bsSameDir).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
 
     // S101: Windows drive-relative paths (`D:other\test_a.py`) withhold exact credit too.
     for (const cmd of ["pytest D:other\\test_a.py", "npm test -- -- D:other\\test_a.py"]) {
@@ -1286,7 +1286,7 @@ describe("Council #2 Section 2 hardening", () => {
       undefined,
       { ...winRun, diffChecks: { base: "main", files: [{ path: "test/test_a.py" }, { path: "test/test_b.py" }] } },
     );
-    expect(winDotDotMd).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(winDotDotMd).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(winDotDotMd).toContain("- `test/test_b.py`: **no proof directly covers this path**");
     const uncRun: RunInfo = { ...run, repo: "\\\\server\\share\\repo", dir: "\\\\server\\share\\repo" };
     const uncMd = renderReport(
@@ -1295,7 +1295,7 @@ describe("Council #2 Section 2 hardening", () => {
       undefined,
       { ...uncRun, diffChecks: { base: "main", files: [{ path: "test/test_a.py" }, { path: "test/test_b.py" }] } },
     );
-    expect(uncMd).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(uncMd).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(uncMd).toContain("- `test/test_b.py`: **no proof directly covers this path**");
 
     // S104: `PYTEST_ADDOPTS` (and `NODE_OPTIONS`) containing shell-comment `#` or operators withhold exact credit.
@@ -1311,7 +1311,7 @@ describe("Council #2 Section 2 hardening", () => {
       undefined,
       { ...winRun, diffChecks: { base: "main", files: [{ path: "test/test_a.py" }, { path: "test/test_b.py" }] } },
     );
-    expect(winCmdOnly).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(winCmdOnly).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(winCmdOnly).toContain("- `test/test_b.py`: **no proof directly covers this path**");
 
     // S107: Windows quoted dynamic option names (`--%FLAG%=...`) withhold exact credit across runners and wrappers.
@@ -1340,7 +1340,7 @@ describe("Council #2 Section 2 hardening", () => {
       undefined,
       { ...winRun, diffChecks: { base: "main", files: [{ path: "test/test_'a'.py" }, { path: "test/test_a.py" }] } },
     );
-    expect(winAposMd).toContain("- `test/test_'a'.py`: re-proven on this code (`unit`).");
+    expect(winAposMd).toContain("- `test/test_'a'.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(winAposMd).toContain("- `test/test_a.py`: **no proof directly covers this path**");
 
     // S110: Windows drive-root repositories (`Z:\`) preserve Windows mode, containment checks, and `..` resolution.
@@ -1356,7 +1356,7 @@ describe("Council #2 Section 2 hardening", () => {
       undefined,
       { ...driveRootRun, diffChecks: { base: "main", files: [{ path: "test/test_a.py" }, { path: "test/test_b.py" }] } },
     );
-    expect(driveRootDotDot).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(driveRootDotDot).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(driveRootDotDot).toContain("- `test/test_b.py`: **no proof directly covers this path**");
 
     // S111 & S116: Windows pytest exclusions (`--ignore`, `--ignore-glob`, `--deselect`, including `[0-Z]` normcase ranges) match case-insensitively.
@@ -1429,7 +1429,7 @@ describe("Council #2 Section 2 hardening", () => {
       undefined,
       { ...winRun, diffChecks: { base: "main", files: [{ path: "test/test_^^a.py" }, { path: "test/test_^a.py" }] } },
     );
-    expect(winCaretWildcard).toContain("- `test/test_^a.py`: re-proven on this code (`unit`).");
+    expect(winCaretWildcard).toContain("- `test/test_^a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(winCaretWildcard).toContain("- `test/test_^^a.py`: **no proof directly covers this path**");
     const winCaretEscapeOut = renderReport(
       winRun,
@@ -1471,7 +1471,7 @@ describe("Council #2 Section 2 hardening", () => {
       expect(md, cmd).toContain("- `test/test_a.py`: **no proof directly covers this path**");
     }
     const execNarrow = check("exec pytest test/test_a.py", ["test/**"], ["test/test_a.py", "test/test_b.py"]);
-    expect(execNarrow).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(execNarrow).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(execNarrow).toContain("- `test/test_b.py`: **no proof directly covers this path**");
 
     // S123: Bash `time` preserves env-assignment parsing (e.g. `time PYTEST_ADDOPTS=--ignore=... pytest`).
@@ -1480,7 +1480,7 @@ describe("Council #2 Section 2 hardening", () => {
 
     // S124: decoded escaped quotes inside `bash -c "..."` keep exact credit on in-repo targets while still blocking external targets.
     const bashEscapedInRepo = check('bash -c "exec pytest \\"test/test_a.py\\""', ["test/test_a.py"], ["test/test_a.py"]);
-    expect(bashEscapedInRepo).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(bashEscapedInRepo).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     const bashEscapedOut = check('bash -c "exec pytest \\"../other/test_a.py\\""', ["test/test_a.py"], ["test/test_a.py"]);
     expect(bashEscapedOut).toContain("- `test/test_a.py`: **no proof directly covers this path**");
 
@@ -1496,10 +1496,10 @@ describe("Council #2 Section 2 hardening", () => {
       }
     }
     const negatedKept = renderReport(winRun, [makeProof("pytest --ignore-glob=TEST\\TEST_[!a].PY", ["test/**"])], undefined, unicodeSubject);
-    expect(negatedKept).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(negatedKept).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     const strayBracket = check("pytest --ignore-glob='test/a]b.py'", ["test/**"], ["test/a]b.py", "test/test_a.py"]);
     expect(strayBracket).toContain("- `test/a]b.py`: **no proof directly covers this path**");
-    expect(strayBracket).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(strayBracket).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
 
     // S126: Bash append env assignments (`+=`) treat watched runner env vars as dynamic and withhold exact credit.
     for (const cmd of [
@@ -1529,7 +1529,7 @@ describe("Council #2 Section 2 hardening", () => {
     );
     expect(winSetMd).toContain("- `test/test_a.py`: **no proof directly covers this path**");
     const safeExportMd = check('bash -c "export CI=1; exec pytest \\"test/test_a.py\\""', ["test/test_a.py"], ["test/test_a.py"]);
-    expect(safeExportMd).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(safeExportMd).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
 
     // S128: Bash command prefixes (`builtin`, `{ ...; }`, `if ...; then`) never hide exclusion-bearing exports.
     for (const cmd of [
@@ -1565,7 +1565,7 @@ describe("Council #2 Section 2 hardening", () => {
       }
     }
     const nestedEnvPositive = check("uv run env CI=1 pytest test/test_a.py", ["test/**"], ["test/test_a.py", "test/test_b.py"]);
-    expect(nestedEnvPositive).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(nestedEnvPositive).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(nestedEnvPositive).toContain("- `test/test_b.py`: **no proof directly covers this path**");
 
     // S133 & S137: trailing positional arguments to `sh -c` (including multi-option values) are not executed and keep exact credit.
@@ -1574,7 +1574,7 @@ describe("Council #2 Section 2 hardening", () => {
       "sh -c 'pytest' sh env 'PYTEST_ADDOPTS=-q --ignore=test/test_a.py'",
     ]) {
       const md = check(cmd, ["test/test_a.py"], ["test/test_a.py"]);
-      expect(md, cmd).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+      expect(md, cmd).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     }
 
     // S134: nested wrapper with `--directory pkg` resolves absolute script paths against repo root (not double-prefixed under `pkg/`).
@@ -1583,14 +1583,14 @@ describe("Council #2 Section 2 hardening", () => {
       ["**/*.py"],
       ["test/test_a.py", "pkg/test/test_a.py"],
     );
-    expect(nestedAbsScript).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(nestedAbsScript).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(nestedAbsScript).toContain("- `pkg/test/test_a.py`: **no proof directly covers this path**");
     const nestedRelScript = check(
       "uv run --directory pkg env CI=1 python test/test_a.py",
       ["**/*.py"],
       ["pkg/test/test_a.py", "test/test_a.py"],
     );
-    expect(nestedRelScript).toContain("- `pkg/test/test_a.py`: re-proven on this code (`unit`).");
+    expect(nestedRelScript).toContain("- `pkg/test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(nestedRelScript).toContain("- `test/test_a.py`: **no proof directly covers this path**");
 
     // S135: stacked package wrappers (`pnpm exec uv run ...`) unwrap recursively and still catch nested `env` exclusions.
@@ -1625,7 +1625,7 @@ describe("Council #2 Section 2 hardening", () => {
       ["**/*.py"],
       ["pkg/test/test_a.py", "test/test_a.py"],
     );
-    expect(stackedUvEnv).toContain("- `pkg/test/test_a.py`: re-proven on this code (`unit`).");
+    expect(stackedUvEnv).toContain("- `pkg/test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(stackedUvEnv).toContain("- `test/test_a.py`: **no proof directly covers this path**");
 
     // S140: nested shells (`sh -c`) inherit the outer wrapper's working directory (`--directory pkg`) for `..` containment checks.
@@ -1634,7 +1634,7 @@ describe("Council #2 Section 2 hardening", () => {
       ["test/test_a.py"],
       ["test/test_a.py"],
     );
-    expect(nestedShellDirIn).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(nestedShellDirIn).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     const nestedShellDirOut = check(
       "uv run --directory pkg env CI=1 sh -c 'pytest ../../other/test/test_a.py'",
       ["test/test_a.py"],
@@ -1648,7 +1648,7 @@ describe("Council #2 Section 2 hardening", () => {
       "sh -c 'pytest' sh env 'PYTEST_ADDOPTS=-q --ignore=test/test_a.py' > run.log",
     ]) {
       const md = check(cmd, ["test/test_a.py"], ["test/test_a.py"]);
-      expect(md, cmd).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+      expect(md, cmd).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     }
 
     // S142: inherited `UV_WORKING_DIR` pointing explicitly to repo root (`/tmp/x`) overrides an outer wrapper's `--dir pkg`.
@@ -1657,7 +1657,7 @@ describe("Council #2 Section 2 hardening", () => {
       ["**/*.py"],
       ["test/test_a.py", "pkg/test/test_a.py"],
     );
-    expect(uvEnvRepoRoot).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(uvEnvRepoRoot).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     expect(uvEnvRepoRoot).toContain("- `pkg/test/test_a.py`: **no proof directly covers this path**");
 
     // S143: `cd ..` across compound segments updates the effective working directory so subsequent external paths withhold exact credit.
@@ -1675,7 +1675,7 @@ describe("Council #2 Section 2 hardening", () => {
     ]) {
       const md = check(cmd, ["pkg/test/a.test.ts", "pkg/test/b.test.ts"], ["pkg/test/a.test.ts", "pkg/test/b.test.ts"]);
       expect(md, cmd).toContain("- `pkg/test/a.test.ts`: **no proof directly covers this path**");
-      expect(md, cmd).toContain("- `pkg/test/b.test.ts`: re-proven on this code (`unit`).");
+      expect(md, cmd).toContain("- `pkg/test/b.test.ts`: **execution unconfirmed** (in scope for `unit`).");
     }
 
     // S145: script-interpreter invocations (single and redirected) inspect trailing script args for exclusions.
@@ -1719,15 +1719,17 @@ describe("Council #2 Section 2 hardening", () => {
       ["test/test_a.py", "pkg/test/test_a.py"],
     );
     expect(exportedUvDir).toContain("- `test/test_a.py`: **no proof directly covers this path**");
-    expect(exportedUvDir).toContain("- `pkg/test/test_a.py`: re-proven on this code (`unit`).");
+    expect(exportedUvDir).toContain("- `pkg/test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
     for (const cmd of [
       "export UV_WORKING_DIR=/tmp/x && unset UV_WORKING_DIR && cd pkg && uv run pytest --ignore=test/test_a.py",
       "export UV_WORKING_DIR=/tmp/x && export -n UV_WORKING_DIR && cd pkg && uv run pytest --ignore=test/test_a.py",
       "export UV_WORKING_DIR=/tmp/x && export -n UV_WORKING_DIR=pkg && cd pkg && uv run pytest --ignore=test/test_a.py",
     ]) {
-      const md = check(cmd, ["test/test_a.py", "pkg/test/test_a.py"], ["test/test_a.py", "pkg/test/test_a.py"]);
+      const paths = ["test/test_a.py", "pkg/test/test_a.py", "pkg/test/test_b.py"];
+      const md = check(cmd, paths, paths);
       expect(md, cmd).toContain("- `pkg/test/test_a.py`: **no proof directly covers this path**");
-      expect(md, cmd).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+      expect(md, cmd).toContain("- `test/test_a.py`: **no proof directly covers this path**");
+      expect(md, cmd).toContain("- `pkg/test/test_b.py`: **execution unconfirmed** (in scope for `unit`).");
     }
     for (const cmd of [
       "UV_WORKING_DIR=pkg; uv run pytest ../other/test/test_a.py",
@@ -1754,7 +1756,7 @@ describe("Council #2 Section 2 hardening", () => {
       for (const covers of [["test/**"], ["test/a.test.ts", "test/b.test.ts"]]) {
         const md = check(cmd, covers, ["test/a.test.ts", "test/b.test.ts"]);
         expect(md, `${cmd} (${JSON.stringify(covers)})`).toContain("- `test/a.test.ts`: **no proof directly covers this path**");
-        expect(md, `${cmd} (${JSON.stringify(covers)})`).toContain("- `test/b.test.ts`: re-proven on this code (`unit`).");
+        expect(md, `${cmd} (${JSON.stringify(covers)})`).toContain("- `test/b.test.ts`: **execution unconfirmed** (in scope for `unit`).");
       }
     }
     const malformedIndexedExclude = check(
@@ -1771,7 +1773,7 @@ describe("Council #2 Section 2 hardening", () => {
       ["pkg/test/test_a.py", "pkg/test/test_b.py"],
     );
     expect(quotedParensAfterCd).toContain("- `pkg/test/test_a.py`: **no proof directly covers this path**");
-    expect(quotedParensAfterCd).toContain("- `pkg/test/test_b.py`: re-proven on this code (`unit`).");
+    expect(quotedParensAfterCd).toContain("- `pkg/test/test_b.py`: **execution unconfirmed** (in scope for `unit`).");
 
     // S151: Dash (`/bin/sh`) parses `&>`/`&>>` as background `&` before `>`/`>>`, so directory/env changes are uncertain.
     for (const cmd of [
@@ -1797,11 +1799,12 @@ describe("Council #2 Section 2 hardening", () => {
     }
     const cdpathDotSlash = check(
       "CDPATH=src cd ./core && pytest --ignore=test/test_a.py",
-      ["core/test/test_a.py", "test/test_a.py"],
-      ["core/test/test_a.py", "test/test_a.py"],
+      ["core/test/test_a.py", "core/test/test_b.py", "test/test_a.py"],
+      ["core/test/test_a.py", "core/test/test_b.py", "test/test_a.py"],
     );
     expect(cdpathDotSlash).toContain("- `core/test/test_a.py`: **no proof directly covers this path**");
-    expect(cdpathDotSlash).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(cdpathDotSlash).toContain("- `test/test_a.py`: **no proof directly covers this path**");
+    expect(cdpathDotSlash).toContain("- `core/test/test_b.py`: **execution unconfirmed** (in scope for `unit`).");
 
     // S154 & S162: unquoted pathname globs in `cd` or `--root` operands are rejected conservatively (including unrelated files under `--root sr*`).
     const cdGlob = check("cd sr* && pytest --ignore=test/test_a.py", ["src/test/test_a.py"], ["src/test/test_a.py"]);
@@ -1841,7 +1844,7 @@ describe("Council #2 Section 2 hardening", () => {
       }
     }
     const quotedLiteralIgnore = check("pytest --ignore 'test/test_a*.py'", ["test/**"], ["test/test_a.py"]);
-    expect(quotedLiteralIgnore).toContain("- `test/test_a.py`: re-proven on this code (`unit`).");
+    expect(quotedLiteralIgnore).toContain("- `test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
 
     // S159: `export -n CDPATH` retains the shell-local `CDPATH` in Bash, so subsequent relative `cd` remains uncertain (while `unset CDPATH` clears it).
     for (const cmd of [
@@ -1853,11 +1856,12 @@ describe("Council #2 Section 2 hardening", () => {
     }
     const unsetCdpath = check(
       "export CDPATH=src && unset CDPATH && cd core && pytest --ignore=test/test_a.py",
-      ["core/test/test_a.py", "src/core/test/test_a.py"],
-      ["core/test/test_a.py", "src/core/test/test_a.py"],
+      ["core/test/test_a.py", "core/test/test_b.py", "src/core/test/test_a.py"],
+      ["core/test/test_a.py", "core/test/test_b.py", "src/core/test/test_a.py"],
     );
     expect(unsetCdpath).toContain("- `core/test/test_a.py`: **no proof directly covers this path**");
-    expect(unsetCdpath).toContain("- `src/core/test/test_a.py`: re-proven on this code (`unit`).");
+    expect(unsetCdpath).toContain("- `src/core/test/test_a.py`: **no proof directly covers this path**");
+    expect(unsetCdpath).toContain("- `core/test/test_b.py`: **execution unconfirmed** (in scope for `unit`).");
 
     // S160: watched prefix assignments before POSIX special builtins (`export`, `:`, etc.) persist in Dash and withhold credit.
     for (const cmd of [
@@ -1891,7 +1895,7 @@ describe("Council #2 Section 2 hardening", () => {
       ["test/test_b.py"],
       ["test/test_b.py"],
     );
-    expect(clearCdpath).toContain("- `test/test_b.py`: re-proven on this code (`unit`).");
+    expect(clearCdpath).toContain("- `test/test_b.py`: **execution unconfirmed** (in scope for `unit`).");
 
     // S165: unquoted POSIX brace expansions in command, module, runner, or env positions withhold exact and wildcard credit.
     for (const [cmd, file] of [
@@ -1941,7 +1945,7 @@ describe("Council #2 Section 2 hardening", () => {
       undefined,
       winPySubject,
     );
-    expect(winBashCdLiteral).toContain("- `src/core/test/test_a.py`: re-proven on this code (`unit`).");
+    expect(winBashCdLiteral).toContain("- `src/core/test/test_a.py`: **execution unconfirmed** (in scope for `unit`).");
 
     // S167 & S170: nested Bash on Windows preserves case-sensitive shell variable tracking (`unset cdpath` does not
     // clear `CDPATH`), while still catching case-insensitive Windows subprocess env aliases (`pytest_addopts`, `uv_working_dir`).
@@ -1976,7 +1980,7 @@ describe("Council #2 Section 2 hardening", () => {
           undefined,
           { ...run, diffChecks: { base: "main", files: [{ path: "test/[id].test.js" }] } },
         );
-        expect(quotedLit, `${cmd} (${JSON.stringify(covers)})`).toContain("- `test/[id].test.js`: re-proven on this code (`unit`).");
+        expect(quotedLit, `${cmd} (${JSON.stringify(covers)})`).toContain("- `test/[id].test.js`: **execution unconfirmed** (in scope for `unit`).");
       }
     }
     const trailingScriptGlob = renderReport(
@@ -1985,7 +1989,7 @@ describe("Council #2 Section 2 hardening", () => {
       undefined,
       { ...run, diffChecks: { base: "main", files: [{ path: "test/a.test.js" }] } },
     );
-    expect(trailingScriptGlob).toContain("- `test/a.test.js`: re-proven on this code (`unit`).");
+    expect(trailingScriptGlob).toContain("- `test/a.test.js`: **execution unconfirmed** (in scope for `unit`).");
     const formalGlob = renderReport(
       run,
       [makeProof("va formal specs/*.cfg", undefined)],
